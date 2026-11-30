@@ -74,6 +74,7 @@ export const ACTIVE_SPONSORS: Sponsor[] = [
     { name: 'Orbit', url: 'https://github.com/diip3sh/orbit', logo: '/assets/icons/orbit.png', iconOnly: true, tier: 'partner', blurb: 'Free, open-source screen recorder and video editor for macOS.' },
     { name: 'Proxy-Seller', url: PROXY_SELLER_URL, logo: '/assets/images/proxy-seller-logo.png', tier: 'partner', blurb: '47M+ residential IPs across 220+ locations, with 99.7% uptime and 24/7 support. 15% off with promo code RAVI.', perk: { code: 'RAVI', discount: '15% off' } },
     { name: 'Swiftproxy', url: 'https://www.swiftproxy.net/?ref=OpenStock', logo: '/assets/images/swiftproxy-logo.png', tier: 'company', blurb: '90M+ residential IPs across 220+ locations, with free testing and 10% off using code PROXY90.', perk: { code: 'PROXY90', discount: '10% off', note: 'Free testing is also available.' } },
+    { name: 'IPStar', url: 'https://ipstar.io/?referrer=openstock', logo: '/assets/images/ipstar-logo.png', tier: 'company', blurb: '90M+ clean residential IPs across 190+ countries, over SOCKS5 and HTTP(S), with traffic that never expires.' },
 ];
 
 export const PREVIOUS_SPONSORS: Sponsor[] = [
