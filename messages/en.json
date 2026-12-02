@@ -414,11 +414,13 @@
     "fullChangelog": "Read the full changelog"
   },
   "DonatePopup": {
-    "kicker": "Open for sponsors",
-    "title": "Keep OpenStock free",
-    "description": "Your love for OpenStock and Open Dev Society has helped us grow, and we're now hitting Vercel's free tier limits. Sponsor from $5 a month, give once, or talk with us about a partnership.",
-    "becomeSponsor": "Become a sponsor",
-    "maybeLater": "Maybe later"
+    "sponsored": "Sponsored",
+    "visit": "Visit {name}",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyCode": "Copy code {code}",
+    "sponsorLine": "OpenStock stays free through sponsors.",
+    "becomeSponsor": "Become a sponsor"
   },
   "OpenDevSocietyBranding": {
     "initiativeBy": "Initiative by"
