@@ -51,7 +51,7 @@ const BackedBy = () => (
         {ACTIVE_SPONSORS.length > 0 && (
             <div className="mt-8 grid gap-3 md:grid-cols-2">
                 {ACTIVE_SPONSORS.map((sponsor) => (
-                    <SponsorLink key={sponsor.name} sponsor={sponsor} className="hatch group" style={{ outline: `1px solid ${tierBorder(sponsor.tier ?? 'company')}` }}>
+                    <SponsorLink key={sponsor.name} sponsor={sponsor} placement="sponsor-page" className="hatch group" style={{ outline: `1px solid ${tierBorder(sponsor.tier ?? 'company')}` }}>
                         <div className="card flex h-full flex-col gap-4 p-5">
                             <div className="flex items-center justify-between gap-3">
                                 <SponsorLogo sponsor={sponsor} />

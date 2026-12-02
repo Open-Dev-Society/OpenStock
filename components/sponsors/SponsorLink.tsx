@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import type { Sponsor } from "@/lib/sponsors";
+import { sponsorHref, type Sponsor, type SponsorPlacement } from "@/lib/sponsors";
 import SponsorPerkModal from "@/components/sponsors/SponsorPerkModal";
 
 type Props = {
     sponsor: Sponsor;
+    // Where this link is shown: it rides along in the /go link, so each sponsor's clicks are counted per placement
+    placement: SponsorPlacement;
     className?: string;
     style?: CSSProperties;
     title?: string;
@@ -16,7 +18,7 @@ type Props = {
 const isUnmodifiedLeftClick = (event: MouseEvent<HTMLAnchorElement>) =>
     event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
-export default function SponsorLink({ sponsor, className, style, title, tabIndex, children }: Props) {
+export default function SponsorLink({ sponsor, placement, className, style, title, tabIndex, children }: Props) {
     const [open, setOpen] = useState(false);
     const hasPerk = !!sponsor.perk;
 
@@ -29,9 +31,9 @@ export default function SponsorLink({ sponsor, className, style, title, tabIndex
     return (
         <>
             <a
-                href={sponsor.url}
+                href={sponsorHref(sponsor, placement)}
                 target="_blank"
-                rel={hasPerk ? "noopener sponsored" : "noreferrer"}
+                rel="noopener sponsored"
                 className={className}
                 style={style}
                 title={title}
@@ -40,7 +42,7 @@ export default function SponsorLink({ sponsor, className, style, title, tabIndex
             >
                 {children}
             </a>
-            {hasPerk && <SponsorPerkModal sponsor={sponsor} open={open} onOpenChange={setOpen} />}
+            {hasPerk && <SponsorPerkModal sponsor={sponsor} placement={placement} open={open} onOpenChange={setOpen} />}
         </>
     );
 }

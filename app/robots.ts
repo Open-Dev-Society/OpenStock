@@ -13,6 +13,8 @@ export default function robots(): MetadataRoute.Robots {
             allow: ['/', '/s', '/s/', '/compare', '/compare/'],
             disallow: [
                 '/api/',
+                // Sponsor redirects: a crawler following them would count clicks and pass rank to paid links
+                '/go/',
                 '/dashboard',
                 '/watchlist',
                 '/profile',

@@ -9,7 +9,7 @@ const tile = 'flex h-12 items-center rounded-[12px] transition-opacity hover:opa
 const ring = (tier: SponsorTierId) => ({ outline: `1px solid ${tierBorder(tier)}`, outlineOffset: -1 });
 
 const SponsorMark = ({ sponsor, tier }: { sponsor: Sponsor; tier: SponsorTierId }) => (
-    <SponsorLink sponsor={sponsor} title={sponsor.name} style={ring(tier)}
+    <SponsorLink sponsor={sponsor} placement="footer" title={sponsor.name} style={ring(tier)}
         className={cn(tile, sponsor.banner ? 'overflow-hidden' : 'min-w-[140px] justify-center gap-2 bg-page/60 px-4')}>
         {sponsor.banner ? <img src={sponsor.banner} alt={sponsor.name} className="h-full w-auto" /> : (
             <span className="flex items-center gap-2">

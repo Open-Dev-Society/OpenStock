@@ -76,7 +76,7 @@ const ChipInner = ({ item }: { item: WallItem }) => (
 );
 
 const Chip = ({ item, copy }: { item: WallItem; copy: boolean }) => item.sponsor ? (
-    <SponsorLink sponsor={item.sponsor} tabIndex={copy ? -1 : undefined} className={chipClass}>
+    <SponsorLink sponsor={item.sponsor} placement="love" tabIndex={copy ? -1 : undefined} className={chipClass}>
         <ChipInner item={item} />
     </SponsorLink>
 ) : (
