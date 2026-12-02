@@ -3,6 +3,7 @@ import { NextRequest } from 'next/server';
 import { describe, expect, it, afterEach } from 'vitest';
 import { config, middleware } from '@/middleware';
 import { isPublicPath, PUBLIC_EXACT_PATHS } from '@/lib/public-paths';
+import robots from '@/app/robots';
 import { GUIDES, findGuide } from '@/lib/seo/comparisons';
 import { filingUrl, formatFiscalYearEnd, formatFilingDate, parseSubmissions, stateName } from '@/lib/seo/edgar';
 import { sitemapEntries } from '@/lib/seo/sitemap';
@@ -16,6 +17,12 @@ describe('isPublicPath', () => {
         }
     });
 
+    it('lets signed-out visitors through sponsor links, and only the /go/ segment', () => {
+        expect(isPublicPath('/go/ipstar')).toBe(true);
+        expect(isPublicPath('/go')).toBe(false);
+        expect(isPublicPath('/goals')).toBe(false);
+    });
+
     it('keeps the signed-in app private, including paths that share a prefix', () => {
         for (const path of ['/stocks', '/stocks/AAPL', '/dashboard', '/watchlist', '/profile', '/sign-in', '/something']) {
             expect(isPublicPath(path), path).toBe(false);
@@ -24,9 +31,17 @@ describe('isPublicPath', () => {
     });
 });
 
+describe('robots.txt', () => {
+    it('keeps crawlers off the sponsor redirects, which would count clicks and pass rank to paid links', () => {
+        const { rules } = robots();
+        const disallow = (Array.isArray(rules) ? rules[0] : rules).disallow;
+        expect(disallow).toContain('/go/');
+    });
+});
+
 describe('middleware', () => {
     it('does not redirect public pages or crawler files', async () => {
-        for (const path of ['/robots.txt', '/sitemap.xml', '/s/AAPL', '/compare/free-tradingview-alternative', '/about']) {
+        for (const path of ['/robots.txt', '/sitemap.xml', '/s/AAPL', '/compare/free-tradingview-alternative', '/about', '/go/ipstar?p=footer']) {
             const response = await middleware(new NextRequest(`http://localhost${path}`));
             expect(response.headers.get('location'), path).toBeNull();
         }

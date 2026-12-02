@@ -3,15 +3,16 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import type { Sponsor } from "@/lib/sponsors";
+import { sponsorHref, type Sponsor, type SponsorPlacement } from "@/lib/sponsors";
 
 type Props = {
     sponsor: Sponsor;
+    placement: SponsorPlacement;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 };
 
-export default function SponsorPerkModal({ sponsor, open, onOpenChange }: Props) {
+export default function SponsorPerkModal({ sponsor, placement, open, onOpenChange }: Props) {
     const perk = sponsor.perk;
     const [copied, setCopied] = useState(false);
 
@@ -82,7 +83,7 @@ export default function SponsorPerkModal({ sponsor, open, onOpenChange }: Props)
                         Cancel
                     </button>
                     <a
-                        href={sponsor.url}
+                        href={sponsorHref(sponsor, placement)}
                         target="_blank"
                         rel="noopener sponsored"
                         className="btn btn-primary h-11 px-5 text-[15px]"

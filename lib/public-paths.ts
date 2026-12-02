@@ -20,5 +20,7 @@ export function isPublicPath(pathname: string): boolean {
     if (pathname === '/robots.txt' || pathname === '/sitemap.xml') return true;
     if (pathname.startsWith('/s/')) return true;
     if (pathname.startsWith('/compare/')) return true;
+    // Sponsor redirects (/go/<slug>): anyone who clicks a sponsor, signed in or not, reaches the sponsor
+    if (pathname.startsWith('/go/')) return true;
     return false;
 }

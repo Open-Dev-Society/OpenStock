@@ -9,6 +9,7 @@ export type SponsorPerk = {
 };
 
 export type Sponsor = {
+    slug: string;        // stable id in /go/<slug> links and the click and view counts: never rename once live
     name: string;
     url: string;
     logo?: string;       // white/transparent logo in /public, shown on dark surfaces
@@ -71,16 +72,16 @@ export const SPONSOR_TIERS: {
 export const PROXY_SELLER_URL = 'https://proxy-seller.com/?partner=0PC6QUN0HW8FI0';
 
 export const ACTIVE_SPONSORS: Sponsor[] = [
-    { name: 'Orbit', url: 'https://github.com/diip3sh/orbit', logo: '/assets/icons/orbit.png', iconOnly: true, tier: 'partner', blurb: 'Free, open-source screen recorder and video editor for macOS.' },
-    { name: 'Proxy-Seller', url: PROXY_SELLER_URL, logo: '/assets/images/proxy-seller-logo.png', tier: 'partner', blurb: '47M+ residential IPs across 220+ locations, with 99.7% uptime and 24/7 support. 15% off with promo code RAVI.', perk: { code: 'RAVI', discount: '15% off' } },
-    { name: 'Swiftproxy', url: 'https://www.swiftproxy.net/?ref=OpenStock', logo: '/assets/images/swiftproxy-logo.png', tier: 'company', blurb: '90M+ residential IPs across 220+ locations, with free testing and 10% off using code PROXY90.', perk: { code: 'PROXY90', discount: '10% off', note: 'Free testing is also available.' } },
-    { name: 'IPStar', url: 'https://ipstar.io/?referrer=openstock', logo: '/assets/images/ipstar-logo.png', tier: 'company', blurb: '90M+ clean residential IPs across 190+ countries, over SOCKS5 and HTTP(S), with traffic that never expires.' },
+    { slug: 'orbit', name: 'Orbit', url: 'https://github.com/diip3sh/orbit', logo: '/assets/icons/orbit.png', iconOnly: true, tier: 'partner', blurb: 'Free, open-source screen recorder and video editor for macOS.' },
+    { slug: 'proxy-seller', name: 'Proxy-Seller', url: PROXY_SELLER_URL, logo: '/assets/images/proxy-seller-logo.png', tier: 'partner', blurb: '47M+ residential IPs across 220+ locations, with 99.7% uptime and 24/7 support. 15% off with promo code RAVI.', perk: { code: 'RAVI', discount: '15% off' } },
+    { slug: 'swiftproxy', name: 'Swiftproxy', url: 'https://www.swiftproxy.net/?ref=OpenStock', logo: '/assets/images/swiftproxy-logo.png', tier: 'company', blurb: '90M+ residential IPs across 220+ locations, with free testing and 10% off using code PROXY90.', perk: { code: 'PROXY90', discount: '10% off', note: 'Free testing is also available.' } },
+    { slug: 'ipstar', name: 'IPStar', url: 'https://ipstar.io/?referrer=openstock', logo: '/assets/images/ipstar-logo.png', tier: 'company', blurb: '90M+ clean residential IPs across 190+ countries, over SOCKS5 and HTTP(S), with traffic that never expires.' },
 ];
 
 export const PREVIOUS_SPONSORS: Sponsor[] = [
-    { name: 'Atlas Cloud', url: 'https://www.atlascloud.ai', logo: '/assets/icons/atlascloud.svg', tier: 'partner' },
-    { name: 'Siray.ai', url: 'https://www.siray.ai', logo: '/assets/icons/siray.svg', tier: 'partner', period: '2026' },
-    { name: 'RapidProxy', url: 'https://www.rapidproxy.io', logo: '/assets/icons/rapidproxy.png', tier: 'company', period: '2026' },
+    { slug: 'atlas-cloud', name: 'Atlas Cloud', url: 'https://www.atlascloud.ai', logo: '/assets/icons/atlascloud.svg', tier: 'partner' },
+    { slug: 'siray', name: 'Siray.ai', url: 'https://www.siray.ai', logo: '/assets/icons/siray.svg', tier: 'partner', period: '2026' },
+    { slug: 'rapidproxy', name: 'RapidProxy', url: 'https://www.rapidproxy.io', logo: '/assets/icons/rapidproxy.png', tier: 'company', period: '2026' },
 ];
 
 // People who used to sponsor publicly on GitHub (private sponsors stay anonymous). Avatars come from GitHub.
@@ -107,5 +108,12 @@ export const FUNDING_USES: { label: string; detail: string; monthly?: number }[]
     { label: 'AI and email', detail: 'Gemini for welcome emails and the weekly digest, plus email delivery.' },
     { label: 'Maintenance', detail: 'Time to review community pull requests, fix bugs and ship features.' },
 ];
+
+// Where a sponsor link was shown. Counted per click (and per view for the popup) so each sponsor gets a report.
+export const SPONSOR_PLACEMENTS = ['popup', 'sidebar', 'landing', 'footer', 'sponsor-page', 'love', 'readme'] as const;
+export type SponsorPlacement = (typeof SPONSOR_PLACEMENTS)[number];
+
+// Every outbound sponsor link goes through /go/<slug>, which counts the click and redirects to the sponsor's referral URL.
+export const sponsorHref = (sponsor: Pick<Sponsor, 'slug'>, placement: SponsorPlacement) => `/go/${sponsor.slug}?p=${placement}`;
 
 export const sidebarSponsors = () => ACTIVE_SPONSORS.filter((s) => s.tier === 'partner').slice(0, SIDEBAR_SPONSOR_SLOTS);

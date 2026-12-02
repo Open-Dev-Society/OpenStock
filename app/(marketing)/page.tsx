@@ -78,7 +78,7 @@ const SponsorBanner = () => {
     return (
         <aside aria-label="Sponsors" className="fixed top-[130px] z-30 hidden w-[200px] right-[calc((100vw-1200px)/4-100px)] min-[1680px]:flex min-[1680px]:flex-col min-[1680px]:gap-3">
             {sponsors.map((sponsor) => (
-                <SponsorLink key={sponsor.name} sponsor={sponsor} className="hatch group">
+                <SponsorLink key={sponsor.name} sponsor={sponsor} placement="landing" className="hatch group">
                     <div className="card flex flex-col gap-4 p-5">
                         <p className="kicker flex items-center gap-1.5 text-brand-ink"><span className="live-dot" /> Sponsor</p>
                         {sponsor.logo && <img src={sponsor.logo} alt={sponsor.iconOnly ? '' : sponsor.name} className="h-14 w-auto max-w-full self-start object-contain" />}
