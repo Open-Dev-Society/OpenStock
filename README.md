@@ -470,3 +470,7 @@ Can't sponsor right now? Pick a [good first issue](https://github.com/Open-Dev-S
 
 **Current sponsors** are shown at the [top of this README](#readme): [Proxy-Seller](https://openstock-ods.vercel.app/go/proxy-seller?p=readme) · [Swiftproxy](https://openstock-ods.vercel.app/go/swiftproxy?p=readme) · [IPStar](https://openstock-ods.vercel.app/go/ipstar?p=readme) · [Orbit](https://openstock-ods.vercel.app/go/orbit?p=readme)
 **Previously backed by:** [Atlas Cloud](https://www.atlascloud.ai) · [Siray.ai](https://www.siray.ai/) (2026) · [RapidProxy](https://www.rapidproxy.io) (2026)
+
+## Related MCP resources
+
+- [CoinGecko Crypto Spot MCP](https://mcpstamp.com/free-servers/coingecko-crypto-spot-mcp/) provides zero-key access to live crypto spot prices, market caps, and trending assets for MCP clients.
