@@ -12,6 +12,8 @@
 
 <p align="center">
   <a href="https://openstock-ods.vercel.app/go/ipstar?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/images/ipstar-logo.png"><img src="public/assets/images/ipstar-logo-dark.png" alt="IPStar: 90M+ clean residential IPs across 190+ countries, SOCKS5 and HTTP(S)" width="200"></picture></a>
+  <br>
+  <a href="https://openstock-ods.vercel.app/go/ipstar?p=readme"><b>IPStar</b></a> — Global Residential Proxies across 190+ countries, from $0.33/GB. Enjoy non-expiring traffic, 90M+ IPs, and up to 13% in extra bonuses on recharges and wallet top-ups.
 </p>
 
 <p align="center">
