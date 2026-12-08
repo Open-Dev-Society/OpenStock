@@ -2,23 +2,42 @@
 
 <p align="center"><sub><a href="#sponsors">SPONSORED BY</a></sub></p>
 
-<p align="center">
-  <a href="https://openstock-ods.vercel.app/go/proxy-seller?p=readme"><img src="public/assets/images/proxy-seller-banner.png" alt="Proxy-Seller: 220+ GEOs, $0.70/GB, 15% off with promo code RAVI" width="420"></a>
-</p>
-
-<p align="center">
-  <a href="https://openstock-ods.vercel.app/go/swiftproxy?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/images/swiftproxy-logo.png"><img src="public/assets/images/swiftproxy-banner.png" alt="Swiftproxy: 90M+ residential IPs across 220+ locations, 10% off with code PROXY90" width="300"></picture></a>
-</p>
-
-<p align="center">
-  <a href="https://openstock-ods.vercel.app/go/ipstar?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/images/ipstar-logo.png"><img src="public/assets/images/ipstar-logo-dark.png" alt="IPStar: 90M+ clean residential IPs across 190+ countries, SOCKS5 and HTTP(S)" width="200"></picture></a>
-  <br>
-  <a href="https://openstock-ods.vercel.app/go/ipstar?p=readme"><b>IPStar</b></a> — Global Residential Proxies across 190+ countries, from $0.33/GB. Enjoy non-expiring traffic, 90M+ IPs, and up to 13% in extra bonuses on recharges and wallet top-ups.
-</p>
-
-<p align="center">
-  <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/icons/orbit.png"><img src="public/assets/icons/orbit-black.png" alt="" height="20"></picture></a> <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><b>Orbit</b></a>. Free, open-source macOS screen recorder, screenshot tool and video editor: auto-zoom, smooth cursor, backgrounds, web recordings and AI agent recording.
-</p>
+<table align="center">
+  <tr>
+    <th colspan="3">Partners</th>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://openstock-ods.vercel.app/go/proxy-seller?p=readme"><img src="public/assets/images/proxy-seller-banner.png" alt="Proxy-Seller" width="220"></a>
+      <br><sub>220+ GEOs from $0.70/GB. 15% off with code <b>RAVI</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/icons/orbit.png"><img src="public/assets/icons/orbit-black.png" alt="" height="28"></picture></a> <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><b>Orbit</b></a>
+      <br><sub>Free, open-source macOS screen recorder, screenshot tool and video editor</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://openstock-ods.vercel.app/sponsor#tiers"><b>Your logo here</b></a>
+      <br><sub>One Partner slot open: the app sidebar, the landing page and here</sub>
+    </td>
+  </tr>
+  <tr>
+    <th colspan="3">Company sponsors</th>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://openstock-ods.vercel.app/go/swiftproxy?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/images/swiftproxy-logo.png"><img src="public/assets/images/swiftproxy-banner.png" alt="Swiftproxy" width="180"></picture></a>
+      <br><sub>90M+ residential IPs across 220+ locations. 10% off with code <b>PROXY90</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://openstock-ods.vercel.app/go/ipstar?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/images/ipstar-logo.png"><img src="public/assets/images/ipstar-logo-dark.png" alt="IPStar" width="180"></picture></a>
+      <br><sub>Global Residential Proxies across 190+ countries, from $0.33/GB. Enjoy non-expiring traffic, 90M+ IPs, and up to 13% in extra bonuses on recharges and wallet top-ups.</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://openstock-ods.vercel.app/sponsor#tiers"><b>Add yours</b></a>
+      <br><sub>Your logo in the footer of every public page, on the sponsor page and here</sub>
+    </td>
+  </tr>
+</table>
 
 <p align="center">
  <a href="https://www.star-history.com/open-dev-society/openstock">
