@@ -33,11 +33,13 @@
       <br><sub>Global Residential Proxies across 190+ countries, from $0.33/GB. Enjoy non-expiring traffic, 90M+ IPs, and up to 13% in extra bonuses on recharges and wallet top-ups.</sub>
     </td>
     <td align="center" width="33%">
-      <a href="https://openstock-ods.vercel.app/sponsor#tiers"><b>Add yours</b></a>
-      <br><sub>Your logo in the footer of every public page, on the sponsor page and here</sub>
+      <a href="https://openstock-ods.vercel.app/go/byteful?p=readme"><img src="public/assets/images/byteful-banner.png" alt="Byteful: ethical residential, mobile, ISP and datacenter proxies. Code OPENSTOCK10 for 10% off" width="220"></a>
+      <br><sub>Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code <b>OPENSTOCK10</b>: 10% off residential proxies.</sub>
     </td>
   </tr>
 </table>
+
+<p align="center"><sub>Want your logo here? <a href="https://openstock-ods.vercel.app/sponsor#tiers">Become a sponsor</a></sub></p>
 
 <p align="center">
  <a href="https://www.star-history.com/open-dev-society/openstock">
@@ -489,5 +491,5 @@ Sponsorships are paid through GitHub Sponsors to [@ravixalgorithm](https://githu
 
 Can't sponsor right now? Pick a [good first issue](https://github.com/Open-Dev-Society/OpenStock/issues?q=is%3Aopen+label%3A%22good+first+issue%22), star the repo, or share OpenStock with someone who pays too much for a terminal.
 
-**Current sponsors** are shown at the [top of this README](#readme): [Proxy-Seller](https://openstock-ods.vercel.app/go/proxy-seller?p=readme) · [Swiftproxy](https://openstock-ods.vercel.app/go/swiftproxy?p=readme) · [IPStar](https://openstock-ods.vercel.app/go/ipstar?p=readme) · [Orbit](https://openstock-ods.vercel.app/go/orbit?p=readme)
+**Current sponsors** are shown at the [top of this README](#readme): [Proxy-Seller](https://openstock-ods.vercel.app/go/proxy-seller?p=readme) · [Swiftproxy](https://openstock-ods.vercel.app/go/swiftproxy?p=readme) · [IPStar](https://openstock-ods.vercel.app/go/ipstar?p=readme) · [Byteful](https://openstock-ods.vercel.app/go/byteful?p=readme) · [Orbit](https://openstock-ods.vercel.app/go/orbit?p=readme)
 **Previously backed by:** [Atlas Cloud](https://www.atlascloud.ai) · [Siray.ai](https://www.siray.ai/) (2026) · [RapidProxy](https://www.rapidproxy.io) (2026)

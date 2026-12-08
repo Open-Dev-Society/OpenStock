@@ -76,6 +76,8 @@ export const ACTIVE_SPONSORS: Sponsor[] = [
     { slug: 'proxy-seller', name: 'Proxy-Seller', url: PROXY_SELLER_URL, logo: '/assets/images/proxy-seller-logo.png', tier: 'partner', blurb: '47M+ residential IPs across 220+ locations, with 99.7% uptime and 24/7 support. 15% off with promo code RAVI.', perk: { code: 'RAVI', discount: '15% off' } },
     { slug: 'swiftproxy', name: 'Swiftproxy', url: 'https://www.swiftproxy.net/?ref=OpenStock', logo: '/assets/images/swiftproxy-logo.png', tier: 'company', blurb: '90M+ residential IPs across 220+ locations, with free testing and 10% off using code PROXY90.', perk: { code: 'PROXY90', discount: '10% off', note: 'Free testing is also available.' } },
     { slug: 'ipstar', name: 'IPStar', url: 'https://ipstar.io/?referrer=openstock', logo: '/assets/images/ipstar-logo.png', tier: 'company', blurb: '90M+ clean residential IPs across 190+ countries, over SOCKS5 and HTTP(S), with traffic that never expires.' },
+    // Six months from December 2026
+    { slug: 'byteful', name: 'Byteful', url: 'https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=openstock_github_sponsorship', logo: '/assets/images/byteful-logo.png', banner: '/assets/images/byteful-badge.png', tier: 'company', blurb: 'Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code OPENSTOCK10: 10% off residential proxies.', perk: { code: 'OPENSTOCK10', discount: '10% off', note: 'On residential proxies.' } },
 ];
 
 export const PREVIOUS_SPONSORS: Sponsor[] = [
