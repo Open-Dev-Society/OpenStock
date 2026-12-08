@@ -2,28 +2,50 @@
 
 <p align="center"><sub><a href="#sponsors">SPONSORED BY</a></sub></p>
 
-<p align="center">
-  <a href="https://openstock-ods.vercel.app/go/proxy-seller?p=readme"><img src="public/assets/images/proxy-seller-banner.png" alt="Proxy-Seller: 220+ GEOs, $0.70/GB, 15% off with promo code RAVI" width="420"></a>
-</p>
+<table align="center">
+  <tr>
+    <th colspan="3">Partners</th>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://openstock-ods.vercel.app/go/proxy-seller?p=readme"><img src="public/assets/images/proxy-seller-banner.png" alt="Proxy-Seller" width="260"></a>
+      <br><sub>220+ GEOs from $0.70/GB. 15% off with code <b>RAVI</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/icons/orbit.png"><img src="public/assets/icons/orbit-black.png" alt="" height="40"></picture></a> <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><b>Orbit</b></a>
+      <br><sub>Free, open-source macOS screen recorder, screenshot tool and video editor</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://openstock-ods.vercel.app/sponsor#tiers"><b>Your logo here</b></a>
+      <br><sub>One Partner slot open: the app sidebar, the landing page and here</sub>
+    </td>
+  </tr>
+  <tr>
+    <th colspan="3">Company sponsors</th>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://openstock-ods.vercel.app/go/swiftproxy?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/images/swiftproxy-logo.png"><img src="public/assets/images/swiftproxy-banner.png" alt="Swiftproxy" width="160"></picture></a>
+      <br><sub>90M+ residential IPs across 220+ locations. 10% off with code <b>PROXY90</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://openstock-ods.vercel.app/go/ipstar?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/images/ipstar-logo.png"><img src="public/assets/images/ipstar-logo-dark.png" alt="IPStar" width="140"></picture></a>
+      <br><sub>Global Residential Proxies across 190+ countries, from $0.33/GB. Enjoy non-expiring traffic, 90M+ IPs, and up to 13% in extra bonuses on recharges and wallet top-ups.</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://openstock-ods.vercel.app/go/byteful?p=readme"><img src="public/assets/images/byteful-banner.png" alt="Byteful: ethical residential, mobile, ISP and datacenter proxies. Code OPENSTOCK10 for 10% off" width="220"></a>
+      <br><sub>Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code <b>OPENSTOCK10</b>: 10% off residential proxies.</sub>
+    </td>
+  </tr>
+</table>
 
-<p align="center">
-  <a href="https://openstock-ods.vercel.app/go/swiftproxy?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/images/swiftproxy-logo.png"><img src="public/assets/images/swiftproxy-banner.png" alt="Swiftproxy: 90M+ residential IPs across 220+ locations, 10% off with code PROXY90" width="300"></picture></a>
-</p>
-
-<p align="center">
-  <a href="https://openstock-ods.vercel.app/go/ipstar?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/images/ipstar-logo.png"><img src="public/assets/images/ipstar-logo-dark.png" alt="IPStar: 90M+ clean residential IPs across 190+ countries, SOCKS5 and HTTP(S)" width="200"></picture></a>
-  <br>
-  <a href="https://openstock-ods.vercel.app/go/ipstar?p=readme"><b>IPStar</b></a> — Global Residential Proxies across 190+ countries, from $0.33/GB. Enjoy non-expiring traffic, 90M+ IPs, and up to 13% in extra bonuses on recharges and wallet top-ups.
-</p>
-
-<p align="center">
-  <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/icons/orbit.png"><img src="public/assets/icons/orbit-black.png" alt="" height="20"></picture></a> <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><b>Orbit</b></a>. Free, open-source macOS screen recorder, screenshot tool and video editor: auto-zoom, smooth cursor, backgrounds, web recordings and AI agent recording.
-</p>
+<p align="center"><sub>Want your logo here? <a href="https://openstock-ods.vercel.app/sponsor#tiers">Become a sponsor</a></sub></p>
 
 <p align="center">
  <a href="https://www.star-history.com/open-dev-society/openstock">
   <picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=Open-Dev-Society/OpenStock&type=rank&theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=Open-Dev-Society/OpenStock&type=rank" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=Open-Dev-Society/OpenStock&type=rank" /></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=Open-Dev-Society/OpenStock&type=trending&theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=Open-Dev-Society/OpenStock&type=trending" /><img alt="GitHub Trending Repository of the Day" src="https://api.star-history.com/badge?repo=Open-Dev-Society/OpenStock&type=trending" /></picture>
  </a>
+ <a href="https://olud.ai/project/open-dev-society-openstock.html"><img src="https://olud.ai/badge.php?tool=open-dev-society-openstock" alt="olud.ai" /></a>
 </p>
 
 <p align="center">
@@ -63,32 +85,32 @@
 
 **Markets, minus the paywall.** OpenStock is a free, open-source alternative to expensive market platforms: track prices, watch the whole market and dig into company insights. Use it at [openstock-ods.vercel.app](https://openstock-ods.vercel.app), or run your own copy with every feature.
 
-> ❤️ **13,000+ people use OpenStock for free.** Help keep it that way: [sponsor from $5 a month](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=recurring&amount=5), or read [how OpenStock is funded](#sponsors).
+> **13,000+ people use OpenStock for free.** Help keep it that way: [sponsor from $5 a month](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=recurring&amount=5), or read [how OpenStock is funded](#sponsors).
 
 > [!NOTE]
 > OpenStock is community-built and not a brokerage. Market data may be delayed depending on the provider and your setup. Nothing here is financial advice.
 
-## 📋 Table of Contents
+## Table of Contents
 
-1. 🔋 [Features](#features)
-2. ⏱️ [How fresh is the data](#data-freshness)
-3. ⚙️ [Tech stack](#tech-stack)
-4. 🤸 [Quick start](#quick-start)
-5. 🔐 [Environment variables](#environment-variables)
-6. 🐳 [Self-hosting](#self-hosting): Docker, prebuilt image, one-click deploys, Railway, Cloudflare Workers (experimental), Vercel
-7. 🧱 [Project structure](#project-structure)
-8. 📡 [How it works](#data--integrations)
-9. 🌍 [Market support](#market-support)
-10. 🧪 [Scripts and tests](#scripts--tooling)
-11. 🤝 [Contributing](#contributing)
-12. 🏆 [Contributors](#contributors)
-13. 🛡️ [Security](#security)
-14. 📜 [License](#license)
-15. 🌱 [Open Dev Society manifesto](#manifesto)
-16. 🙏 [Acknowledgements](#acknowledgements)
-17. ❤️ [Sponsor OpenStock](#sponsors)
+1. [Features](#features)
+2. [How fresh is the data](#data-freshness)
+3. [Tech stack](#tech-stack)
+4. [Quick start](#quick-start)
+5. [Environment variables](#environment-variables)
+6. [Self-hosting](#self-hosting): Docker, prebuilt image, one-click deploys, Railway, Cloudflare Workers (experimental), Vercel
+7. [Project structure](#project-structure)
+8. [How it works](#data--integrations)
+9. [Market support](#market-support)
+10. [Scripts and tests](#scripts--tooling)
+11. [Contributing](#contributing)
+12. [Contributors](#contributors)
+13. [Security](#security)
+14. [License](#license)
+15. [Open Dev Society manifesto](#manifesto)
+16. [Acknowledgements](#acknowledgements)
+17. [Sponsor OpenStock](#sponsors)
 
-## 🔋 Features <a name="features"></a>
+## Features <a name="features"></a>
 
 **Markets**
 - A dashboard for nine markets: US, India, Germany, Canada, Australia, Saudi Arabia, Poland, Crypto and Forex, with an index pulse and top stories, plus a heatmap and market leaders, or for Saudi Arabia and Poland today's movers and a quotes table priced from Yahoo Finance.
@@ -120,7 +142,7 @@
 **Community**
 - A [changelog](https://openstock-ods.vercel.app/changelog) that credits everyone who contributed, a [Wall of love](https://openstock-ods.vercel.app/love), and an update banner in the app.
 
-## ⏱️ How fresh is the data <a name="data-freshness"></a>
+## How fresh is the data <a name="data-freshness"></a>
 
 Charts come from TradingView: live for most markets, end of day for some. Quotes, watchlist prices and alerts come from Finnhub:
 
@@ -132,7 +154,7 @@ Charts come from TradingView: live for most markets, end of day for some. Quotes
 
 Saudi and Polish prices come from Yahoo Finance, delayed, on every deployment, because TradingView embeds block Tadawul and show Warsaw only end of day.
 
-## ⚙️ Tech stack <a name="tech-stack"></a>
+## Tech stack <a name="tech-stack"></a>
 
 | | |
 |---|---|
@@ -144,7 +166,7 @@ Saudi and Polish prices come from Yahoo Finance, delayed, on every deployment, b
 | AI | Gemini, MiniMax or Siray |
 | Hosting | Vercel; a Docker image on GitHub Container Registry for self-hosting; Cloudflare Workers through vinext (experimental) |
 
-## 🤸 Quick start <a name="quick-start"></a>
+## Quick start <a name="quick-start"></a>
 
 You need Node.js 22 LTS, a MongoDB database (a free Atlas cluster, or the [Docker setup](#docker-setup)) and a free [Finnhub](https://finnhub.io) key.
 
@@ -162,7 +184,7 @@ Welcome emails, price alerts and the weekly digest run as [Inngest](https://www.
 
 For production: `npm run build && npm start`.
 
-## 🔐 Environment variables <a name="environment-variables"></a>
+## Environment variables <a name="environment-variables"></a>
 
 Every variable is listed with comments in [`.env.example`](.env.example). The ones that matter:
 
@@ -183,7 +205,7 @@ Every variable is listed with comments in [`.env.example`](.env.example). The on
 
 `NEXT_PUBLIC_FINNHUB_API_KEY` still works as a name for the Finnhub key. No key is ever sent to the browser.
 
-## 🐳 Self-hosting <a name="self-hosting"></a>
+## Self-hosting <a name="self-hosting"></a>
 
 ### Docker Compose <a name="docker-setup"></a>
 
@@ -253,7 +275,7 @@ Each request on Workers opens its own MongoDB connection and closes it when the 
 
 Import the repository, set the variables above for Production, and connect Inngest (its Vercel integration sets both keys). [`vercel.json`](vercel.json) pins functions to Mumbai (`bom1`), next to the hosted database; change it to the region nearest yours.
 
-## 🧱 Project structure <a name="project-structure"></a>
+## Project structure <a name="project-structure"></a>
 
 ```
 app/
@@ -277,7 +299,7 @@ scripts/          check-env.mjs, test-db.mjs, and one-off maintenance scripts
 __tests__/        Vitest tests
 ```
 
-## 📡 How it works <a name="data--integrations"></a>
+## How it works <a name="data--integrations"></a>
 
 - **Finnhub**: search, quotes, company profiles and news. Responses are cached and shared (for an hour, or 15 seconds in realtime mode), with timeouts and a key pool, so a slow upstream never hangs a page.
 - **TradingView**: the chart, heatmap, financials, technicals and profile widgets.
@@ -295,22 +317,22 @@ __tests__/        Vitest tests
 
 - **Email**: Nodemailer (Gmail) sends welcome, alert and password-reset emails; Kit sends the weekly digest.
 
-## 🌍 Market support <a name="market-support"></a>
+## Market support <a name="market-support"></a>
 
 | Market | Charts (TradingView embeds) | Quotes, watchlist prices, alerts (Finnhub free) |
 |---|---|---|
-| 🇺🇸 United States | Live | Yes |
+| United States | Live | Yes |
 | Crypto (Binance pairs) | Live | Yes |
 | Forex | Live | No |
-| 🇨🇦 Canada, 🇦🇺 Australia | Delayed | No |
-| 🇸🇦 Saudi Arabia (Tadawul) | Blocked; delayed Yahoo Finance quotes instead | No |
-| 🇵🇱 Poland (GPW Warsaw) | End of day; delayed Yahoo Finance quotes on the dashboard | No |
-| 🇮🇳 India (BSE; `.NS` symbols chart on BSE), 🇩🇪 Germany | End of day | No |
+| Canada, Australia | Delayed | No |
+| Saudi Arabia (Tadawul) | Blocked; delayed Yahoo Finance quotes instead | No |
+| Poland (GPW Warsaw) | End of day; delayed Yahoo Finance quotes on the dashboard | No |
+| India (BSE; `.NS` symbols chart on BSE), Germany | End of day | No |
 | London, Tokyo, Hong Kong, Korea and others | Candles blocked; financials, technicals and profile work | No |
 
 The full table, and why some markets are limited, is in [MARKET_SUPPORT.md](MARKET_SUPPORT.md).
 
-## 🧪 Scripts and tests <a name="scripts--tooling"></a>
+## Scripts and tests <a name="scripts--tooling"></a>
 
 | Command | What it does |
 |---|---|
@@ -322,7 +344,7 @@ The full table, and why some markets are limited, is in [MARKET_SUPPORT.md](MARK
 | `npm run test:db` | Checks the MongoDB connection |
 | `node scripts/check-env.mjs` | Checks your `.env` |
 
-## 🤝 Contributing <a name="contributing"></a>
+## Contributing <a name="contributing"></a>
 
 You belong here. Whether you're a student, a self-taught dev or a seasoned engineer, contributions are welcome.
 
@@ -333,7 +355,7 @@ You belong here. Whether you're a student, a self-taught dev or a seasoned engin
 
 Every merged pull request, and every issue that leads to a fix, is credited on the [changelog](https://openstock-ods.vercel.app/changelog) and below. Be kind, guide beginners, no gatekeeping: that's the Open Dev Society way. Participation is covered by the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## 🏆 Contributors <a name="contributors"></a>
+## Contributors <a name="contributors"></a>
 
 OpenStock is built by everyone below: the people who wrote the code and the people whose issues led to a fix. Every release, and who made it happen, is on the [changelog](https://openstock-ods.vercel.app/changelog#contributors).
 
@@ -414,15 +436,15 @@ Also thanks to **Priyanshuu00007**, who designed the OpenStock logo and visual i
 
 Want to be here? Pick a [good first issue](https://github.com/Open-Dev-Society/OpenStock/issues?q=is%3Aopen+label%3A%22good+first+issue%22) or report a bug you hit.
 
-## 🛡️ Security <a name="security"></a>
+## Security <a name="security"></a>
 
 Found a vulnerability? Please don't open a public issue. [Report it privately on GitHub](https://github.com/Open-Dev-Society/OpenStock/security/advisories/new); we'll work on a fix with you and credit you.
 
-## 📜 License <a name="license"></a>
+## License <a name="license"></a>
 
 OpenStock is and will remain free and open for everyone. It's licensed under [AGPL-3.0](LICENSE): if you modify, redistribute or deploy it (including as a web service), you must release your source code under the same license and credit the original authors.
 
-## 🌱 Open Dev Society manifesto <a name="manifesto"></a>
+## Open Dev Society manifesto <a name="manifesto"></a>
 
 We live in a world where knowledge is hidden behind paywalls. Where tools are locked in subscriptions. Where information is twisted by bias. Where newcomers are told they’re not “good enough” to build.
 
@@ -435,7 +457,7 @@ We believe there’s a better way.
 
 Because the future belongs to those who build it openly.
 
-## 🙏 Acknowledgements <a name="acknowledgements"></a>
+## Acknowledgements <a name="acknowledgements"></a>
 
 - [Finnhub](https://finnhub.io) for accessible market data, and [TradingView](https://www.tradingview.com) for embeddable charts and widgets
 - [Adanos](https://adanos.org) for sentiment data
@@ -446,7 +468,7 @@ Because the future belongs to those who build it openly.
 
 Built openly, for everyone, forever free. © Open Dev Society.
 
-## ❤️ Sponsor OpenStock <a name="sponsors"></a>
+## Sponsor OpenStock <a name="sponsors"></a>
 
 OpenStock is free, open source and used by **13,000+ registered people**. Keeping it that way costs money every month: hosting, the database, market data keys, AI and email, and the hours that go into reviewing pull requests and shipping fixes.
 
@@ -470,5 +492,5 @@ Sponsorships are paid through GitHub Sponsors to [@ravixalgorithm](https://githu
 
 Can't sponsor right now? Pick a [good first issue](https://github.com/Open-Dev-Society/OpenStock/issues?q=is%3Aopen+label%3A%22good+first+issue%22), star the repo, or share OpenStock with someone who pays too much for a terminal.
 
-**Current sponsors** are shown at the [top of this README](#readme): [Proxy-Seller](https://openstock-ods.vercel.app/go/proxy-seller?p=readme) · [Swiftproxy](https://openstock-ods.vercel.app/go/swiftproxy?p=readme) · [IPStar](https://openstock-ods.vercel.app/go/ipstar?p=readme) · [Orbit](https://openstock-ods.vercel.app/go/orbit?p=readme)
+**Current sponsors** are shown at the [top of this README](#readme): [Proxy-Seller](https://openstock-ods.vercel.app/go/proxy-seller?p=readme) · [Swiftproxy](https://openstock-ods.vercel.app/go/swiftproxy?p=readme) · [IPStar](https://openstock-ods.vercel.app/go/ipstar?p=readme) · [Byteful](https://openstock-ods.vercel.app/go/byteful?p=readme) · [Orbit](https://openstock-ods.vercel.app/go/orbit?p=readme)
 **Previously backed by:** [Atlas Cloud](https://www.atlascloud.ai) · [Siray.ai](https://www.siray.ai/) (2026) · [RapidProxy](https://www.rapidproxy.io) (2026)
