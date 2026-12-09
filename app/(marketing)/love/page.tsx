@@ -4,7 +4,7 @@ import { Tweet } from "react-tweet";
 import PageHero from "@/components/marketing/PageHero";
 import SectionHead from "@/components/marketing/SectionHead";
 import { REPO_URL } from "@/lib/constants";
-import { ACTIVE_SPONSORS, PREVIOUS_SPONSORS, PREVIOUS_SUPPORTERS, SPONSOR_TIERS, type Sponsor } from "@/lib/sponsors";
+import { ACTIVE_SPONSORS, PREVIOUS_SPONSORS, PREVIOUS_SUPPORTERS, SPONSOR_TIERS, tierBorder, type Sponsor } from "@/lib/sponsors";
 import SponsorLink from "@/components/sponsors/SponsorLink";
 import { cn } from "@/lib/utils";
 
@@ -76,7 +76,9 @@ const ChipInner = ({ item }: { item: WallItem }) => (
 );
 
 const Chip = ({ item, copy }: { item: WallItem; copy: boolean }) => item.sponsor ? (
-    <SponsorLink sponsor={item.sponsor} placement="love" tabIndex={copy ? -1 : undefined} className={chipClass}>
+    <SponsorLink sponsor={item.sponsor} placement="love" tabIndex={copy ? -1 : undefined} className={chipClass}
+        // Active sponsors get their tier colour as a border, like their footer tile
+        style={item.sponsor.tier ? { boxShadow: `inset 0 0 0 1px ${tierBorder(item.sponsor.tier)}` } : undefined}>
         <ChipInner item={item} />
     </SponsorLink>
 ) : (
