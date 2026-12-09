@@ -12,7 +12,7 @@
       <br><sub>220+ GEOs from $0.70/GB. 15% off with code <b>RAVI</b></sub>
     </td>
     <td align="center" width="33%">
-      <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/icons/orbit.png"><img src="public/assets/icons/orbit-black.png" alt="" height="40"></picture></a> <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><b>Orbit</b></a>
+      <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><img src="public/assets/images/orbit-badge.png" alt="Orbit" width="170"></a>
       <br><sub>Free, open-source macOS screen recorder, screenshot tool and video editor</sub>
     </td>
     <td align="center" width="33%">
@@ -25,7 +25,7 @@
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="https://openstock-ods.vercel.app/go/swiftproxy?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/images/swiftproxy-logo.png"><img src="public/assets/images/swiftproxy-banner.png" alt="Swiftproxy" width="160"></picture></a>
+      <a href="https://openstock-ods.vercel.app/go/swiftproxy?p=readme"><img src="public/assets/images/swiftproxy-badge.png" alt="Swiftproxy" width="190"></a>
       <br><sub>90M+ residential IPs across 220+ locations. 10% off with code <b>PROXY90</b></sub>
     </td>
     <td align="center" width="33%">
