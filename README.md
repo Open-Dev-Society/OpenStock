@@ -8,7 +8,7 @@
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="https://openstock-ods.vercel.app/go/proxy-seller?p=readme"><img src="public/assets/images/proxy-seller-banner.png" alt="Proxy-Seller" width="260"></a>
+      <a href="https://openstock-ods.vercel.app/go/proxy-seller?p=readme"><img src="public/assets/images/proxy-seller-badge.png" alt="Proxy-Seller" width="230"></a>
       <br><sub>220+ GEOs from $0.70/GB. 15% off with code <b>RAVI</b></sub>
     </td>
     <td align="center" width="33%">
