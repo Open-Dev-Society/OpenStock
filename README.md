@@ -12,7 +12,7 @@
       <br><sub>220+ GEOs from $0.70/GB. 15% off with code <b>RAVI</b></sub>
     </td>
     <td align="center" width="33%">
-      <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><img src="public/assets/images/orbit-badge.png" alt="Orbit" width="170"></a>
+      <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/icons/orbit.png"><img src="public/assets/icons/orbit-black.png" alt="" height="40"></picture></a> <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><b>Orbit</b></a>
       <br><sub>Free, open-source macOS screen recorder, screenshot tool and video editor</sub>
     </td>
     <td align="center" width="33%">
