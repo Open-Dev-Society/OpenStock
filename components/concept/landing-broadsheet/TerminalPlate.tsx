@@ -68,11 +68,11 @@ export default function TerminalPlate({ ticks }: { ticks: Ticks }) {
                     <PaneHead code="GP" title={`${sym} · 1M`} />
                     <Chart sym={sym} last={t.price} candlestick overlays={['sma', 'ema']} className="h-[220px] md:h-[268px]" />
                 </div>
-                <div className="hidden bg-page p-3 md:block">
+                <div className="hidden flex-col bg-page p-3 md:flex">
                     <PaneHead code="SENT" title="Sentiment" />
                     <p className="mt-3 text-[10px] uppercase tracking-[0.08em] text-faint">Bullish</p>
                     <p className="num text-[28px] font-bold leading-none tracking-[-0.03em]">{overall}%</p>
-                    <div className="mt-4 flex flex-col gap-3">
+                    <div className="mt-auto flex flex-col gap-3 pt-4">
                         {mood.map(([source, v]) => (
                             <div key={source}>
                                 <p className="flex justify-between text-muted-foreground"><span>{source}</span><span className="num">{v}%</span></p>
