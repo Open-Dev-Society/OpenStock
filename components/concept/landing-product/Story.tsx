@@ -1,0 +1,547 @@
+'use client';
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Bell, Search, Square, TrendingUp, Type, Rows3, Star } from 'lucide-react';
+import { ALL, dpFor, fmt, hash, pct, rng } from '@/components/concept/data';
+import { Chart, SimplePreview, useTicks } from '@/components/concept/landing/Preview';
+import { MARKETS } from '@/lib/markets';
+import { cn } from '@/lib/utils';
+
+// The scroll story: one product frame that stays put while the chapters scroll past it.
+// Everything in the frame is a picture of the app on simulated data: inert, so it never takes the keyboard.
+
+type Ticks = ReturnType<typeof useTicks>;
+const bySym = Object.fromEntries(ALL.map((i) => [i.sym, i]));
+const money = (sym: string, p: number) => `${bySym[sym].ccy}${fmt(p, dpFor(p))}`;
+const W = 960;
+const H = 600;
+
+const reduced = () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Renders children on a fixed 960x600 canvas and scales it to the width it is given
+function Fit({ children, className, h = H }: { children: ReactNode; className?: string; h?: number }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const [s, setS] = useState(0);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const ro = new ResizeObserver(([e]) => setS(e.contentRect.width / W));
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
+    return (
+        <div ref={ref} className={cn('relative', className)} style={{ aspectRatio: `${W} / ${h}` }}>
+            <div className="absolute left-0 top-0 origin-top-left" style={{ width: W, height: h, transform: `scale(${s})`, visibility: s ? 'visible' : 'hidden' }}>
+                {children}
+            </div>
+        </div>
+    );
+}
+
+// Steps through `n` states while `on`; holds `still` when motion is reduced
+function useCycle(on: boolean, n: number, ms: number, still = 0) {
+    const [i, setI] = useState(0);
+    useEffect(() => {
+        if (!on) return;
+        if (reduced()) { setI(still); return; }
+        setI(0);
+        const id = setInterval(() => setI((v) => (v + 1) % n), ms);
+        return () => clearInterval(id);
+    }, [on, n, ms, still]);
+    return i;
+}
+
+const Up = ({ v, className }: { v: number; className?: string }) => <span className={cn('num', v >= 0 ? 'text-up' : 'text-down', className)}>{pct(v)}</span>;
+
+const path = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
+const Spark = ({ seed, up, w = 72, h = 24 }: { seed: number; up: boolean; w?: number; h?: number }) => {
+    const r = rng(seed);
+    let v = h / 2;
+    const pts = Array.from({ length: 24 }, (_, i): [number, number] => {
+        v = Math.max(3, Math.min(h - 3, v + (r() - 0.5) * (h / 4) + (up ? -0.4 : 0.4)));
+        return [(i * w) / 23, v];
+    });
+    return <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden><path d={path(pts)} fill="none" stroke={up ? 'var(--up)' : 'var(--down)'} strokeWidth="1.5" /></svg>;
+};
+
+/* ---------- Stages ---------- */
+
+const LIST = ['AAPL', 'NVDA', 'MSFT', 'TSLA', 'RELIANCE', 'SAP', 'BTC'];
+
+function SimpleStage({ ticks }: { ticks: Ticks }) {
+    const t = ticks.AAPL;
+    return (
+        <div className="grid h-full grid-cols-[minmax(0,1fr)_280px]">
+            <div className="flex flex-col p-8">
+                <p className="text-[14px] font-medium text-muted-foreground">Apple Inc · NASDAQ</p>
+                <p className="mt-1 flex items-baseline gap-3">
+                    <span className="num text-[56px] font-semibold tracking-[-0.045em]">{money('AAPL', t.price)}</span>
+                    <Up v={t.chg} className="text-[17px] font-medium" />
+                    <span className="text-[14px] text-faint">today</span>
+                </p>
+                <div className="mt-2 flex gap-1">
+                    {['1D', '1W', '1M', '1Y'].map((p) => <span key={p} className={cn('rounded-full px-3 py-1 text-[12px] font-medium', p === '1M' ? 'bg-hover text-foreground' : 'text-faint')}>{p}</span>)}
+                </div>
+                <Chart sym="AAPL" last={t.price} className="mt-auto h-[330px]" />
+            </div>
+            <div className="border-s border-line p-3">
+                <p className="pl-label px-3 py-2">Watchlist</p>
+                {LIST.map((s, i) => (
+                    <div key={s} className={cn('flex items-center gap-3 rounded-[10px] px-3 py-[9px]', i === 0 && 'bg-hover')}>
+                        <span className="min-w-0 flex-1">
+                            <span className="block text-[14px] font-semibold">{s}</span>
+                            <span className="block truncate text-[12px] text-faint">{bySym[s].name}</span>
+                        </span>
+                        <span className="text-end">
+                            <span className="num block text-[13px] font-medium">{money(s, ticks[s].price)}</span>
+                            <Up v={ticks[s].chg} className="block text-[12px]" />
+                        </span>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+const SCORED = [
+    [9, 'Chipmakers extend gains as semiconductor index tops session high'],
+    [7, 'Data-centre orders lift guidance for the next two quarters'],
+    [4, 'Analysts split on margins after supplier commentary'],
+    [2, 'Shares mentioned in a roundup of the week’s busiest names'],
+] as const;
+
+const Pane = ({ code, title, children, className }: { code: string; title: string; children: ReactNode; className?: string }) => (
+    <div className={cn('bg-page p-3', className)}>
+        <p className="mb-2 flex items-center gap-2 text-[10px] uppercase tracking-[0.08em] text-faint">
+            <span className="rounded-[3px] bg-brand-soft px-1 font-semibold text-brand-ink">{code}</span>{title}
+        </p>
+        {children}
+    </div>
+);
+
+function TerminalStage({ ticks }: { ticks: Ticks }) {
+    const t = ticks.NVDA;
+    return (
+        <div className="flex h-full flex-col font-mono text-[12px]">
+            <p className="flex items-center gap-2 border-b border-line px-4 py-2.5">
+                <span className="font-semibold text-brand-ink">&gt;</span>
+                <span className="text-muted-foreground">NVDA &lt;GO&gt;</span><span className="pl-caret" />
+                <span className="ms-auto text-faint">⌘K search · / command · ↑↓ list</span>
+            </p>
+            <div className="grid flex-1 grid-cols-[210px_minmax(0,1fr)_250px] gap-px bg-line">
+                <Pane code="WL" title="Watchlist">
+                    {['NVDA', 'AAPL', 'MSFT', 'TSLA', 'RELIANCE', 'SAP', 'PKO', 'BTC'].map((s) => (
+                        <p key={s} className={cn('flex items-center gap-2 border-s-2 py-[6px] ps-2', s === 'NVDA' ? 'border-brand bg-hover' : 'border-transparent')}>
+                            <span className="font-semibold">{s}</span>
+                            <span className="num ms-auto text-muted-foreground">{fmt(ticks[s].price, dpFor(ticks[s].price))}</span>
+                            <Up v={ticks[s].chg} className="w-[52px] text-end text-[11px]" />
+                        </p>
+                    ))}
+                </Pane>
+                <Pane code="GP" title={`NVDA · ${money('NVDA', t.price)} · 1M`}>
+                    <Chart sym="NVDA" last={t.price} candlestick overlays={['sma', 'ema']} className="h-[330px]" />
+                </Pane>
+                <Pane code="N" title="News · rated 1 to 10">
+                    {SCORED.map(([score, h]) => (
+                        <div key={h} className="mb-3 flex gap-2">
+                            <span className={cn('num grid size-6 shrink-0 place-items-center rounded-[4px] text-[11px] font-semibold', score >= 7 ? 'bg-brand-soft text-brand-ink' : 'bg-hover text-muted-foreground')}>{score}</span>
+                            <span className="leading-[1.45] text-muted-foreground">{h}</span>
+                        </div>
+                    ))}
+                </Pane>
+            </div>
+            <p className="flex gap-6 overflow-hidden border-t border-line px-4 py-2 text-faint">
+                {[['SPX', 0.42], ['NDX', 0.71], ['DAX', -0.18], ['SENSEX', 0.33], ['WIG20', 0.12], ['TASI', -0.27], ['EURUSD', 0.05]].map(([s, v]) => (
+                    <span key={s as string} className="shrink-0">{s} <Up v={v as number} /></span>
+                ))}
+            </p>
+        </div>
+    );
+}
+
+const INDICATORS = ['SMA 20', 'EMA 12', 'Bollinger 20', 'VWAP', 'RSI 14', 'MACD', 'Stochastic', 'ATR 14'];
+
+function IndicatorStage({ ticks }: { ticks: Ticks }) {
+    const t = ticks.NVDA;
+    return (
+        <div className="grid h-full grid-cols-[52px_minmax(0,1fr)]">
+            <div className="flex flex-col items-center gap-2 border-e border-line pt-5 text-faint" title="Drawing tools">
+                {[TrendingUp, Rows3, Square, Type].map((I, i) => (
+                    <span key={i} className={cn('grid size-9 place-items-center rounded-[8px]', i === 0 && 'bg-hover text-foreground')}><I className="size-[18px]" strokeWidth={1.6} /></span>
+                ))}
+            </div>
+            <div className="flex flex-col p-6">
+                <p className="flex items-baseline gap-3">
+                    <span className="text-[15px] font-semibold">NVIDIA Corp</span>
+                    <span className="num text-[15px] text-muted-foreground">{money('NVDA', t.price)}</span>
+                    <Up v={t.chg} className="text-[13px]" />
+                </p>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                    {INDICATORS.map((n, i) => (
+                        <li key={n} className="pl-pin flex items-center gap-1.5 rounded-full bg-hover px-3 py-1.5 font-mono text-[12px]" style={{ animationDelay: `${300 + i * 110}ms` }}>
+                            <span className="size-1.5 rounded-full bg-brand" />{n}
+                        </li>
+                    ))}
+                </ul>
+                <div className="relative mt-5 flex-1">
+                    <Chart sym="NVDA" last={t.price} candlestick className="absolute inset-0 h-full" />
+                    <div className="pl-wipe absolute inset-0">
+                        <Chart sym="NVDA" last={t.price} candlestick overlays={['bb', 'sma', 'ema']} className="h-full" />
+                    </div>
+                </div>
+                <p className="mt-3 font-mono text-[11px] text-faint">Saved once, on every chart · trend lines, Fibonacci, shapes, text</p>
+            </div>
+        </div>
+    );
+}
+
+const RESULTS = [
+    ['RELIANCE', 'Reliance Industries', 'BSE'],
+    ['RELX', 'RELX plc', 'NYSE'],
+    ['RELY', 'Remitly Global', 'NASDAQ'],
+];
+
+function SearchStage({ ticks }: { ticks: Ticks }) {
+    return (
+        <div className="relative h-full">
+            <div className="flex h-11 items-end gap-1 border-b border-line px-3">
+                {['AAPL', 'NVDA', 'MSFT'].map((s) => <span key={s} className="rounded-t-[8px] px-4 py-2 text-[13px] font-medium text-faint">{s}</span>)}
+                <span className="pl-newtab rounded-t-[8px] bg-hover px-4 py-2 text-[13px] font-semibold">RELIANCE</span>
+            </div>
+            <div className="opacity-30"><SimpleStage ticks={ticks} /></div>
+            <div className="absolute inset-0 top-11 bg-page/50" />
+            <div className="pl-palette absolute inset-x-0 top-24 mx-auto w-[540px] overflow-hidden rounded-[16px] bg-side shadow-[0_0_0_1px_var(--line-strong),0_30px_80px_-20px_oklch(0_0_0/0.7)]">
+                <p className="flex items-center gap-3 border-b border-line px-5 py-4 text-[17px]">
+                    <Search className="size-[18px] text-faint" />
+                    <span className="pl-type font-medium">rel</span><span className="pl-caret" />
+                    <kbd className="ms-auto rounded-[6px] bg-hover px-2 py-0.5 font-mono text-[11px] text-faint">⌘K</kbd>
+                </p>
+                <ul className="p-2">
+                    {RESULTS.map(([s, n, x], i) => (
+                        <li key={s} className={cn('pl-result flex items-center gap-3 rounded-[10px] px-3 py-3', i === 0 && 'pl-hit')} style={{ animationDelay: `${700 + i * 90}ms` }}>
+                            <span className="w-[84px] font-mono text-[13px] font-semibold">{s}</span>
+                            <span className="flex-1 text-[14px] text-muted-foreground">{n}</span>
+                            <span className="rounded-[5px] bg-hover px-1.5 py-0.5 font-mono text-[10.5px] text-faint">{x}</span>
+                        </li>
+                    ))}
+                </ul>
+                <p className="flex gap-4 border-t border-line px-5 py-3 font-mono text-[11px] text-faint"><span>Enter · open as a tab</span><span>Every exchange Finnhub covers</span></p>
+            </div>
+        </div>
+    );
+}
+
+const ALERTS = [
+    ['AAPL', 'Above $240.00', 'Watching'],
+    ['TSLA', 'Below $330.00', 'Watching'],
+    ['NVDA', 'Crosses above SMA 50', 'hit'],
+    ['BTC', 'Above $100,000', 'Watching'],
+];
+
+function AlertStage({ ticks }: { ticks: Ticks }) {
+    const p = ticks.NVDA.price;
+    return (
+        <div className="grid h-full grid-cols-[380px_minmax(0,1fr)] gap-8 p-8">
+            <div>
+                <p className="pl-label mb-3 flex items-center gap-2"><Bell className="size-3.5" /> Price alerts</p>
+                <ul className="flex flex-col gap-2">
+                    {ALERTS.map(([s, rule, state]) => (
+                        <li key={s} className={cn('relative flex items-center gap-3 rounded-[12px] bg-side px-4 py-3.5 shadow-[inset_0_0_0_1px_var(--line)]', state === 'hit' && 'pl-fire')}>
+                            <span className="w-[52px] font-mono text-[13px] font-semibold">{s}</span>
+                            <span className="flex-1 text-[13.5px] text-muted-foreground">{rule}</span>
+                            {state === 'hit' ? (
+                                <span className="relative text-[12px] font-medium">
+                                    <span className="pl-state-a text-faint">Watching</span>
+                                    <span className="pl-state-b absolute end-0 top-0 whitespace-nowrap text-brand-ink">Triggered</span>
+                                </span>
+                            ) : <span className="text-[12px] text-faint">{state}</span>}
+                        </li>
+                    ))}
+                </ul>
+                <p className="mt-4 font-mono text-[11px] leading-relaxed text-faint">Target prices, or the 20, 50, 100 and 200-day averages. Checked every 5 minutes.</p>
+            </div>
+            <article className="pl-mail self-center overflow-hidden rounded-[16px] bg-[oklch(0.97_0.004_95)] text-[oklch(0.2_0.01_95)] shadow-[0_40px_90px_-30px_oklch(0_0_0/0.8)]">
+                <header className="border-b border-[oklch(0.9_0.005_95)] px-6 py-4 text-[13px]">
+                    <p className="flex justify-between"><span className="font-semibold">Openstock</span><span className="text-[oklch(0.5_0.01_95)]">now</span></p>
+                    <p className="mt-1 font-semibold">Price Alert: NVDA crossed above its 50-day average</p>
+                </header>
+                <div className="px-6 py-6">
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[oklch(0.45_0.09_176)]">Price Above Reached</p>
+                    <p className="mt-3 text-[12px] text-[oklch(0.5_0.01_95)]">Current Price</p>
+                    <p className="num text-[38px] font-semibold tracking-[-0.04em]">{money('NVDA', p)}</p>
+                    <p className="mt-3 rounded-[10px] bg-[oklch(0.93_0.005_95)] px-4 py-3 text-[13px] leading-relaxed">
+                        Price crossed above the 50-day simple moving average ({money('NVDA', p * 0.968)})
+                    </p>
+                    <span className="mt-5 inline-block rounded-[10px] bg-[oklch(0.2_0.01_95)] px-5 py-2.5 text-[13px] font-semibold text-[oklch(0.97_0.004_95)]">View Dashboard</span>
+                </div>
+            </article>
+        </div>
+    );
+}
+
+// The app's own strings from messages/{en,pl,ar}.json
+const LANGS = [
+    { code: 'en', label: 'English', dir: 'ltr', nav: ['Overview', 'Watchlist', 'Search stocks'], h: ['Company', 'Price', 'Change'], market: 'United States', feed: 'Live' },
+    { code: 'pl', label: 'Polski', dir: 'ltr', nav: ['Przegląd', 'Lista obserwowanych', 'Szukaj akcji'], h: ['Firma', 'Cena', 'Zmiana'], market: 'Stany Zjednoczone', feed: 'Na żywo' },
+    { code: 'ar', label: 'العربية', dir: 'rtl', nav: ['نظرة عامة', 'قائمة المتابعة', 'ابحث عن الأسهم'], h: ['الشركة', 'السعر', 'التغير'], market: 'الولايات المتحدة', feed: 'مباشرة' },
+] as const;
+
+function LanguageStage({ ticks, on }: { ticks: Ticks; on: boolean }) {
+    const at = useCycle(on, 3, 1900, 2);
+    return (
+        <div className="flex h-full flex-col">
+            <div className="flex justify-center pt-5">
+                <div className="flex gap-1 rounded-full bg-side p-1 shadow-[inset_0_0_0_1px_var(--line)]">
+                    {LANGS.map((l, i) => (
+                        <span key={l.code} lang={l.code} className={cn('rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors duration-300', i === at ? 'bg-brand text-on-brand' : 'text-faint')}>{l.label}</span>
+                    ))}
+                </div>
+            </div>
+            <div className="relative mx-8 mb-8 mt-5 flex-1">
+                {LANGS.map((l, i) => (
+                    <div key={l.code} lang={l.code} dir={l.dir} className={cn('pl-lang absolute inset-0 grid grid-cols-[200px_minmax(0,1fr)] overflow-hidden rounded-[14px] bg-side shadow-[inset_0_0_0_1px_var(--line)]', l.dir === 'rtl' && 'font-[family-name:var(--font-arabic)]')} data-on={i === at}>
+                        <nav className="flex flex-col gap-1 border-e border-line p-3">
+                            {l.nav.map((n, k) => <span key={n} className={cn('rounded-[8px] px-3 py-2 text-[13.5px]', k === 1 ? 'bg-hover font-semibold' : 'text-muted-foreground')}>{n}</span>)}
+                        </nav>
+                        <div className="p-5">
+                            <p className="flex items-center gap-2 text-[13px] text-muted-foreground">{l.market}<span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] text-brand-ink">{l.feed}</span></p>
+                            <div className="mt-4 grid grid-cols-[minmax(0,1fr)_120px_90px] gap-y-1 text-[13px]">
+                                {l.h.map((x, k) => <span key={x} className={cn('pb-2 text-[12px] text-faint', k > 0 && 'text-end')}>{x}</span>)}
+                                {['AAPL', 'NVDA', 'MSFT', 'TSLA', 'BTC'].map((s) => (
+                                    <div key={s} className="contents">
+                                        <span className="border-t border-line py-2.5 font-semibold" dir="ltr" style={{ textAlign: l.dir === 'rtl' ? 'right' : 'left' }}>{s}</span>
+                                        <span className="num border-t border-line py-2.5 text-end" dir="ltr" style={{ textAlign: l.dir === 'rtl' ? 'left' : 'right' }}>{money(s, ticks[s].price)}</span>
+                                        <span className="border-t border-line py-2.5 text-end" dir="ltr" style={{ textAlign: l.dir === 'rtl' ? 'left' : 'right' }}><Up v={ticks[s].chg} /></span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function useClock(on: boolean) {
+    const [now, setNow] = useState<Date | null>(null);
+    useEffect(() => {
+        if (!on) return;
+        setNow(new Date());
+        const id = setInterval(() => setNow(new Date()), 15000);
+        return () => clearInterval(id);
+    }, [on]);
+    return now;
+}
+
+function MarketStage({ on }: { on: boolean }) {
+    const at = useCycle(on, MARKETS.length, 1600);
+    const now = useClock(on);
+    const m = MARKETS[at];
+    const r = rng(hash(m.id));
+    return (
+        <div className="flex h-full flex-col p-8">
+            <div className="relative h-[160px]">
+                {MARKETS.map((x, i) => (
+                    <div key={x.id} className="pl-market absolute inset-0" data-on={i === at}>
+                        <p className="flex items-center gap-3 text-[13px] text-muted-foreground">
+                            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11.5px] font-medium text-brand-ink">{x.feed}</span>
+                            {now && <span className="num">{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: x.timeZone })} local</span>}
+                            <span className="text-faint">{x.hours === '24/7' || x.hours === '24/5' ? x.hours : `${String(Math.floor(x.hours.open / 60)).padStart(2, '0')}:${String(x.hours.open % 60).padStart(2, '0')} to ${String(Math.floor(x.hours.close / 60)).padStart(2, '0')}:${String(x.hours.close % 60).padStart(2, '0')}`}</span>
+                        </p>
+                        <p className="mt-3 text-[72px] font-semibold leading-none tracking-[-0.05em]">{x.name}</p>
+                    </div>
+                ))}
+            </div>
+            <div key={m.id} className="pl-tiles grid grid-cols-4 gap-3">
+                {m.pulse.map((p, i) => {
+                    const v = (r() - 0.42) * 3;
+                    return (
+                        <div key={p.symbol} className="rounded-[14px] bg-side p-4 shadow-[inset_0_0_0_1px_var(--line)]" style={{ animationDelay: `${i * 60}ms` }}>
+                            <p className="truncate text-[13px] font-medium">{p.label}</p>
+                            <Up v={v} className="mt-1 block text-[13px]" />
+                            <div className="mt-3"><Spark seed={hash(p.symbol)} up={v >= 0} w={180} h={44} /></div>
+                        </div>
+                    );
+                })}
+            </div>
+            <div key={`${m.id}-g`} className="pl-tiles mt-6 grid grid-cols-3 gap-6">
+                {m.groups.slice(0, 3).map((g) => (
+                    <div key={g.title}>
+                        <p className="pl-label">{g.title}</p>
+                        <p className="mt-2 text-[13px] leading-[1.7] text-muted-foreground">{g.symbols.map(([, n]) => n).join(' · ')}</p>
+                    </div>
+                ))}
+            </div>
+            <ol className="mt-auto flex gap-2">
+                {MARKETS.map((x, i) => (
+                    <li key={x.id} className="flex-1">
+                        <span className={cn('block text-center font-mono text-[11px] transition-colors duration-300', i === at ? 'text-foreground' : 'text-faint')}>{x.short}</span>
+                        <span className="mt-2 block h-[3px] overflow-hidden rounded-full bg-line">
+                            <span className={cn('pl-progress block h-full origin-left bg-brand', i < at && 'is-done', i === at && 'is-now')} />
+                        </span>
+                    </li>
+                ))}
+            </ol>
+        </div>
+    );
+}
+
+function Phone({ ticks }: { ticks: Ticks }) {
+    const t = ticks.AAPL;
+    return (
+        <div className="flex h-full items-center justify-center gap-14">
+            <div className="flex flex-col items-end gap-2 text-end">
+                <p className="font-mono text-[12px] text-faint">viewport</p>
+                <p className="num text-[64px] font-semibold leading-none tracking-[-0.05em]">320<span className="text-[28px] text-faint">px</span></p>
+                <p className="max-w-[200px] text-[13px] leading-relaxed text-muted-foreground">The narrowest phone still gets every screen.</p>
+            </div>
+            <div className="relative">
+                <span className="absolute -top-7 left-[10px] right-[10px] flex items-center gap-2 font-mono text-[10.5px] text-faint">
+                    <span className="h-2 border-s border-faint" /><span className="h-px flex-1 bg-faint/60" />320<span className="h-px flex-1 bg-faint/60" /><span className="h-2 border-e border-faint" />
+                </span>
+                <div className="w-[340px] rounded-[46px] bg-[oklch(0.08_0.004_95)] p-[10px] shadow-[0_0_0_1px_var(--line-strong),0_40px_80px_-30px_oklch(0_0_0/0.9)]">
+                    <div className="h-[520px] w-[320px] overflow-hidden rounded-[36px] bg-page">
+                        <div className="flex items-center justify-between px-5 pb-2 pt-4 text-[11px] font-semibold"><span>9:41</span><span className="h-[18px] w-[72px] rounded-full bg-[oklch(0.08_0.004_95)]" /><span className="num">5G</span></div>
+                        <div className="flex items-center gap-2 px-4 py-2">
+                            <span className="text-[15px] font-semibold">OpenStock</span>
+                            <Search className="ms-auto size-4 text-faint" />
+                        </div>
+                        <div className="px-4">
+                            <p className="text-[12px] text-muted-foreground">Apple Inc</p>
+                            <p className="flex items-baseline gap-2"><span className="num text-[30px] font-semibold tracking-[-0.04em]">{money('AAPL', t.price)}</span><Up v={t.chg} className="text-[12px]" /></p>
+                            <Chart sym="AAPL" last={t.price} className="mt-1 h-[120px]" />
+                        </div>
+                        <p className="pl-label px-4 pb-1 pt-3">Watchlist</p>
+                        {['NVDA', 'MSFT', 'TSLA', 'RELIANCE', 'BTC'].map((s) => (
+                            <div key={s} className="flex items-center gap-2 px-4 py-2">
+                                <Star className="size-3.5 fill-warn text-warn" />
+                                <span className="flex-1 text-[13px] font-semibold">{s}</span>
+                                <Spark seed={s.length * 31 + s.charCodeAt(0)} up={ticks[s].chg >= 0} w={52} h={18} />
+                                <span className="w-[84px] text-end"><span className="num block text-[12px]">{money(s, ticks[s].price)}</span></span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/* ---------- Frame + chapters ---------- */
+
+export const CHAPTERS = [
+    { k: 'Simple', title: 'Simple, for everyone.', body: 'A price, a chart and your list. The view anyone can read at a glance.' },
+    { k: 'Terminal', title: 'A terminal, for the keyboard.', body: 'The same data, dense. Panes for your list, candles and news rated 1 to 10 for what it means for the stock.' },
+    { k: 'Charts', title: 'Indicators that stay put.', body: 'Pick SMA, EMA, Bollinger Bands, VWAP, RSI, MACD, Stochastic and ATR once, and every chart keeps them. Drawing tools, financials, technicals and the dividend yield sit beside it.' },
+    { k: 'Search', title: '⌘K finds it. Tabs keep it.', body: 'Search every exchange Finnhub covers, then keep stocks open as tabs, like a browser.' },
+    { k: 'Alerts', title: 'An alert, then an email.', body: 'Set a target price or follow the 20, 50, 100 or 200-day moving average. It is checked every five minutes and lands in your inbox.', note: 'With OpenStock Cloud or a self-hosted realtime setup.' },
+    { k: 'Languages', title: 'English, Polski, العربية.', body: 'The app, sign-in pages and emails in three languages, with Arabic laid out right to left.' },
+    { k: 'Markets', title: 'Nine markets on one switch.', body: 'United States, India, Germany, Canada, Australia, Saudi Arabia, Poland, crypto and forex, each with its index pulse, leaders and top stories.' },
+    { k: 'Phones', title: 'All of it, from 320 pixels.', body: 'Phones and tablets get the whole app, down to the narrowest screen.' },
+];
+
+function Frame({ active, ticks }: { active: number; ticks: Ticks }) {
+    const stages = [
+        <SimpleStage key="s" ticks={ticks} />,
+        <TerminalStage key="t" ticks={ticks} />,
+        <IndicatorStage key="i" ticks={ticks} />,
+        <SearchStage key="k" ticks={ticks} />,
+        <AlertStage key="a" ticks={ticks} />,
+        <LanguageStage key="l" ticks={ticks} on={active === 5} />,
+        <MarketStage key="m" on={active === 6} />,
+    ];
+    const phone = active === 7;
+    const terminal = active >= 1;
+    return (
+        <Fit>
+            <div className="pl-window absolute inset-0" data-away={phone}>
+                <div className="flex h-11 items-center gap-4 border-b border-line px-4">
+                    <span className="flex gap-1.5">{[0, 1, 2].map((i) => <span key={i} className="size-[10px] rounded-full bg-line-strong" />)}</span>
+                    <div className="pl-seg relative mx-auto grid w-[200px] grid-cols-2 rounded-full bg-page p-[3px] text-center text-[12px] font-medium" data-view={terminal ? 'terminal' : 'simple'}>
+                        <span className={cn('relative z-10 py-1 transition-colors duration-500', !terminal ? 'text-on-brand' : 'text-faint')}>Simple</span>
+                        <span className={cn('relative z-10 py-1 font-mono transition-colors duration-500', terminal ? 'text-on-brand' : 'text-faint')}>Terminal</span>
+                    </div>
+                    <span className="w-[42px] text-end font-mono text-[10px] text-faint">demo</span>
+                </div>
+                <div className="relative h-[556px] overflow-hidden">
+                    {stages.map((s, i) => (
+                        <div key={i} className="pl-stage absolute inset-0" data-pos={i === active ? 'on' : i < active ? 'past' : 'next'}>{s}</div>
+                    ))}
+                </div>
+            </div>
+            <div className="pl-phone absolute inset-0" data-on={phone}><Phone ticks={ticks} /></div>
+        </Fit>
+    );
+}
+
+export default function Story() {
+    const [active, setActive] = useState(0);
+    const ticks = useTicks();
+    const list = useRef<HTMLOListElement>(null);
+
+    useEffect(() => {
+        const items = list.current?.querySelectorAll<HTMLElement>('[data-i]');
+        if (!items) return;
+        // A thin band across the middle of the viewport: whichever chapter crosses it is on
+        const io = new IntersectionObserver((entries) => {
+            for (const e of entries) if (e.isIntersecting) setActive(Number(e.target.getAttribute('data-i')));
+        }, { rootMargin: '-48% 0px -48% 0px' });
+        items.forEach((el) => io.observe(el));
+        return () => io.disconnect();
+    }, []);
+
+    return (
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-16">
+            <div className="pl-stick sticky top-14 z-10 -mx-4 bg-page px-4 pb-3 pt-3 sm:-mx-6 sm:px-6 lg:col-start-2 lg:row-start-1 lg:mx-0 lg:top-[calc(50vh-260px)] lg:self-start lg:bg-transparent lg:p-0">
+                <div className="pl-frame" aria-hidden inert>
+                    <Frame active={active} ticks={ticks} />
+                </div>
+                <ol className="mt-3 flex gap-1.5 lg:mt-5" aria-hidden>
+                    {CHAPTERS.map((c, i) => (
+                        <li key={c.k} className="flex-1">
+                            <span className={cn('block h-[2px] rounded-full transition-colors duration-500', i === active ? 'bg-brand' : i < active ? 'bg-line-strong' : 'bg-line')} />
+                            <span className={cn('mt-2 hidden font-mono text-[10.5px] transition-colors duration-500 lg:block', i === active ? 'text-foreground' : 'text-faint')}>{c.k}</span>
+                        </li>
+                    ))}
+                </ol>
+            </div>
+            <ol ref={list} className="lg:col-start-1 lg:row-start-1">
+                {CHAPTERS.map((c, i) => (
+                    <li key={c.k} data-i={i} className={cn('pl-chapter flex min-h-[62vh] flex-col justify-center py-10 lg:min-h-[92vh]', i === active && 'is-on')}>
+                        <p className="pl-label"><span className="num text-brand-ink">{String(i + 1).padStart(2, '0')}</span> · {c.k}</p>
+                        <h3 className="mt-4 text-[30px] font-semibold leading-[1.08] tracking-[-0.035em] text-balance lg:text-[38px]">{c.title}</h3>
+                        <p className="mt-4 max-w-[420px] text-pretty text-[16px] leading-[1.6] text-muted-foreground lg:text-[17px]">{c.body}</p>
+                        {c.note && <p className="mt-3 text-[13px] text-faint">{c.note}</p>}
+                    </li>
+                ))}
+            </ol>
+        </div>
+    );
+}
+
+/* ---------- Hero window: the real previews, live and clickable ---------- */
+
+export function HeroWindow() {
+    const [view, setView] = useState<'simple' | 'terminal'>('simple');
+    const ticks = useTicks();
+    return (
+        <div className="pl-window pl-hero-window">
+            <div className="flex h-12 items-center gap-4 border-b border-line px-4">
+                <span className="flex gap-1.5" aria-hidden>{[0, 1, 2].map((i) => <span key={i} className="size-[10px] rounded-full bg-line-strong" />)}</span>
+                <div role="group" aria-label="Preview view" className="pl-seg relative mx-auto grid w-[220px] grid-cols-2 rounded-full bg-page p-[3px] text-[12.5px] font-medium" data-view={view}>
+                    {(['simple', 'terminal'] as const).map((v) => (
+                        <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
+                            className={cn('relative z-10 rounded-full py-1.5 capitalize transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand', view === v ? 'text-on-brand' : 'text-faint hover:text-foreground', v === 'terminal' && 'font-mono')}>
+                            {v}
+                        </button>
+                    ))}
+                </div>
+                <span className="hidden w-[60px] text-end font-mono text-[10.5px] text-faint sm:block">demo</span>
+            </div>
+            <div key={view} className="pl-swap">
+                {view === 'simple' ? <SimplePreview ticks={ticks} /> : <Fit h={556}><TerminalStage ticks={ticks} /></Fit>}
+            </div>
+        </div>
+    );
+}
