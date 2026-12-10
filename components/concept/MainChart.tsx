@@ -58,7 +58,10 @@ export default function MainChart({ inst, tf, price, indicators }: { inst: Instr
         });
         chart.current = ch;
         s.current = { c, v };
-        return () => { ch.remove(); chart.current = null; s.current = null; lines.current = []; };
+        // Refit when the panel changes size (fullscreen, window resize)
+        const ro = new ResizeObserver(() => ch.timeScale().fitContent());
+        ro.observe(el.current);
+        return () => { ro.disconnect(); ch.remove(); chart.current = null; s.current = null; lines.current = []; };
     }, []);
 
     // New symbol or timeframe: rebuild history ending at the live price
@@ -114,7 +117,7 @@ export default function MainChart({ inst, tf, price, indicators }: { inst: Instr
             if (id === 'STOCH') {
                 pane += 1;
                 add(pane, col, (b) => stoch(b).k, { lastValueVisible: true, autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }) });
-                add(pane, C.violet, (b) => stoch(b).d);
+                add(pane, C.violet, (b) => stoch(b).d, { autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }) });
             }
             if (id === 'ATR') { pane += 1; add(pane, col, (b) => atr(b), { lastValueVisible: true }); }
         }
