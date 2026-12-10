@@ -15,6 +15,8 @@ export default function robots(): MetadataRoute.Robots {
                 '/api/',
                 // Sponsor redirects: a crawler following them would count clicks and pass rank to paid links
                 '/go/',
+                // Design concept, not a page for search
+                '/concept',
                 '/dashboard',
                 '/watchlist',
                 '/profile',

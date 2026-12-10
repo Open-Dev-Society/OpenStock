@@ -1,0 +1,49 @@
+/* Terminal concept: motion and the few effects Tailwind can't express inline */
+
+.terminal { font-feature-settings: "tnum" 1, "zero" 1; }
+
+/* Price ticks: a short wash of colour that fades */
+@keyframes tick-up { from { background: color-mix(in oklch, var(--up) 34%, transparent); color: var(--text); } to { background: transparent; } }
+@keyframes tick-down { from { background: color-mix(in oklch, var(--down) 34%, transparent); color: var(--text); } to { background: transparent; } }
+.tick-up { animation: tick-up 900ms var(--ui-ease); }
+.tick-down { animation: tick-down 900ms var(--ui-ease); }
+
+/* Ticker tape: two copies, moved by half their width for a seamless loop */
+@keyframes tape { to { transform: translateX(-50%); } }
+.tape-track { animation: tape 70s linear infinite; }
+.tape:hover .tape-track { animation-play-state: paused; }
+.tape::before, .tape::after { content: ""; position: absolute; inset-block: 0; width: 48px; z-index: 1; pointer-events: none; }
+.tape::before { left: 0; background: linear-gradient(90deg, var(--page), transparent); }
+.tape::after { right: 0; background: linear-gradient(-90deg, var(--page), transparent); }
+
+/* Live indicators */
+@keyframes live { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, currentColor 0%, transparent); opacity: 1; } 50% { opacity: 0.55; } }
+.live-dot { animation: live 1.8s ease-in-out infinite; }
+
+/* New headlines slide in at the top */
+@keyframes news-in { from { opacity: 0; transform: translateY(-6px); background: color-mix(in oklch, var(--brand) 10%, transparent); } to { opacity: 1; transform: none; background: transparent; } }
+.news-row { animation: news-in 700ms var(--ui-ease) both; }
+
+/* A panel called up from the command line glows briefly */
+.term-panel::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 500ms var(--ui-ease); z-index: 5; }
+.term-panel[data-active="true"]::after { box-shadow: inset 0 0 0 1px var(--brand), inset 0 0 28px -8px color-mix(in oklch, var(--brand) 55%, transparent); transition-duration: 120ms; }
+
+/* Top bar: a hairline of brand light under it */
+.terminal > header::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--brand) 55%, transparent) 30%, color-mix(in oklch, var(--brand) 55%, transparent) 70%, transparent); opacity: 0.5; }
+.cmd:focus-within { box-shadow: 0 0 0 3px color-mix(in oklch, var(--brand) 18%, transparent); }
+
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.99); } }
+.cmd-pop { animation: pop 140ms var(--ui-ease); z-index: 30; }
+
+.heat-cell { transition: background-color 700ms var(--ui-ease), filter 150ms; }
+.heat-cell:not(:disabled):hover { filter: brightness(1.25); z-index: 2; }
+
+/* Keep the chart's TradingView logo quiet in the corner */
+.terminal #tv-attr-logo { opacity: 0.45; }
+
+@media (prefers-reduced-motion: reduce) {
+    .tick-up, .tick-down, .news-row, .cmd-pop, .live-dot { animation: none; }
+    .tape-track { animation: none; }
+    .tape { overflow-x: auto; }
+    .heat-cell, .term-panel::after { transition: none; }
+}

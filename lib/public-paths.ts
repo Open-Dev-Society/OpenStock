@@ -11,6 +11,8 @@ export const PUBLIC_EXACT_PATHS = [
     '/changelog',
     '/s',
     '/compare',
+    // Terminal design concept: public so it can be tried without an account
+    '/concept',
 ] as const;
 
 const EXACT = new Set<string>(PUBLIC_EXACT_PATHS);
