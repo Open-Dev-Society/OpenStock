@@ -300,8 +300,9 @@
     .bs-edition { grid-template-columns: 1fr; justify-items: center; gap: 4px; text-align: center; }
     .bs-edition > :first-child, .bs-edition > :last-child { justify-self: center; }
     .bs-edition > :last-child { display: none; }
-    .bs-index { gap: 2px 16px; }
-    .bs-index a { font-size: 14px; }
+    /* One line on phones: the index scrolls sideways inside itself, never the page */
+    .bs-index { flex-wrap: nowrap; justify-content: flex-start; gap: 18px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * clamp(16px, 3vw, 40px)); padding-inline: clamp(16px, 3vw, 40px); }
+    .bs-index a { flex: none; font-size: 15px; }
     .bs-title { font-size: 12.2vw; }
     /* The phone edition prints the top of each table; the full page is in the app */
     .bs-listing tbody tr:nth-child(n + 6) { display: none; }
