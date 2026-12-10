@@ -26,7 +26,7 @@ const PRESS = [
     ['OpenStock: The Free, Open-Source Stock Market App Built for Everyone', 'Medium', 'https://medium.com/coding-nexus/openstock-the-free-open-source-stock-market-app-built-for-everyone-af6ae05b87de'],
     ['OpenStock: An Open-Source Alternative to Expensive Market Platforms', 'PyShine', 'https://pyshine.com/OpenStock-Open-Source-Alternative-to-Expensive-Market-Platforms/'],
 ];
-const POSTS = ['2047252137604948054', '1976950915253834116', '1975379365866430873'];
+const POSTS = ['2047252137604948054', '1976950915253834116'];
 
 const CONTRIBUTORS = [...new Set(RELEASES.flatMap((r) => r.credits.map((c) => c.login)))];
 
@@ -145,7 +145,7 @@ export default async function Landing() {
                             </a>
                         ))}
                     </div>
-                    <div data-theme="dark" className="lp-tweets mt-3 grid items-start gap-3 md:grid-cols-3">
+                    <div data-theme="dark" className="lp-tweets mt-3 grid items-start gap-3 md:grid-cols-2">
                         {POSTS.map((id) => <div key={id} className="min-w-0"><Tweet id={id} fetchOptions={{ next: { revalidate: 86400 } }} /></div>)}
                     </div>
                     <p className="mt-4 text-[14px]"><Link href="/love" className="font-semibold text-brand-ink hover:underline">Read the whole Wall of love</Link></p>

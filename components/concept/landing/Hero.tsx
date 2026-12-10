@@ -19,9 +19,9 @@ export default function Hero({ stars, users }: { stars: string | null; users: st
     );
 
     return (
-        <section className="relative mx-auto max-w-[1200px] px-4 pt-14 sm:px-5 md:pt-24">
+        <section className="relative mx-auto max-w-[1200px] px-4 pt-12 sm:px-5 md:pt-16">
             <p className="kicker flex items-center gap-2 text-brand-ink"><span className="live-dot" /> Free and open source · AGPL-3.0</p>
-            <h1 className="mt-6 text-[43px] font-bold leading-[1.04] tracking-[-0.055em] sm:text-[68px] lg:text-[92px]">
+            <h1 className="mt-6 text-[43px] font-bold leading-[1.06] tracking-[-0.045em] [word-spacing:0.04em] sm:text-[62px] lg:text-[80px]">
                 {word('simple', 'Simple')} when you want it,<br className="hidden sm:block" /> a {word('terminal', 'terminal')} when you need it.
             </h1>
             <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
@@ -37,7 +37,7 @@ export default function Hero({ stars, users }: { stars: string | null; users: st
                 </div>
             </div>
 
-            <div className="mt-12 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
                 <div role="group" aria-label="Preview view" className="lp-seg" data-view={view}>
                     <button type="button" aria-pressed={view === 'simple'} onClick={() => setView('simple')}>Simple</button>
                     <button type="button" aria-pressed={view === 'terminal'} onClick={() => setView('terminal')}>Terminal</button>

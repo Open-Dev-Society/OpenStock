@@ -75,7 +75,7 @@ export default function Features() {
         <section id="inside" className="mx-auto mt-32 max-w-[1200px] scroll-mt-20 px-4 sm:px-5">
             <h2 className="lp-h2 max-w-[760px]">Everything you check before you decide.</h2>
             <div className="lp-grid mt-10 lg:grid-cols-6">
-                <Cell className="lg:col-span-4" title="Candles you can draw on" body="TradingView charts with trend lines, Fibonacci, shapes and text, in fullscreen when you need room. Pick indicators once and they stay on every chart.">
+                <Cell className="lg:col-span-4" title="Candles you can draw on" body="TradingView charts with trend lines, Fibonacci, shapes and text, in fullscreen when you need room. Pick indicators once and they stay on every chart. Financials, technicals, the company profile and dividend yield sit beside it.">
                     <Charts />
                 </Cell>
                 <Cell className="lg:col-span-2" title="One shortcut to any stock" body="Press ⌘K, search every exchange Finnhub covers, and keep stocks open as tabs, like a browser.">
@@ -118,7 +118,11 @@ export default function Features() {
                     </div>
                 </Cell>
                 <Cell className="lg:col-span-2" title="A Monday digest" body="A short, AI-written summary of the week’s news for the stocks you watch, by email.">
-                    <p className="rounded-[12px] bg-page p-4 text-[13px] leading-relaxed text-muted-foreground">Financials, technicals, the company profile and dividend yield sit on each stock page when you want to go further.</p>
+                    <div className="rounded-[12px] bg-page p-4 text-[13px]">
+                        <p className="text-faint">Monday · example email</p>
+                        <p className="mt-1 font-semibold">Your week in 6 stocks</p>
+                        <p className="mt-1 leading-relaxed text-muted-foreground">Chipmakers led, banks were flat, and two of your names report this week.</p>
+                    </div>
                 </Cell>
                 <Cell className="lg:col-span-2" title="Your language, either direction" body="The app, sign-in pages and emails in English, Polish and Arabic, with Arabic laid out right to left. Fits phones from 320px.">
                     <Languages />
