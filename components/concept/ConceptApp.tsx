@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Dashboard from './Dashboard';
 import Terminal from './Terminal';
 import { useFeed, useNow } from './feed';
+import { useWorkspace } from './store';
 
 type View = 'simple' | 'terminal';
 const KEY = 'openstock:concept-view';
@@ -12,6 +13,7 @@ const KEY = 'openstock:concept-view';
 export default function ConceptApp() {
     const feed = useFeed();
     const now = useNow();
+    const w = useWorkspace();
     const [sym, setSym] = useState('NVDA');
     const [view, setView] = useState<View>('simple');
 
@@ -33,6 +35,6 @@ export default function ConceptApp() {
     }, []);
 
     return view === 'terminal'
-        ? <Terminal feed={feed} now={now} sym={sym} setSym={setSym} onSimple={() => switchTo('simple')} />
-        : <Dashboard feed={feed} now={now} sym={sym} setSym={setSym} onTerminal={() => switchTo('terminal')} />;
+        ? <Terminal feed={feed} now={now} w={w} sym={sym} setSym={setSym} onSimple={() => switchTo('simple')} />
+        : <Dashboard feed={feed} now={now} w={w} sym={sym} setSym={setSym} onTerminal={() => switchTo('terminal')} />;
 }

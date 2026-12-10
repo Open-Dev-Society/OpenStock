@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import type { WorkspaceApi } from './store';
 import MainChart from './MainChart';
 import { pctOf, type Feed } from './feed';
 import { Chg, Flash, Spark, ViewToggle } from './ui';
@@ -157,7 +158,7 @@ const REGIONS = [
     { name: 'Asia & Middle East', exch: ['NSE', 'TSE', 'TADAWUL'] }, { name: 'Crypto', exch: ['CRYPTO'] },
 ];
 
-type Props = { feed: Feed; now: Date | null; sym: string; setSym: (s: string | ((p: string) => string)) => void; onSimple: () => void };
+type Props = { feed: Feed; now: Date | null; w: WorkspaceApi; sym: string; setSym: (s: string | ((p: string) => string)) => void; onSimple: () => void };
 
 export default function Terminal({ feed, now, sym, setSym, onSimple }: Props) {
     const { quotes, tape, heat } = feed;

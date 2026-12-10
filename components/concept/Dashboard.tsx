@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import type { WorkspaceApi } from './store';
 import SimpleChart from './SimpleChart';
 import { pctOf, span, usStatus, type Feed } from './feed';
 import { Avatar, Flash, Pill, Spark, ViewToggle } from './ui';
 import { ALL, HEADLINES, SECTORS, UNIVERSE, dpFor, fmt, rng, type Tf } from './data';
 
-type Props = { feed: Feed; now: Date | null; sym: string; setSym: (s: string) => void; onTerminal: () => void };
+type Props = { feed: Feed; now: Date | null; w: WorkspaceApi; sym: string; setSym: (s: string) => void; onTerminal: () => void };
 
 const TFS: { id: Tf; label: string }[] = [{ id: '1D', label: 'Today' }, { id: '1W', label: 'Week' }, { id: '1M', label: 'Month' }, { id: '1Y', label: 'Year' }];
 const INDICES = [{ sym: 'SPX', name: 'S&P 500' }, { sym: 'NDX', name: 'Nasdaq 100' }, { sym: 'DJI', name: 'Dow Jones' }, { sym: 'BTC', name: 'Bitcoin' }];
