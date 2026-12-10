@@ -519,4 +519,84 @@
 /* a halftone in a pair panel's empty corner, under its content */
 .sp-in > .ok-halftone { width: 45%; height: 45%; }
 .sp-in > .sp-body { position: relative; height: 100%; }
+
+/* ---------- rails: context.dev's page frame, under the comic panels ----------
+   Two 1px hairlines run the page's full height 43px outside the content column (8px inside the viewport on
+   phones); RailSection adds a hairline across each section boundary with an 8px node where it meets a rail.
+   Measured from context.dev: lines #e5e7eb, nodes #d1d5dc. The lines are drawn in their complement with a
+   difference blend, so they read #e5e7eb on white and stay a faint light line on the black bands. They sit above
+   section grounds (z-index 1) and below the panels (z-index 2). */
+.fusion {
+  position: relative;
+  --rail-half: min(calc(var(--content) / 2 + 43px), calc(50% - 8px));
+}
+.fx-rails {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+.fx-rails::before,
+.fx-rails::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #1a1814;
+  transform: translateX(-50%);
+  left: calc(50% - var(--rail-half));
+}
+.fx-rails::after {
+  left: calc(50% + var(--rail-half));
+}
+/* a row sits between two sections at no height; its pieces take their place from it (top: auto) */
+.fx-rail-row {
+  height: 0;
+}
+.fx-rail-line,
+.fx-rail-node {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.fx-rail-line {
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #1a1814;
+  transform: translateY(-50%);
+  mix-blend-mode: difference;
+}
+.fx-rail-node {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #d1d5dc;
+  transform: translate(-50%, -50%);
+  left: calc(50% - var(--rail-half));
+}
+.fx-rail-node-r {
+  left: calc(50% + var(--rail-half));
+}
+.sp-l, .sp-r, .ok-panel, .ok-slant {
+  position: relative;
+  z-index: 2;
+}
+/* the hero's dot streams fill the margins outside the rails, from 1024px */
+.fx-streams {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(50% - var(--rail-half) - 12px);
+  overflow: hidden;
+  pointer-events: none;
+  display: none;
+}
+.fx-streams-l { left: 0; }
+.fx-streams-r { right: 0; }
+@media (min-width: 1024px) {
+  .fx-streams { display: block; }
+}
 }

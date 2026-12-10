@@ -1,6 +1,7 @@
 import { getRepoStats } from "@/lib/github";
 import FusionRoot from "@/components/concept/fusion-kit/FusionRoot";
 import Header from "@/components/concept/fusion-kit/Header";
+import RailSection from "@/components/concept/fusion-kit/RailSection";
 import Hero from "@/components/concept/landing-fusion/hero";
 import Partners from "@/components/concept/landing-fusion/partners";
 import Views from "@/components/concept/landing-fusion/views";
@@ -31,9 +32,10 @@ export default async function Fusion() {
   return (
     <FusionRoot>
       {sections.map(([id, section]) => (
-        <div key={id} id={id} className="scroll-mt-24">
+        // rails: a hairline on every boundary below the hero; the hero carries the dot streams
+        <RailSection key={id} as="div" id={id} className="scroll-mt-24" line={id !== "nav" && id !== "hero"} streams={id === "hero"}>
           {section}
-        </div>
+        </RailSection>
       ))}
     </FusionRoot>
   );
