@@ -13,6 +13,7 @@ export const PUBLIC_EXACT_PATHS = [
     '/compare',
     // Terminal design concept: public so it can be tried without an account
     '/concept',
+    '/concept/landing',
 ] as const;
 
 const EXACT = new Set<string>(PUBLIC_EXACT_PATHS);

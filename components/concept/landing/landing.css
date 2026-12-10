@@ -1,0 +1,52 @@
+/* Landing concept: motion and the effects Tailwind can't express inline */
+
+.lp-h2 { font-size: clamp(32px, 5vw, 56px); font-weight: 700; line-height: 1.05; letter-spacing: -0.05em; text-wrap: balance; }
+
+/* Cells share hairlines: the grid's background shows through 1px gaps */
+.lp-grid { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.lp-cell { background: var(--side); }
+:not(.lp-grid) > .lp-cell { box-shadow: inset 0 0 0 1px var(--line); }
+
+/* The two headline words that switch the preview */
+.lp-word { font-weight: inherit; color: var(--faint); cursor: pointer; background: linear-gradient(var(--brand), var(--brand)) left bottom / 0 4px no-repeat; transition: color 200ms var(--ui-ease), background-size 450ms var(--tab-ease); }
+.lp-word:hover { color: var(--text); }
+.lp-word[aria-pressed="true"] { color: var(--brand-ink); background-size: 100% 4px; }
+.lp-word:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 4px; }
+
+.lp-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--card); width: 240px; }
+.lp-seg::before { content: ""; position: absolute; inset-block: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--brand); transition: transform 420ms var(--tab-ease); }
+.lp-seg[data-view="terminal"]::before { transform: translateX(100%); }
+.lp-seg button { position: relative; height: 36px; border-radius: 999px; font-size: 13.5px; font-weight: 700; color: var(--muted); }
+.lp-seg button[aria-pressed="true"] { color: var(--on-brand); }
+.lp-seg button:focus-visible { outline: 2px solid var(--text); outline-offset: -3px; }
+
+.lp-window { overflow: hidden; border-radius: 20px; background: var(--page); box-shadow: 0 0 0 1px var(--line-strong), 0 40px 120px -50px color-mix(in oklch, var(--brand) 45%, transparent); }
+
+@keyframes lp-swap { from { opacity: 0; transform: translateY(8px); } }
+.lp-swap { animation: lp-swap 420ms var(--tab-ease); }
+
+@keyframes lp-up { from { background-color: color-mix(in oklch, var(--up) 32%, transparent); } }
+@keyframes lp-down { from { background-color: color-mix(in oklch, var(--down) 32%, transparent); } }
+.lp-up { animation: lp-up 800ms var(--ui-ease); }
+.lp-down { animation: lp-down 800ms var(--ui-ease); }
+
+@keyframes lp-blink { 50% { opacity: 0; } }
+.lp-caret { display: inline-block; width: 2px; height: 1.1em; margin-inline-start: 2px; vertical-align: text-bottom; background: var(--brand); animation: lp-blink 1.1s steps(1) infinite; }
+
+.lp-market { color: var(--faint); transition: color 150ms; }
+.lp-market:hover { color: var(--brand-ink); }
+
+.lp-closing { background: radial-gradient(70% 100% at 50% 110%, color-mix(in oklch, var(--brand) 22%, transparent), transparent), var(--side); box-shadow: inset 0 0 0 1px var(--line); }
+
+.lp-tweets .react-tweet-theme { margin: 0; max-width: none; }
+
+/* Sections ease up as they scroll in, where the browser can drive it from CSS */
+@supports (animation-timeline: view()) {
+    @keyframes lp-rise { from { opacity: 0.2; transform: translateY(24px); } }
+    .lp-reveal { animation: lp-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lp-swap, .lp-up, .lp-down, .lp-caret, .lp-reveal { animation: none; }
+    .lp-word, .lp-seg::before { transition: none; }
+}
