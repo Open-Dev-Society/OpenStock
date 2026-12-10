@@ -387,6 +387,7 @@ export default function Terminal({ feed, now, w, sym, setSym, onSimple }: Props)
                             onFocus={() => setOpen(true)}
                             onBlur={() => setTimeout(() => setOpen(false), 120)}
                             onKeyDown={(e) => {
+                                if (e.key === '/' && !cmd) e.preventDefault(); // already focused
                                 if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(s + 1, suggestions.length - 1)); }
                                 if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => Math.max(s - 1, 0)); }
                                 if (e.key === 'Tab' && suggestions[sel]) { e.preventDefault(); setCmd(suggestions[sel].key + (suggestions[sel].key === 'MKT' || suggestions[sel].key === 'LANG' ? ' ' : '')); }
