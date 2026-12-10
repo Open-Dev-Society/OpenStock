@@ -1,0 +1,566 @@
+/* The fusion page's own stylesheet: landers-lab openstock-fusion's app/site.css, scoped to the .fusion wrapper.
+   Its rules sit in Tailwind's components layer, as the source imported them, so utility classes on an element win. */
+
+/* The app's base layer styles headings, paragraphs and borders (app/globals.css); the source page had Tailwind's
+   plain preflight, so these put that back inside the wrapper. */
+@layer base {
+  .fusion {
+    line-height: 1.5;
+  }
+  .fusion :where(h1, h2, h3) {
+    letter-spacing: normal;
+    text-wrap: wrap;
+  }
+  .fusion :where(p) {
+    text-wrap: wrap;
+  }
+  .fusion,
+  .fusion *,
+  .fusion ::before,
+  .fusion ::after {
+    border-color: currentColor;
+  }
+}
+
+@layer components {
+.fusion {
+  /* colour */
+  --bg: #ffffff;
+  --panel-fill: #f6f6f6;
+  --line: #000000;
+  --ink: #000000;
+  --body: #4d4d4d;
+  --muted: #6a7282;
+  --accent: #2563eb;
+  --accent-ink: #ffffff;
+  --accent-ring: rgba(37, 99, 235, 0.1);
+  --tint-1: #e9effd;
+  --tint-2: #d3e0fb;
+  --tint-3: #bed0f9;
+  --tint-4: #92b1f5;
+  --tint-5: #7ca1f3;
+  --tint-6: #5182ef;
+  --dot-tone: rgba(37, 99, 235, 0.6);
+  --tab-track: rgba(0, 0, 0, 0.04);
+  --tab-inactive: rgba(0, 0, 0, 0.6);
+  --dark: #000000;
+  --dark-card: #121212;
+  --dark-line: rgba(255, 255, 255, 0.12);
+  --nav-rule: #4f4f4f;
+  --code: #0d1117;
+  --syn-text: #e6edf3;
+  --syn-keyword: #d2a8ff;
+  --syn-string: #a5d6ff;
+  --syn-punct: #b1bac4;
+  --syn-tag: #7ee787;
+  --syn-number: #ffa657;
+  --syn-constant: #79c0ff;
+  --btn-shadow-dark: #888888;
+  --btn-shadow-light: #000000;
+
+  /* type */
+  --font-display: var(--fx-bebas), "Arial Narrow", sans-serif;
+  --font-text: var(--fx-rethink), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, var(--fx-jetbrains), SFMono-Regular, Menlo, monospace;
+  --font-data: var(--fx-doto), ui-monospace, monospace;
+  /* Tailwind's preflight sets code and pre in this; the source resolved it to the --font-mono above */
+  --default-mono-font-family: var(--font-mono);
+
+  /* grid + space */
+  --content: 1124px;
+  --side: 20px;
+  --gutter: 24px;
+  --pad: 24px;
+  --dot-pitch: 14.41px;
+  --sec-top: 32px;
+  --sec-bottom: 32px;
+
+  /* radius */
+  --r-btn: 8px;
+  --r-ring: 36px;
+  --r-frame: 32.4px;
+  --r-inner: 25.2px;
+  --r-card: 18px;
+  --r-track: 10.8px;
+  --r-tab: 7.2px;
+  --r-code: 7.2px;
+
+  /* motion */
+  --ease-feed: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  .fusion {
+    --side: 32px;
+    --sec-top: 48px;
+    --sec-bottom: 48px;
+  }
+}
+
+/* what the source put on html and body. The app sets html to 14px; this page's rem units (Tailwind's spacing) were
+   drawn on 16px, so the page puts it back while it is shown. */
+:root:has(.fusion) {
+  font-size: 16px;
+  background: var(--fusion-bg, #ffffff);
+}
+.fusion {
+  background: var(--bg);
+  color: var(--body);
+  font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- layout ---------- */
+.ok-wrap {
+  width: 100%;
+  max-width: calc(var(--content) + var(--side) * 2);
+  margin-inline: auto;
+  padding-inline: var(--side);
+}
+.ok-section {
+  padding-top: var(--sec-top);
+  padding-bottom: var(--sec-bottom);
+}
+
+/* ---------- type ---------- */
+.ok-h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 44px;
+  letter-spacing: -0.704px;
+  text-transform: uppercase;
+  color: var(--ink);
+  max-width: 469px;
+}
+.ok-h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 39.6px;
+  letter-spacing: -0.64px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.ok-h2-close {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 39.6px;
+  letter-spacing: -0.64px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.ok-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 28px;
+  letter-spacing: -0.44px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.ok-lead {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink);
+}
+.ok-body {
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 22.4px;
+  color: var(--body);
+}
+.ok-ui-title {
+  font-family: var(--font-text);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 450;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.ok-ui {
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ink);
+}
+.ok-meta {
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 18.2px;
+  color: var(--muted);
+}
+.ok-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 13.75px;
+  letter-spacing: 0.66px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.ok-axis {
+  font-family: var(--font-text);
+  font-size: 10px;
+  line-height: 15px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ok-figure {
+  font-family: var(--font-data);
+  font-weight: 900;
+  font-size: 64px;
+  line-height: 64px;
+  letter-spacing: -3.24px;
+  color: var(--accent);
+}
+.ok-sfx {
+  font-family: var(--font-data);
+  font-weight: 900;
+  font-size: 19px;
+  line-height: 28.5px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.ok-typing {
+  font-family: var(--font-data);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 28.5px;
+  color: var(--ink);
+}
+.ok-accent {
+  color: var(--accent);
+}
+
+@media (min-width: 768px) {
+  .ok-h1 {
+    font-size: 64px;
+    line-height: 64px;
+  }
+  .ok-h2 {
+    font-size: 56px;
+    line-height: 50.4px;
+  }
+  .ok-h2-close {
+    font-size: 60px;
+    line-height: 54px;
+  }
+  .ok-title {
+    font-size: 40px;
+    line-height: 36px;
+  }
+  .ok-lead {
+    font-size: 18px;
+    line-height: 25.2px;
+  }
+  .ok-figure {
+    font-size: 72px;
+    line-height: 72px;
+  }
+}
+
+/* ---------- page chrome: panels ---------- */
+.ok-panel {
+  position: relative;
+  border: 2px solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  padding: var(--pad);
+  overflow: hidden;
+}
+.ok-panel-fill {
+  background: var(--panel-fill);
+}
+
+/* halftone corners, 7px pitch */
+.ok-halftone {
+  position: absolute;
+  pointer-events: none;
+  width: 60%;
+  height: 70%;
+  background-image: radial-gradient(circle, #000 1.1px, transparent 1.4px);
+  background-size: 7px 7px;
+}
+.ok-halftone-bl {
+  left: 0;
+  bottom: 0;
+  -webkit-mask-image: linear-gradient(to right top, #000 0%, transparent 55%);
+  mask-image: linear-gradient(to right top, #000 0%, transparent 55%);
+}
+.ok-halftone-tr {
+  right: 0;
+  top: 0;
+  -webkit-mask-image: linear-gradient(to left bottom, #000 0%, transparent 55%);
+  mask-image: linear-gradient(to left bottom, #000 0%, transparent 55%);
+}
+
+/* hollow-dot grid, 14.41 pitch */
+.ok-dotgrid {
+  background-image: radial-gradient(circle, transparent 2.4px, rgba(37, 99, 235, 0.28) 2.5px, rgba(37, 99, 235, 0.28) 3.5px, transparent 3.6px);
+  background-size: var(--dot-pitch) var(--dot-pitch);
+}
+.ok-dotgrid-white {
+  background-image: radial-gradient(circle, transparent 2.4px, rgba(255, 255, 255, 0.35) 2.5px, rgba(255, 255, 255, 0.35) 3.5px, transparent 3.6px);
+  background-size: var(--dot-pitch) var(--dot-pitch);
+}
+
+/* ---------- page buttons ---------- */
+.ok-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 20px;
+  padding: 10px 14px;
+  min-height: 44px;
+  border-radius: var(--r-btn);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, background-color 0.15s ease-out;
+}
+@media (min-width: 768px) {
+  .ok-btn {
+    font-size: 16px;
+    line-height: 24px;
+    padding: 8px 12px 9px;
+    min-height: 36px;
+  }
+}
+.ok-btn-dark {
+  background: var(--ink);
+  color: #ffffff;
+  box-shadow: -2px 2px 0 0 var(--btn-shadow-dark);
+}
+.ok-btn-light {
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: -2px 2px 0 0 var(--btn-shadow-light);
+}
+.ok-btn:active {
+  transform: translate(-2px, 2px);
+  box-shadow: 0 0 0 0 transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ok-btn-light:hover {
+    background: var(--tint-1);
+  }
+  .ok-btn-dark:hover {
+    background: #1a1a1a;
+  }
+}
+
+/* focus everywhere: 2px cobalt ring */
+:where(.fusion) :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- product objects (rounded, no borders) ---------- */
+.ok-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-family: var(--font-text);
+  font-size: 10.8px;
+  line-height: 14.4px;
+  color: var(--accent);
+  background: var(--accent-ring);
+  white-space: nowrap;
+}
+.ok-track {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-track);
+  background: var(--tab-track);
+}
+.ok-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 11px 0 9px;
+  border-radius: var(--r-tab);
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--tab-inactive);
+  white-space: nowrap;
+  transition: background-color 0.26s var(--ease-feed), color 0.26s var(--ease-feed);
+}
+.ok-tab[data-active="true"] {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+/* code window */
+.ok-code {
+  background: var(--code);
+  border-radius: var(--r-code);
+  color: var(--syn-text);
+  font-family: var(--font-mono);
+  font-size: 12.6px;
+  line-height: 22px;
+}
+.syn-k { color: var(--syn-keyword); }
+.syn-s { color: var(--syn-string); }
+.syn-p { color: var(--syn-punct); }
+.syn-t { color: var(--syn-tag); }
+.syn-n { color: var(--syn-number); }
+.syn-c { color: var(--syn-constant); }
+
+/* ---------- motion ---------- */
+@keyframes ok-feed {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ok-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ok-reveal {
+  from { opacity: 0; filter: blur(6px); }
+  to { opacity: 1; filter: blur(0); }
+}
+@keyframes ok-pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes ok-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes ok-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ok-feed { animation: ok-feed 0.42s var(--ease-feed) both; }
+.ok-xfade { animation: ok-fade 0.26s var(--ease-feed) both; }
+.ok-reveal { animation: ok-reveal 0.45s var(--ease-reveal) both; }
+.ok-pop { animation: ok-pop 0.26s var(--ease-feed) both; transform-origin: bottom left; }
+.ok-cursor { animation: ok-blink 1s steps(1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ok-feed, .ok-xfade, .ok-reveal, .ok-pop { animation: none; }
+  .ok-cursor { animation: none; }
+  .ok-btn { transition: none; }
+}
+
+@keyframes ok-light {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.ok-light { animation: ok-light 0.9s steps(9, end) both; }
+@media (prefers-reduced-motion: reduce) {
+  .ok-light { animation: none; }
+}
+
+/* ---------- hero: slanted comic page ---------- */
+.ok-slant { padding: 2px; background: var(--line); }
+.ok-slant-in { position: relative; background: var(--bg); overflow: hidden; height: 100%; }
+
+.hero-a { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), 0 100%); }
+.hero-a > .ok-slant-in { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 27.5px), 0 100%); padding: 24px 24px 52px; }
+.hero-b { clip-path: polygon(0 28px, 100% 0, 100% 100%, 0 100%); margin-top: -4px; }
+.hero-b > .ok-slant-in { clip-path: polygon(0 27.5px, 100% 0, 100% 100%, 0 100%); padding: 52px 24px 24px; }
+.hero-c { clip-path: polygon(0 0, 100% 28px, 100% 100%, 0 100%); margin-top: 24px; }
+.hero-c > .ok-slant-in { clip-path: polygon(0 0, 100% 27.5px, 100% 100%, 0 100%); padding: 52px 24px 24px; }
+.hero-b-top, .hero-row { padding-left: 0; }
+
+@media (min-width: 1024px) {
+  .hero-ab { display: flex; align-items: flex-start; }
+  .hero-a {
+    width: calc((100% + 75px) * 646 / 1199);
+    height: 420px;
+    flex: none;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 99px) 100%, 0 100%);
+  }
+  .hero-a > .ok-slant-in { clip-path: polygon(0 0, calc(100% - 0.5px) 0, calc(100% - 98.5px) 100%, 0 100%); padding: 24px; }
+  .hero-b {
+    width: calc((100% + 75px) * 553 / 1199);
+    height: 420px;
+    flex: none;
+    margin-top: 0;
+    margin-left: -75px;
+    clip-path: polygon(99px 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .hero-b > .ok-slant-in { clip-path: polygon(98.6px 0, 100% 0, 100% 100%, 0.5px 100%); padding: 24px 24px 24px 0; }
+  .hero-b-top { padding-left: 115px; }
+  .hero-row { padding-left: var(--row-pl); }
+  .hero-c { clip-path: polygon(0 0, 100% 36px, 100% 100%, 0 100%); }
+  .hero-c > .ok-slant-in { clip-path: polygon(0 0, 100% 35.5px, 100% 100%, 0 100%); padding: 40px 24px 24px; }
+}
+
+/* ---------- FAQ ---------- */
+.ok-faq summary {
+  list-style: none;
+  cursor: pointer;
+}
+.ok-faq summary::-webkit-details-marker { display: none; }
+.ok-faq .ok-plus { transition: transform 0.26s var(--ease-feed); }
+.ok-faq[open] .ok-plus { transform: rotate(45deg); }
+
+/* ---------- comic pairs: two panels on a slanted gutter (24px at every height) ---------- */
+.sp { display: flex; flex-direction: column; gap: var(--gutter); }
+.sp-l, .sp-r { position: relative; padding: 2px; background: var(--line); }
+.sp-in { position: relative; height: 100%; background: var(--bg); overflow: hidden; padding: var(--pad); }
+.sp-in.fill { background: var(--panel-fill); }
+@media (min-width: 1024px) {
+  .sp { flex-direction: row; gap: 0; align-items: stretch; --s: 56px; --ov: 32px; }
+  .sp-l { width: calc((100% + var(--ov)) * var(--a)); flex: none; }
+  .sp-r { width: calc((100% + var(--ov)) * var(--b)); flex: none; margin-left: calc(-1 * var(--ov)); }
+  .sp[data-lean="fwd"] .sp-l, .sp[data-lean="fwd"] .sp-l > .sp-in { clip-path: polygon(0 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
+  .sp[data-lean="fwd"] .sp-r, .sp[data-lean="fwd"] .sp-r > .sp-in { clip-path: polygon(var(--s) 0, 100% 0, 100% 100%, 0 100%); }
+  .sp[data-lean="back"] .sp-l, .sp[data-lean="back"] .sp-l > .sp-in { clip-path: polygon(0 0, calc(100% - var(--s)) 0, 100% 100%, 0 100%); }
+  .sp[data-lean="back"] .sp-r, .sp[data-lean="back"] .sp-r > .sp-in { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--s) 100%); }
+  .sp-l > .sp-in { padding-right: calc(var(--pad) + var(--s)); }
+  .sp-r > .sp-in { padding-left: calc(var(--pad) + var(--s)); }
+}
+
+/* ---------- product objects: layered fills, soft radii, no borders ---------- */
+.po-mat { border-radius: var(--r-inner); background: var(--tint-1); padding: 7.2px; }
+.po-card { border-radius: var(--r-card); background: #ffffff; }
+.po-row + .po-row { box-shadow: inset 0 1px 0 0 rgba(0, 0, 0, 0.08); }
+.po-num { font-variant-numeric: tabular-nums; }
+
+/* a Doto sound effect, set on a panel at the moment of action */
+.ok-sfx-tag {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  font-size: 44px;
+  line-height: 44px;
+  letter-spacing: -1px;
+  color: var(--accent);
+  transform: rotate(-8deg);
+}
+/* a halftone in a pair panel's empty corner, under its content */
+.sp-in > .ok-halftone { width: 45%; height: 45%; }
+.sp-in > .sp-body { position: relative; height: 100%; }
+
+/* the hero headline's strike, drawn in cobalt as the run starts; drawn already under reduced motion */
+@keyframes ok-strike-draw { from { stroke-dashoffset: 240; } to { stroke-dashoffset: 0; } }
+.ok-strike { stroke-dasharray: 240; }
+@media (prefers-reduced-motion: no-preference) {
+  .ok-strike { animation: ok-strike-draw 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both; }
+}
+/* dots behind the hero chart fade out toward its middle, so the candles read */
+.ok-dotgrid.ok-dotgrid-fade { background-image: none; }
+.ok-dotgrid-fade::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background-image: radial-gradient(circle, transparent 2.4px, rgba(37, 99, 235, 0.28) 2.5px, rgba(37, 99, 235, 0.28) 3.5px, transparent 3.6px);
+  background-size: var(--dot-pitch) var(--dot-pitch);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 40%, #000 100%);
+  mask-image: radial-gradient(ellipse at center, transparent 40%, #000 100%);
+}
+}
