@@ -71,10 +71,10 @@ export default async function ProductLanding() {
 
             <main>
                 {/* Hero: one line, one window */}
-                <section className="pl-hero relative px-4 pt-16 text-center sm:px-6 md:pt-24">
+                <section className="pl-hero relative px-4 pt-14 text-center sm:px-6 md:pt-16">
                     <p className="pl-rise pl-label inline-flex items-center gap-2"><span className="live-dot" /> Free and open source · AGPL-3.0</p>
-                    <h1 className="pl-rise pl-display mx-auto mt-6 max-w-[900px]" style={{ animationDelay: '80ms' }}>The terminal,<br /> opened up.</h1>
-                    <p className="pl-rise mx-auto mt-6 max-w-[600px] text-pretty text-[17px] leading-[1.6] text-muted-foreground md:text-[19px]" style={{ animationDelay: '160ms' }}>
+                    <h1 className="pl-rise pl-display mx-auto mt-5 max-w-[1100px]" style={{ animationDelay: '80ms' }}>The terminal,<br /> opened up.</h1>
+                    <p className="pl-rise mx-auto mt-6 max-w-[640px] text-pretty text-[17px] leading-[1.55] text-muted-foreground md:text-[18px]" style={{ animationDelay: '160ms' }}>
                         OpenStock is the free, open-source alternative to the Bloomberg Terminal and paid TradingView plans. Nine markets, live charts, alerts and scored news, by Open Dev Society.
                     </p>
                     <div className="pl-rise mt-8 flex flex-wrap justify-center gap-2" style={{ animationDelay: '240ms' }}>
@@ -84,9 +84,10 @@ export default async function ProductLanding() {
                         </a>
                     </div>
 
-                    <div className="pl-scene relative mx-auto mt-16 max-w-[1160px] md:mt-20">
+                    <div className="pl-rise pl-scene relative mx-auto mt-12 max-w-[1160px] md:mt-14" style={{ animationDelay: '320ms' }}>
                         <div className="pl-light" aria-hidden />
-                        <div className="pl-tilt pl-rise text-start" style={{ animationDelay: '360ms' }}>
+                        <div className="pl-floor" aria-hidden />
+                        <div className="pl-tilt text-start">
                             <HeroWindow />
                         </div>
                     </div>

@@ -11,7 +11,7 @@
     font-feature-settings: "ss01", "cv11";
 }
 
-.pl-display { font-size: clamp(46px, 8.4vw, 104px); font-weight: 600; line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance; }
+.pl-display { font-size: clamp(50px, 10.2vw, 140px); font-weight: 600; line-height: 0.9; letter-spacing: -0.052em; text-wrap: balance; }
 .pl-h2 { font-size: clamp(32px, 4.6vw, 54px); font-weight: 600; line-height: 1.04; letter-spacing: -0.045em; text-wrap: balance; }
 .pl-label { font-family: var(--font-geist-mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
 
@@ -53,16 +53,47 @@ a.pl-card:hover { background: color-mix(in oklch, var(--side) 60%, var(--hover))
         radial-gradient(30% 40% at 50% 10%, oklch(1 0 0 / 0.06), transparent 70%);
     filter: blur(20px);
 }
-.pl-scene { perspective: 1800px; }
+.pl-scene { perspective: 1300px; perspective-origin: 50% 0; }
+
+/* The floor the window stands on: a soft contact shadow and a faint brand bounce */
+.pl-floor {
+    position: absolute; left: 6%; right: 6%; bottom: -70px; height: 140px; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(50% 40% at 50% 40%, oklch(0 0 0 / 0.75), transparent 75%),
+        radial-gradient(45% 55% at 50% 55%, color-mix(in oklch, var(--brand) 16%, transparent), transparent 75%);
+    filter: blur(14px);
+}
+
+.pl-device {
+    background: linear-gradient(160deg, oklch(0.2 0.004 95), oklch(0.08 0.004 95) 40%);
+    box-shadow: 0 0 0 1px var(--line-strong), inset 0 1px 0 oklch(1 0 0 / 0.08), 0 40px 80px -30px oklch(0 0 0 / 0.9), 0 60px 120px -60px color-mix(in oklch, var(--brand) 30%, transparent);
+}
+
+/* Large screens: the story frame sits in the middle of the space under the header */
+@media (min-width: 1024px) {
+    .pl-stick { top: calc(6px + 50vh - (min(100vw, 1200px) - 424px) * 0.3125); }
+}
 
 @keyframes pl-rise { from { opacity: 0; transform: translateY(14px); } }
 .pl-rise { animation: pl-rise 900ms var(--pl-ease) both; }
 
 /* Launch film, frame one: the window starts tilted back and settles flat as it scrolls into view */
+/* Launch film, frame one: the window leans far back at the fold and stands up as the page scrolls */
+@keyframes pl-settle { from { transform: rotateX(34deg) scale(0.86); } to { transform: none; } }
+@keyframes pl-floor { from { opacity: 1; transform: scaleX(0.8); } to { opacity: 0.35; transform: none; } }
+.pl-tilt { transform-origin: 50% 0; }
+@supports (animation-timeline: scroll()) {
+    .pl-tilt { animation: pl-settle linear both; animation-timeline: scroll(root); animation-range: 0px 620px; }
+    .pl-floor { animation: pl-floor linear both; animation-timeline: scroll(root); animation-range: 0px 620px; }
+    @media (max-width: 767px) {
+        .pl-tilt { animation-range: 0px 420px; }
+    }
+}
+@supports not (animation-timeline: scroll()) {
+    .pl-tilt { transform: none; animation: pl-rise 900ms var(--pl-ease) 300ms both; }
+}
+
 @supports (animation-timeline: view()) {
-    @keyframes pl-settle { from { transform: rotateX(16deg) scale(0.92) translateY(-24px); } to { transform: none; } }
-    .pl-tilt { transform-origin: 50% 0; animation: pl-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
-    .pl-tilt.pl-rise { animation: pl-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
 
     @keyframes pl-reveal { from { opacity: 0; transform: translateY(18px); } }
     .pl-reveal { animation: pl-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
@@ -144,7 +175,8 @@ a.pl-card:hover { background: color-mix(in oklch, var(--side) 60%, var(--hover))
 .pl-progress.is-now { animation: pl-fill 1600ms linear both; }
 
 @media (prefers-reduced-motion: reduce) {
-    .pl-rise, .pl-tilt, .pl-reveal, .pl-swap, .pl-caret, .pl-tiles > *, .pl-progress.is-now { animation: none !important; }
+    .pl-tilt { transform: none; }
+    .pl-rise, .pl-tilt, .pl-floor, .pl-reveal, .pl-swap, .pl-caret, .pl-tiles > *, .pl-progress.is-now { animation: none !important; }
     .pl-progress.is-now { transform: scaleX(1); }
     .pl-stage, .pl-window[data-away], .pl-phone, .pl-lang, .pl-market, .pl-chapter, .pl-seg::before, .pl-avatar { transition: none !important; }
     .pl-stage[data-pos], .pl-market { transform: none; filter: none; }
