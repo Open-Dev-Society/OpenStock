@@ -1,10 +1,14 @@
+/* eslint-disable @next/next/no-img-element -- a 22px mark, nothing for next/image to gain */
 import VectorWordmarkRaster from "@/components/concept/fusion-kit/Wordmark";
 import { bebas } from "@/components/concept/fusion-kit/fonts";
 import LazyMount from "@/components/concept/fusion-kit/LazyMount";
 import SponsorBand from "@/components/concept/fusion-kit/SponsorBand";
+import { DISCORD_URL, REPO_URL } from "@/lib/constants";
 
-const G = "https://github.com/Open-Dev-Society/OpenStock";
+const LINKEDIN_URL = "https://www.linkedin.com/company/opendevsociety-in/";
+const ODS_URL = "https://opendevsociety.org";
 
+// Every link the site's own footer (components/marketing/SiteFooter.tsx) carries, plus the app's way in.
 const columns = (partnersHref: string) => [
   {
     head: "App",
@@ -15,10 +19,29 @@ const columns = (partnersHref: string) => [
     ],
   },
   {
-    head: "Open source",
+    head: "Product",
     links: [
-      { label: "GitHub repository", href: G },
-      { label: "AGPL-3.0 license", href: `${G}/blob/main/LICENSE` },
+      { label: "Stocks", href: "/s" },
+      { label: "Guides", href: "/compare" },
+      { label: "Changelog", href: "/changelog" },
+      { label: "Architecture", href: "/api-docs" },
+    ],
+  },
+  {
+    head: "Community",
+    links: [
+      { label: "GitHub", href: REPO_URL },
+      { label: "Discord", href: DISCORD_URL },
+      { label: "LinkedIn", href: LINKEDIN_URL },
+      { label: "AGPL-3.0 license", href: `${REPO_URL}/blob/main/LICENSE` },
+    ],
+  },
+  {
+    head: "Company",
+    links: [
+      { label: "About", href: "/about" },
+      { label: "Help", href: "/help" },
+      { label: "Terms", href: "/terms" },
     ],
   },
   {
@@ -48,8 +71,8 @@ export default function Footer({ sponsorBand = true, partnersHref = "/concept/la
     )}
     <footer className="bg-[var(--dark)] pt-16">
       <div className="ok-wrap">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div>
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-3 lg:grid-cols-[1.4fr_repeat(5,minmax(0,1fr))] lg:gap-x-6">
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <p className="max-w-[300px] font-[family-name:var(--font-text)] text-[14px] leading-[18.2px] text-white/60">
               A free, open-source stock market app by Open Dev Society. Market numbers on this page are illustrative.
             </p>
@@ -62,6 +85,7 @@ export default function Footer({ sponsorBand = true, partnersHref = "/concept/la
                   <li key={l.label}>
                     <a
                       href={l.href}
+                      {...(l.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
                       className="inline-flex min-h-11 items-center md:min-h-8 font-[family-name:var(--font-text)] text-[16px] leading-[22.4px] text-white/60 transition-colors duration-150 ease-out hover:text-white"
                     >
                       {l.label} ↗
@@ -72,9 +96,18 @@ export default function Footer({ sponsorBand = true, partnersHref = "/concept/la
             </nav>
           ))}
         </div>
-        <p className="mt-12 border-t border-white/15 pt-6 font-[family-name:var(--font-text)] text-[14px] leading-[18.2px] text-white/60">
-          © Open Dev Society · AGPL-3.0
-        </p>
+        <div className="mt-12 flex flex-col gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-[family-name:var(--font-text)] text-[14px] leading-[18.2px] text-white/60">© Open Dev Society · AGPL-3.0</p>
+          <a
+            href={ODS_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 w-fit items-center gap-2 font-[family-name:var(--font-text)] text-[14px] leading-[18.2px] text-white/60 transition-colors duration-150 ease-out hover:text-white md:min-h-8"
+          >
+            <img src="/assets/icons/odsLogo.svg" alt="" width={22} height={22} className="size-[22px]" />
+            An Open Dev Society initiative ↗
+          </a>
+        </div>
       </div>
       {/* the wordmark's font scales with its width (quoted at 1200), so its box keeps one ratio */}
       <LazyMount
