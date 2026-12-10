@@ -118,7 +118,7 @@ export default function Partners() {
           }
         />
 
-        <SponsorBand placement="landing" className="mt-6" />
+        <SponsorBand placement="landing" variant="company" className="mt-6" />
       </div>
     </section>
   );

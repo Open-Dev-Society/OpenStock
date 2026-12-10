@@ -20,6 +20,7 @@ other hues. Every market number is labelled illustrative. No emoji.
 import FusionRoot from "@/components/concept/fusion-kit/FusionRoot";
 import Header from "@/components/concept/fusion-kit/Header";
 import Footer from "@/components/concept/fusion-kit/Footer";
+import RailSection from "@/components/concept/fusion-kit/RailSection";
 
 export const metadata = { title: "…", robots: { index: false, follow: false } };
 
@@ -27,9 +28,12 @@ export default function Page() {
   return (
     <FusionRoot>
       <Header />
-      <section className="ok-section">
+      <RailSection line={false} streams className="ok-section">{/* the hero */}
         <div className="ok-wrap">…</div>
-      </section>
+      </RailSection>
+      <RailSection className="ok-section">
+        <div className="ok-wrap">…</div>
+      </RailSection>
       <Footer />
     </FusionRoot>
   );
@@ -40,14 +44,26 @@ export default function Page() {
 the kit works outside it. It also resets the app's base styles (14px root, heading letter-spacing) inside the wrapper,
 so Tailwind's spacing and rem sizes mean what they say.
 
+## Rails
+
+context.dev's page frame, under the comic panels: two 1px rails the page's full height, 43px outside the content
+column (8px inside the viewport on phones), a hairline across every section boundary and an 8px node where it meets a
+rail (lines #e5e7eb, nodes #d1d5dc, measured from context.dev). `FusionRoot` draws the rails; each top-level block is a
+`RailSection`, which draws the hairline on its top edge. Keep every section a single `RailSection` straight inside
+`FusionRoot` (no full-bleed one-offs between them) so the hairlines land on the boundaries. Panels sit above the rails;
+section grounds below them; on black bands the rails stay a faint line. The hero's dot streams (`streams`) fill the
+margins outside the rails from 1024px.
+
 ## Components
 
 | Component | Props | What it is |
 | --- | --- | --- |
 | `FusionRoot` | `className?` | The `<main>` wrapper: fonts, tokens, stylesheet. |
+| `RailSection` | `as?` (`section`/`div`/`header`/`footer`), `line?` (default `true`), `streams?`, section props | One top-level block: the hairline and nodes on its top edge, and for a hero the dot streams. |
+| `DotStreams` | none | The diagonal dot streams on their own (RailSection's `streams` uses it). |
 | `Header` | `homeHref?` (default `"/"`) | Black header: logo, GitHub, Sign in, Get started. |
-| `Footer` | `sponsorBand?` (default `true`), `partnersHref?` | Black footer, link columns, OPENSTOCK wordmark. With `sponsorBand` it shows `SponsorBand` (placement `"footer"`) on a white strip above. |
-| `SponsorBand` | `placement` (a `SponsorPlacement`), `className?` | Company-tier sponsors from `lib/sponsors.ts` `ACTIVE_SPONSORS`, through `SponsorLink`. Never hardcode sponsor URLs. |
+| `Footer` | `sponsorBand?` (default `true`), `partnersHref?` | Black footer with every link the site footer has (App, Product, Community, Company, Support us, An Open Dev Society initiative) and the OPENSTOCK wordmark. With `sponsorBand` it shows the full `SponsorBand` (placement `"footer"`) above. |
+| `SponsorBand` | `placement` (a `SponsorPlacement`), `variant?` (`"full"` default / `"company"`), `className?` | The sponsor band from `lib/sponsors.ts` `ACTIVE_SPONSORS` through `SponsorLink`. `full`: "Keep market data free for everyone", Become a sponsor, Talk with us (mailto), the Partner tier with its open slots and the Company tier with "Add yours", as the site's SponsorsBand. `company`: the Company tier alone (a page that shows partners elsewhere). Never hardcode sponsor URLs. |
 | `Pair` | `left`, `right`, `split?` ([w, w] of 1199), `lean?` (`"fwd"`/`"back"`), `fill?`, `dark?` (`"left"`/`"right"`), `tone?` ({ side, corner }), `className?` | Two comic panels on a slanted 24px gutter; stacked on phones. |
 | `Panel` | `fill?`, `className?`, div props | A square black-ruled panel. `fill` = grey ground. |
 | `Heading` | `as?` (`h1`/`h2`/`h3`/`p`, default `h2`), `size?` (`h1`/`h2`/`close`/`title`), heading props | Bebas uppercase display type. |
