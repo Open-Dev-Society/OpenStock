@@ -1,5 +1,6 @@
-import Pair from "@/components/concept/landing-fusion/ui/shared/pair";
-import { CandleSvg, candles } from "@/components/concept/landing-fusion/ui/shared/charts";
+import { Accent, Heading, Lede, Sfx } from "@/components/concept/fusion-kit/primitives";
+import Pair from "@/components/concept/fusion-kit/Pair";
+import { CandleSvg, candles } from "@/components/concept/fusion-kit/charts";
 
 /* One stock, all four research views. Every number and headline here is illustrative. */
 
@@ -183,10 +184,10 @@ export default function Research() {
   return (
     <section className="ok-section bg-[var(--bg)]" aria-labelledby="research-h">
       <div className="ok-wrap">
-        <h2 id="research-h" className="ok-h2">
-          Research, <span className="ok-accent">all included</span>
-        </h2>
-        <p className="ok-lead mt-4 max-w-[680px]">Everything a paid plan keeps behind a lock: indicators, fundamentals, sentiment and scored news.</p>
+        <Heading id="research-h">
+          Research, <Accent>all included</Accent>
+        </Heading>
+        <Lede className="mt-4 max-w-[680px]">Everything a paid plan keeps behind a lock: indicators, fundamentals, sentiment and scored news.</Lede>
 
         <Pair
           className="mt-8"
@@ -195,9 +196,9 @@ export default function Research() {
           fill="left"
           left={
             <div className="relative">
-              <span className="ok-sfx ok-sfx-tag -top-1 right-20 hidden lg:block" aria-hidden="true">
+              <Sfx className="-top-1 right-20 hidden lg:block">
                 SNAP!
-              </span>
+              </Sfx>
               <div>
                 <h3 className="ok-title">Chart and draw</h3>
                 <p className="ok-body mt-4 max-w-[480px]">

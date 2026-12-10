@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motionGate } from "@/components/concept/landing-fusion/ui/shared/motion-gate";
+import { motionGate } from "@/components/concept/fusion-kit/motion-gate";
 import { DemoObject } from "@/components/concept/landing-fusion/ui/hero/hero-run";
 
 const QUERIES = ["tesla", "infosys", "ethereum"];

@@ -1,7 +1,7 @@
+import { Button, Heading, Lede } from "@/components/concept/fusion-kit/primitives";
 import DottedOffsetButton from "@/components/concept/landing-fusion/ui/dotted-offset-button";
 import HeroRun from "@/components/concept/landing-fusion/ui/hero/hero-run";
 
-const B = "";
 const G = "https://github.com/Open-Dev-Society/OpenStock";
 
 export default function Hero() {
@@ -10,7 +10,7 @@ export default function Hero() {
       <div className="ok-wrap">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="ok-h1">
+            <Heading as="h1" size="h1">
               Markets, minus
               <br />
               <span className="relative inline-block">
@@ -19,16 +19,16 @@ export default function Hero() {
                   <path className="ok-strike" d="M2 16 C50 8 90 14 130 9 S190 6 218 10" fill="none" stroke="#2563eb" strokeWidth="6" strokeLinecap="round" />
                 </svg>
               </span>
-            </h1>
-            <p className="ok-lead mt-6 max-w-[469px]">
+            </Heading>
+            <Lede className="mt-6 max-w-[469px]">
               A free, open-source stock market app for nine markets. Charts, research and alerts, no terminal seat.
-            </p>
+            </Lede>
           </div>
           <div className="flex flex-wrap items-center gap-4 lg:pb-[2px]">
             <span className="inline-block rounded-[8px] shadow-[-2px_2px_0_0_#000000]">
               <DottedOffsetButton
                 label="Get started, free →"
-                link={`${B}/sign-up`}
+                link="/sign-up"
                 font={{ fontFamily: "var(--fx-rethink)", fontWeight: 400, fontSize: 16, lineHeight: "24px", letterSpacing: "0em", textAlign: "left" }}
                 padding="10px 14px 10px 14px"
                 rounded={8}
@@ -39,9 +39,9 @@ export default function Hero() {
                 addIcon={false}
               />
             </span>
-            <a href={G} className="ok-btn ok-btn-light min-h-11">
+            <Button href={G} variant="light" className="min-h-11">
               Star on GitHub ↗
-            </a>
+            </Button>
           </div>
         </div>
         <HeroRun />

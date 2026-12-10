@@ -1,6 +1,6 @@
+import { Accent, Button, DotFigure, Halftone, Heading, Lede } from "@/components/concept/fusion-kit/primitives";
 import ClosingDemo from "@/components/concept/landing-fusion/ui/closing/closing-demo";
 
-const B = "";
 const G = "https://github.com/Open-Dev-Society/OpenStock";
 
 const FAQ = [
@@ -36,10 +36,10 @@ export default function FaqClosing() {
       <div className="ok-wrap">
         <div className="grid gap-10 lg:grid-cols-[430fr_670fr] lg:gap-6">
           <div>
-            <h2 id="faq-h" className="ok-h2">
-              Straight <span className="ok-accent">answers</span>
-            </h2>
-            <p className="ok-lead mt-6 max-w-[400px]">Price, license and self-hosting, the questions people ask first.</p>
+            <Heading id="faq-h">
+              Straight <Accent>answers</Accent>
+            </Heading>
+            <Lede className="mt-6 max-w-[400px]">Price, license and self-hosting, the questions people ask first.</Lede>
           </div>
           <ul className="flex flex-col gap-3">
             {FAQ.map((f) => (
@@ -61,27 +61,27 @@ export default function FaqClosing() {
         {/* closing */}
         <div className="mt-16 grid gap-10 border-t-2 border-black pt-16 lg:grid-cols-[514fr_586fr] lg:items-center lg:gap-6">
           <div>
-            <h2 className="ok-h2-close max-w-[480px]">
+            <Heading size="close" className="max-w-[480px]">
               Your terminal,
               <br />
-              <span className="ok-accent">minus the bill</span>
-            </h2>
-            <p className="ok-lead mt-6 max-w-[469px]">Make a free account and open your first stock in a minute. Or read the code first.</p>
+              <Accent>minus the bill</Accent>
+            </Heading>
+            <Lede className="mt-6 max-w-[469px]">Make a free account and open your first stock in a minute. Or read the code first.</Lede>
             <div className="mt-8 flex flex-wrap gap-4">
-              <a href={`${B}/sign-up`} className="ok-btn ok-btn-dark">
+              <Button href="/sign-up" variant="dark">
                 Get started, free →
-              </a>
-              <a href={G} className="ok-btn ok-btn-light">
+              </Button>
+              <Button href={G} variant="light">
                 View on GitHub ↗
-              </a>
+              </Button>
             </div>
           </div>
           <div className="ok-panel">
-            <div className="ok-halftone ok-halftone-tr" aria-hidden="true" />
+            <Halftone corner="tr" />
             <div className="relative">
               <ClosingDemo />
               <div className="mt-6 flex items-end gap-4">
-                <p className="ok-figure">$0</p>
+                <DotFigure>$0</DotFigure>
                 <p className="ok-meta pb-2">to start, and to keep using. Sign up with an email.</p>
               </div>
             </div>

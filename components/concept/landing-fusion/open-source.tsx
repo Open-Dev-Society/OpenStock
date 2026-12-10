@@ -1,10 +1,10 @@
 "use client";
+import { Accent, Button, DotFigure, Heading, Lede } from "@/components/concept/fusion-kit/primitives";
 
-import Pair from "@/components/concept/landing-fusion/ui/shared/pair";
+import Pair from "@/components/concept/fusion-kit/Pair";
 import { formatCount } from "@/lib/github";
 import LinkPreview from "@/components/concept/landing-fusion/ui/link-preview";
 
-const B = "";
 const G = "https://github.com/Open-Dev-Society/OpenStock";
 
 const LINK_FONT = {
@@ -20,10 +20,10 @@ export default function OpenSource({ repo }: { repo: { stars: number; forks: num
   return (
     <section className="ok-section bg-[var(--bg)]" aria-labelledby="oss-h">
       <div className="ok-wrap">
-        <h2 id="oss-h" className="ok-h2">
-          Open to everyone, <span className="ok-accent">every line</span>
-        </h2>
-        <p className="ok-lead mt-4 max-w-[680px]">Open source under AGPL-3.0. Three languages, small phones, and stock pages anyone can read without an account.</p>
+        <Heading id="oss-h">
+          Open to everyone, <Accent>every line</Accent>
+        </Heading>
+        <Lede className="mt-4 max-w-[680px]">Open source under AGPL-3.0. Three languages, small phones, and stock pages anyone can read without an account.</Lede>
 
         <Pair
           className="mt-8"
@@ -53,9 +53,9 @@ export default function OpenSource({ repo }: { repo: { stars: number; forks: num
                 </pre>
               </div>
               <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 lg:mt-auto lg:pt-6">
-                <a href={G} className="ok-btn ok-btn-light">
+                <Button href={G} variant="light">
                   Read the code on GitHub ↗
-                </a>
+                </Button>
                 <div className="flex items-end gap-3">
                   <p className="font-[family-name:var(--font-data)] text-[48px] font-black leading-[48px] tracking-[-2px] text-[var(--tint-5)]">$5</p>
                   <div className="pb-1">
@@ -92,7 +92,7 @@ export default function OpenSource({ repo }: { repo: { stars: number; forks: num
                     <h3 className="ok-title">Small phones too</h3>
                     <p className="ok-body mt-2">The full app on screens from 320px wide.</p>
                   </div>
-                  <p className="ok-figure shrink-0 !text-[48px] !leading-[48px]">320</p>
+                  <DotFigure className="shrink-0 !text-[48px] !leading-[48px]">320</DotFigure>
                 </div>
               </li>
               <li className="border-t-2 border-black pt-5">
@@ -101,7 +101,7 @@ export default function OpenSource({ repo }: { repo: { stars: number; forks: num
                 <div className="mt-2 flex flex-col [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
                   <LinkPreview
                     title="Browse public stock pages ↗"
-                    link={`${B}/s`}
+                    link="/s"
                     imageMode="original"
                     previewWidth={280}
                     previewHeight={150}
@@ -113,7 +113,7 @@ export default function OpenSource({ repo }: { repo: { stars: number; forks: num
                   />
                   <LinkPreview
                     title="Read the compare guides ↗"
-                    link={`${B}/compare`}
+                    link="/compare"
                     imageMode="original"
                     previewWidth={280}
                     previewHeight={150}

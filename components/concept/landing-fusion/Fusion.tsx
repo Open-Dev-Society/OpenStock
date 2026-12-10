@@ -1,6 +1,6 @@
 import { getRepoStats } from "@/lib/github";
-import { fontVariables } from "@/components/concept/landing-fusion/fonts";
-import Nav from "@/components/concept/landing-fusion/nav";
+import FusionRoot from "@/components/concept/fusion-kit/FusionRoot";
+import Header from "@/components/concept/fusion-kit/Header";
 import Hero from "@/components/concept/landing-fusion/hero";
 import Partners from "@/components/concept/landing-fusion/partners";
 import Views from "@/components/concept/landing-fusion/views";
@@ -9,15 +9,15 @@ import Tracking from "@/components/concept/landing-fusion/tracking";
 import OpenSource from "@/components/concept/landing-fusion/open-source";
 import Love from "@/components/concept/landing-fusion/love";
 import FaqClosing from "@/components/concept/landing-fusion/faq-closing";
-import Footer from "@/components/concept/landing-fusion/footer";
-import "./fusion.css";
+import Footer from "@/components/concept/fusion-kit/Footer";
+import "./landing.css";
 
 // The landers-lab openstock-fusion page (capy.ai panels around context.dev product UI), in its section order.
 // Each section sits in a box named for it, as the source's does, so "#partners" and the like land.
 export default async function Fusion() {
   const repo = await getRepoStats();
   const sections = [
-    ["nav", <Nav key="nav" />],
+    ["nav", <Header key="nav" homeHref="#top" />],
     ["hero", <Hero key="hero" />],
     ["partners", <Partners key="partners" />],
     ["views", <Views key="views" />],
@@ -26,15 +26,15 @@ export default async function Fusion() {
     ["open-source", <OpenSource key="open-source" repo={repo} />],
     ["love", <Love key="love" />],
     ["faq-closing", <FaqClosing key="faq-closing" />],
-    ["footer", <Footer key="footer" />],
+    ["footer", <Footer key="footer" sponsorBand={false} partnersHref="#partners" />],
   ] as const;
   return (
-    <main className={`fusion min-h-screen ${fontVariables}`}>
+    <FusionRoot>
       {sections.map(([id, section]) => (
         <div key={id} id={id} className="scroll-mt-24">
           {section}
         </div>
       ))}
-    </main>
+    </FusionRoot>
   );
 }

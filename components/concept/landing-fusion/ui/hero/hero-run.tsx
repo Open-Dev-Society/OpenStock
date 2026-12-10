@@ -1,7 +1,8 @@
 "use client";
+import { Halftone } from "@/components/concept/fusion-kit/primitives";
 
 import { useEffect, useRef, useState } from "react";
-import { motionGate } from "@/components/concept/landing-fusion/ui/shared/motion-gate";
+import { motionGate } from "@/components/concept/fusion-kit/motion-gate";
 
 /* The live run: Cmd-K search types a name, the stock opens as a tab,
    its candles and indicators load, and an alert fires. Every price is illustrative. */
@@ -217,7 +218,7 @@ export default function HeroRun() {
         {/* Panel A: the input */}
         <div className="ok-slant hero-a">
           <div className="ok-slant-in">
-            <div className="ok-halftone ok-halftone-bl" aria-hidden="true" />
+            <Halftone corner="bl" />
             <DemoObject typed={st.typed} cursor={st.cursor && animated} pressed={st.pressed} showSfx={st.pressed || !animated} />
             <div className="relative mt-6">
               <p className="ok-chip">Open tabs</p>
@@ -241,7 +242,7 @@ export default function HeroRun() {
         {/* Panel B: the answer */}
         <div className="ok-slant hero-b">
           <div className="ok-slant-in">
-            <div className="ok-halftone ok-halftone-tr" aria-hidden="true" />
+            <Halftone corner="tr" />
             <div className="hero-b-top relative">
               <div className="flex items-center justify-between gap-3">
                 <svg width={CELLS * 14.41} height="15" viewBox={`0 0 ${CELLS * 14.41} 15`} className="max-w-[70%]" aria-hidden="true">

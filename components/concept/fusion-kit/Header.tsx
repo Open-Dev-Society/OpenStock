@@ -1,13 +1,13 @@
 // Plain <img>, as the source page draws them: small logos at fixed sizes, nothing for next/image to gain.
 /* eslint-disable @next/next/no-img-element */
-const B = "";
 const G = "https://github.com/Open-Dev-Society/OpenStock";
 
-export default function Nav() {
+/** The black page header: logo, GitHub, sign in and get started. `homeHref` is where the logo goes ("#top" on the landing). */
+export default function Header({ homeHref = "/" }: { homeHref?: string }) {
   return (
     <header className="sticky top-0 z-50 h-16 border-b border-[var(--nav-rule)] bg-[var(--dark)]">
       <div className="ok-wrap flex h-full items-center justify-between gap-4">
-        <a href="#top" className="flex min-h-11 items-center gap-2.5 text-white" aria-label="OpenStock home">
+        <a href={homeHref} className="flex min-h-11 items-center gap-2.5 text-white" aria-label="OpenStock home">
           <img src="/assets/images/logo.png" alt="OpenStock" width={150} height={36} className="h-7 w-auto max-w-[150px] sm:h-9 sm:max-w-[170px] object-contain object-left" fetchPriority="high" />
         </a>
         <nav aria-label="Main">
@@ -26,14 +26,14 @@ export default function Nav() {
             </li>
             <li>
               <a
-                href={`${B}/sign-in`}
+                href="/sign-in"
                 className="flex min-h-11 items-center whitespace-nowrap font-[family-name:var(--font-display)] text-[24px] leading-[24px] text-white transition-opacity duration-150 ease-out hover:opacity-70"
               >
                 SIGN IN →
               </a>
             </li>
             <li className="hidden sm:block">
-              <a href={`${B}/sign-up`} className="ok-btn ok-btn-light">
+              <a href="/sign-up" className="ok-btn ok-btn-light">
                 Get started →
               </a>
             </li>

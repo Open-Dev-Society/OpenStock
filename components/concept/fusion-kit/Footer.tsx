@@ -1,17 +1,17 @@
-import VectorWordmarkRaster from "@/components/concept/landing-fusion/ui/vector-wordmark-04";
-import { bebas } from "@/components/concept/landing-fusion/fonts";
-import LazyMount from "@/components/concept/landing-fusion/ui/shared/lazy-mount";
+import VectorWordmarkRaster from "@/components/concept/fusion-kit/Wordmark";
+import { bebas } from "@/components/concept/fusion-kit/fonts";
+import LazyMount from "@/components/concept/fusion-kit/LazyMount";
+import SponsorBand from "@/components/concept/fusion-kit/SponsorBand";
 
-const B = "";
 const G = "https://github.com/Open-Dev-Society/OpenStock";
 
-const COLS = [
+const columns = (partnersHref: string) => [
   {
     head: "App",
     links: [
-      { label: "Get started", href: `${B}/sign-up` },
-      { label: "Sign in", href: `${B}/sign-in` },
-      { label: "Wall of love", href: `${B}/love` },
+      { label: "Get started", href: "/sign-up" },
+      { label: "Sign in", href: "/sign-in" },
+      { label: "Wall of love", href: "/love" },
     ],
   },
   {
@@ -24,15 +24,28 @@ const COLS = [
   {
     head: "Support us",
     links: [
-      { label: "Become a sponsor", href: `${B}/sponsor` },
-      { label: "Our partners", href: "#partners" },
+      { label: "Become a sponsor", href: "/sponsor" },
+      { label: "Our partners", href: partnersHref },
       { label: "Our sponsors", href: "#sponsors" },
     ],
   },
 ];
 
-export default function Footer() {
+/**
+ * The black page footer with the OPENSTOCK wordmark. `sponsorBand` puts the company-tier sponsor band (placement
+ * "footer") on a white strip above it: on by default, off on the landing, which shows the band in its partners section.
+ * `partnersHref` is where "Our partners" goes; the partners live on the landing.
+ */
+export default function Footer({ sponsorBand = true, partnersHref = "/concept/landing/fusion#partners" }: { sponsorBand?: boolean; partnersHref?: string }) {
   return (
+    <>
+    {sponsorBand && (
+      <div className="ok-section bg-[var(--bg)]">
+        <div className="ok-wrap">
+          <SponsorBand placement="footer" />
+        </div>
+      </div>
+    )}
     <footer className="bg-[var(--dark)] pt-16">
       <div className="ok-wrap">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
@@ -41,7 +54,7 @@ export default function Footer() {
               A free, open-source stock market app by Open Dev Society. Market numbers on this page are illustrative.
             </p>
           </div>
-          {COLS.map((c) => (
+          {columns(partnersHref).map((c) => (
             <nav key={c.head} aria-label={c.head}>
               <p className="ok-chip text-white">{c.head}</p>
               <ul className="mt-4 flex flex-col gap-1">
@@ -87,5 +100,6 @@ export default function Footer() {
         />
       </LazyMount>
     </footer>
+    </>
   );
 }

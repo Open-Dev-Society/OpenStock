@@ -1,20 +1,14 @@
 // Plain <img>, as the source page draws them: small logos at fixed sizes, nothing for next/image to gain.
 /* eslint-disable @next/next/no-img-element */
-import Pair from "@/components/concept/landing-fusion/ui/shared/pair";
-import { CandleSvg, candles } from "@/components/concept/landing-fusion/ui/shared/charts";
+import { Accent, DotFigure, Heading, Lede } from "@/components/concept/fusion-kit/primitives";
+import Pair from "@/components/concept/fusion-kit/Pair";
+import { CandleSvg, candles } from "@/components/concept/fusion-kit/charts";
+import SponsorBand from "@/components/concept/fusion-kit/SponsorBand";
 import SponsorLink from "@/components/sponsors/SponsorLink";
 import { ACTIVE_SPONSORS } from "@/lib/sponsors";
 
-const B = "";
-
 const orbit = ACTIVE_SPONSORS.find((s) => s.slug === "orbit")!;
 const proxySeller = ACTIVE_SPONSORS.find((s) => s.slug === "proxy-seller")!;
-const COMPANY = [
-  { sponsor: ACTIVE_SPONSORS.find((s) => s.slug === "swiftproxy")!, dark: false, w: 504, h: 150 },
-  { sponsor: ACTIVE_SPONSORS.find((s) => s.slug === "ipstar")!, dark: false, w: 342, h: 150 },
-  { sponsor: ACTIVE_SPONSORS.find((s) => s.slug === "byteful")!, dark: true, w: 289, h: 71 },
-];
-
 const PROXY_FACTS = [
   { v: "47M+", k: "residential IPs" },
   { v: "220+", k: "locations" },
@@ -55,10 +49,10 @@ export default function Partners() {
   return (
     <section className="ok-section bg-[var(--bg)]" aria-labelledby="partners-h">
       <div className="ok-wrap">
-        <h2 id="partners-h" className="ok-h2">
-          Kept free by <span className="ok-accent">our partners</span>
-        </h2>
-        <p className="ok-lead mt-4 max-w-[640px]">Two partners featured on OpenStock, and three sponsors. Every visit through these links helps keep the app free.</p>
+        <Heading id="partners-h">
+          Kept free by <Accent>our partners</Accent>
+        </Heading>
+        <Lede className="mt-4 max-w-[640px]">Two partners featured on OpenStock, and three sponsors. Every visit through these links helps keep the app free.</Lede>
 
         <Pair
           className="mt-8"
@@ -110,7 +104,7 @@ export default function Partners() {
               </div>
               <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-4 lg:mt-auto lg:pt-6">
                 <div>
-                  <p className="ok-figure">15%</p>
+                  <DotFigure>15%</DotFigure>
                   <p className="ok-meta mt-1">off with code</p>
                 </div>
                 <p className="mb-2 border-2 border-dashed border-black px-4 py-1.5 font-[family-name:var(--font-data)] text-[19px] font-black leading-[28.5px] tracking-[2px] text-black">
@@ -124,42 +118,7 @@ export default function Partners() {
           }
         />
 
-        {/* sponsor band */}
-        <div id="sponsors" className="mt-6 grid scroll-mt-24 border-2 border-black lg:grid-cols-[260px_1fr]">
-          <div className="flex flex-col justify-between gap-4 border-b-2 border-black p-6 lg:border-b-0 lg:border-r-2">
-            <div>
-              <p className="ok-chip text-[var(--muted)]">Sponsors · Company tier</p>
-              <p className="ok-body mt-2">Paid placements that fund the servers.</p>
-            </div>
-            <a href={`${B}/sponsor`} className="ok-btn ok-btn-light self-start">
-              Become a sponsor →
-            </a>
-          </div>
-          <ul className="grid sm:grid-cols-3" aria-label="Sponsors">
-            {COMPANY.map(({ sponsor, dark, w, h }, i) => (
-              <li key={sponsor.slug} className={i > 0 ? "border-t-2 border-black sm:border-l-2 sm:border-t-0" : ""}>
-                <SponsorLink
-                  sponsor={sponsor}
-                  placement="landing"
-                  className={`flex h-full min-h-[148px] flex-col justify-between gap-6 p-6 ${dark ? "bg-black" : "bg-white"}`}
-                >
-                  <img
-                    src={sponsor.logo}
-                    alt={`${sponsor.name} logo`}
-                    width={w}
-                    height={h}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-12 w-auto max-w-[200px] self-start object-contain object-left"
-                  />
-                  <span className={`ok-ui underline underline-offset-4 ${dark ? "text-white" : "text-[var(--accent)]"}`}>
-                    Visit {sponsor.name} ↗
-                  </span>
-                </SponsorLink>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <SponsorBand placement="landing" className="mt-6" />
       </div>
     </section>
   );

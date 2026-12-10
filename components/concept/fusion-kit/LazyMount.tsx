@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motionGate } from "@/components/concept/landing-fusion/ui/shared/motion-gate";
+import { motionGate } from "@/components/concept/fusion-kit/motion-gate";
 
 /* Mounts a heavy visual once it is first near the screen (and the page's motion
    gate says active), then keeps it mounted. */

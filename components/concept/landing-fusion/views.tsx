@@ -1,5 +1,6 @@
-import Pair from "@/components/concept/landing-fusion/ui/shared/pair";
-import { CandleSvg, LineSvg, candles } from "@/components/concept/landing-fusion/ui/shared/charts";
+import { Accent, Heading, Lede } from "@/components/concept/fusion-kit/primitives";
+import Pair from "@/components/concept/fusion-kit/Pair";
+import { CandleSvg, LineSvg, candles } from "@/components/concept/fusion-kit/charts";
 
 const MARKETS = [
   { name: "United States", note: "Stocks and ETFs" },
@@ -112,10 +113,10 @@ export default function Views() {
   return (
     <section className="ok-section bg-[var(--bg)]" aria-labelledby="views-h">
       <div className="ok-wrap">
-        <h2 id="views-h" className="ok-h2">
-          Two views, <span className="ok-accent">nine markets</span>
-        </h2>
-        <p className="ok-lead mt-4 max-w-[680px]">Simple view for anyone checking a price. Terminal view for people who never leave the keyboard. Both search every market.</p>
+        <Heading id="views-h">
+          Two views, <Accent>nine markets</Accent>
+        </Heading>
+        <Lede className="mt-4 max-w-[680px]">Simple view for anyone checking a price. Terminal view for people who never leave the keyboard. Both search every market.</Lede>
 
         <Pair
           className="mt-8"

@@ -1,0 +1,56 @@
+/* The landing page's own rules (from the source's site.css): the hero's slanted panels, the headline strike and the
+   hero chart's fading dots. The kit's fusion.css has the rest. */
+
+@layer components {
+/* ---------- hero: slanted comic page ---------- */
+.ok-slant { padding: 2px; background: var(--line); }
+.ok-slant-in { position: relative; background: var(--bg); overflow: hidden; height: 100%; }
+
+.hero-a { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), 0 100%); }
+.hero-a > .ok-slant-in { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 27.5px), 0 100%); padding: 24px 24px 52px; }
+.hero-b { clip-path: polygon(0 28px, 100% 0, 100% 100%, 0 100%); margin-top: -4px; }
+.hero-b > .ok-slant-in { clip-path: polygon(0 27.5px, 100% 0, 100% 100%, 0 100%); padding: 52px 24px 24px; }
+.hero-c { clip-path: polygon(0 0, 100% 28px, 100% 100%, 0 100%); margin-top: 24px; }
+.hero-c > .ok-slant-in { clip-path: polygon(0 0, 100% 27.5px, 100% 100%, 0 100%); padding: 52px 24px 24px; }
+.hero-b-top, .hero-row { padding-left: 0; }
+
+@media (min-width: 1024px) {
+  .hero-ab { display: flex; align-items: flex-start; }
+  .hero-a {
+    width: calc((100% + 75px) * 646 / 1199);
+    height: 420px;
+    flex: none;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 99px) 100%, 0 100%);
+  }
+  .hero-a > .ok-slant-in { clip-path: polygon(0 0, calc(100% - 0.5px) 0, calc(100% - 98.5px) 100%, 0 100%); padding: 24px; }
+  .hero-b {
+    width: calc((100% + 75px) * 553 / 1199);
+    height: 420px;
+    flex: none;
+    margin-top: 0;
+    margin-left: -75px;
+    clip-path: polygon(99px 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .hero-b > .ok-slant-in { clip-path: polygon(98.6px 0, 100% 0, 100% 100%, 0.5px 100%); padding: 24px 24px 24px 0; }
+  .hero-b-top { padding-left: 115px; }
+  .hero-row { padding-left: var(--row-pl); }
+  .hero-c { clip-path: polygon(0 0, 100% 36px, 100% 100%, 0 100%); }
+  .hero-c > .ok-slant-in { clip-path: polygon(0 0, 100% 35.5px, 100% 100%, 0 100%); padding: 40px 24px 24px; }
+}
+
+/* the hero headline's strike, drawn in cobalt as the run starts; drawn already under reduced motion */
+@keyframes ok-strike-draw { from { stroke-dashoffset: 240; } to { stroke-dashoffset: 0; } }
+.ok-strike { stroke-dasharray: 240; }
+@media (prefers-reduced-motion: no-preference) {
+  .ok-strike { animation: ok-strike-draw 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both; }
+}
+/* dots behind the hero chart fade out toward its middle, so the candles read */
+.ok-dotgrid.ok-dotgrid-fade { background-image: none; }
+.ok-dotgrid-fade::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background-image: radial-gradient(circle, transparent 2.4px, rgba(37, 99, 235, 0.28) 2.5px, rgba(37, 99, 235, 0.28) 3.5px, transparent 3.6px);
+  background-size: var(--dot-pitch) var(--dot-pitch);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 40%, #000 100%);
+  mask-image: radial-gradient(ellipse at center, transparent 40%, #000 100%);
+}
+}

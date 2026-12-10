@@ -1,3 +1,4 @@
+import { Accent, Heading, Lede, Sfx } from "@/components/concept/fusion-kit/primitives";
 import RollingCounter from "@/components/concept/landing-fusion/ui/rolling-counter";
 
 /* Watchlist, alerts and the Monday digest as one comic strip: three frames in one border. Values illustrative. */
@@ -21,10 +22,10 @@ export default function Tracking() {
   return (
     <section className="ok-section bg-[var(--bg)]" aria-labelledby="tracking-h">
       <div className="ok-wrap">
-        <h2 id="tracking-h" className="ok-h2">
-          It watches, <span className="ok-accent">you live</span>
-        </h2>
-        <p className="ok-lead mt-4 max-w-[640px]">Lists to keep, alerts that email you, and a digest every Monday. No tab left open all day.</p>
+        <Heading id="tracking-h">
+          It watches, <Accent>you live</Accent>
+        </Heading>
+        <Lede className="mt-4 max-w-[640px]">Lists to keep, alerts that email you, and a digest every Monday. No tab left open all day.</Lede>
 
         <div className="mt-8 grid border-2 border-black lg:grid-cols-[1fr_1fr_1.25fr]">
           {/* watchlist */}
@@ -93,9 +94,9 @@ export default function Tracking() {
                   </div>
                   <p className="ok-axis mt-2 text-center">Illustrative · checked every 5 minutes</p>
                 </div>
-                <span className="ok-sfx ok-sfx-tag -right-3 -top-9" aria-hidden="true">
+                <Sfx className="-right-3 -top-9">
                   DING!
-                </span>
+                </Sfx>
               </div>
             </div>
           </article>
