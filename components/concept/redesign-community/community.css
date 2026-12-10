@@ -1,0 +1,46 @@
+/* Community pages (sponsor, love, about): the few things the fusion kit has no class for. Scoped to .fusion. */
+
+/* "Open for sponsors": a square cobalt light that blinks slowly; still under reduced motion */
+.fusion .cm-live { display: inline-block; width: 8px; height: 8px; background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .fusion .cm-live { animation: ok-blink 1.6s steps(1) infinite; }
+}
+
+/* X posts (react-tweet) sit on the product layer: white card, no border, the kit's text face */
+.fusion .cm-tweets .react-tweet-theme {
+  --tweet-container-margin: 0;
+  --tweet-font-family: var(--font-text);
+  --tweet-border: none;
+  --tweet-bg-color: #ffffff;
+  --tweet-bg-color-hover: #ffffff;
+  /* the app runs dark, so react-tweet would take its dark palette: pin the light one, links in the kit's cobalt */
+  --tweet-font-color: var(--ink);
+  --tweet-font-color-secondary: var(--muted);
+  --tweet-quoted-bg-color-hover: rgba(0, 0, 0, 0.03);
+  --tweet-color-blue-primary: var(--accent);
+  --tweet-color-blue-primary-hover: #1d4fd8;
+  --tweet-color-blue-secondary: var(--accent);
+  --tweet-color-blue-secondary-hover: var(--accent-ring);
+  --tweet-color-red-primary: rgb(249, 24, 128);
+  --tweet-color-red-primary-hover: rgba(249, 24, 128, 0.1);
+  --tweet-color-green-primary: rgb(0, 186, 124);
+  --tweet-color-green-primary-hover: rgba(0, 186, 124, 0.1);
+  --tweet-twitter-icon-color: var(--ink);
+  --tweet-verified-old-color: rgb(130, 154, 171);
+  --tweet-verified-blue-color: var(--accent);
+  --tweet-skeleton-gradient: linear-gradient(270deg, #fafafa, #eaeaea, #eaeaea, #fafafa);
+  --tweet-body-font-size: 15px;
+  --tweet-body-line-height: 1.5;
+  max-width: none;
+}
+
+/* the placements table: page rules, black heads */
+.fusion .cm-table { width: 100%; min-width: 620px; border-collapse: collapse; }
+.fusion .cm-table tbody th { min-width: 210px; }
+.fusion .cm-table th, .fusion .cm-table td { padding: 14px 20px; }
+.fusion .cm-table thead th { border-bottom: 2px solid var(--line); text-align: center; }
+.fusion .cm-table thead th:first-child { text-align: start; }
+.fusion .cm-table tbody tr + tr > * { border-top: 1px solid rgba(0, 0, 0, 0.12); }
+
+/* "your name here": a hatched open slot, the same hatch on white and on black */
+.fusion .cm-slot { background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, currentColor 22%, transparent) 0 1px, transparent 1px 6px); }
