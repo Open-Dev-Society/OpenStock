@@ -139,3 +139,21 @@ export const sma = (bars: Bar[], n: number) =>
 export const fmt = (v: number, dp = 2) => v.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
 export const dpFor = (p: number) => (p >= 10000 ? 0 : p >= 1000 ? 1 : 2);
 export const pct = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
+
+// Heatmap names that aren't in the watchlist, so every cell opens a chart
+const EXTRA_NAMES: Record<string, string> = {
+    ORCL: 'Oracle Corp', CRM: 'Salesforce', ADBE: 'Adobe Inc', NFLX: 'Netflix', TMUS: 'T-Mobile US', DIS: 'Walt Disney',
+    HD: 'Home Depot', MCD: "McDonald's", NKE: 'Nike Inc', 'BRK.B': 'Berkshire Hathaway', V: 'Visa Inc', MA: 'Mastercard',
+    BAC: 'Bank of America', GS: 'Goldman Sachs', LLY: 'Eli Lilly', UNH: 'UnitedHealth', JNJ: 'Johnson & Johnson',
+    ABBV: 'AbbVie', MRK: 'Merck & Co', XOM: 'Exxon Mobil', CVX: 'Chevron', COP: 'ConocoPhillips', GE: 'GE Aerospace',
+    CAT: 'Caterpillar', RTX: 'RTX Corp', UBER: 'Uber Technologies',
+};
+const NASDAQ_EXTRA = new Set(['ADBE', 'NFLX', 'TMUS']);
+
+export const ALL: Instrument[] = [
+    ...UNIVERSE,
+    ...Object.entries(EXTRA_NAMES).map(([sym, name]) => {
+        const r = rng(hash(sym));
+        return { sym, name, exch: NASDAQ_EXTRA.has(sym) ? 'NASDAQ' : 'NYSE', ccy: '$', price: Math.round((40 + r() * 560) * 100) / 100, cap: `${Math.round(60 + r() * 700)}B`, pe: Math.round((10 + r() * 40) * 10) / 10, vol: Math.round((2 + r() * 20) * 10) / 10 };
+    }),
+];

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import MainChart from './MainChart';
-import { CLOCKS, COMMANDS, HEADLINES, SECTORS, TAPE, UNIVERSE, dpFor, fmt, hash, pct, rng, type Tf } from './data';
+import { ALL, CLOCKS, COMMANDS, HEADLINES, SECTORS, TAPE, UNIVERSE, dpFor, fmt, hash, pct, rng, type Tf } from './data';
 
 type Quote = { price: number; prev: number; open: number; high: number; low: number; vol: number; hist: number[]; dir: number; seq: number };
 type PanelId = 'wl' | 'chart' | 'des' | 'heat' | 'news' | 'mv';
@@ -16,12 +16,13 @@ const pctOf = (q: Quote) => (q.price / q.prev - 1) * 100;
 function initQuotes() {
     const r = rng(7);
     const q: Record<string, Quote> = {};
-    for (const i of UNIVERSE) {
+    for (const i of ALL) {
         const chg = (r() - 0.45) * 0.06;
         const prev = i.price / (1 + chg);
         const hist = [i.price];
         for (let k = 0; k < 59; k++) hist.unshift(hist[0] * (1 + (r() - 0.5) * 0.004));
-        q[i.sym] = { price: i.price, prev, open: prev * (1 + (r() - 0.5) * 0.01), high: Math.max(...hist), low: Math.min(...hist), vol: i.vol * 1e6 * (0.5 + r() * 0.4), hist, dir: 0, seq: 0 };
+        const open = prev * (1 + (r() - 0.5) * 0.01);
+        q[i.sym] = { price: i.price, prev, open, high: Math.max(open, ...hist), low: Math.min(open, ...hist), vol: i.vol * 1e6 * (0.5 + r() * 0.4), hist, dir: 0, seq: 0 };
     }
     return q;
 }
@@ -44,7 +45,7 @@ function useFeed() {
             const rand = r.current;
             setQuotes((prev) => {
                 const next = { ...prev };
-                for (const i of UNIVERSE) {
+                for (const i of ALL) {
                     if (rand() > 0.62) continue;
                     const q = prev[i.sym];
                     const sigma = i.sym === 'BTC' ? 0.0026 : 0.0014;
@@ -186,7 +187,6 @@ function Heatmap({ heat, onPick }: { heat: Record<string, number>; onPick: (sym:
         () => squarify(SECTORS.map((s) => ({ ...s, weight: s.stocks.reduce((a, [, w]) => a + w, 0) })), { x: 0, y: 0, ...size }),
         [size],
     );
-    const known = new Set(UNIVERSE.map((u) => u.sym));
     return (
         <div ref={el} className="absolute inset-1.5">
             {sectors.map((s) => {
@@ -199,10 +199,9 @@ function Heatmap({ heat, onPick }: { heat: Record<string, number>; onPick: (sym:
                             const v = heat[c.sym] ?? 0;
                             const t = Math.min(Math.abs(v) / 3.5, 1);
                             const bg = `color-mix(in oklch, var(${v >= 0 ? '--up' : '--down'}) ${Math.round(14 + t * 52)}%, var(--card))`;
-                            const pickable = known.has(c.sym);
                             return (
-                                <button key={c.sym} type="button" disabled={!pickable} onClick={() => onPick(c.sym)} title={`${c.sym} ${pct(v)}`}
-                                    className={cn('heat-cell absolute flex flex-col items-center justify-center overflow-hidden border border-[var(--page)] text-center', pickable ? 'cursor-pointer' : 'cursor-default')}
+                                <button key={c.sym} type="button" onClick={() => onPick(c.sym)} title={`${c.sym} ${pct(v)}`}
+                                    className={cn('heat-cell absolute flex flex-col items-center justify-center overflow-hidden border border-[var(--page)] text-center')}
                                     style={{ left: c.x, top: c.y, width: c.w, height: c.h, background: bg }}>
                                     {c.w > 34 && c.h > 20 && <span className={cn('font-semibold leading-tight text-[var(--text)]', c.w > 90 && c.h > 50 ? 'text-[15px]' : 'text-[11px]')}>{c.sym}</span>}
                                     {c.w > 40 && c.h > 34 && <span className="font-mono text-[10px] leading-tight text-[color-mix(in_oklch,var(--text)_80%,transparent)] tabular-nums">{pct(v)}</span>}
@@ -222,7 +221,7 @@ function Depth({ price, seq, sym }: { price: number; seq: number; sym: string })
     const levels = useMemo(() => {
         const r = rng(hash(sym) + seq);
         const tick = price >= 1000 ? price * 0.0002 : price * 0.0004;
-        const mk = (side: 1 | -1) => Array.from({ length: 7 }, (_, i) => ({ p: price + side * tick * (i + 0.5), s: Math.round((0.3 + r() * 1.7) * (1 + i * 0.35) * 100) * 10 }));
+        const mk = (side: 1 | -1) => Array.from({ length: 5 }, (_, i) => ({ p: price + side * tick * (i + 0.5), s: Math.round((0.3 + r() * 1.7) * (1 + i * 0.35) * 100) * 10 }));
         return { asks: mk(1).reverse(), bids: mk(-1), tick };
     }, [price, seq, sym]);
     const max = Math.max(...levels.asks.map((l) => l.s), ...levels.bids.map((l) => l.s));
@@ -264,7 +263,7 @@ export default function Terminal() {
     const input = useRef<HTMLInputElement>(null);
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-    const inst = UNIVERSE.find((i) => i.sym === sym)!;
+    const inst = ALL.find((i) => i.sym === sym)!;
     const q = quotes[sym];
 
     const focusPanel = useCallback((id: PanelId) => {
@@ -294,7 +293,7 @@ export default function Terminal() {
     const query = cmd.trim().toUpperCase().replace(/\s*<?GO>?$/, '').trim();
     const suggestions = useMemo(() => {
         if (!query) return [];
-        const syms = UNIVERSE.filter((i) => i.sym.startsWith(query) || i.name.toUpperCase().includes(query)).slice(0, 5)
+        const syms = ALL.filter((i) => i.sym.startsWith(query) || i.name.toUpperCase().includes(query)).slice(0, 5)
             .map((i) => ({ key: i.sym, label: i.sym, desc: i.name, meta: i.exch }));
         const cmds = COMMANDS.filter((c) => c.code.startsWith(query)).slice(0, 3).map((c) => ({ key: c.code, label: c.code, desc: c.desc, meta: 'FUNC' }));
         return [...syms, ...cmds];
@@ -307,7 +306,7 @@ export default function Terminal() {
         if ((TFS as readonly string[]).includes(c)) { setTf(c as Tf); focusPanel('chart'); return; }
         const fn: Record<string, PanelId> = { HEAT: 'heat', NEWS: 'news', WL: 'wl', DES: 'des', MOV: 'mv', GP: 'chart' };
         if (fn[c]) { focusPanel(fn[c]); return; }
-        const hit = UNIVERSE.find((i) => i.sym === c) ?? UNIVERSE.find((i) => i.name.toUpperCase().startsWith(c));
+        const hit = ALL.find((i) => i.sym === c) ?? ALL.find((i) => i.name.toUpperCase().startsWith(c));
         if (hit) { pick(hit.sym); return; }
         setErr(`No match for “${c}”`);
         setTimeout(() => setErr(null), 2200);
@@ -395,7 +394,7 @@ export default function Terminal() {
                     )}
                 </div>
 
-                <ul className="ml-auto flex items-center gap-3 overflow-x-auto font-mono text-[10px] tabular-nums [scrollbar-width:none] lg:ml-0" aria-label="Market clocks">
+                <ul className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] tabular-nums max-lg:w-full lg:ml-0 lg:flex-nowrap" aria-label="Market clocks">
                     {CLOCKS.map((c) => {
                         let time = '--:--', isOpen = false;
                         if (now) {
@@ -555,11 +554,11 @@ export default function Terminal() {
             </main>
 
             {/* Status bar */}
-            <footer className="flex h-7 shrink-0 items-center gap-4 overflow-x-auto border-t border-[var(--line)] bg-[var(--side)] px-3 font-mono text-[10px] text-[var(--faint)] [scrollbar-width:none]">
+            <footer className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--line)] bg-[var(--side)] px-3 py-1.5 font-mono text-[10px] text-[var(--faint)] lg:h-7 lg:flex-nowrap lg:py-0">
                 <span className="flex shrink-0 items-center gap-1.5 text-[var(--warn)]"><i className="live-dot size-1.5 rounded-full bg-[var(--warn)]" />CONCEPT · SIMULATED DATA</span>
                 <span className="hidden shrink-0 md:inline">⌘K command · / focus · ↑↓ symbol · ↵ GO · esc clear</span>
                 <span className="ml-auto shrink-0">Charts by <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-[var(--muted)]">TradingView Lightweight Charts™</a></span>
-                <span className="shrink-0 tabular-nums text-[var(--muted)]">{now ? `${tz(now, 'UTC')} UTC` : '--:--:-- UTC'}</span>
+                <span className="hidden shrink-0 tabular-nums text-[var(--muted)] sm:inline">{now ? `${tz(now, 'UTC')} UTC` : '--:--:-- UTC'}</span>
             </footer>
         </div>
     );

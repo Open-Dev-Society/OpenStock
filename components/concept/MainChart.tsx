@@ -81,7 +81,13 @@ export default function MainChart({ inst, tf, price }: { inst: Instrument; tf: T
         last.close = price;
         last.high = Math.max(last.high, price);
         last.low = Math.min(last.low, price);
-        s.current.c.update({ time: last.time as UTCTimestamp, open: last.open, high: last.high, low: last.low, close: last.close });
+        const t = last.time as UTCTimestamp;
+        s.current.c.update({ time: t, open: last.open, high: last.high, low: last.low, close: last.close });
+        last.volume += (all[all.length - 2]?.volume ?? last.volume) * 0.004;
+        s.current.v.update({ time: t, value: last.volume, color: last.close >= last.open ? 'rgba(62,186,101,0.32)' : 'rgba(242,112,106,0.32)' });
+        const avg = (n: number) => all.slice(-n).reduce((x, b) => x + b.close, 0) / n;
+        if (all.length >= 20) s.current.m20.update({ time: t, value: avg(20) });
+        if (all.length >= 50) s.current.m50.update({ time: t, value: avg(50) });
         if (!hovering.current) setLegend(legendFor(last, all[all.length - 2]));
     }, [price]);
 
@@ -89,15 +95,15 @@ export default function MainChart({ inst, tf, price }: { inst: Instrument; tf: T
         <div className="relative h-full min-h-0">
             <div ref={el} className="absolute inset-0" />
             {legend && (
-                <div className="pointer-events-none absolute left-3 top-2 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums">
+                <div className="pointer-events-none absolute left-3 right-[72px] top-2 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums">
                     <span className="font-semibold text-[var(--text)]">{inst.sym} <span className="text-[var(--faint)]">· {inst.exch} · {tf}</span></span>
                     {(['o', 'h', 'l', 'c'] as const).map((k) => (
                         <span key={k} className="text-[var(--faint)]">{k.toUpperCase()} <span className="text-[var(--muted)]">{fmt(legend[k], dp)}</span></span>
                     ))}
                     <span className={legend.chg >= 0 ? 'text-[var(--up)]' : 'text-[var(--down)]'}>{legend.chg >= 0 ? '+' : ''}{legend.chg.toFixed(2)}%</span>
-                    <span className="text-[var(--faint)]">VOL <span className="text-[var(--muted)]">{(legend.v / 1e6).toFixed(2)}M</span></span>
-                    <span className="flex items-center gap-1.5 text-[var(--faint)]"><i className="h-px w-3 bg-[#47d9bb]" />MA20</span>
-                    <span className="flex items-center gap-1.5 text-[var(--faint)]"><i className="h-px w-3 bg-[#b28fef]" />MA50</span>
+                    <span className="text-[var(--faint)] max-sm:hidden">VOL <span className="text-[var(--muted)]">{(legend.v / 1e6).toFixed(2)}M</span></span>
+                    <span className="flex items-center gap-1.5 text-[var(--faint)] max-sm:hidden"><i className="h-px w-3 bg-[#47d9bb]" />MA20</span>
+                    <span className="flex items-center gap-1.5 text-[var(--faint)] max-sm:hidden"><i className="h-px w-3 bg-[#b28fef]" />MA50</span>
                 </div>
             )}
         </div>

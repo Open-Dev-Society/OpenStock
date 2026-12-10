@@ -36,7 +36,7 @@
 .cmd-pop { animation: pop 140ms var(--ui-ease); z-index: 30; }
 
 .heat-cell { transition: background-color 700ms var(--ui-ease), filter 150ms; }
-.heat-cell:not(:disabled):hover { filter: brightness(1.25); z-index: 2; }
+.heat-cell:hover { filter: brightness(1.25); z-index: 2; }
 
 /* Keep the chart's TradingView logo quiet in the corner */
 .terminal #tv-attr-logo { opacity: 0.45; }
