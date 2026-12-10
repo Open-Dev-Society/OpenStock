@@ -13,7 +13,7 @@ const SponsorMark = ({ sponsor, tier }: { sponsor: Sponsor; tier: SponsorTierId 
         className={cn(tile, sponsor.banner ? 'overflow-hidden' : 'min-w-[140px] justify-center gap-2 bg-page/60 px-4')}>
         {sponsor.banner ? <img src={sponsor.banner} alt={sponsor.name} className="h-full w-auto" /> : (
             <span className="flex items-center gap-2">
-                {sponsor.logo && <img src={sponsor.logo} alt={sponsor.iconOnly ? '' : sponsor.name} className="h-6 w-auto" />}
+                {sponsor.logo && <img src={sponsor.logo} alt={sponsor.iconOnly ? '' : sponsor.name} className={sponsor.iconOnly ? 'h-6 w-auto' : 'h-8 w-auto'} />}
                 {(!sponsor.logo || sponsor.iconOnly) && <span className="font-bold">{sponsor.name}</span>}
             </span>
         )}

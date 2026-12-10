@@ -25,11 +25,11 @@
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="https://openstock-ods.vercel.app/go/swiftproxy?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/images/swiftproxy-logo.png"><img src="public/assets/images/swiftproxy-banner.png" alt="Swiftproxy" width="160"></picture></a>
+      <a href="https://openstock-ods.vercel.app/go/swiftproxy?p=readme"><img src="public/assets/images/swiftproxy-badge.png" alt="Swiftproxy" width="190"></a>
       <br><sub>90M+ residential IPs across 220+ locations. 10% off with code <b>PROXY90</b></sub>
     </td>
     <td align="center" width="33%">
-      <a href="https://openstock-ods.vercel.app/go/ipstar?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/images/ipstar-logo.png"><img src="public/assets/images/ipstar-logo-dark.png" alt="IPStar" width="140"></picture></a>
+      <a href="https://openstock-ods.vercel.app/go/ipstar?p=readme"><img src="public/assets/images/ipstar-logo.png" alt="IPStar" width="150"></a>
       <br><sub>Global Residential Proxies across 190+ countries, from $0.33/GB. Enjoy non-expiring traffic, 90M+ IPs, and up to 13% in extra bonuses on recharges and wallet top-ups.</sub>
     </td>
     <td align="center" width="33%">
