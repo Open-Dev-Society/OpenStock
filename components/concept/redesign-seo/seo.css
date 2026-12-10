@@ -1,0 +1,107 @@
+/* The SEO pages' own rules on top of the fusion kit. */
+
+@layer components {
+  /* TradingView sits in a product card: white ground instead of the app's dark --card */
+  .fusion .seo-tv .tv-frame {
+    background: #ffffff;
+    border-radius: 12px;
+  }
+  .fusion .seo-tv .tradingview-widget-copyright {
+    padding: 8px 0 2px;
+    font-family: var(--font-text);
+    font-size: 11px;
+    line-height: 15px;
+    color: var(--muted);
+  }
+  .fusion .seo-tv .tradingview-widget-copyright a {
+    color: var(--muted);
+  }
+
+  /* A grid of square cells that share 2px rules (the landing's market strip) */
+  .seo-cells {
+    display: grid;
+    border-top: 2px solid var(--line);
+    border-left: 2px solid var(--line);
+  }
+  .seo-cells > * {
+    border-right: 2px solid var(--line);
+    border-bottom: 2px solid var(--line);
+    background: var(--bg);
+  }
+  .seo-cell {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    min-height: 44px;
+    transition: background-color 0.15s ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .seo-cell:hover {
+      background: var(--tint-1);
+    }
+  }
+
+  /* Company links in a sector panel */
+  .seo-co {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+    padding: 9px 8px;
+    margin-inline: -8px;
+    border-radius: var(--r-btn);
+    transition: background-color 0.15s ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .seo-co:hover {
+      background: var(--tint-1);
+    }
+    .seo-co:hover .ok-chip {
+      color: var(--accent);
+    }
+  }
+
+  /* An underlined text link inside body copy */
+  .seo-link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: rgba(0, 0, 0, 0.3);
+    transition: text-decoration-color 0.15s ease-out, color 0.15s ease-out;
+  }
+  .seo-link:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+  .seo-link-accent {
+    color: var(--accent);
+    text-decoration-color: rgba(37, 99, 235, 0.35);
+  }
+
+  /* A whole panel is the link: the heading's link stretches over it */
+  .seo-stretch::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .seo-card:has(.seo-stretch:hover) .seo-go,
+  .seo-card:has(.seo-stretch:focus-visible) .seo-go {
+    transform: translateX(4px);
+    color: var(--accent);
+  }
+  .seo-card:has(.seo-stretch:hover) .ok-title {
+    color: var(--accent);
+  }
+  .seo-go {
+    transition: transform 0.2s var(--ease-feed), color 0.2s var(--ease-feed);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .seo-go, .seo-cell, .seo-co, .seo-link { transition: none; }
+  }
+}
