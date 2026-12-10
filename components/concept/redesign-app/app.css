@@ -1,0 +1,242 @@
+/* The signed-in app in the fusion system. The kit (fusion.css) owns the page; this file only adds the app's own
+   product pieces (tables, inputs, small buttons) and the terminal's black card, built from the kit's tokens.
+   Square and black = page chrome; rounded and cobalt = product. One hue: up is cobalt, down is ink. */
+
+@layer components {
+/* ---------- page chrome ---------- */
+.fa-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 28px;
+  letter-spacing: -0.3px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.fa-sec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.fa-rule { border: 2px solid var(--line); }
+.fa-rail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink);
+  text-align: start;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+.fa-rail-item svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
+@media (hover: hover) and (pointer: fine) {
+  .fa-rail-item:hover { background: var(--tint-1); }
+}
+.fa-rail-item[aria-current="page"] { background: var(--ink); color: #fff; }
+.fa-rail-item[aria-current="page"] svg { color: #fff; }
+
+/* the black header's Bebas links */
+.fa-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 24px;
+  color: #fff;
+  transition: opacity 0.15s ease-out;
+}
+.fa-nav[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--accent); }
+@media (hover: hover) and (pointer: fine) { .fa-nav:hover { opacity: 0.7; } }
+
+/* ---------- product objects ---------- */
+.fa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  background: var(--accent);
+  color: #fff;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out, opacity 0.15s ease-out;
+}
+.fa-btn svg { width: 16px; height: 16px; flex: none; }
+.fa-btn:disabled, .fa-btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.fa-btn-soft { background: var(--tint-1); color: var(--accent); }
+.fa-btn-ghost { background: var(--tab-track); color: var(--ink); }
+.fa-btn-soft[aria-pressed="true"] { background: var(--accent); color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .fa-btn:not(:disabled):hover { background: #1d4ed8; }
+  .fa-btn-soft:not(:disabled):hover { background: var(--tint-2); }
+  .fa-btn-soft[aria-pressed="true"]:not(:disabled):hover { background: #1d4ed8; }
+  .fa-btn-ghost:not(:disabled):hover { background: rgba(0, 0, 0, 0.08); }
+}
+
+.fa-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 999px;
+  color: var(--muted);
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+.fa-icon svg { width: 16px; height: 16px; }
+.fa-icon[aria-pressed="true"] { color: var(--accent); }
+.fa-icon:disabled { opacity: 0.4; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  .fa-icon:not(:disabled):hover { background: var(--tint-1); color: var(--accent); }
+}
+
+.fa-input {
+  height: 40px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--tab-track);
+  font-family: var(--font-text);
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+}
+.fa-input::placeholder { color: var(--muted); }
+.fa-input:focus-visible { box-shadow: 0 0 0 2px var(--accent); outline: none; }
+
+.fa-chg {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 22px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-text);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--accent-ring);
+  color: var(--accent);
+}
+.fa-chg.is-down { background: rgba(0, 0, 0, 0.06); color: var(--ink); }
+.fa-chg.is-flat { background: var(--tab-track); color: var(--muted); }
+.fa-up { color: var(--accent); }
+.fa-down { color: var(--ink); }
+
+.fa-table { width: 100%; border-collapse: collapse; font-family: var(--font-text); font-size: 14px; color: var(--ink); }
+.fa-table th {
+  padding: 10px 12px;
+  font-size: 10px;
+  line-height: 15px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: start;
+  white-space: nowrap;
+}
+.fa-table td { padding: 10px 12px; vertical-align: middle; }
+.fa-table .is-num { text-align: end; font-variant-numeric: tabular-nums; }
+.fa-table tbody tr { box-shadow: inset 0 1px 0 0 rgba(0, 0, 0, 0.08); transition: background-color 0.15s ease-out; }
+@media (hover: hover) and (pointer: fine) { .fa-table tbody tr:hover { background: #f8faff; } }
+
+.fa-logo {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--panel-fill);
+  font-family: var(--font-data);
+  font-weight: 900;
+  font-size: 18px;
+  color: var(--accent);
+}
+.fa-logo img { width: 100%; height: 100%; object-fit: contain; padding: 5px; }
+
+.fa-skel { border-radius: 8px; background: var(--tab-track); animation: fa-pulse 1.4s ease-in-out infinite; }
+@keyframes fa-pulse { 50% { opacity: 0.45; } }
+
+.fa-tv { position: relative; overflow: hidden; border-radius: 12px; }
+.fa-tv-expanded { position: fixed; inset: 12px; z-index: 60; border-radius: var(--r-card); background: #fff; box-shadow: 0 0 0 7px var(--tint-1), 0 24px 60px rgba(0, 0, 0, 0.35); }
+
+/* dialogs (portalled outside the page, so they carry .fusion themselves) */
+.fa-dialog.fusion {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  gap: 0;
+}
+
+/* ---------- the terminal: one black product card ---------- */
+.fa-term {
+  --t-bg: #000000;
+  --t-panel: #0e0e10;
+  --t-line: rgba(255, 255, 255, 0.09);
+  --t-text: #eceef2;
+  --t-muted: #9aa1ad;
+  --t-faint: #6b7280;
+  border-radius: var(--r-inner);
+  background: var(--t-bg);
+  padding: 6px;
+  color: var(--t-text);
+}
+.fa-tp { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border-radius: 14px; background: var(--t-panel); }
+.fa-tp-head { display: flex; align-items: center; gap: 8px; height: 34px; flex: none; padding: 0 12px; box-shadow: inset 0 -1px 0 var(--t-line); }
+.fa-code {
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 15px;
+  letter-spacing: 0.08em;
+  background: rgba(37, 99, 235, 0.22);
+  color: #93b4fb;
+}
+.fa-term .fa-chg { background: rgba(37, 99, 235, 0.22); color: #93b4fb; }
+.fa-term .fa-chg.is-down { background: rgba(255, 255, 255, 0.08); color: var(--t-text); }
+.fa-tkey {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-family: var(--font-text);
+  font-size: 13px;
+  color: var(--t-muted);
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+.fa-tkey[aria-pressed="true"], .fa-tkey[aria-current="true"] { background: rgba(255, 255, 255, 0.08); color: var(--t-text); }
+@media (hover: hover) and (pointer: fine) { .fa-tkey:hover { background: rgba(255, 255, 255, 0.06); color: var(--t-text); } }
+.fa-term :focus-visible { outline: 2px solid #5182ef; outline-offset: 2px; }
+
+@keyframes fa-tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.fa-tape { animation: fa-tape 60s linear infinite; }
+.fa-tape:hover { animation-play-state: paused; }
+:where([dir="rtl"]) .fa-tape { animation-direction: reverse; }
+@keyframes fa-live { 50% { opacity: 0.35; } }
+.fa-live { animation: fa-live 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fa-skel, .fa-tape, .fa-live { animation: none; }
+  .fa-btn, .fa-icon, .fa-rail-item, .fa-nav, .fa-tkey { transition: none; }
+}
+}
