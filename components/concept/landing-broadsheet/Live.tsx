@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { SimplePreview, TerminalPreview, useTicks } from '@/components/concept/landing/Preview';
+import { SimplePreview, useTicks } from '@/components/concept/landing/Preview';
+import TerminalPlate from './TerminalPlate';
 import '@/components/concept/landing/landing.css';
 
 // Client islands of the broadsheet: anything that depends on the reader's clock, plus the live product plate.
@@ -138,7 +139,7 @@ export function EarConditions() {
 // ---------- The lead photograph: the real product, live on simulated data ----------
 
 const PLATES = [
-    { id: 'terminal', label: 'Terminal', caption: 'The Terminal view: dense panes, commands and a news wire, for people who live on the keyboard.' },
+    { id: 'terminal', label: 'Terminal', caption: 'The Terminal view: watchlist, chart, sentiment and AI-rated news in dense panes, for people who live on the keyboard.' },
     { id: 'simple', label: 'Simple', caption: 'The Simple view: one price, one chart and your watchlist, for everyone else.' },
 ] as const;
 
@@ -155,7 +156,7 @@ export function LeadPlate() {
                     <span>Illustrative data</span>
                 </div>
                 <div key={plate} className="bs-plate-swap">
-                    {plate === 'terminal' ? <TerminalPreview ticks={ticks} /> : <SimplePreview ticks={ticks} />}
+                    {plate === 'terminal' ? <TerminalPlate ticks={ticks} /> : <SimplePreview ticks={ticks} />}
                 </div>
             </div>
             <figcaption className="bs-caption">
