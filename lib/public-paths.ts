@@ -25,5 +25,7 @@ export function isPublicPath(pathname: string): boolean {
     if (pathname.startsWith('/compare/')) return true;
     // Sponsor redirects (/go/<slug>): anyone who clicks a sponsor, signed in or not, reaches the sponsor
     if (pathname.startsWith('/go/')) return true;
+    // Design concepts: /concept/landing/<name> and anything else under /concept
+    if (pathname.startsWith('/concept/')) return true;
     return false;
 }
