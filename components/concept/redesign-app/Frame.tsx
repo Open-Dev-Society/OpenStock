@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { BookOpen, Code2, Heart, Info, Languages, LifeBuoy, Loader2, LogOut, Menu, Plus, Search, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { fontVariables } from "@/components/concept/fusion-kit/fonts";
+import RailSection from "@/components/concept/fusion-kit/RailSection";
 import SponsorLink from "@/components/sponsors/SponsorLink";
 import { SIDEBAR_SPONSOR_SLOTS, sidebarSponsors } from "@/lib/sponsors";
 import { signOut } from "@/lib/actions/auth.actions";
@@ -89,17 +90,17 @@ export default function Frame({ user, watchlist, initialStocks, children }: Prop
 
       <Tabs labels={{ overview: tb("pages.overview"), watchlist: tb("pages.watchlist"), profile: tb("pages.profile"), open: w.openTabs, openStock: tb("openStock"), openStockHint: tb("openStockHint"), close: (label) => tb("closeTab", { label }) }} />
 
-      <div className="ok-wrap pb-16 pt-6">
+      <RailSection as="div" className="ok-wrap pb-16 pt-6">
         <div className="lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-6">
           <aside className="sticky top-[88px] hidden max-h-[calc(100dvh-104px)] self-start overflow-y-auto [scrollbar-width:thin] lg:block" aria-label={w.menu}>
             <Rail user={user} watchlist={watchlist} />
           </aside>
-          <main className="min-w-0">
+          <div id="content" className="min-w-0">
             <ReleaseStrip labels={{ new: tu("new"), seeWhatsNew: tu("seeWhatsNew"), fullChangelog: tu("fullChangelog"), close: tc("close") }} />
             <div className="mt-6">{children}</div>
-          </main>
+          </div>
         </div>
-      </div>
+      </RailSection>
 
       {/* Phones and tablets: the rail slides in from the reading side */}
       <div className={cx("fixed inset-0 z-[60] lg:hidden", !drawer && "pointer-events-none")} aria-hidden={!drawer}>
@@ -318,8 +319,8 @@ function Tabs({ labels }: { labels: TabLabels }) {
   };
 
   return (
-    <div className="border-b-2 border-black bg-[var(--panel-fill)]">
-      <div className="ok-wrap flex items-center gap-3 py-2">
+    <RailSection as="div" line={false}>
+      <div className="ok-wrap flex items-center gap-3 pb-2 pt-3">
         <p className="ok-chip hidden shrink-0 text-[var(--muted)] lg:block">{labels.open}</p>
         <ul ref={strip} className="ok-track min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] lg:flex-none" aria-label={labels.open}>
           {tabs.map((p) => {
@@ -345,6 +346,6 @@ function Tabs({ labels }: { labels: TabLabels }) {
           <Plus className="size-4" />
         </button>
       </div>
-    </div>
+    </RailSection>
   );
 }
