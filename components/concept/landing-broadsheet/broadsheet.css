@@ -82,12 +82,13 @@
 
 .bs-storyhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
 .bs-kern { margin-inline-end: -0.07em; }
+.bs-dollar { margin-inline-end: 0.05em; }
 .bs-kicker { font: 600 11px/1 var(--bs-agate), sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
 .bs-headline {
     margin-top: 12px; font: 600 clamp(40px, 5.9vw, 84px)/0.98 var(--bs-display), serif;
     font-variation-settings: "opsz" 30; letter-spacing: -0.035em; text-wrap: balance;
 }
-.bs-deck { margin-top: 14px; max-width: 46ch; font: italic 300 clamp(19px, 1.9vw, 25px)/1.32 var(--bs-text), serif; color: var(--ink-2); text-wrap: balance; }
+.bs-deck { margin-top: 14px; max-width: 54ch; font: italic 300 clamp(19px, 1.9vw, 25px)/1.32 var(--bs-text), serif; color: var(--ink-2); text-wrap: balance; }
 .bs-byline {
     display: flex; flex-wrap: wrap; gap: 6px 18px;
     font: 600 11px/1 var(--bs-agate), sans-serif; letter-spacing: 0.14em; text-transform: uppercase;
@@ -129,7 +130,7 @@
 .bs-body p + p { text-indent: 1.4em; }
 .bs-body p { orphans: 3; widows: 3; }
 .bs-dropcap::first-letter {
-    float: left; margin: 0.06em 0.08em 0 0; font: 600 4.6em/0.8 var(--bs-display), serif; font-variation-settings: "opsz" 96;
+    float: left; margin: 0.06em 0.02em 0 -0.03em; font: 600 4.6em/0.8 var(--bs-display), serif; font-variation-settings: "opsz" 96;
 }
 .bs-body kbd { font: 600 0.82em/1 var(--bs-agate), sans-serif; padding: 2px 5px; border: 1px solid var(--hair); border-radius: 3px; text-indent: 0; }
 .bs-pull { break-inside: avoid; margin: 14px 0 16px; padding: 14px 0; border-block: 2px solid var(--ink); text-align: left; text-indent: 0; }

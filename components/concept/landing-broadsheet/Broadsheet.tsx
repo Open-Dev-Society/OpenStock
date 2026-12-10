@@ -120,8 +120,8 @@ export default async function Broadsheet() {
                                 <p className="bs-kicker">Markets · Open source</p>
                                 <p className="bs-byline"><span>By Open Dev Society</span><span>Filed from GitHub</span></p>
                             </div>
-                            {/* Bodoni's W leaves a hole before "all"; kerned by hand */}
-                            <h1 id="bs-lead-head" className="bs-headline"><span className="bs-kern">W</span>all Street’s $30,000 screen is now free</h1>
+                            {/* Bodoni's W leaves a hole before "all" and its $ runs into the 3: both kerned by hand */}
+                            <h1 id="bs-lead-head" className="bs-headline"><span className="bs-kern">W</span>all Street’s <span className="bs-dollar">$</span>30,000 screen is now free</h1>
                             <p className="bs-deck">
                                 OpenStock puts a market terminal in any browser: nine markets, live charts, alerts and the crowd’s mood, open source and paid for by no one.
                             </p>
