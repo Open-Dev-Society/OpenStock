@@ -171,7 +171,7 @@ export function AiNewsList({ inst, onSym }: { inst: Instrument; onSym?: (s: stri
     return (
         <ol>
             {items.map((n) => (
-                <li key={n.h} className={cn('flex gap-2.5 border-b px-3 py-2', line)}>
+                <li key={n.h} dir="auto" className={cn('flex gap-2.5 border-b px-3 py-2', line)}>
                     <span title="Relevance, 1 to 10" className={cn('mt-0.5 grid size-6 shrink-0 place-items-center rounded-[5px] font-mono text-[11px] font-semibold tabular-nums',
                         n.score >= 8 ? 'bg-[var(--brand-soft)] text-[var(--brand-ink)]' : n.score >= 5 ? 'bg-[var(--card)] text-[var(--text)]' : 'bg-[var(--card)] text-[var(--faint)]')}>{n.score}</span>
                     <div className="min-w-0">
@@ -289,7 +289,7 @@ export function Alerts({ w, sym, feed, onTrigger, t }: { w: WorkspaceApi; sym: s
                         <li key={a.id} className={cn('flex items-center gap-2 border-b px-3 py-1.5', line)}>
                             <i className={cn('size-1.5 shrink-0 rounded-full', a.status === 'active' ? 'live-dot bg-[var(--up)]' : 'bg-[var(--warn)]')} />
                             <span className="w-14 shrink-0 font-mono text-[11px] font-semibold">{a.sym}</span>
-                            <span className="min-w-0 flex-1 truncate text-[11px] text-[var(--muted)]">{alertText(a, inst?.ccy.trim() ? inst.ccy : '')}</span>
+                            <span className="min-w-0 flex-1 text-[11px] leading-snug text-[var(--muted)]">{alertText(a, inst?.ccy.trim() ? inst.ccy : '')}</span>
                             <span className={cn('shrink-0 font-mono text-[9px] tracking-wider', a.status === 'active' ? 'text-[var(--faint)]' : 'text-[var(--warn)]')}>{(a.status === 'active' ? t.active : t.triggered).toUpperCase()}</span>
                             {a.status === 'active' && (
                                 <button type="button" onClick={() => { w.triggerAlert(a.id); onTrigger(a); }} className="shrink-0 rounded-[4px] border border-[var(--line-strong)] px-1.5 text-[10px] text-[var(--muted)] hover:text-[var(--text)]">{t.simulate}</button>
@@ -309,7 +309,7 @@ export function AlertToast({ a, price, now, onClose }: { a: Alert; price: number
     const ccy = inst?.ccy.trim() ? inst.ccy : '';
     const up = a.kind === 'above' || a.kind === 'cross-up';
     return (
-        <div role="alert" className="cmd-pop fixed bottom-10 end-3 z-50 w-[320px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[12px] border border-[var(--line-strong)] bg-[var(--card)] shadow-[0_18px_50px_rgba(0,0,0,0.6)]">
+        <div role="alert" className="cmd-pop fixed end-3 top-[128px] z-50 max-lg:bottom-3 max-lg:top-auto w-[320px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[12px] border border-[var(--line-strong)] bg-[var(--card)] shadow-[0_18px_50px_rgba(0,0,0,0.6)]">
             <div className="flex items-center justify-between border-b border-[var(--line)] px-3.5 py-2">
                 <span className="font-mono text-[10px] font-semibold tracking-wider text-[var(--muted)]">OPENSTOCK · EMAIL PREVIEW</span>
                 <button type="button" onClick={onClose} aria-label="Dismiss" className="text-[13px] text-[var(--faint)] hover:text-[var(--text)]">×</button>

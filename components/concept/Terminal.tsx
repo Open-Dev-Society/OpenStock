@@ -22,7 +22,7 @@ function Panel({ id, code, title, right, active, className, children }: { id: Pa
         <section id={`panel-${id}`} data-active={active} aria-label={typeof title === 'string' ? title : code} className={cn('term-panel relative flex min-h-0 flex-col bg-[var(--page)]', className)}>
             <header className="flex h-8 shrink-0 items-center gap-2 border-b border-[color-mix(in_oklch,var(--line)_70%,transparent)] px-3">
                 <span className="rounded-[4px] bg-[var(--brand-soft)] px-1.5 py-px font-mono text-[10px] font-semibold tracking-wider text-[var(--brand-ink)]">{code}</span>
-                <h2 className="shrink-0 truncate text-[12px] font-semibold text-[var(--text)]">{title}</h2>
+                <h2 className="min-w-0 truncate text-[12px] font-semibold text-[var(--text)]">{title}</h2>
                 <div className="ms-auto flex min-w-0 items-center gap-1">{right}</div>
             </header>
             <div className="relative min-h-0 flex-1">{children}</div>
@@ -275,7 +275,8 @@ export default function Terminal({ feed, now, w, sym, setSym, onSimple }: Props)
     };
 
     const showToast = (a: Alert) => {
-        setToast({ a, price: quotes[a.sym]?.price ?? 0 });
+        const live = quotes[a.sym]?.price ?? 0;
+        setToast({ a, price: a.value != null ? a.value * (a.kind === 'above' ? 1.0012 : 0.9988) : live });
         clearTimeout(toastTimer.current);
         toastTimer.current = setTimeout(() => setToast(null), 9000);
     };
@@ -367,7 +368,7 @@ export default function Terminal({ feed, now, w, sym, setSym, onSimple }: Props)
     const activeAlerts = ws.alerts.filter((a) => a.status === 'active').length;
 
     return (
-        <div dir={ws.lang === 'ar' ? 'rtl' : 'ltr'} lang={ws.lang} className="terminal flex min-h-dvh flex-col bg-[var(--page)] text-[var(--text)] lg:h-dvh lg:min-h-0 lg:overflow-hidden">
+        <div dir={ws.lang === 'ar' ? 'rtl' : 'ltr'} lang={ws.lang} className="terminal flex min-h-dvh flex-col rtl:[&_.tabular-nums]:[direction:ltr] rtl:[&_.tabular-nums]:[unicode-bidi:isolate] bg-[var(--page)] text-[var(--text)] lg:h-dvh lg:min-h-0 lg:overflow-hidden">
             {/* Top bar */}
             <header className="relative z-20 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--line)] bg-[var(--side)] px-3 py-2 lg:h-12 lg:flex-nowrap lg:py-0">
                 <div className="flex items-center gap-2.5">
@@ -602,7 +603,7 @@ export default function Terminal({ feed, now, w, sym, setSym, onSimple }: Props)
                         {feedTab === 'wire' && (
                             <ol aria-live="off">
                                 {news.map((n) => (
-                                    <li key={n.id} className="news-row border-b border-[color-mix(in_oklch,var(--line)_45%,transparent)] px-3 py-1.5">
+                                    <li key={n.id} dir="auto" className="news-row border-b border-[color-mix(in_oklch,var(--line)_45%,transparent)] px-3 py-1.5">
                                         <p className="flex items-center gap-2 font-mono text-[10px] tabular-nums text-[var(--faint)]">
                                             <span>{n.t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })}</span>
                                             {n.sym && <button type="button" onClick={() => pick(n.sym!)} className="rounded-[3px] bg-[var(--card)] px-1 font-semibold text-[var(--brand-ink)] hover:bg-[var(--hover)]">{n.sym}</button>}
@@ -620,7 +621,7 @@ export default function Terminal({ feed, now, w, sym, setSym, onSimple }: Props)
             {/* Status bar */}
             <footer dir="ltr" className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--line)] bg-[var(--side)] px-3 py-1.5 font-mono text-[10px] text-[var(--faint)] lg:h-7 lg:flex-nowrap lg:py-0">
                 <span className="flex shrink-0 items-center gap-1.5 text-[var(--warn)]"><i className="live-dot size-1.5 rounded-full bg-[var(--warn)]" />CONCEPT</span>
-                <span className="shrink-0 text-[var(--muted)]">Prices: simulated · real app: realtime or 15-min delayed by exchange</span>
+                <span className="min-w-0 text-[var(--muted)]">Prices: simulated · real app: realtime or 15-min delayed by exchange</span>
                 <span className="hidden shrink-0 2xl:inline">⌘K command · / focus · ↑↓ symbol · ↵ GO · tab complete · esc exit</span>
                 <span className="ms-auto shrink-0 max-sm:hidden">Charts by <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-[var(--muted)]">TradingView Lightweight Charts™</a></span>
                 <span className="hidden shrink-0 tabular-nums text-[var(--muted)] sm:inline">{now ? `${tz(now, 'UTC')} UTC` : '--:--:-- UTC'}</span>
