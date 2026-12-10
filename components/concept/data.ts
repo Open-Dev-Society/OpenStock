@@ -149,11 +149,17 @@ const EXTRA_NAMES: Record<string, string> = {
     CAT: 'Caterpillar', RTX: 'RTX Corp', UBER: 'Uber Technologies',
 };
 const NASDAQ_EXTRA = new Set(['ADBE', 'NFLX', 'TMUS']);
+// Rough real-world levels, so a trader doesn't spot a $550 Exxon
+const EXTRA_PRICE: Record<string, number> = {
+    ORCL: 172.4, CRM: 338.9, ADBE: 512.6, NFLX: 905.3, TMUS: 241.7, DIS: 113.8, HD: 412.5, MCD: 291.2, NKE: 76.4,
+    'BRK.B': 471.9, V: 316.4, MA: 529.8, BAC: 46.7, GS: 598.1, LLY: 788.3, UNH: 512.4, JNJ: 147.9, ABBV: 178.6,
+    MRK: 99.8, XOM: 112.6, CVX: 153.2, COP: 101.4, GE: 179.3, CAT: 388.7, RTX: 119.5, UBER: 66.9,
+};
 
 export const ALL: Instrument[] = [
     ...UNIVERSE,
     ...Object.entries(EXTRA_NAMES).map(([sym, name]) => {
         const r = rng(hash(sym));
-        return { sym, name, exch: NASDAQ_EXTRA.has(sym) ? 'NASDAQ' : 'NYSE', ccy: '$', price: Math.round((40 + r() * 560) * 100) / 100, cap: `${Math.round(60 + r() * 700)}B`, pe: Math.round((10 + r() * 40) * 10) / 10, vol: Math.round((2 + r() * 20) * 10) / 10 };
+        return { sym, name, exch: NASDAQ_EXTRA.has(sym) ? 'NASDAQ' : 'NYSE', ccy: '$', price: EXTRA_PRICE[sym], cap: `${Math.round(60 + r() * 700)}B`, pe: Math.round((10 + r() * 40) * 10) / 10, vol: Math.round((2 + r() * 20) * 10) / 10 };
     }),
 ];
