@@ -4,119 +4,20 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import MainChart from './MainChart';
+import { pctOf, type Feed } from './feed';
+import { Chg, Flash, Spark, ViewToggle } from './ui';
 import { ALL, CLOCKS, COMMANDS, HEADLINES, SECTORS, TAPE, UNIVERSE, dpFor, fmt, hash, pct, rng, type Tf } from './data';
 
-type Quote = { price: number; prev: number; open: number; high: number; low: number; vol: number; hist: number[]; dir: number; seq: number };
 type PanelId = 'wl' | 'chart' | 'des' | 'heat' | 'news' | 'mv';
 
-const pctOf = (q: Quote) => (q.price / q.prev - 1) * 100;
-
-// ---------- simulated feed ----------
-
-function initQuotes() {
-    const r = rng(7);
-    const q: Record<string, Quote> = {};
-    for (const i of ALL) {
-        const chg = (r() - 0.45) * 0.06;
-        const prev = i.price / (1 + chg);
-        const hist = [i.price];
-        for (let k = 0; k < 59; k++) hist.unshift(hist[0] * (1 + (r() - 0.5) * 0.004));
-        const open = prev * (1 + (r() - 0.5) * 0.01);
-        q[i.sym] = { price: i.price, prev, open, high: Math.max(open, ...hist), low: Math.min(open, ...hist), vol: i.vol * 1e6 * (0.5 + r() * 0.4), hist, dir: 0, seq: 0 };
-    }
-    return q;
-}
-const initTape = () => {
-    const r = rng(11);
-    return Object.fromEntries(TAPE.map((t) => [t.sym, { price: t.price, chg: (r() - 0.45) * 2.4, dir: 0, seq: 0 }]));
-};
-const initHeat = () => {
-    const r = rng(23);
-    return Object.fromEntries(SECTORS.flatMap((s) => s.stocks.map(([sym]) => [sym, (r() - 0.42) * 6])));
-};
-
-function useFeed() {
-    const [quotes, setQuotes] = useState(initQuotes);
-    const [tape, setTape] = useState(initTape);
-    const [heat, setHeat] = useState(initHeat);
-    const r = useRef(rng(99));
-    useEffect(() => {
-        const id = setInterval(() => {
-            const rand = r.current;
-            setQuotes((prev) => {
-                const next = { ...prev };
-                for (const i of ALL) {
-                    if (rand() > 0.62) continue;
-                    const q = prev[i.sym];
-                    const sigma = i.sym === 'BTC' ? 0.0026 : 0.0014;
-                    const p = q.price * (1 + (rand() - 0.5) * 2 * sigma);
-                    next[i.sym] = { ...q, price: p, high: Math.max(q.high, p), low: Math.min(q.low, p), vol: q.vol + i.vol * 1e3 * rand() * 4, hist: [...q.hist.slice(-59), p], dir: p >= q.price ? 1 : -1, seq: q.seq + 1 };
-                }
-                return next;
-            });
-            setTape((prev) => {
-                const next = { ...prev };
-                for (const t of TAPE) {
-                    if (rand() > 0.5) continue;
-                    const d = (rand() - 0.5) * 2 * 0.0006;
-                    const o = prev[t.sym];
-                    next[t.sym] = { price: o.price * (1 + d), chg: o.chg + d * 100, dir: d >= 0 ? 1 : -1, seq: o.seq + 1 };
-                }
-                return next;
-            });
-            setHeat((prev) => {
-                const next = { ...prev };
-                for (const k of Object.keys(next)) if (rand() < 0.3) next[k] = Math.max(-6, Math.min(6, next[k] + (rand() - 0.5) * 0.24));
-                return next;
-            });
-        }, 1000);
-        return () => clearInterval(id);
-    }, []);
-    return { quotes, tape, heat };
-}
-
-// Rendered after mount only: server and browser clocks differ
-function useNow(ms = 1000) {
-    const [now, setNow] = useState<Date | null>(null);
-    useEffect(() => {
-        setNow(new Date());
-        const id = setInterval(() => setNow(new Date()), ms);
-        return () => clearInterval(id);
-    }, [ms]);
-    return now;
-}
-
 // ---------- small pieces ----------
-
-// Keyed by tick, so each move replays the flash
-const Flash = ({ seq, dir, children, className }: { seq: number; dir: number; children: ReactNode; className?: string }) => (
-    <span key={seq} className={cn('rounded-[3px] px-1 -mx-1', seq > 0 && (dir > 0 ? 'tick-up' : 'tick-down'), className)}>{children}</span>
-);
-
-function Spark({ data, up, w = 72, h = 22 }: { data: number[]; up: boolean; w?: number; h?: number }) {
-    const min = Math.min(...data), max = Math.max(...data), span = max - min || 1;
-    const pts = data.map((v, i) => [(i / (data.length - 1)) * w, h - 2 - ((v - min) / span) * (h - 4)]);
-    const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-    const color = up ? 'var(--up)' : 'var(--down)';
-    return (
-        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="shrink-0 overflow-visible" aria-hidden>
-            <polygon points={`0,${h} ${line} ${w},${h}`} fill={color} opacity={0.1} />
-            <polyline points={line} fill="none" stroke={color} strokeWidth={1.25} strokeLinejoin="round" />
-            <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r={1.8} fill={color} />
-        </svg>
-    );
-}
-
-const Chg = ({ v, className }: { v: number; className?: string }) => (
-    <span className={cn('font-mono tabular-nums', v >= 0 ? 'text-[var(--up)]' : 'text-[var(--down)]', className)}>{pct(v)}</span>
-);
 
 function Panel({ id, code, title, right, active, className, children }: { id: PanelId; code: string; title: string; right?: ReactNode; active: boolean; className?: string; children: ReactNode }) {
     return (
         <section id={`panel-${id}`} data-active={active} aria-label={title} className={cn('term-panel relative flex min-h-0 flex-col bg-[var(--page)]', className)}>
             <header className="flex h-8 shrink-0 items-center gap-2 border-b border-[color-mix(in_oklch,var(--line)_70%,transparent)] px-3">
                 <span className="rounded-[4px] bg-[var(--brand-soft)] px-1.5 py-px font-mono text-[10px] font-semibold tracking-wider text-[var(--brand-ink)]">{code}</span>
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.09em] text-[var(--muted)]">{title}</h2>
+                <h2 className="truncate text-[12px] font-semibold text-[var(--text)]">{title}</h2>
                 <div className="ml-auto flex items-center gap-1">{right}</div>
             </header>
             <div className="relative min-h-0 flex-1">{children}</div>
@@ -198,7 +99,7 @@ function Heatmap({ heat, onPick }: { heat: Record<string, number>; onPick: (sym:
                         {cells.map((c) => {
                             const v = heat[c.sym] ?? 0;
                             const t = Math.min(Math.abs(v) / 3.5, 1);
-                            const bg = `color-mix(in oklch, var(${v >= 0 ? '--up' : '--down'}) ${Math.round(14 + t * 52)}%, var(--card))`;
+                            const bg = `color-mix(in oklch, var(${v >= 0 ? '--up' : '--down'}) ${Math.round(10 + t * 70)}%, oklch(0.2 0.006 95))`;
                             return (
                                 <button key={c.sym} type="button" onClick={() => onPick(c.sym)} title={`${c.sym} ${pct(v)}`}
                                     className={cn('heat-cell absolute flex flex-col items-center justify-center overflow-hidden border border-[var(--page)] text-center')}
@@ -247,11 +148,19 @@ function Depth({ price, seq, sym }: { price: number; seq: number; sym: string })
 // ---------- terminal ----------
 
 const TFS = ['1D', '1W', '1M', '1Y'] as const;
+const FNS: { id: PanelId; code: string; label: string }[] = [
+    { id: 'chart', code: 'GP', label: 'Chart' }, { id: 'des', code: 'DES', label: 'Quote' }, { id: 'wl', code: 'WL', label: 'Watchlist' },
+    { id: 'heat', code: 'HM', label: 'Heatmap' }, { id: 'mv', code: 'MOV', label: 'Movers' }, { id: 'news', code: 'N', label: 'News' },
+];
+const REGIONS = [
+    { name: 'United States', exch: ['NASDAQ', 'NYSE'] }, { name: 'Europe', exch: ['XETRA', 'WSE'] },
+    { name: 'Asia & Middle East', exch: ['NSE', 'TSE', 'TADAWUL'] }, { name: 'Crypto', exch: ['CRYPTO'] },
+];
 
-export default function Terminal() {
-    const { quotes, tape, heat } = useFeed();
-    const now = useNow();
-    const [sym, setSym] = useState('NVDA');
+type Props = { feed: Feed; now: Date | null; sym: string; setSym: (s: string | ((p: string) => string)) => void; onSimple: () => void };
+
+export default function Terminal({ feed, now, sym, setSym, onSimple }: Props) {
+    const { quotes, tape, heat } = feed;
     const [tf, setTf] = useState<Tf>('1D');
     const [active, setActive] = useState<PanelId | null>(null);
     const [movers, setMovers] = useState<'Gainers' | 'Losers'>('Gainers');
@@ -273,7 +182,7 @@ export default function Terminal() {
         timer.current = setTimeout(() => setActive(null), 1600);
     }, []);
 
-    const pick = useCallback((s: string) => { setSym(s); focusPanel('chart'); }, [focusPanel]);
+    const pick = useCallback((s: string) => { setSym(s); focusPanel('chart'); }, [focusPanel, setSym]);
 
     // News wire: a backlog on mount, then a new line every few seconds
     useEffect(() => {
@@ -331,10 +240,10 @@ export default function Terminal() {
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, []);
+    }, [setSym]);
 
     const ranked = [...UNIVERSE].sort((a, b) => pctOf(quotes[b.sym]) - pctOf(quotes[a.sym]));
-    const moverList = (movers === 'Gainers' ? ranked : [...ranked].reverse()).slice(0, 6);
+    const moverList = (movers === 'Gainers' ? ranked : [...ranked].reverse()).slice(0, 8);
     const breadth = UNIVERSE.filter((i) => pctOf(quotes[i.sym]) >= 0).length;
     const dp = dpFor(q.price);
     const chgAbs = q.price - q.prev;
@@ -347,6 +256,7 @@ export default function Terminal() {
                 <div className="flex items-center gap-2.5">
                     <Image src="/assets/images/logo.png" alt="OpenStock" width={118} height={30} priority className="h-[22px] w-auto" />
                     <span className="rounded-[4px] border border-[var(--line-strong)] px-1.5 py-px font-mono text-[9px] font-semibold tracking-[0.18em] text-[var(--muted)]">TERMINAL</span>
+                    <ViewToggle view="terminal" onChange={onSimple} />
                 </div>
 
                 <div className="relative order-last w-full lg:order-none lg:w-auto lg:flex-1 lg:max-w-[560px]">
@@ -437,6 +347,19 @@ export default function Terminal() {
                 </div>
             </div>
 
+            {/* Function bar: every panel one click away, without knowing the commands */}
+            <nav aria-label="Functions" className="sticky top-0 z-10 flex h-9 shrink-0 items-center gap-1 overflow-x-auto border-b border-[var(--line)] bg-[var(--side)] px-2 [scrollbar-width:none] lg:static">
+                {FNS.map((f) => (
+                    <button key={f.id} type="button" onClick={() => focusPanel(f.id)}
+                        className={cn('flex shrink-0 items-center gap-1.5 rounded-[6px] px-2 py-1 text-[12px] font-medium transition-colors hover:bg-[var(--hover)]', active === f.id ? 'bg-[var(--hover)] text-[var(--text)]' : 'text-[var(--muted)]')}>
+                        <span className="font-mono text-[10px] font-semibold text-[var(--brand-ink)]">{f.code}</span>{f.label}
+                    </button>
+                ))}
+                <span className="ml-auto hidden shrink-0 items-center gap-1.5 pr-1 text-[11px] text-[var(--faint)] lg:flex">
+                    Type a ticker anywhere with <kbd className="rounded-[4px] border border-[var(--line-strong)] px-1 font-mono text-[10px]">/</kbd>
+                </span>
+            </nav>
+
             {/* Workspace: 1px gaps over the line colour draw the hairline grid */}
             <main className="flex flex-1 flex-col gap-px bg-[var(--line)] lg:grid lg:min-h-0 lg:grid-cols-[288px_minmax(0,1fr)_328px] lg:grid-rows-[minmax(0,1fr)_minmax(0,0.64fr)] xl:grid-cols-[320px_minmax(0,1fr)_360px] lg:[grid-template-areas:'wl_chart_des''mv_heat_news']">
                 <Panel id="chart" code="GP" title="Chart" active={active === 'chart'} className="order-1 h-[440px] lg:h-auto lg:[grid-area:chart]"
@@ -484,8 +407,10 @@ export default function Terminal() {
 
                 <Panel id="wl" code="WL" title="Watchlist" active={active === 'wl'} className="order-3 lg:[grid-area:wl]"
                     right={<span className="font-mono text-[10px] text-[var(--faint)]"><span className="text-[var(--up)]">{breadth}▲</span> <span className="text-[var(--down)]">{UNIVERSE.length - breadth}▼</span></span>}>
-                    <ul className="h-full overflow-y-auto py-1 [scrollbar-width:thin]">
-                        {UNIVERSE.map((i) => {
+                    <ul className="h-full overflow-y-auto pb-1 [scrollbar-width:thin]">
+                        {REGIONS.map((g) => [
+                            <li key={g.name} className="sticky top-0 z-[1] bg-[var(--page)] px-3 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--faint)]">{g.name}</li>,
+                            ...UNIVERSE.filter((i) => g.exch.includes(i.exch)).map((i) => {
                             const w = quotes[i.sym];
                             const on = i.sym === sym;
                             return (
@@ -505,7 +430,7 @@ export default function Terminal() {
                                     </button>
                                 </li>
                             );
-                        })}
+                        })])}
                     </ul>
                 </Panel>
 
@@ -524,7 +449,7 @@ export default function Terminal() {
                                 <li key={i.sym} className="mover-row">
                                     <button type="button" onClick={() => pick(i.sym)} className="flex w-full items-center gap-2.5 px-3 py-[6px] text-left hover:bg-[var(--side)]">
                                         <span className="w-3 font-mono text-[10px] text-[var(--faint)]">{n + 1}</span>
-                                        <span className="w-[68px] font-mono text-[12px] font-semibold">{i.sym}</span>
+                                        <span className="w-[118px] min-w-0"><span className="block font-mono text-[12px] font-semibold leading-tight">{i.sym}</span><span className="block truncate text-[10px] leading-tight text-[var(--faint)]">{i.name}</span></span>
                                         <span className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--card)]">
                                             <i className={cn('absolute inset-y-0 left-0 rounded-full transition-[width] duration-500', v >= 0 ? 'bg-[var(--up)]' : 'bg-[var(--down)]')} style={{ width: `${Math.min(Math.abs(v) / 6, 1) * 100}%` }} />
                                         </span>

@@ -47,3 +47,10 @@
     .tape { overflow-x: auto; }
     .heat-cell, .term-panel::after { transition: none; }
 }
+
+/* Simple view: ticks tint the text only, no box behind big numbers */
+@keyframes tick-up-soft { from { color: var(--up); } }
+@keyframes tick-down-soft { from { color: var(--down); } }
+.simple .tick-up { animation: tick-up-soft 900ms var(--ui-ease); }
+.simple .tick-down { animation: tick-down-soft 900ms var(--ui-ease); }
+@media (prefers-reduced-motion: reduce) { .simple .tick-up, .simple .tick-down { animation: none; } }

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Terminal from '@/components/concept/Terminal';
+import ConceptApp from '@/components/concept/ConceptApp';
 import './terminal.css';
 
 // A design concept: not linked from the site and kept out of search
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function ConceptPage() {
-    return <Terminal />;
+    return <ConceptApp />;
 }

@@ -108,7 +108,7 @@ export function rng(seed: number) {
 export const hash = (s: string) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
 
 export type Tf = '1D' | '1W' | '1M' | '1Y';
-const TF_STEP: Record<Tf, [number, number]> = { '1D': [60, 330], '1W': [900, 182], '1M': [3600, 200], '1Y': [86400, 252] };
+const TF_STEP: Record<Tf, [number, number]> = { '1D': [300, 110], '1W': [900, 182], '1M': [3600, 200], '1Y': [86400, 252] };
 
 export type Bar = { time: number; open: number; high: number; low: number; close: number; volume: number };
 
@@ -116,7 +116,7 @@ export type Bar = { time: number; open: number; high: number; low: number; close
 export function candles(inst: Instrument, tf: Tf, last: number, now: number): Bar[] {
     const [step, n] = TF_STEP[tf];
     const r = rng(hash(inst.sym + tf));
-    const vol = tf === '1Y' ? 0.018 : tf === '1M' ? 0.006 : tf === '1W' ? 0.0035 : 0.0012;
+    const vol = tf === '1Y' ? 0.018 : tf === '1M' ? 0.006 : tf === '1W' ? 0.0035 : 0.0022;
     const end = Math.floor(now / step) * step;
     const bars: Bar[] = [];
     let close = last;
@@ -163,3 +163,98 @@ export const ALL: Instrument[] = [
         return { sym, name, exch: NASDAQ_EXTRA.has(sym) ? 'NASDAQ' : 'NYSE', ccy: '$', price: EXTRA_PRICE[sym], cap: `${Math.round(60 + r() * 700)}B`, pe: Math.round((10 + r() * 40) * 10) / 10, vol: Math.round((2 + r() * 20) * 10) / 10 };
     }),
 ];
+
+// ---------- nine markets, as the real dashboard has them ----------
+
+const mk = (sym: string, name: string, exch: string, ccy: string, price: number, cap: string, pe: number, vol: number): Instrument => ({ sym, name, exch, ccy, price, cap, pe, vol });
+
+// Stocks and pairs the other markets add to the watchlist universe
+export const MARKET_INSTRUMENTS: Instrument[] = [
+    mk('TCS', 'Tata Consultancy Services', 'NSE', '₹', 4180.5, '₹15.1T', 31.2, 2.1), mk('HDFCBANK', 'HDFC Bank', 'NSE', '₹', 1781.2, '₹13.6T', 19.8, 9.4),
+    mk('INFY', 'Infosys', 'NSE', '₹', 1921.4, '₹8.0T', 28.7, 6.2), mk('ICICIBANK', 'ICICI Bank', 'NSE', '₹', 1309.8, '₹9.2T', 18.9, 12.6),
+    mk('SIE', 'Siemens AG', 'XETRA', '€', 186.4, '€149B', 18.1, 1.4), mk('ALV', 'Allianz SE', 'XETRA', '€', 296.3, '€115B', 12.4, 0.8),
+    mk('DTE', 'Deutsche Telekom', 'XETRA', '€', 29.42, '€146B', 13.6, 7.9), mk('MBG', 'Mercedes-Benz Group', 'XETRA', '€', 54.61, '€53B', 5.2, 3.1),
+    mk('RY', 'Royal Bank of Canada', 'TSX', 'C$', 176.2, 'C$249B', 14.7, 4.3), mk('SHOP', 'Shopify', 'TSX', 'C$', 155.4, 'C$201B', 98.2, 3.8),
+    mk('TD', 'Toronto-Dominion Bank', 'TSX', 'C$', 77.9, 'C$136B', 16.9, 7.2), mk('ENB', 'Enbridge', 'TSX', 'C$', 61.3, 'C$133B', 21.4, 6.1),
+    mk('BHP', 'BHP Group', 'ASX', 'A$', 41.2, 'A$209B', 12.3, 8.4), mk('CBA', 'Commonwealth Bank', 'ASX', 'A$', 154.1, 'A$258B', 27.9, 2.2),
+    mk('CSL', 'CSL Ltd', 'ASX', 'A$', 281.3, 'A$136B', 33.1, 0.9), mk('NAB', 'National Australia Bank', 'ASX', 'A$', 38.9, 'A$120B', 16.8, 5.6),
+    mk('1120', 'Al Rajhi Bank', 'TADAWUL', 'SAR ', 95.4, 'SAR 382B', 20.2, 3.1), mk('2010', 'SABIC', 'TADAWUL', 'SAR ', 68.9, 'SAR 207B', 41.6, 1.4),
+    mk('7010', 'Saudi Telecom', 'TADAWUL', 'SAR ', 42.3, 'SAR 211B', 15.3, 2.7),
+    mk('PKN', 'Orlen', 'WSE', 'zł', 52.4, 'zł61B', 6.8, 3.2), mk('PZU', 'PZU', 'WSE', 'zł', 45.1, 'zł39B', 11.2, 1.9),
+    mk('KGH', 'KGHM Polska Miedź', 'WSE', 'zł', 121.6, 'zł24B', 9.7, 0.9), mk('CDR', 'CD Projekt', 'WSE', 'zł', 194.2, 'zł19B', 46.3, 0.6),
+    mk('ETH', 'Ethereum', 'CRYPTO', '$', 3842.6, '463B', 0, 21), mk('SOL', 'Solana', 'CRYPTO', '$', 228.4, '109B', 0, 4.4),
+    mk('XRP', 'XRP', 'CRYPTO', '$', 2.31, '132B', 0, 9.1), mk('BNB', 'BNB', 'CRYPTO', '$', 712.3, '103B', 0, 1.8),
+    mk('EURUSD', 'Euro / US Dollar', 'FX', '', 1.0532, '—', 0, 0), mk('USDJPY', 'US Dollar / Yen', 'FX', '¥', 151.42, '—', 0, 0),
+    mk('GBPUSD', 'Pound / US Dollar', 'FX', '', 1.2738, '—', 0, 0), mk('USDINR', 'US Dollar / Rupee', 'FX', '₹', 84.86, '—', 0, 0),
+    mk('USDPLN', 'US Dollar / Złoty', 'FX', 'zł', 4.051, '—', 0, 0),
+];
+ALL.push(...MARKET_INSTRUMENTS);
+
+// Index tiles the other markets add (the tape already has the US, Europe, Asia ones)
+TAPE.push({ sym: 'NIFTY', price: 24612.4, dp: 1 }, { sym: 'MDAX', price: 26510.8, dp: 1 }, { sym: 'TSX', price: 25402.6, dp: 1 },
+    { sym: 'ASX200', price: 8421.7, dp: 1 }, { sym: 'WIG', price: 85310.2, dp: 1 }, { sym: 'TOTAL', price: 3.41, dp: 2 }, { sym: 'DXY', price: 106.84, dp: 2 });
+
+export type MarketId = 'us' | 'in' | 'de' | 'ca' | 'au' | 'sa' | 'pl' | 'crypto' | 'fx';
+export type Market = { id: MarketId; name: string; code: string; indices: { sym: string; name: string }[]; leaders: string[]; heatmap?: 'stocks' | 'crypto' };
+export const MARKETS: Market[] = [
+    { id: 'us', name: 'United States', code: 'US', indices: [{ sym: 'SPX', name: 'S&P 500' }, { sym: 'NDX', name: 'Nasdaq 100' }, { sym: 'DJI', name: 'Dow Jones' }, { sym: 'US10Y', name: 'US 10Y yield' }], leaders: ['NVDA', 'AAPL', 'MSFT', 'AMZN', 'GOOGL', 'META', 'TSLA', 'AVGO', 'JPM', 'AMD'], heatmap: 'stocks' },
+    { id: 'in', name: 'India', code: 'IN', indices: [{ sym: 'NIFTY', name: 'Nifty 50' }, { sym: 'SENSEX', name: 'Sensex' }, { sym: 'USDINR', name: 'USD / INR' }], leaders: ['RELIANCE', 'TCS', 'HDFCBANK', 'INFY', 'ICICIBANK'] },
+    { id: 'de', name: 'Germany', code: 'DE', indices: [{ sym: 'DAX', name: 'DAX' }, { sym: 'MDAX', name: 'MDAX' }, { sym: 'EURUSD', name: 'EUR / USD' }], leaders: ['SAP', 'SIE', 'ALV', 'DTE', 'MBG'] },
+    { id: 'ca', name: 'Canada', code: 'CA', indices: [{ sym: 'TSX', name: 'S&P/TSX' }, { sym: 'WTI', name: 'WTI crude' }], leaders: ['RY', 'SHOP', 'TD', 'ENB'] },
+    { id: 'au', name: 'Australia', code: 'AU', indices: [{ sym: 'ASX200', name: 'S&P/ASX 200' }, { sym: 'GOLD', name: 'Gold' }], leaders: ['BHP', 'CBA', 'CSL', 'NAB'] },
+    { id: 'sa', name: 'Saudi Arabia', code: 'SA', indices: [{ sym: 'TASI', name: 'Tadawul All Share' }, { sym: 'WTI', name: 'WTI crude' }], leaders: ['2222', '1120', '2010', '7010'] },
+    { id: 'pl', name: 'Poland', code: 'PL', indices: [{ sym: 'WIG20', name: 'WIG20' }, { sym: 'WIG', name: 'WIG' }, { sym: 'USDPLN', name: 'USD / PLN' }], leaders: ['PKO', 'PKN', 'PZU', 'KGH', 'CDR'] },
+    { id: 'crypto', name: 'Crypto', code: 'CR', indices: [{ sym: 'BTC', name: 'Bitcoin' }, { sym: 'ETH', name: 'Ethereum' }, { sym: 'TOTAL', name: 'Total cap ($T)' }], leaders: ['BTC', 'ETH', 'SOL', 'XRP', 'BNB'], heatmap: 'crypto' },
+    { id: 'fx', name: 'Forex', code: 'FX', indices: [{ sym: 'DXY', name: 'US Dollar Index' }, { sym: 'EURUSD', name: 'EUR / USD' }, { sym: 'USDJPY', name: 'USD / JPY' }], leaders: ['EURUSD', 'USDJPY', 'GBPUSD', 'USDINR', 'USDPLN'] },
+];
+// Markets the real app prices from Yahoo, with a movers table in place of a heatmap
+export const YAHOO_MARKETS: MarketId[] = ['sa', 'pl'];
+
+export const CRYPTO_HEAT: [string, number][] = [['BTC', 1930], ['ETH', 463], ['XRP', 132], ['SOL', 109], ['BNB', 103]];
+
+// ---------- per-stock research, simulated ----------
+
+export const SECTOR_OF: Record<string, string> = Object.fromEntries(SECTORS.flatMap((s) => s.stocks.map(([sym]) => [sym, s.name])));
+
+export type Sentiment = { source: 'Reddit' | 'X' | 'News' | 'Polymarket'; score: number; volume: number; note: string };
+export function sentiment(sym: string): Sentiment[] {
+    const r = rng(hash(sym + 'sent'));
+    const s = () => Math.round((r() * 1.6 - 0.6) * 100) / 100;
+    const p = Math.round(35 + r() * 45);
+    return [
+        { source: 'Reddit', score: s(), volume: Math.round(200 + r() * 4000), note: 'mentions in investing communities, 24h' },
+        { source: 'X', score: s(), volume: Math.round(800 + r() * 20000), note: 'posts mentioning the ticker, 24h' },
+        { source: 'News', score: s(), volume: Math.round(4 + r() * 40), note: 'articles, 24h' },
+        { source: 'Polymarket', score: (p - 50) / 50, volume: p, note: `chance it closes the month higher` },
+    ];
+}
+
+export type AiNews = { h: string; score: number; means: string; source: string; ago: number };
+const NEWS_T: [string, string][] = [
+    ['{n} moves with its sector as investors rotate between growth and value', 'A sector-wide move rather than company news, so it can reverse when the rotation does.'],
+    ['Analysts revisit price targets for {n} ahead of its next earnings report', 'Target changes can move the stock short term; the guidance on the earnings call matters more.'],
+    ['Options traders position for a larger move in {s}', 'Heavy options activity often means a bigger swing is expected, in either direction.'],
+    ['{n} is among the most-held names in large index funds', 'Index flows can push the price around rebalancing dates, independent of the business.'],
+    ['Rate expectations shift, weighing on richly valued peers of {n}', 'Higher-rate fears hit companies valued on far-off profits hardest.'],
+    ['Industry data points to steadier demand in {n}\'s main markets', 'Steadier demand supports revenue estimates, a modest positive for the stock.'],
+];
+export function aiNews(sym: string, name: string): AiNews[] {
+    const r = rng(hash(sym + 'news'));
+    const src = ['Reuters', 'Bloomberg', 'CNBC', 'MarketWatch', 'Financial Times', 'Barron\'s'];
+    return NEWS_T.map(([h, means]) => ({ h: h.replace('{n}', name).replace('{s}', sym), means, score: 2 + Math.floor(r() * 9), source: src[Math.floor(r() * src.length)], ago: Math.round(20 + r() * 2600) }))
+        .sort((a, b) => b.score - a.score);
+}
+
+export type Filing = { form: string; title: string; daysAgo: number };
+export const filings = (sym: string): Filing[] => {
+    const r = rng(hash(sym + 'sec'));
+    return [
+        { form: '4', title: 'Statement of changes in beneficial ownership', daysAgo: 1 + Math.floor(r() * 6) },
+        { form: '8-K', title: 'Current report', daysAgo: 8 + Math.floor(r() * 12) },
+        { form: '10-Q', title: 'Quarterly report', daysAgo: 30 + Math.floor(r() * 25) },
+        { form: 'DEF 14A', title: 'Proxy statement', daysAgo: 120 + Math.floor(r() * 60) },
+        { form: '10-K', title: 'Annual report', daysAgo: 220 + Math.floor(r() * 90) },
+    ];
+};
+export const isUS = (exch: string) => exch === 'NASDAQ' || exch === 'NYSE';
+export const dividendYield = (sym: string, pe: number) => (pe === 0 ? 0 : Math.round(rng(hash(sym + 'div'))() * 3.2 * 100) / 100);
