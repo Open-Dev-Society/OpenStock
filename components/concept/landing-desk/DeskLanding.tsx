@@ -39,27 +39,37 @@ const STEPS: Step[] = [
     },
     {
         part: 'printer', no: '06', kicker: 'The printer', title: 'Every headline, scored.',
-        body: <p>AI reads each story and rates it from 1 to 10, with a line on what that score means for the stock. And every Monday a short AI digest of the week&rsquo;s news for the stocks you watch lands in your inbox.</p>,
-        facts: ['Rated 1 to 10', 'Weekly digest, Mondays'],
+        body: <p>Recent news for each stock, rated by AI from 1 to 10 for relevance, with a line on what each story means for the stock. The 9 gets read before the 3.</p>,
+        facts: ['Relevance, 1 to 10', 'What it means for the stock'],
     },
     {
-        part: 'drawer', no: '07', kicker: 'The drawer', title: 'A card for every idea.',
+        part: 'tray', no: '07', kicker: 'The in-tray', title: 'A letter every Monday.',
+        body: <p>A short, AI-written digest of the week&rsquo;s news for the stocks you watch, by email every Monday.</p>,
+        facts: ['Weekly', 'Your watchlist', 'By email'],
+    },
+    {
+        part: 'drawer', no: '08', kicker: 'The drawer', title: 'A card for every idea.',
         body: <p>Star up to 50 stocks, then file them into up to 10 named lists, from any watchlist row or straight from search.</p>,
         facts: ['50 starred', '10 named lists'],
     },
     {
-        part: 'bell', no: '08', kicker: 'The bell', title: 'It rings, then it writes.',
+        part: 'bell', no: '09', kicker: 'The bell', title: 'It rings, then it writes.',
         body: <p>Set a target price, or follow the 20, 50, 100 or 200-day moving average. When the price crosses, the alert arrives by email, on OpenStock Cloud or your own server.</p>,
         facts: ['Target price', '20-day', '50-day', '100-day', '200-day'],
     },
     {
-        part: 'phone', no: '09', kicker: 'The phone', title: 'Down to 320 pixels.',
+        part: 'phone', no: '10', kicker: 'The phone', title: 'Down to 320 pixels.',
         body: (
             <p>
                 The whole app works on a phone, in English, Polish and Arabic, with Arabic laid out right to left. Public pages at <code>/s/&lt;ticker&gt;</code> show a chart and the latest SEC filings with no account, and <Link href="/compare">/compare</Link> guides weigh OpenStock against the paid tools.
             </p>
         ),
         facts: ['English', 'Polski', 'العربية'],
+    },
+    {
+        part: 'server', no: '11', kicker: 'The server', title: 'Or run the whole desk yourself.',
+        body: <p>OpenStock is self-hostable with Docker. Bring your own Finnhub keys, switch on realtime mode, and quotes and alerts run on your server for you and your team.</p>,
+        facts: ['Docker', 'Your Finnhub keys', 'AGPL-3.0'],
     },
 ];
 
@@ -77,7 +87,7 @@ const SPECS: [string, string][] = [
     ['Indicators', 'SMA, EMA, Bollinger, VWAP, RSI, MACD, Stochastic, ATR'],
     ['Company', 'Financials, technicals, profile, dividend yield'],
     ['Sentiment', 'Reddit, X, news and Polymarket'],
-    ['News', 'AI-rated 1 to 10, with what the score means'],
+    ['News', 'Rated 1 to 10 for relevance, with what each story means'],
     ['Watchlists', '50 starred stocks, plus 10 named lists'],
     ['Alerts', 'Price, and 20, 50, 100, 200-day moving averages, by email'],
     ['Digest', 'AI summary of your stocks, every Monday'],
@@ -130,7 +140,7 @@ export default async function DeskLanding() {
 
     const outro = (
         <section className="dk-step dk-step-end" data-step={STEPS.length} aria-labelledby="dk-end">
-            <p className="dk-kicker"><span className="dk-no">10</span> Assembled</p>
+            <p className="dk-kicker"><span className="dk-no">12</span> Assembled</p>
             <h2 id="dk-end" className="dk-h2">All of it, on your desk. <em>Free.</em></h2>
             <div className="dk-body"><p>Use it here, or run your own copy with Docker. The code is on GitHub for anyone to read, fork and improve.</p></div>
             <div className="dk-ctas">
@@ -145,7 +155,7 @@ export default async function DeskLanding() {
             <header className="dk-header">
                 <div className="dk-wrap dk-header-in">
                     <Link href="/" aria-label="OpenStock home" className="shrink-0">
-                        <Image src="/assets/images/logo.png" alt="OpenStock" width={124} height={31} priority />
+                        <Image src="/assets/images/logo.png" alt="OpenStock" width={124} height={31} priority style={{ height: "auto" }} />
                     </Link>
                     <nav aria-label="Page" className="dk-nav">
                         <a href="#anatomy">Anatomy</a>
@@ -177,6 +187,7 @@ export default async function DeskLanding() {
                         <div className="dk-sponsor-row">
                             {partners.map((s) => (
                                 <SponsorLink key={s.slug} sponsor={s} placement="landing" className="dk-sponsor group">
+                                    {/* eslint-disable-next-line @next/next/no-img-element -- sponsor logos are any size and format */}
                                     {s.logo && <img src={s.logo} alt="" className="dk-sponsor-logo" />}
                                     <span className="min-w-0 flex-1">
                                         <span className="dk-sponsor-name">{s.name}</span>

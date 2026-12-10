@@ -30,7 +30,6 @@ const QUERIES = [
   ["tesla", "TSLA"],
   ["sap", "SAP"],
 ] as const;
-const MEANING = (s: number) => (s >= 8 ? "likely to move the stock" : s >= 5 ? "worth a read" : "background noise");
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const find = (sym: string) => ALL.find((i) => i.sym === sym) as Instrument;
@@ -131,7 +130,6 @@ function run(stage: HTMLDivElement, geo: Geometry, focusRef: { current: string }
   const q = <T extends Element = SVGElement>(sel: string) => svg.querySelector(sel) as T | null;
   const qa = <T extends Element = SVGElement>(sel: string) => [...svg.querySelectorAll(sel)] as T[];
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const SVGNS = "http://www.w3.org/2000/svg";
 
   // --- market simulation: seeded, so every visit plays the same session
   const r = rng(7);
@@ -188,6 +186,7 @@ function run(stage: HTMLDivElement, geo: Geometry, focusRef: { current: string }
     striker: q("[data-part=striker]"),
     dome: q("[data-part=bell-dome]"),
     printLed: q("[data-part=print-led]"),
+    envelope: q("[data-part=envelope]"),
   };
   const quoteRows = qa<SVGGElement>("[data-q]");
   const phoneRows = qa<SVGGElement>("[data-pq]");
@@ -204,7 +203,6 @@ function run(stage: HTMLDivElement, geo: Geometry, focusRef: { current: string }
   const tone = (el: Element | null, up: boolean) => el?.setAttribute("data-dir", up ? "up" : "down");
 
   // --- drawing the screen
-  const G = geo.glass;
   function chart() {
     const s = book(symbol);
     const bars = s.bars.slice(-34);
@@ -419,11 +417,20 @@ function run(stage: HTMLDivElement, geo: Geometry, focusRef: { current: string }
     view = to ?? (view === "terminal" ? "simple" : "terminal");
     setSay(view === "simple" ? "Simple view · for everyone" : "Terminal view · keyboard first");
   }
+  function digest() {
+    els.envelope?.setAttribute("data-new", "");
+    later(1.6, () => els.envelope?.removeAttribute("data-new"));
+    const names = WATCH.slice(0, 5).join(", ");
+    setSay(`Monday digest · ${names}`);
+  }
+  function host() {
+    setSay("Self-hosted · docker compose up -d");
+  }
   function print() {
     const h = news();
     const score = 1 + (hash(h) % 10);
     st.printFlash = 1;
-    setSay(`News ${score}/10 · ${MEANING(score)}`);
+    setSay(`${score}/10 · ${h}`);
   }
 
   // --- the tour: what plays depends on the part in focus
@@ -439,6 +446,8 @@ function run(stage: HTMLDivElement, geo: Geometry, focusRef: { current: string }
     if (f === "bell") return ring(), 3.2;
     if (f === "knob") return turnKnob(), 1.6;
     if (f === "printer") return print(), 3;
+    if (f === "tray") return digest(), 3.4;
+    if (f === "server") return host(), 4;
     if (f === "meter") {
       const pick = WATCH[tourN % WATCH.length];
       open(pick);
@@ -448,7 +457,7 @@ function run(stage: HTMLDivElement, geo: Geometry, focusRef: { current: string }
     }
     if (f === "phone") return open(WATCH[tourN % WATCH.length]), 2.4;
     // The whole desk: one thing at a time, round the instrument
-    const all = [() => (search(tourN), 5.6), () => (toggleDrawer(1), 2.6), () => (toggleDrawer(0), 1.4), () => (ring(), 2.6), () => (turnKnob(), 2), () => (print(), 2.6), () => (toggleView(), 3), () => (toggleView("terminal"), 2.4)];
+    const all = [() => (search(tourN), 5.6), () => (toggleDrawer(1), 2.6), () => (toggleDrawer(0), 1.4), () => (ring(), 2.6), () => (turnKnob(), 2), () => (print(), 2.6), () => (digest(), 2.4), () => (toggleView(), 3), () => (toggleView("terminal"), 2.4)];
     return all[tourN % all.length]();
   }
 
@@ -566,17 +575,30 @@ function run(stage: HTMLDivElement, geo: Geometry, focusRef: { current: string }
   const onClick = (e: MouseEvent) => {
     const t = e.target as Element;
     const key = t.closest<SVGGElement>("[data-key]");
-    if (key) {
-      takeOver();
-      const code = geo.keys[Number(key.dataset.key)];
-      if (code === "cmd" || code === "k") search(tourN++);
-      else press(code);
-    } else if (t.closest("[data-part=drawer], [data-part=cabinet]")) (takeOver(), toggleDrawer());
-    else if (t.closest("[data-part=bell]")) (takeOver(), ring());
-    else if (t.closest("[data-part=knob]")) (takeOver(), turnKnob());
-    else if (t.closest("[data-part=slider]")) (takeOver(), toggleView());
-    else if (t.closest("[data-part=printer], [data-part=paper]")) (takeOver(), print());
-    else return;
+    const act = key
+      ? () => {
+          const code = geo.keys[Number(key.dataset.key)];
+          if (code === "cmd" || code === "k") search(tourN++);
+          else press(code);
+        }
+      : t.closest("[data-part=drawer]")
+        ? () => toggleDrawer()
+        : t.closest("[data-part=bell]")
+          ? ring
+          : t.closest("[data-part=knob]")
+            ? () => turnKnob()
+            : t.closest("[data-part=slider]")
+              ? () => toggleView()
+              : t.closest("[data-part=printer], [data-part=paper]")
+                ? print
+                : t.closest("[data-part=tray]")
+                  ? digest
+                  : t.closest("[data-part=server]")
+                    ? host
+                    : null;
+    if (!act) return;
+    takeOver();
+    act();
     start();
   };
   const onKey = (e: KeyboardEvent) => {

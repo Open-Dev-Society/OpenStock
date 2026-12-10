@@ -210,6 +210,18 @@
 .dk-key[data-down] .iso-edge { stroke: var(--anatomy-lit); }
 [data-part="drawer"], [data-part="bell"], [data-part="knob"], [data-part="slider"], [data-part="printer"], [data-part="paper"], .dk-key { cursor: pointer; }
 @keyframes dk-blink { 50% { opacity: 0; } }
+.dk-keycap { fill: var(--anatomy-lit); font-family: system-ui, -apple-system, "Segoe UI Symbol", sans-serif; }
+.dk-bay { fill: oklch(0.14 0.004 95); }
+.dk-bay-led { fill: var(--dk-up); animation: dk-bay 2.4s steps(1, end) infinite; }
+.dk-bay-led[data-bay="1"] { animation-duration: 1.7s; animation-delay: -0.6s; }
+.dk-bay-led[data-bay="2"] { animation-duration: 3.1s; animation-delay: -1.3s; }
+@keyframes dk-bay { 0%, 70% { opacity: 1; } 72%, 76% { opacity: 0.25; } 78%, 84% { opacity: 1; } 86%, 90% { opacity: 0.25; } }
+.dk-env > .iso-top, .dk-env > .iso-fill { fill: oklch(0.86 0.012 85); }
+.dk-env > .iso-shade { fill: oklch(0.66 0.01 85); }
+.dk-env[data-lit] > .iso-top { fill: oklch(0.94 0.012 85); }
+[data-part="envelope"] .iso-line[data-tone="mid"], [data-part="envelope"] .iso-line[data-tone="lo"] { stroke: oklch(0.45 0.01 85); }
+[data-part="envelope"][data-new] .dk-env > .iso-edge { stroke: var(--dk-accent); }
+[data-part="tray"], [data-part="server"] { cursor: pointer; }
 
 /* ---- sections ---- */
 .dk-section { padding-top: clamp(96px, 12vw, 160px); }
@@ -281,5 +293,5 @@
 @media (prefers-reduced-motion: reduce) {
     .dk-section { animation: none; }
     .dk-step, .dk-btn, .dk-more svg, .dk-sponsor-arrow, .dk-lamp { transition: none; }
-    .dk-caret { animation: none; }
+    .dk-caret, .dk-bay-led { animation: none; }
 }

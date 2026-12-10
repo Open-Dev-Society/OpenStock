@@ -22,7 +22,6 @@ const CASE_Z1 = 168;
 const FRONT = CASE.y + CASE.d; // -58
 const BEZEL = { x0: -100, x1: 100, z0: 47, z1: 162, r: 4, depth: 1 };
 export const GLASS = { x0: -96, x1: 96, z0: 51, z1: 158, r: 3, depth: 2.4 };
-const GLASS_Y = FRONT - BEZEL.depth - GLASS.depth;
 
 // Keyboard
 const KB: Plan = { x: -84, y: -4, w: 168, d: 64, r: 5 };
@@ -68,17 +67,25 @@ const METER_Z1 = 74;
 const METER_FRONT = METER.y + METER.d; // -20
 export const DIAL = { x0: 133, x1: 195, z0: 28, z1: 67, r: 4, depth: 3 };
 export const PIVOT = { x: 164, z: 31 };
-const DIAL_Y = METER_FRONT - DIAL.depth;
 
 // News printer and its paper strip
-const PRINTER: Plan = { x: 178, y: -4, w: 56, d: 46, r: 6 };
+const PRINTER: Plan = { x: 180, y: 24, w: 54, d: 44, r: 6 };
 const PRINTER_Z1 = 34;
 const PRINTER_FRONT = PRINTER.y + PRINTER.d;
 const SLOT = { x0: 186, x1: 226, z0: 6, z1: 9.5 };
 export const PAPER = { x0: 188, x1: 224, y0: PRINTER_FRONT, y1: PRINTER_FRONT + 74 };
 
 // Alert bell
-const BELL = { x: 130, y: 112, base: 21, dome: 17, domeH: 14 };
+const BELL = { x: 136, y: 116, base: 21, dome: 17, domeH: 14 };
+
+// In-tray with the Monday digest
+const TRAY: Plan = { x: -44, y: 78, w: 84, d: 52, r: 4 };
+const TRAY_H = 9;
+
+// Self-hosted server tower, cabled to the monitor
+const SERVER: Plan = { x: 214, y: -100, w: 30, d: 70, r: 4 };
+const SERVER_Z1 = 78;
+const SERVER_FRONT = SERVER.y + SERVER.d;
 
 // Market selector knob, nine detents
 const KNOB = { x: -132, y: 118, r: 13 };
@@ -277,7 +284,7 @@ function keyboard() {
         code === "k"
           ? L(k.lineOnTop([plan.x + 2.4, plan.y + 2.2], [plan.x + 2.4, plan.y + 5.2], KB_TOP + h, P) + k.lineOnTop([plan.x + 4.6, plan.y + 2.2], [plan.x + 2.6, plan.y + 3.7], KB_TOP + h, P) + k.lineOnTop([plan.x + 2.6, plan.y + 3.7], [plan.x + 4.6, plan.y + 5.2], KB_TOP + h, P), { tone: "hi" })
           : code === "cmd"
-            ? L(k.ring(plan.x + plan.w / 2, plan.y + plan.d / 2, 1.5, KB_TOP + h, P, 16), { tone: "hi" })
+            ? `<text class="dk-keycap" transform="${k.topMatrix([plan.x + plan.w / 2 - 2.2, plan.y + plan.d / 2 + 1.9], KB_TOP + h, P)}" font-size="5.4">⌘</text>`
             : "";
       out.push(`<g class="dk-key" data-key="${index}"${hot ? ' data-hot=""' : ""}>${S(k.slabOf(plan, KB_TOP, h, P, 3, 0.4), { tone: hot ? "hi" : "mid", crease: "faint", lit: hot })}${L(dish, { tone: "faint" })}${mark}</g>`);
       x += width * U;
@@ -501,7 +508,7 @@ function knob() {
   out.push(`<g data-part="knob-dots">${D(Array.from({ length: 9 }, (_, i) => {
     const a = MARKET_FROM + (MARKET_SPAN * i) / 8;
     return at([x + Math.sin(a) * (r + 2.4), y - Math.cos(a) * (r + 2.4), 1.6]);
-  }), { size: 0.55, tone: "lo" })}</g>`);
+  }), { size: 0.6, tone: "hi" })}</g>`);
   out.push(S(k.cylinder(x, y, r, 1.6, 8, P, 64, 0.6), { tone: "mid" }));
   out.push(L(k.knurl(x, y, r, 2.4, 8.8, 72, P, 0.3), { tone: "lo" }));
   out.push(L(k.sideArc(x, y, r, 2.4, P, 40), { tone: "faint" }));
@@ -509,6 +516,54 @@ function knob() {
   // The pointer is drawn in the knob's top plane and turned by the live code
   out.push(`<g data-part="knob-top" transform="${k.topMatrix([x, y], 9.6, P)}"><g data-part="pointer"><path class="dk-pointer" d="M0 2.6L0 ${-(r - 3)}"/><circle class="dk-hub-in" cx="0" cy="${-(r - 5.5)}" r="1"/></g></g>`);
   return `<g data-part="knob">${out.join("")}</g>`;
+}
+
+// ---- in-tray -----------------------------------------------------------------------------
+function tray() {
+  const out = [`<path class="iso-halo" d="${k.haloOf(TRAY, 0, 4, P)}"/>`];
+  const t = TRAY;
+  out.push(S(k.slabOf(t, 0, 1.6, P, 4, 0.4), { tone: "lo" }));
+  // Back and left walls first, then the envelopes, then the right wall and the front lip
+  out.push(S(k.slabOf({ x: t.x, y: t.y, w: t.w, d: 2, r: 0.8 }, 1.6, TRAY_H - 1.6, P, 2, 0.3), { tone: "mid" }));
+  out.push(S(k.slabOf({ x: t.x, y: t.y, w: 2, d: t.d, r: 0.8 }, 1.6, TRAY_H - 1.6, P, 2, 0.3), { tone: "mid" }));
+  const env = (dx: number, dy: number, z: number, hot: boolean) => {
+    const e: Plan = { x: t.x + 6 + dx, y: t.y + 7 + dy, w: t.w - 14, d: t.d - 16, r: 0.6 };
+    const top = z + 0.8;
+    const flap = k.onTop([[e.x + 0.6, e.y + 0.6], [e.x + e.w / 2, e.y + e.d * 0.55], [e.x + e.w - 0.6, e.y + 0.6]], top, P);
+    const stamp: Plan = { x: e.x + e.w - 11, y: e.y + e.d - 10, w: 7, d: 7, r: 0.5 };
+    return `<g${hot ? ' data-part="envelope"' : ""}>${S(k.slabOf(e, z, 0.8, P, 2), { tone: hot ? "hi" : "mid", lit: hot, crease: "none", className: "dk-env" })}${L(flap, { tone: hot ? "mid" : "lo" })}${hot ? L(k.planOutline(stamp, top, P, 2), { tone: "mid" }) + L(k.lineOnTop([e.x + 6, e.y + e.d - 8], [e.x + 26, e.y + e.d - 8], top, P) + k.lineOnTop([e.x + 6, e.y + e.d - 5], [e.x + 18, e.y + e.d - 5], top, P), { tone: "lo", free: true }) : ""}</g>`;
+  };
+  out.push(env(2.4, -1.6, 1.6, false), env(0, 0, 2.4, true));
+  out.push(S(k.slabOf({ x: t.x + t.w - 2, y: t.y, w: 2, d: t.d, r: 0.8 }, 1.6, TRAY_H - 1.6, P, 2, 0.3), { tone: "mid" }));
+  // Front lip with a finger notch
+  const lip: Plan = { x: t.x, y: t.y + t.d - 2, w: t.w, d: 2, r: 0.8 };
+  out.push(S(k.slabOf(lip, 1.6, TRAY_H - 4.6, P, 2, 0.3), { tone: "mid" }));
+  out.push(`<g transform="${planeOf(t.y + t.d)}"><path class="iso-line" data-tone="lo" d="M${t.x + t.w / 2 - 9} ${-(TRAY_H - 3)}A9 3.6 0 0 0 ${t.x + t.w / 2 + 9} ${-(TRAY_H - 3)}"/></g>`);
+  return `<g data-part="tray">${out.join("")}</g>`;
+}
+
+// ---- server ------------------------------------------------------------------------------
+function server() {
+  const sv = SERVER;
+  const out = [`<path class="iso-halo" d="${k.haloOf(sv, 0, 8, P)}"/>`];
+  for (const [x, y] of byDepth(k.corners(sv, 5))) out.push(S(k.cylinder(x, y, 2.6, 0, 2, P, 16), { tone: "lo" }));
+  out.push(S(k.slabOf(sv, 2, SERVER_Z1 - 2, P, 5, 1), { tone: "mid", inner: L(k.sideSeam(sv, SERVER_Z1 - 6, P, 5), { tone: "faint" }) }));
+  // Side vents run the full height of a panel on the +x face
+  out.push(L(Array.from({ length: 9 }, (_, i) => sideSlot(sv.x + sv.w, sv.y + 10 + i * 5.6, 14, 62, 1)).join(""), { tone: "faint" }));
+  // Top grille
+  out.push(L(k.planOutline(k.insetPlan(sv, 4), SERVER_Z1, P, 4), { tone: "faint" }));
+  out.push(D(k.dotGrid(sv.x + 8, sv.y + 9, 4, 12, 4.4, SERVER_Z1, P), { size: 0.45, tone: "lo" }));
+  // Front: three drive bays, each with a lamp, and a power ring
+  const f = SERVER_FRONT;
+  const bays = [0, 1, 2].map((i) => {
+    const z0 = 44 - i * 11;
+    return `<path class="dk-bay" d="${flat(sv.x + 4, z0, sv.x + sv.w - 4, z0 + 8, 1, 3)}"/><path class="iso-line" data-tone="lo" d="${flat(sv.x + 4, z0, sv.x + sv.w - 4, z0 + 8, 1, 3)}"/><path class="iso-line" data-tone="faint" d="M${sv.x + 7} ${-(z0 + 4)}H${sv.x + sv.w - 11}"/><circle class="dk-bay-led" data-bay="${i}" cx="${sv.x + sv.w - 7.5}" cy="${-(z0 + 4)}" r="0.9"/>`;
+  });
+  out.push(`<g transform="${planeOf(f)}">${bays.join("")}<circle class="dk-lamp-ring" cx="${sv.x + sv.w / 2}" cy="${-66}" r="3"/><path class="iso-line" data-tone="hi" d="M${sv.x + sv.w / 2} ${-67.8}V${-65.6}"/></g>`);
+  out.push(D([at([sv.x + 3.4, f, 8]), at([sv.x + sv.w - 3.4, f, 8]), at([sv.x + 3.4, f, SERVER_Z1 - 4]), at([sv.x + sv.w - 3.4, f, SERVER_Z1 - 4])], { size: 0.45 }));
+  // Network port low on the front, where the cable starts
+  out.push(`<g transform="${planeOf(f)}"><path class="dk-dark" d="${flat(sv.x + 11, 6, sv.x + 19, 11, 0.6, 2)}"/><path class="iso-line" data-tone="lo" d="${flat(sv.x + 11, 6, sv.x + 19, 11, 0.6, 2)}"/></g>`);
+  return `<g data-part="server">${out.join("")}</g>`;
 }
 
 // ---- cables ------------------------------------------------------------------------------
@@ -522,7 +577,19 @@ function cables() {
   ];
   const cord = `<path class="iso-line dk-cord" data-tone="mid" d="${k.pathOf(pts.map(at))}"/>`;
   const ends = D([at(pts[0]), at(pts[pts.length - 1])], { size: 1, tone: "mid" });
-  return cord + ends;
+  // Network cable from the server port, along the floor in front of the meter, to the monitor foot
+  const sx = SERVER.x + 15;
+  const net: Point3[] = [
+    [sx, SERVER_FRONT, 8.5],
+    [sx, SERVER_FRONT + 4, 1.2],
+    [sx, -6, 1.2],
+    [114, -6, 1.2],
+    [114, -46, 1.2],
+    [FOOT.x + FOOT.w + 0.5, -46, 1.2],
+  ];
+  const line = `<path class="iso-line dk-cord" data-tone="lo" d="${k.pathOf(G.fillet(net, 4, 5).map(at))}"/>`;
+  const netEnds = D([at(net[0]), at(net[net.length - 1])], { size: 1, tone: "mid" });
+  return cord + ends + line + netEnds;
 }
 
 // ---- zoom targets ------------------------------------------------------------------------
@@ -544,6 +611,8 @@ export const PARTS: Record<string, Box> = {
   drawer: boxOf([...k.boxCorners(CAB, 0, CAB_Z1), [CAB.x, CAB_FRONT + DRAWER_TRAVEL + 8, 60]], 20),
   bell: boxOf([...k.boxCorners({ x: BELL.x - BELL.base, y: BELL.y - BELL.base, w: BELL.base * 2, d: BELL.base * 2, r: 0 }, 0, 28)], 30),
   printer: boxOf([...k.boxCorners(PRINTER, 0, PRINTER_Z1), [PAPER.x0, PAPER.y1, 0], [PAPER.x1, PAPER.y1, 0]], 18),
+  tray: boxOf([...k.boxCorners(TRAY, 0, TRAY_H)], 26),
+  server: boxOf([...k.boxCorners(SERVER, 0, SERVER_Z1), [114, -6, 0]], 16),
   knob: boxOf([...k.boxCorners({ x: KNOB.x - 22, y: KNOB.y - 22, w: 44, d: 44, r: 0 }, 0, 10)], 30),
   phone: boxOf([...k.boxCorners(DOCK, CAB_Z1, PHONE_Z1)], 22),
   views: boxOf([...k.boxCorners(FOOT, 0, 4), [BEZEL.x0, FRONT, 110], [BEZEL.x1, FRONT, 110]], 18),
@@ -563,12 +632,12 @@ export function deskSvg() {
   KEY_LIST.length = 0;
   clips = 0;
   // Painter's order: the plate, then groups far to near
-  const body = [plate(), monitor(), meter(), cabinet(), drawer(), phone(), cables(), printer(), keyboard(), paper(), knob(), bell()];
+  const body = [plate(), monitor(), cables(), meter(), server(), cabinet(), drawer(), phone(), printer(), keyboard(), paper(), tray(), knob(), bell()];
   return k.figureSvg({
     width: WIDTH,
     height: HEIGHT,
     label:
-      "An isometric drawing of a trader's desk instrument on a base plate: a monitor showing a live candle chart and a watchlist, a keyboard whose command and K keys open search, a cabinet whose top drawer holds ten index cards of named watchlists, a phone on a dock, a sentiment meter with four source lamps, a news printer whose paper strip carries AI scores, a service bell for price alerts and a nine-position market selector knob.",
+      "An isometric drawing of a trader's desk instrument on a base plate: a monitor showing a live candle chart and a watchlist, a keyboard whose command and K keys open search, a cabinet whose top drawer holds ten index cards of named watchlists, a phone on a dock, a sentiment meter with four source lamps, a server tower for self-hosting, an in-tray holding the Monday digest, a news printer whose paper strip carries AI scores, a service bell for price alerts and a nine-position market selector knob.",
     body,
   });
 }

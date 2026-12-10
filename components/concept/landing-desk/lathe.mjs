@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-expressions */
+// Vendored from the anatomy kit (kit/lathe.mjs).
 import { cameraOf, iso, pathOf } from "./iso-kit.mjs";
 
 const TAU = Math.PI * 2;
