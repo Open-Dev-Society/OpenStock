@@ -8,7 +8,8 @@ export type DbHandle = { connection: Connection };
 function bind(conn: Connection, name: string, schema: Schema): object {
     const models = conn.models as Record<string, object | undefined>;
     const compile = conn.model as (name: string, schema: Schema) => object;
-    return models[name] ?? compile(name, schema);
+    // .call: unbound, Connection#model sees no `this` and throws "should not be run with `new`".
+    return models[name] ?? compile.call(conn, name, schema);
 }
 
 // On Workers, queries must use the connection opened for this request.
