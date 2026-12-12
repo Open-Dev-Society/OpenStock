@@ -262,7 +262,7 @@ For background jobs, add your Railway domain as an app in the [Inngest dashboard
 
 ### Cloudflare Workers (experimental)
 
-OpenStock can also run on [Cloudflare Workers](https://developers.cloudflare.com/workers/) through [vinext](https://github.com/cloudflare/vinext). The hosted site still runs on Vercel; Workers is for self-hosters who want it.
+OpenStock can also run on [Cloudflare Workers](https://developers.cloudflare.com/workers/) through [vinext](https://github.com/cloudflare/vinext). The hosted site, [openstock.opendevsociety.org](https://openstock.opendevsociety.org), runs this way: the `routes` custom domain in [`wrangler.jsonc`](wrangler.jsonc) points it there, so change it to your own domain or remove it. Docker, Node and Vercel builds are unchanged.
 
 1. Set the runtime variables as Worker secrets (`npx wrangler secret put MONGODB_URI`, and the same for `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `FINNHUB_API_KEY`, the email, Inngest and AI keys). `BETTER_AUTH_URL` is your Worker's URL. `NEXT_PUBLIC_*` values are read at build time, so set them before building.
 2. Allow Cloudflare's addresses in your database's network access (on Atlas, `0.0.0.0/0` with a strong password).
