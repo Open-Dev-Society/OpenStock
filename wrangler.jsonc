@@ -6,6 +6,9 @@
     "nodejs_compat"
   ],
   "main": "vinext/server/fetch-handler",
+  "routes": [
+    { "pattern": "openstock.opendevsociety.org", "custom_domain": true }
+  ],
   "assets": {
     "directory": "dist/client",
     "html_handling": "none",
