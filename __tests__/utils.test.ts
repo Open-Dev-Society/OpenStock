@@ -184,7 +184,7 @@ describe('formatPrice', () => {
 describe('formatChangePercent', () => {
     it('returns empty string for undefined/null', () => {
         expect(formatChangePercent(undefined)).toBe('');
-        expect(formatChangePercent(null as any)).toBe('');
+        expect(formatChangePercent(null as never)).toBe('');
     });
 
     it('formats positive change with + sign', () => {

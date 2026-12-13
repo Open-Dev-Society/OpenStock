@@ -124,6 +124,22 @@ describe('connectToDatabase', () => {
         expect(scheduled).toHaveLength(1);
     });
 
+    it('withDatabase keeps its Workers connection open until the work is done, without after()', async () => {
+        vi.stubGlobal('navigator', { userAgent: 'Cloudflare-Workers' });
+        const { withDatabase } = await import('@/database/mongoose');
+
+        let closedDuringWork: boolean | undefined;
+        const result = await withDatabase(async (db) => {
+            closedDuringWork = (db.connection as unknown as FakeConn).close.mock.calls.length > 0;
+            return 'done';
+        });
+        expect(result).toBe('done');
+        expect(closedDuringWork).toBe(false);
+        expect(scheduled).toHaveLength(0);
+        const conn = createConnection.mock.results[0]!.value as FakeConn;
+        expect(conn.close).toHaveBeenCalledTimes(1);
+    });
+
     it('keeps the Node connection cached across calls', async () => {
         const { connectToDatabase } = await import('@/database/mongoose');
 
@@ -142,7 +158,9 @@ describe('modelOn', () => {
         const models: Record<string, unknown> = {};
         const connection = {
             models,
-            model: vi.fn((name: string) => {
+            // Like Connection#model, which throws when called without its connection as `this`
+            model: vi.fn(function (this: unknown, name: string) {
+                if (this !== connection) throw new Error('connection.model() should not be run with `new`');
                 models[name] = bound;
                 return bound;
             }),

@@ -8,15 +8,15 @@
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="https://openstock-ods.vercel.app/go/proxy-seller?p=readme"><img src="public/assets/images/proxy-seller-banner.png" alt="Proxy-Seller" width="260"></a>
+      <a href="https://openstock.opendevsociety.org/go/proxy-seller?p=readme"><img src="public/assets/images/proxy-seller-banner.png" alt="Proxy-Seller" width="260"></a>
       <br><sub>220+ GEOs from $0.70/GB. 15% off with code <b>RAVI</b></sub>
     </td>
     <td align="center" width="33%">
-      <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/icons/orbit.png"><img src="public/assets/icons/orbit-black.png" alt="" height="40"></picture></a> <a href="https://openstock-ods.vercel.app/go/orbit?p=readme"><b>Orbit</b></a>
+      <a href="https://openstock.opendevsociety.org/go/orbit?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/icons/orbit.png"><img src="public/assets/icons/orbit-black.png" alt="" height="40"></picture></a> <a href="https://openstock.opendevsociety.org/go/orbit?p=readme"><b>Orbit</b></a>
       <br><sub>Free, open-source macOS screen recorder, screenshot tool and video editor</sub>
     </td>
     <td align="center" width="33%">
-      <a href="https://openstock-ods.vercel.app/sponsor#tiers"><b>Your logo here</b></a>
+      <a href="https://openstock.opendevsociety.org/sponsor#tiers"><b>Your logo here</b></a>
       <br><sub>One Partner slot open: the app sidebar, the landing page and here</sub>
     </td>
   </tr>
@@ -25,21 +25,21 @@
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="https://openstock-ods.vercel.app/go/swiftproxy?p=readme"><img src="public/assets/images/swiftproxy-badge.png" alt="Swiftproxy" width="190"></a>
+      <a href="https://openstock.opendevsociety.org/go/swiftproxy?p=readme"><img src="public/assets/images/swiftproxy-badge.png" alt="Swiftproxy" width="190"></a>
       <br><sub>90M+ residential IPs across 220+ locations. 10% off with code <b>PROXY90</b></sub>
     </td>
     <td align="center" width="33%">
-      <a href="https://openstock-ods.vercel.app/go/ipstar?p=readme"><img src="public/assets/images/ipstar-logo.png" alt="IPStar" width="150"></a>
+      <a href="https://openstock.opendevsociety.org/go/ipstar?p=readme"><img src="public/assets/images/ipstar-logo.png" alt="IPStar" width="150"></a>
       <br><sub>Global Residential Proxies across 190+ countries, from $0.33/GB. Enjoy non-expiring traffic, 90M+ IPs, and up to 13% in extra bonuses on recharges and wallet top-ups.</sub>
     </td>
     <td align="center" width="33%">
-      <a href="https://openstock-ods.vercel.app/go/byteful?p=readme"><img src="public/assets/images/byteful-banner.png" alt="Byteful: ethical residential, mobile, ISP and datacenter proxies. Code OPENSTOCK10 for 10% off" width="220"></a>
+      <a href="https://openstock.opendevsociety.org/go/byteful?p=readme"><img src="public/assets/images/byteful-banner.png" alt="Byteful: ethical residential, mobile, ISP and datacenter proxies. Code OPENSTOCK10 for 10% off" width="220"></a>
       <br><sub>Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code <b>OPENSTOCK10</b>: 10% off residential proxies.</sub>
     </td>
   </tr>
 </table>
 
-<p align="center"><sub>Want your logo here? <a href="https://openstock-ods.vercel.app/sponsor#tiers">Become a sponsor</a></sub></p>
+<p align="center"><sub>Want your logo here? <a href="https://openstock.opendevsociety.org/sponsor#tiers">Become a sponsor</a></sub></p>
 
 <p align="center">
  <a href="https://www.star-history.com/open-dev-society/openstock">
@@ -58,11 +58,11 @@
 </p>
 <div align="center">
   <br />
-  <a href="https://openstock-ods.vercel.app"><img src="./public/assets/images/dashboard.png" alt="OpenStock: the landing page with the market hours dial, index pulse and live charts" /></a>
+  <a href="https://openstock.opendevsociety.org"><img src="./public/assets/images/dashboard.png" alt="OpenStock: the landing page with the market hours dial, index pulse and live charts" /></a>
   <br />
   <br />
 
-  **[Open OpenStock](https://openstock-ods.vercel.app)** · [Changelog](https://openstock-ods.vercel.app/changelog) · [Self-host it](#self-hosting) · [Sponsor](#sponsors) · [Discord](https://discord.gg/JkJ8kfxgxB)
+  **[Open OpenStock](https://openstock.opendevsociety.org)** · [Changelog](https://openstock.opendevsociety.org/changelog) · [Self-host it](#self-hosting) · [Sponsor](#sponsors) · [Discord](https://discord.gg/JkJ8kfxgxB)
 
   <br />
 
@@ -83,7 +83,7 @@
 
 # OpenStock
 
-**Markets, minus the paywall.** OpenStock is a free, open-source alternative to expensive market platforms: track prices, watch the whole market and dig into company insights. Use it at [openstock-ods.vercel.app](https://openstock-ods.vercel.app), or run your own copy with every feature.
+**Markets, minus the paywall.** OpenStock is a free, open-source alternative to expensive market platforms: track prices, watch the whole market and dig into company insights. Use it at [openstock.opendevsociety.org](https://openstock.opendevsociety.org), or run your own copy with every feature.
 
 > **13,000+ people use OpenStock for free.** Help keep it that way: [sponsor from $5 a month](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=recurring&amount=5), or read [how OpenStock is funded](#sponsors).
 
@@ -140,7 +140,7 @@
 - A TradingView chart and the latest SEC filings for every S&P 500 and Nasdaq-100 company at `/s/<ticker>`, and plain comparison guides at `/compare`, with no account needed.
 
 **Community**
-- A [changelog](https://openstock-ods.vercel.app/changelog) that credits everyone who contributed, a [Wall of love](https://openstock-ods.vercel.app/love), and an update banner in the app.
+- A [changelog](https://openstock.opendevsociety.org/changelog) that credits everyone who contributed, a [Wall of love](https://openstock.opendevsociety.org/love), and an update banner in the app.
 
 ## How fresh is the data <a name="data-freshness"></a>
 
@@ -148,7 +148,7 @@ Charts come from TradingView: live for most markets, end of day for some. Quotes
 
 | | Quotes | Price alerts | Cost |
 |---|---|---|---|
-| **Community**: [openstock-ods.vercel.app](https://openstock-ods.vercel.app) | Every hour, shared by everyone | No | Free |
+| **Community**: [openstock.opendevsociety.org](https://openstock.opendevsociety.org) | Every hour, shared by everyone | No | Free |
 | **OpenStock Cloud** (coming soon) | Every 15 seconds | By email | $5 a month |
 | **Self-hosted** | Every hour, or every 15 seconds with `NEXT_PUBLIC_OPENSTOCK_DATA_MODE=realtime` and your own Finnhub keys | By email, in realtime mode | Free |
 
@@ -262,7 +262,7 @@ For background jobs, add your Railway domain as an app in the [Inngest dashboard
 
 ### Cloudflare Workers (experimental)
 
-OpenStock can also run on [Cloudflare Workers](https://developers.cloudflare.com/workers/) through [vinext](https://github.com/cloudflare/vinext). The hosted site still runs on Vercel; Workers is for self-hosters who want it.
+OpenStock can also run on [Cloudflare Workers](https://developers.cloudflare.com/workers/) through [vinext](https://github.com/cloudflare/vinext). The hosted site, [openstock.opendevsociety.org](https://openstock.opendevsociety.org), runs this way: the `routes` custom domain in [`wrangler.jsonc`](wrangler.jsonc) points it there, so change it to your own domain or remove it. Docker, Node and Vercel builds are unchanged.
 
 1. Set the runtime variables as Worker secrets (`npx wrangler secret put MONGODB_URI`, and the same for `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `FINNHUB_API_KEY`, the email, Inngest and AI keys). `BETTER_AUTH_URL` is your Worker's URL. `NEXT_PUBLIC_*` values are read at build time, so set them before building.
 2. Allow Cloudflare's addresses in your database's network access (on Atlas, `0.0.0.0/0` with a strong password).
@@ -353,11 +353,11 @@ You belong here. Whether you're a student, a self-taught dev or a seasoned engin
 3. Keep the pull request focused: a test for new logic, a screenshot for UI changes.
 4. Before you open it, run `npm test`, `npx tsc --noEmit` and `npm run lint`.
 
-Every merged pull request, and every issue that leads to a fix, is credited on the [changelog](https://openstock-ods.vercel.app/changelog) and below. Be kind, guide beginners, no gatekeeping: that's the Open Dev Society way. Participation is covered by the [Code of Conduct](CODE_OF_CONDUCT.md).
+Every merged pull request, and every issue that leads to a fix, is credited on the [changelog](https://openstock.opendevsociety.org/changelog) and below. Be kind, guide beginners, no gatekeeping: that's the Open Dev Society way. Participation is covered by the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Contributors <a name="contributors"></a>
 
-OpenStock is built by everyone below: the people who wrote the code and the people whose issues led to a fix. Every release, and who made it happen, is on the [changelog](https://openstock-ods.vercel.app/changelog#contributors).
+OpenStock is built by everyone below: the people who wrote the code and the people whose issues led to a fix. Every release, and who made it happen, is on the [changelog](https://openstock.opendevsociety.org/changelog#contributors).
 
 [@ravixalgorithm](https://github.com/ravixalgorithm) founded and maintains OpenStock, and built it from the ground up: authentication, UI design, API and AI integration, and deployment.
 
@@ -486,11 +486,11 @@ OpenStock is free, open source and used by **13,000+ registered people**. Keepin
 | [Company](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=recurring&amount=100) | $100 | Your logo in the footer of every public page, in this README and on the sponsor page |
 | [Partner](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=recurring&amount=500) | $500 | One of three sponsor slots in the app sidebar, seen by 13,000+ registered users, plus your logo on the landing page |
 
-Rather give once? [Make a one-time gift](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=one-time). Want an invoice or a custom partnership? [Talk with us](mailto:opendevsociety@gmail.com?subject=Sponsoring%20OpenStock). Everything, including where the money goes, is on the [sponsor page](https://openstock-ods.vercel.app/sponsor).
+Rather give once? [Make a one-time gift](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=one-time). Want an invoice or a custom partnership? [Talk with us](mailto:opendevsociety@gmail.com?subject=Sponsoring%20OpenStock). Everything, including where the money goes, is on the [sponsor page](https://openstock.opendevsociety.org/sponsor).
 
 Sponsorships are paid through GitHub Sponsors to [@ravixalgorithm](https://github.com/ravixalgorithm) (Ravi Pratap Singh, founder of Open Dev Society).
 
 Can't sponsor right now? Pick a [good first issue](https://github.com/Open-Dev-Society/OpenStock/issues?q=is%3Aopen+label%3A%22good+first+issue%22), star the repo, or share OpenStock with someone who pays too much for a terminal.
 
-**Current sponsors** are shown at the [top of this README](#readme): [Proxy-Seller](https://openstock-ods.vercel.app/go/proxy-seller?p=readme) · [Swiftproxy](https://openstock-ods.vercel.app/go/swiftproxy?p=readme) · [IPStar](https://openstock-ods.vercel.app/go/ipstar?p=readme) · [Byteful](https://openstock-ods.vercel.app/go/byteful?p=readme) · [Orbit](https://openstock-ods.vercel.app/go/orbit?p=readme)
+**Current sponsors** are shown at the [top of this README](#readme): [Proxy-Seller](https://openstock.opendevsociety.org/go/proxy-seller?p=readme) · [Swiftproxy](https://openstock.opendevsociety.org/go/swiftproxy?p=readme) · [IPStar](https://openstock.opendevsociety.org/go/ipstar?p=readme) · [Byteful](https://openstock.opendevsociety.org/go/byteful?p=readme) · [Orbit](https://openstock.opendevsociety.org/go/orbit?p=readme)
 **Previously backed by:** [Atlas Cloud](https://www.atlascloud.ai) · [Siray.ai](https://www.siray.ai/) (2026) · [RapidProxy](https://www.rapidproxy.io) (2026)

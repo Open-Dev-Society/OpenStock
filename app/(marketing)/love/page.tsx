@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { ArrowUpRight, Play } from "lucide-react";
 import { Tweet } from "react-tweet";
+
+// Workers' fetch sends no User-Agent, and the tweet syndication API answers 400 without one
+const TWEET_FETCH = { headers: { "user-agent": "OpenStock" }, next: { revalidate: 86400 } };
 import PageHero from "@/components/marketing/PageHero";
 import SectionHead from "@/components/marketing/SectionHead";
 import { REPO_URL } from "@/lib/constants";
@@ -116,7 +119,7 @@ const MarqueeRow = ({ items, reverse }: { items: WallItem[]; reverse?: boolean }
 const PraiseCard = ({ praise }: { praise: Praise }) => {
     if (praise.kind === 'post') return (
         <div className="hatch mb-3 break-inside-avoid">
-            <div className="overflow-hidden rounded-[14px]"><Tweet id={praise.id} fetchOptions={{ next: { revalidate: 86400 } }} /></div>
+            <div className="overflow-hidden rounded-[14px]"><Tweet id={praise.id} fetchOptions={TWEET_FETCH} /></div>
         </div>
     );
     if (praise.kind === 'video') return (

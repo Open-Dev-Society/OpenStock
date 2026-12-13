@@ -88,7 +88,7 @@ export const kit = {
                 throw new Error(JSON.stringify(error));
             }
             return await response.json();
-        } catch (error: any) {
+        } catch (error) {
             console.error("Kit API Error (sendBroadcast):", error);
             throw error;
         }
