@@ -1,0 +1,42 @@
+name: Deploy to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cloudflare
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.repository == 'Open-Dev-Society/OpenStock'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build:vinext
+        env:
+          BETTER_AUTH_URL: https://openstock.opendevsociety.org
+          NODE_ENV: production
+
+      # Runtime secrets live on the Worker and persist across deploys; none are passed here.
+      - name: Deploy
+        # Not `npm run deploy:vinext`: vinext-cloudflare refuses to deploy an app with ISR until a
+        # cache adapter (KV) is configured, and it would rebuild without the build env above.
+        run: npx wrangler deploy --config dist/server/wrangler.json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 2e01c80390f552d5f2816a5d48a89829
