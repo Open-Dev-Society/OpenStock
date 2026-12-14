@@ -381,6 +381,8 @@
     "sponsorSlotsOpen": "Sponsor slots open",
     "sponsorSlotsLeft": "{count, plural, one {# sponsor slot left} other {# sponsor slots left}}",
     "sponsorPitch": "Put your company in front of every OpenStock user.",
+    "partners": "Partners",
+    "becomePartner": "Become a Partner",
     "signOut": "Sign out"
   },
   "TabBar": {
@@ -458,13 +460,18 @@
     "dayRangeHint": "Low to high",
     "prevClose": "Prev close",
     "prevCloseHint": "Last session",
-    "marketCap": "Market cap"
+    "marketCap": "Market cap",
+    "dividendYield": "Dividend yield"
   },
   "StockChart": {
     "title": "Chart",
     "sub": "Live from TradingView · switch interval and style in the chart",
     "indicatorsButton": "Indicators",
     "keptNote": "Kept on every chart in this browser",
+    "timeframe": "Timeframe",
+    "chartStyle": "Chart style",
+    "candles": "Candles",
+    "line": "Line",
     "indicators": {
       "sma": "Moving average (SMA)",
       "ema": "Exponential MA (EMA)",

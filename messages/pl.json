@@ -380,6 +380,8 @@
     "sponsor": "Sponsor",
     "sponsorSlotsOpen": "Otwarte są miejsca dla sponsorów",
     "sponsorPitch": "Zaprezentuj swoją firmę każdemu użytkownikowi OpenStock.",
+    "partners": "Partnerzy",
+    "becomePartner": "Zostań partnerem",
     "signOut": "Wyloguj się",
     "sponsorSlotsLeft": "{count, plural, one {Zostało # miejsce dla sponsora} few {Zostały # miejsca dla sponsorów} many {Zostało # miejsc dla sponsorów} other {Zostało # miejsca dla sponsorów}}"
   },
@@ -458,13 +460,18 @@
     "dayRangeHint": "Od minimum do maksimum",
     "prevClose": "Poprz. zamknięcie",
     "prevCloseHint": "Ostatnia sesja",
-    "marketCap": "Kapitalizacja rynkowa"
+    "marketCap": "Kapitalizacja rynkowa",
+    "dividendYield": "Stopa dywidendy"
   },
   "StockChart": {
     "title": "Wykres",
     "sub": "Na żywo z TradingView · zmień przedział czasowy i styl wykresu",
     "indicatorsButton": "Wskaźniki",
     "keptNote": "Zapamiętane dla każdego wykresu w tej przeglądarce",
+    "timeframe": "Zakres czasu",
+    "chartStyle": "Styl wykresu",
+    "candles": "Świece",
+    "line": "Linia",
     "indicators": {
       "sma": "Średnia krocząca (SMA)",
       "ema": "Średnia krocząca wykładnicza (EMA)",

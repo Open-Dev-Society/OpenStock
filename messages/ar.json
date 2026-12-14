@@ -381,6 +381,8 @@
     "sponsorSlotsOpen": "أماكن الرعاة متاحة",
     "sponsorSlotsLeft": "{count, plural, one {بقي مكان رعاية واحد} two {بقي مكانا رعاية} few {بقيت # أماكن رعاية} many {بقي # مكانًا للرعاية} other {بقي # مكان رعاية}}",
     "sponsorPitch": "اجعل شركتك أمام كل مستخدمي OpenStock.",
+    "partners": "الشركاء",
+    "becomePartner": "كن شريكًا",
     "signOut": "تسجيل الخروج"
   },
   "TabBar": {
@@ -458,13 +460,18 @@
     "dayRangeHint": "من الأدنى إلى الأعلى",
     "prevClose": "الإغلاق السابق",
     "prevCloseHint": "الجلسة السابقة",
-    "marketCap": "القيمة السوقية"
+    "marketCap": "القيمة السوقية",
+    "dividendYield": "عائد التوزيعات"
   },
   "StockChart": {
     "title": "الشارت",
     "sub": "مباشر من TradingView · غيّر الفترة والنمط من داخل الشارت",
     "indicatorsButton": "المؤشرات",
     "keptNote": "تُحفظ على كل شارت في هذا المتصفح",
+    "timeframe": "الإطار الزمني",
+    "chartStyle": "نمط الشارت",
+    "candles": "شموع",
+    "line": "خط",
     "indicators": {
       "sma": "المتوسط المتحرك (SMA)",
       "ema": "المتوسط الأسّي (EMA)",

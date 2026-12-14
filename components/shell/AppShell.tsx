@@ -8,6 +8,7 @@ import TabBar from "@/components/shell/TabBar";
 import SearchCommand from "@/components/SearchCommand";
 import { cn } from "@/lib/utils";
 import UpdateBanner from "@/components/UpdateBanner";
+import "./app-depth.css";
 
 type AppShellProps = {
     user: User;
