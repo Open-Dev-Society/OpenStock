@@ -23,8 +23,8 @@ const WIDGET = 'https://s3.tradingview.com/external-embedding/embed-widget-';
 // Public stock page as a trader's view: the chart first and big with its timeframe switch, the key numbers beside it,
 // watch and alert one click from the price, then technicals, news and the company lower down, and the SEO copy last.
 // The signed-in stock page (/stocks/[symbol]) is a different route and is unchanged.
-// Licence-safe by design (#136): every number here is a TradingView widget drawn in the browser, or SEC EDGAR. Finnhub
-// and Yahoo data stay inside the signed-in app and are never republished on these public, crawlable, cached pages.
+// Licence-safe by design (#136): every number here is a TradingView widget drawn in the browser, or SEC EDGAR. Quote
+// provider data stays inside the signed-in app and is never republished on these public, crawlable, cached pages.
 // ISR, rendered on first visit and kept a day: a crawl of all 518 pages is one render (and one EDGAR call) per
 // company per day instead of a function call per hit. No session read, so the page is the same for everyone; the
 // actions ask for the session only when used.

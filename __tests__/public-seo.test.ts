@@ -182,10 +182,14 @@ describe('public pages do not call Finnhub', () => {
             'lib/seo/edgar.ts',
             'lib/seo/tickers.ts',
             'components/seo/TradingViewEmbed.tsx',
+            'components/site-pages/stocks/parts.tsx',
+            'components/site-pages/stocks/TraderActions.tsx',
+            'components/site-pages/stocks/TraderChart.tsx',
         ];
         for (const file of files) {
             const source = readFileSync(file, 'utf8').toLowerCase();
             expect(source, file).not.toContain('finnhub');
+            expect(source, file).not.toContain('yahoo');
         }
     });
 });
