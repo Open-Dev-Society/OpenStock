@@ -3,12 +3,6 @@
    JetBrains Mono with tabular figures for every number, up/down colour only on numbers that move. */
 
 @layer components {
-.os-site {
-  /* The kit's own --up/--down refer to themselves inside .os-site (a cycle, so unset): the app's values, here. */
-  --st-up: oklch(0.70 0.164 150);
-  --st-down: oklch(0.70 0.162 25);
-}
-
 /* ---------- shared: directory, guides ---------- */
 .os-site .st-cells {
   display: grid;
@@ -100,8 +94,8 @@
   outline-offset: 2px;
 }
 
-.os-site .st-move[data-dir="up"] { color: var(--st-up); }
-.os-site .st-move[data-dir="down"] { color: var(--st-down); }
+.os-site .st-move[data-dir="up"] { color: var(--up); }
+.os-site .st-move[data-dir="down"] { color: var(--down); }
 .os-site .st-move[data-dir="flat"] { color: var(--muted); }
 
 /* identity line */
