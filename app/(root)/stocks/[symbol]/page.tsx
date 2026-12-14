@@ -14,18 +14,18 @@ import {
 } from "@/lib/constants";
 import { getStockSentimentInsights } from '@/lib/actions/adanos.actions';
 import { getAlphaiTickerNews } from '@/lib/actions/alphai.actions';
-import { getStockMetrics, getTradingViewExchange } from '@/lib/actions/finnhub.actions';
-import { hasFinnhubCompanyData } from '@/lib/markets';
+import { getTradingViewExchange } from '@/lib/actions/finnhub.actions';
 import { formatSymbolForTradingView, isChartEmbeddable, qualifyTradingViewSymbol, tradingViewSymbolUrl } from '@/lib/utils';
 import type { Locale } from '@/i18n/config';
 
 const scriptUrl = `https://s3.tradingview.com/external-embedding/embed-widget-`;
+const TECHNICALS_HEIGHT = 440;
 
 async function Sentiment({ symbol }: { symbol: string }) {
     const [insight, t] = await Promise.all([getStockSentimentInsights(symbol), getTranslations('StockPage')]);
     if (!insight) return null;
     return (
-        <Panel title={t('sentimentTitle')} sub={t('sentimentSub')}>
+        <Panel title={t('sentimentTitle')} sub={t('sentimentSub')} bodyClassName="overflow-hidden">
             <StockSentimentCard insight={insight} />
         </Panel>
     );
@@ -41,19 +41,6 @@ async function AlphaiNews({ symbol }: { symbol: string }) {
     );
 }
 
-async function DividendYield({ symbol }: { symbol: string }) {
-    // Outside the US we can't tell "no dividend" from "no data", so show nothing rather than a misleading dash
-    if (!hasFinnhubCompanyData(symbol)) return null;
-    const [dividendYield, t] = await Promise.all([getStockMetrics(symbol), getTranslations('StockPage')]);
-    return (
-        <Panel title={t('dividendYieldTitle')}>
-            <p className="text-2xl font-semibold text-white">
-                {dividendYield !== null ? `${dividendYield.toFixed(2)}%` : "—"}
-            </p>
-        </Panel>
-    );
-}
-
 // The technical-analysis widget refuses bare US tickers ("Permission denied"), so it gets NASDAQ:AAPL, AMEX:SPY, ...
 async function Technicals({ symbol, tvSymbol, locale }: { symbol: string; tvSymbol: string; locale: Locale }) {
     const exchange = await getTradingViewExchange(symbol);
@@ -63,14 +50,14 @@ async function Technicals({ symbol, tvSymbol, locale }: { symbol: string; tvSymb
 async function TechnicalsPanel({ tvSymbol, locale, loading }: { tvSymbol: string; locale: Locale; loading?: boolean }) {
     const t = await getTranslations('StockPage');
     return (
-        <Panel title={t('technicalsTitle')} sub={t('technicalsSub')}>
+        <Panel title={t('technicalsTitle')} bodyClassName="overflow-hidden">
             {loading ? (
-                <div style={{ height: 400 }} />
+                <div className="tv-frame" style={{ height: TECHNICALS_HEIGHT }}><div className="skeleton m-4 h-[calc(100%-32px)]" /></div>
             ) : (
                 <TradingViewWidget
                     scriptUrl={`${scriptUrl}technical-analysis.js`}
                     config={TECHNICAL_ANALYSIS_WIDGET_CONFIG(tvSymbol, locale)}
-                    height={400}
+                    height={TECHNICALS_HEIGHT}
                 />
             )}
         </Panel>
@@ -90,56 +77,55 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
                 <StockHeader symbol={symbol} />
             </Suspense>
 
-            <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(320px,400px)]">
-                <div className="flex min-w-0 flex-col gap-3">
-                    {isChartEmbeddable(tvSymbol) ? (
-                        <StockChart tvSymbol={tvSymbol} scriptUrl={`${scriptUrl}advanced-chart.js`} />
-                    ) : (
-                        // TradingView refuses this exchange's chart in embeds; say so instead of showing its error
-                        <Panel title={t('chartTitle')} sub={t('chartUnavailableSub')}>
-                            <div className="empty-state py-14">
-                                <span className="empty-icon"><CandlestickChart className="size-5" /></span>
-                                <h3>{t('chartUnavailableTitle')}</h3>
-                                <p className="max-w-80 text-[13px]">
-                                    {t('chartUnavailableBody', { exchange: tvSymbol.split(':')[0] })}
-                                </p>
-                                <a href={tradingViewSymbolUrl(tvSymbol)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-2">
-                                    {t('openOnTradingView')}
-                                </a>
-                            </div>
-                        </Panel>
-                    )}
-                    <Panel title={t('financialsTitle')} sub={t('financialsSub')}>
-                        <TradingViewWidget
-                            scriptUrl={`${scriptUrl}financials.js`}
-                            config={COMPANY_FINANCIALS_WIDGET_CONFIG(tvSymbol, locale)}
-                            height={500}
-                        />
-                    </Panel>
-                </div>
+            {/* Price strip, then the chart at full width, then the reading: technicals, scored news, sentiment, profile, financials */}
+            {isChartEmbeddable(tvSymbol) ? (
+                <StockChart tvSymbol={tvSymbol} scriptUrl={`${scriptUrl}advanced-chart.js`} />
+            ) : (
+                // TradingView refuses this exchange's chart in embeds; say so instead of showing its error
+                <Panel title={t('chartTitle')} sub={t('chartUnavailableSub')}>
+                    <div className="empty-state py-14">
+                        <span className="empty-icon"><CandlestickChart className="size-5" /></span>
+                        <h3>{t('chartUnavailableTitle')}</h3>
+                        <p className="max-w-80 text-[13px]">
+                            {t('chartUnavailableBody', { exchange: tvSymbol.split(':')[0] })}
+                        </p>
+                        <a href={tradingViewSymbolUrl(tvSymbol)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-2">
+                            {t('openOnTradingView')}
+                        </a>
+                    </div>
+                </Panel>
+            )}
 
-                <div className="flex min-w-0 flex-col gap-3">
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+                <div className="flex min-w-0 flex-col gap-4">
                     <Suspense fallback={<TechnicalsPanel tvSymbol={tvSymbol} locale={locale} loading />}>
                         <Technicals symbol={symbol} tvSymbol={tvSymbol} locale={locale} />
                     </Suspense>
                     <Suspense fallback={null}>
-                        <DividendYield symbol={symbol} />
-                    </Suspense>
-                    <Suspense fallback={null}>
                         <Sentiment symbol={symbol} />
                     </Suspense>
+                </div>
+                <div className="flex min-w-0 flex-col gap-4">
                     <Suspense fallback={null}>
                         <AlphaiNews symbol={symbol} />
                     </Suspense>
-                    <Panel title={t('profileTitle')} sub={t('profileSub')}>
+                    <Panel title={t('profileTitle')} bodyClassName="overflow-hidden">
                         <TradingViewWidget
                             scriptUrl={`${scriptUrl}symbol-profile.js`}
                             config={COMPANY_PROFILE_WIDGET_CONFIG(tvSymbol, locale)}
-                            height={440}
+                            height={TECHNICALS_HEIGHT}
                         />
                     </Panel>
                 </div>
             </div>
+
+            <Panel title={t('financialsTitle')} bodyClassName="overflow-hidden">
+                <TradingViewWidget
+                    scriptUrl={`${scriptUrl}financials.js`}
+                    config={COMPANY_FINANCIALS_WIDGET_CONFIG(tvSymbol, locale)}
+                    height={520}
+                />
+            </Panel>
         </>
     );
 }
