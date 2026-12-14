@@ -1,28 +1,20 @@
 'use client';
 
-import React, { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
-
-import FooterLink from '@/components/forms/FooterLink';
-import InputField from '@/components/forms/InputField';
-import PasswordRequirements from '@/components/forms/PasswordRequirements';
-import OpenDevSocietyBranding from '@/components/OpenDevSocietyBranding';
-import { Button } from '@/components/ui/button';
 import { resetPasswordWithToken } from '@/lib/actions/auth.actions';
 import { passwordValidation } from '@/lib/constants';
+import { Field, FooterLink, PasswordRules, Submit } from '@/components/site-pages/auth/fields';
 
-type ResetPasswordFormData = {
-    newPassword: string;
-    confirmPassword: string;
-};
+type ResetPasswordFormData = { newPassword: string; confirmPassword: string };
 
-const ResetPasswordForm = () => {
+// Same token handling, validation, messages, toasts and redirect as the previous app/(auth)/reset-password form
+export default function ResetPasswordForm() {
     const t = useTranslations('ResetPassword');
     const tPassword = useTranslations('Password');
-    const tBrand = useTranslations('OpenDevSocietyBranding');
     const router = useRouter();
     const searchParams = useSearchParams();
     const token = searchParams.get('token') ?? '';
@@ -34,10 +26,7 @@ const ResetPasswordForm = () => {
         handleSubmit,
         formState: { errors, isSubmitting },
     } = useForm<ResetPasswordFormData>({
-        defaultValues: {
-            newPassword: '',
-            confirmPassword: '',
-        },
+        defaultValues: { newPassword: '', confirmPassword: '' },
         mode: 'onBlur',
     });
 
@@ -54,19 +43,13 @@ const ResetPasswordForm = () => {
             toast.error(t('invalidLink'));
             return;
         }
-
         try {
-            const result = await resetPasswordWithToken({
-                token,
-                newPassword: data.newPassword,
-            });
-
+            const result = await resetPasswordWithToken({ token, newPassword: data.newPassword });
             if (result.success) {
                 toast.success(t('updated'));
                 router.push('/sign-in');
                 return;
             }
-
             toast.error(t('failed'), {
                 description: result.error ?? t('unableToReset'),
             });
@@ -78,47 +61,37 @@ const ResetPasswordForm = () => {
     };
 
     return (
-        <>
-            <h1 className="form-title">{t('title')}</h1>
-            <p className="text-sm text-gray-400 mb-6">
-                {t('subtitle')}
-            </p>
-
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-                <InputField
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-[20px]" noValidate>
+            <div className="flex flex-col gap-[10px]">
+                <Field
                     name="newPassword"
                     label={t('newPasswordLabel')}
                     placeholder={t('newPasswordPlaceholder')}
                     type="password"
+                    autoComplete="new-password"
                     register={register}
                     error={errors.newPassword}
                     validation={passwordValidation({ required: tPassword('required'), minLength: tPassword('minLength'), pattern: tPassword('pattern') })}
                 />
-                <PasswordRequirements password={newPassword ?? ''} />
-
-                <InputField
-                    name="confirmPassword"
-                    label={t('confirmPasswordLabel')}
-                    placeholder={t('confirmPasswordPlaceholder')}
-                    type="password"
-                    register={register}
-                    error={errors.confirmPassword}
-                    validation={{
-                        required: t('confirmRequired'),
-                        validate: (value: string) =>
-                            value === newPassword || t('mismatch'),
-                    }}
-                />
-
-                <Button type="submit" disabled={isSubmitting} className="yellow-btn w-full mt-5">
-                    {isSubmitting ? t('submitting') : t('submit')}
-                </Button>
-
+                <PasswordRules password={newPassword ?? ''} />
+            </div>
+            <Field
+                name="confirmPassword"
+                label={t('confirmPasswordLabel')}
+                placeholder={t('confirmPasswordPlaceholder')}
+                type="password"
+                autoComplete="new-password"
+                register={register}
+                error={errors.confirmPassword}
+                validation={{
+                    required: t('confirmRequired'),
+                    validate: (value: string) => value === newPassword || t('mismatch'),
+                }}
+            />
+            <div className="mt-[8px] flex flex-col gap-[16px]">
+                <Submit busy={isSubmitting} idle={t('submit')} pending={t('submitting')} />
                 <FooterLink text={t('needFreshLink')} linkText={t('requestAnother')} href="/forgot-password" />
-                <OpenDevSocietyBranding outerClassName="mt-10 flex justify-center" text={tBrand('initiativeBy')} />
-            </form>
-        </>
+            </div>
+        </form>
     );
-};
-
-export default ResetPasswordForm;
+}

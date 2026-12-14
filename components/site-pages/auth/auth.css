@@ -1,0 +1,150 @@
+/* The auth forms in the kit's product layer, dark: filled rounded fields, emerald for focus and action, no rules.
+   The one other hue is the error red, because an error must read as one. Scoped to .os-site like site.css (the
+   country popover portals out, so it carries .os-site itself). Sizes in px: the app keeps a 14px root. */
+@layer components {
+  .os-site {
+    --au-field: oklch(1 0 0 / 0.06);
+    --au-field-hover: oklch(1 0 0 / 0.09);
+    --au-error: oklch(0.74 0.16 25); /* 7.4:1 on --raised */
+
+    .au-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: var(--r-track);
+      background: var(--au-field);
+      font-family: var(--font-text);
+      font-size: 16px; /* 16px keeps iOS from zooming on focus */
+      line-height: 22px;
+      color: var(--ink);
+      transition: background-color 0.15s ease-out, box-shadow 0.15s ease-out;
+    }
+    .au-input::placeholder { color: var(--muted); opacity: 1; }
+    .au-input:focus-visible,
+    .au-input:focus {
+      outline: none;
+      background: var(--bg);
+      box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-ring);
+    }
+    .au-input[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--au-error); }
+    .au-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 2px var(--au-error), 0 0 0 6px oklch(0.74 0.16 25 / 0.16); }
+    /* keep the browser's autofill from painting a light box on the dark field */
+    .au-input:-webkit-autofill {
+      -webkit-text-fill-color: var(--ink);
+      -webkit-box-shadow: 0 0 0 1000px var(--tint-1) inset;
+      caret-color: var(--ink);
+    }
+    .au-error {
+      font-family: var(--font-text);
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--au-error);
+    }
+
+    .au-tab { cursor: pointer; transition: background-color 0.15s ease-out, color 0.15s ease-out; }
+    .au-tab[data-active="true"] { background: var(--tint-3); color: var(--ink); }
+
+    .au-rule {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-text);
+      font-size: 12.5px;
+      line-height: 16px;
+      color: var(--muted);
+      transition: color 0.15s ease-out;
+    }
+    .au-rule-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      flex: none;
+      border-radius: 999px;
+      box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
+      transition: background-color 0.15s ease-out, box-shadow 0.15s ease-out;
+    }
+    .au-rule[data-state="pass"] { color: var(--ink); }
+    .au-rule[data-state="pass"] .au-rule-mark { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+    .au-rule[data-state="fail"] { color: var(--au-error); }
+    .au-rule[data-state="fail"] .au-rule-mark { background: oklch(0.74 0.16 25 / 0.14); color: var(--au-error); box-shadow: none; }
+
+    .au-social {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: var(--r-btn);
+      background: var(--au-field);
+      font-family: var(--font-text);
+      font-size: 15px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.15s ease-out;
+    }
+    .au-social:disabled { opacity: 0.6; cursor: default; }
+
+    .au-submit {
+      display: inline-flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: var(--r-btn);
+      background: var(--accent);
+      font-family: var(--font-text);
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 24px;
+      color: var(--accent-ink);
+      cursor: pointer;
+      transition: background-color 0.15s ease-out, transform 0.15s ease-out;
+    }
+    .au-submit:active:not(:disabled) { transform: scale(0.985); }
+    .au-submit:disabled { background: var(--tint-4); cursor: progress; }
+    .au-spin {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid oklch(0 0 0 / 0.25);
+      border-top-color: var(--accent-ink);
+      animation: au-spin 0.7s linear infinite;
+    }
+
+    .au-link {
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    /* the country list portals out of the page: it carries .os-site, its look is utilities (fields.tsx) */
+    .au-cmd-input { font-family: var(--font-text); font-size: 15px; color: var(--ink); }
+    .au-cmd-input::placeholder { color: var(--muted); }
+
+    @media (hover: hover) and (pointer: fine) {
+      .au-input:hover:not(:focus) { background: var(--au-field-hover); }
+      .au-tab[data-active="false"]:hover { color: var(--ink); background: oklch(1 0 0 / 0.06); }
+      .au-social:hover:not(:disabled) { background: var(--tint-2); }
+      .au-submit:hover:not(:disabled) { background: var(--accent-hover); }
+      .au-link:hover { text-decoration-thickness: 2px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .au-input, .au-rule, .au-rule-mark, .au-social, .au-submit, .au-tab { transition: none; }
+      .au-submit:active:not(:disabled) { transform: none; }
+      .au-spin { animation: none; }
+    }
+  }
+}
+
+/* keyframes cannot nest */
+@keyframes au-spin { to { transform: rotate(360deg); } }
