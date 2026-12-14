@@ -72,7 +72,7 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
                                     title={company}
                                     className={cn('side-item h-7 gap-2', pathname === `/stocks/${symbol}` && 'is-active')}
                                 >
-                                    <span className="w-[84px] shrink-0 truncate text-[12.5px] font-semibold tracking-[0.01em] text-foreground">{symbol.replace('BINANCE:', '')}</span>
+                                    <span dir="ltr" className="w-[84px] shrink-0 truncate rtl:text-right text-[12.5px] font-semibold tracking-[0.01em] text-foreground">{symbol.replace('BINANCE:', '')}</span>
                                     {company !== symbol && <span dir="auto" className="truncate text-[12px] text-faint">{company}</span>}
                                 </Link>
                             </li>
