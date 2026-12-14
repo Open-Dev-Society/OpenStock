@@ -1,0 +1,20 @@
+/* X posts (react-tweet) as product UI on the kit's raised card: the kit's text face and palette, emerald links.
+   A module, so it reaches only the wall it is put on. */
+.tweets :global(.react-tweet-theme) {
+  --tweet-container-margin: 0;
+  --tweet-font-family: var(--font-text);
+  --tweet-border: none;
+  --tweet-bg-color: var(--raised);
+  --tweet-bg-color-hover: var(--raised);
+  --tweet-quoted-bg-color-hover: var(--panel-fill);
+  --tweet-font-color: var(--ink);
+  --tweet-font-color-secondary: var(--muted);
+  --tweet-color-blue-primary: var(--accent);
+  --tweet-color-blue-primary-hover: var(--accent-hover);
+  --tweet-color-blue-secondary: var(--accent);
+  --tweet-color-blue-secondary-hover: var(--accent-ring);
+  --tweet-twitter-icon-color: var(--ink);
+  --tweet-body-font-size: 15px;
+  --tweet-body-line-height: 1.5;
+  max-width: none;
+}
