@@ -7,7 +7,6 @@ import { Bell, Star } from 'lucide-react';
 import { toast } from 'sonner';
 import CreateAlertModal from '@/components/watchlist/CreateAlertModal';
 import { addToWatchlist, removeFromWatchlist } from '@/lib/actions/watchlist.actions';
-import { useQuote } from './live';
 
 // Watch and alert, one click from the price: the app's own server actions and alert dialog. The page is cached for
 // everyone, so it can't know who is reading: the session is asked for when a hand reaches for a button (hover or
@@ -15,9 +14,9 @@ import { useQuote } from './live';
 
 type Me = 'unknown' | 'out' | 'in';
 
-export default function TraderActions({ symbol, company, messages }: { symbol: string; company: string; messages: AbstractIntlMessages }) {
+// `messages` is the CreateAlertModal namespace; without it (listings alerts don't cover) there is no alert button.
+export default function TraderActions({ symbol, company, messages }: { symbol: string; company: string; messages?: AbstractIntlMessages }) {
     const router = useRouter();
-    const quote = useQuote(symbol);
     const [me, setMe] = useState<Me>('unknown');
     const [on, setOn] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -76,9 +75,9 @@ export default function TraderActions({ symbol, company, messages }: { symbol: s
             <button type="button" onClick={toggle} disabled={busy} aria-pressed={on} className={on ? 'st-btn st-btn-on' : 'st-btn st-btn-primary'}>
                 <Star aria-hidden fill={on ? 'currentColor' : 'none'} /> {on ? 'On your watchlist' : 'Add to watchlist'}
             </button>
-            {me === 'in' ? (
+            {!messages ? null : me === 'in' ? (
                 <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-                    <CreateAlertModal symbol={symbol} currentPrice={quote?.price ?? null} currency={quote?.currency ?? 'USD'}>
+                    <CreateAlertModal symbol={symbol}>
                         <button ref={alertButton} type="button" className="st-btn">{alertLabel}</button>
                     </CreateAlertModal>
                 </NextIntlClientProvider>

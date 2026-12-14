@@ -116,24 +116,15 @@
 }
 .os-site .st-name { overflow-wrap: anywhere; min-width: 0; }
 
-/* hero: chart left, key numbers right; on phones the price first, then the chart, then the numbers */
-.os-site .st-hero {
-  display: grid;
-  gap: 16px 32px;
-  margin-top: 20px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "quote" "chart" "stats";
-}
-@media (min-width: 1024px) {
-  .os-site .st-hero {
-    grid-template-columns: minmax(0, 1fr) 288px;
-    grid-template-rows: auto 1fr;
-    grid-template-areas: "chart quote" "chart stats";
-  }
-}
-.os-site .st-hero-chart { grid-area: chart; min-width: 0; }
-.os-site .st-hero-quote { grid-area: quote; min-width: 0; }
-.os-site .st-hero-stats { grid-area: stats; min-width: 0; }
+/* hero: the quote strip (TradingView's symbol info: the key numbers), then the chart, full width */
+.os-site .st-hero { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+.os-site .st-hero-quote, .os-site .st-hero-chart { min-width: 0; }
+/* the widget's frame height is inline; its stats row wraps to more lines as the screen narrows */
+.os-site .st-hero-quote .tv-frame { height: 330px !important; }
+@media (min-width: 640px) { .os-site .st-hero-quote .tv-frame { height: 210px !important; } }
+@media (min-width: 1024px) { .os-site .st-hero-quote .tv-frame { height: 180px !important; } }
+.os-site .st-id { justify-content: space-between; }
+.os-site .st-id .st-actions { margin-top: 0; flex: 0 1 auto; }
 
 .os-site .st-chart { border-top: 1px solid var(--hairline-strong); border-bottom: 1px solid var(--hairline-strong); }
 .os-site .st-chart-bar {

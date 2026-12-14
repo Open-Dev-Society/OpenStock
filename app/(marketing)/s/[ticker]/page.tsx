@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, CandlestickChart, ChevronDown } from 'lucide-react';
 import en from '@/messages/en.json';
 import JsonLd from '@/components/seo/JsonLd';
 import TradingViewWidget from '@/components/TradingViewWidget';
@@ -11,25 +11,25 @@ import { Heading } from '@/components/site/primitives';
 import { Closing, Crumbs } from '@/components/site-pages/stocks/parts';
 import TraderChart from '@/components/site-pages/stocks/TraderChart';
 import TraderActions from '@/components/site-pages/stocks/TraderActions';
-import { LiveQuote, LiveSma, LiveStats } from '@/components/site-pages/stocks/live';
-import { getListing } from '@/components/site-pages/stocks/quote';
-import { getCompanyProfile } from '@/lib/actions/finnhub.actions';
-import { COMPANY_FINANCIALS_WIDGET_CONFIG, COMPANY_PROFILE_WIDGET_CONFIG, TECHNICAL_ANALYSIS_WIDGET_CONFIG } from '@/lib/constants';
+import { COMPANY_FINANCIALS_WIDGET_CONFIG, COMPANY_PROFILE_WIDGET_CONFIG, symbolInfoConfig, TECHNICAL_ANALYSIS_WIDGET_CONFIG } from '@/lib/constants';
 import { companyBrowseUrl, formatFilingDate, getEdgarCompany, type EdgarFiling } from '@/lib/seo/edgar';
 import { GUIDES } from '@/lib/seo/comparisons';
 import { siteUrl } from '@/lib/seo/site';
 import { adjacentTickers, findTicker, relatedTickers, sectorAnchor, tickerIntro, tickerPath, type UsTicker } from '@/lib/seo/tickers';
-import { formatSymbolForTradingView, isChartEmbeddable, qualifyTradingViewSymbol, tradingViewSymbolUrl } from '@/lib/utils';
+import { formatSymbolForTradingView, isChartEmbeddable, isInternationalSymbol, qualifyTradingViewSymbol, tradingViewSymbolUrl } from '@/lib/utils';
 
 const WIDGET = 'https://s3.tradingview.com/external-embedding/embed-widget-';
 
 // Public stock page as a trader's view: the chart first and big with its timeframe switch, the key numbers beside it,
 // watch and alert one click from the price, then technicals, news and the company lower down, and the SEO copy last.
 // The signed-in stock page (/stocks/[symbol]) is a different route and is unchanged.
+// Licence-safe by design (#136): every number here is a TradingView widget drawn in the browser, or SEC EDGAR. Finnhub
+// and Yahoo data stay inside the signed-in app and are never republished on these public, crawlable, cached pages.
 // ISR, rendered on first visit and kept a day: a crawl of all 518 pages is one render (and one EDGAR call) per
-// company per day instead of a function call per hit. No session read, so the page is the same for everyone; the live
-// numbers come from /s/[ticker]/quote (hourly), and the actions ask for the session only when used.
-// US-list tickers are the indexed pages. Any other listing the app prices (PKN.WA, 2222.SR) gets the same view, noindex.
+// company per day instead of a function call per hit. No session read, so the page is the same for everyone; the
+// actions ask for the session only when used.
+// US-list tickers are the indexed pages. A listing on another exchange TradingView knows (PKN.WA, 2222.SR) gets the
+// same view, noindex.
 export const revalidate = 86400;
 
 // Empty list: nothing is built ahead (the build can't reach EDGAR), each page is cached on its first visit.
@@ -43,23 +43,28 @@ const symbolOf = (raw: string) => {
     try { return decodeURIComponent(raw).trim().toUpperCase(); } catch { return raw.trim().toUpperCase(); }
 };
 
-// The page's subject: a US-list company, or another listing Yahoo prices
-async function subject(raw: string) {
+// The page's subject: a US-list company, or a ticker with a known exchange suffix (no data call to check it)
+function subject(raw: string) {
     const ticker = findTicker(raw);
-    if (ticker) return { ticker, symbol: ticker.symbol, listing: null };
+    if (ticker) return { ticker, symbol: ticker.symbol };
     const symbol = symbolOf(raw);
-    const listing = await getListing(symbol);
-    return listing ? { ticker: undefined, symbol, listing } : null;
+    return /^[A-Z0-9][A-Z0-9&-]{0,14}\.[A-Z]{1,3}$/.test(symbol) && isInternationalSymbol(symbol) ? { ticker: undefined, symbol } : null;
+}
+
+const exchangeOf = (tvSymbol: string) => (tvSymbol.includes(':') ? tvSymbol.split(':')[0] : '');
+
+function listingIntro(symbol: string, tvSymbol: string) {
+    return `${symbol} is listed on ${exchangeOf(tvSymbol) || 'an exchange outside the US'}. This page shows TradingView's chart, quote, technicals, news and financials for ${symbol}. OpenStock does not print a quote of its own here.`;
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
     const { ticker: raw } = await params;
-    const found = await subject(raw);
+    const found = subject(raw);
     if (!found) return { title: 'Stock not found | OpenStock', robots: { index: false, follow: false } };
-    const { ticker, symbol, listing } = found;
+    const { ticker, symbol } = found;
 
-    const title = ticker ? `${ticker.name} (${ticker.symbol}) stock chart and SEC filings | OpenStock` : `${listing!.name} (${symbol}) stock chart | OpenStock`;
-    const description = ticker ? introOf(ticker) : listingIntro(symbol, listing!);
+    const title = ticker ? `${ticker.name} (${ticker.symbol}) stock chart and SEC filings | OpenStock` : `${symbol} stock chart | OpenStock`;
+    const description = ticker ? tickerIntro(ticker) : listingIntro(symbol, formatSymbolForTradingView(symbol));
     const url = `${siteUrl()}${tickerPath(symbol)}`;
     return {
         title,
@@ -71,33 +76,25 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     };
 }
 
-// The shared intro says the page has no quote; this one has
-const introOf = (ticker: UsTicker) =>
-    tickerIntro(ticker).replace(' It does not include a price quote.', ' It also shows the price, day and 52-week range, volume and moving averages.');
-
-function listingIntro(symbol: string, listing: { name: string; exchange: string; currency: string }) {
-    return `${listing.name} (${symbol}) trades on ${listing.exchange || 'its home exchange'} in ${listing.currency}. This page shows a chart, the price, day and 52-week range, volume and moving averages, from TradingView and Yahoo Finance.`;
-}
-
 export default async function PublicTickerPage({ params }: { params: Promise<Params> }) {
     const { ticker: raw } = await params;
-    const found = await subject(raw);
+    const found = subject(raw);
     if (!found) notFound();
-    const { ticker, symbol, listing } = found;
+    const { ticker, symbol } = found;
 
-    const [edgar, profile] = await Promise.all([ticker ? getEdgarCompany(ticker.cik) : null, getCompanyProfile(symbol)]);
+    const edgar = ticker ? await getEdgarCompany(ticker.cik) : null;
 
     const origin = siteUrl();
     const url = `${origin}${tickerPath(symbol)}`;
     const tvSymbol = formatSymbolForTradingView(symbol);
     const tvHref = tradingViewSymbolUrl(tvSymbol);
     const embeddable = isChartEmbeddable(tvSymbol);
-    const name = ticker?.name ?? listing?.name ?? symbol;
-    const title = ticker ? `${ticker.name} (${ticker.symbol}) stock chart and SEC filings` : `${name} (${symbol}) stock chart`;
-    const intro = ticker ? introOf(ticker) : listingIntro(symbol, listing!);
-    const exchange = ticker?.exchange || listing?.exchange || profile?.exchange;
-    // The technical-analysis widget refuses bare US tickers: NASDAQ:AAPL, as the app's stock page passes it
-    const technicalsSymbol = qualifyTradingViewSymbol(tvSymbol, ticker?.exchange ? ticker.exchange.toUpperCase() : null);
+    const name = ticker?.name ?? symbol;
+    const title = ticker ? `${ticker.name} (${ticker.symbol}) stock chart and SEC filings` : `${symbol} stock chart`;
+    const intro = ticker ? tickerIntro(ticker) : listingIntro(symbol, tvSymbol);
+    const exchange = ticker?.exchange || exchangeOf(tvSymbol);
+    // The technical-analysis and quote widgets refuse bare US tickers: NASDAQ:AAPL, as the app's stock page passes it
+    const qualified = qualifyTradingViewSymbol(tvSymbol, ticker?.exchange ? ticker.exchange.toUpperCase() : null);
 
     return (
         <article className="st">
@@ -117,21 +114,23 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
                             : [{ label: 'OpenStock', href: '/' }, { label: 'Stocks', href: '/s' }, { label: symbol }]}
                     />
                     <div className="st-id">
-                        {profile?.logo && <img src={profile.logo} alt="" className="st-logo" width={32} height={32} />}
-                        <h1 id="name-h" className="ok-title st-name">{name}</h1>
-                        <p className="st-label">
-                            {[symbol, exchange, profile?.finnhubIndustry || ticker?.sector].filter(Boolean).join(' · ')}
-                        </p>
+                        <div className="min-w-0">
+                            <h1 id="name-h" className="ok-title st-name">{name}</h1>
+                            <p className="st-label mt-[4px]">{[ticker ? symbol : null, exchange, ticker?.sector].filter(Boolean).join(' · ')}</p>
+                        </div>
+                        {/* Alerts run on US tickers only (the symbols the alert job prices) */}
+                        <TraderActions symbol={symbol} company={name} messages={ticker ? { CreateAlertModal: en.CreateAlertModal } : undefined} />
                     </div>
 
                     <div className="st-hero">
-                        <div className="st-hero-chart">
-                            <TraderChart symbol={symbol} tvSymbol={tvSymbol} embeddable={embeddable} tvHref={tvHref} />
-                        </div>
+                        {/* The key numbers: price, change, extended hours, earnings date, EPS, market cap, dividend yield, P/E.
+                            TradingView's widget wraps its row on narrow screens; stocks.css gives it the height for that. */}
                         <div className="st-hero-quote">
-                            <LiveQuote symbol={symbol} actions={<TraderActions symbol={symbol} company={name} messages={{ CreateAlertModal: en.CreateAlertModal }} />} />
+                            <TradingViewWidget scriptUrl={`${WIDGET}symbol-info.js`} config={symbolInfoConfig(qualified)} height={SYMBOL_INFO_HEIGHT} />
                         </div>
-                        <div className="st-hero-stats"><LiveStats symbol={symbol} /></div>
+                        <div className="st-hero-chart">
+                            {embeddable ? <TraderChart tvSymbol={tvSymbol} tvHref={tvHref} /> : <ChartElsewhere tvSymbol={tvSymbol} tvHref={tvHref} />}
+                        </div>
                     </div>
                 </div>
             </RailSection>
@@ -139,17 +138,14 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
             {/* ---------- technicals and news ---------- */}
             <RailSection className="ok-section">
                 <div className="ok-wrap st-grid">
-                    <Block id="tech-h" title="Technicals" aside={<span className="st-label">Daily closes · Yahoo Finance</span>}>
-                        <LiveSma symbol={symbol} />
-                        <div className="mt-[16px]">
-                            <TradingViewWidget scriptUrl={`${WIDGET}technical-analysis.js`} config={TECHNICAL_ANALYSIS_WIDGET_CONFIG(technicalsSymbol)} height={400} />
-                        </div>
+                    <Block id="tech-h" title="Technicals" aside={<TvCredit href={tvHref} label="Rating by TradingView" />}>
+                        <TradingViewWidget scriptUrl={`${WIDGET}technical-analysis.js`} config={TECHNICAL_ANALYSIS_WIDGET_CONFIG(qualified)} height={440} />
                     </Block>
-                    <Block id="news-h" title="News" aside={<span className="st-label">TradingView headlines</span>}>
+                    <Block id="news-h" title="News" aside={<TvCredit href={tvHref} label="Headlines by TradingView" />}>
                         <TradingViewWidget
                             scriptUrl={`${WIDGET}timeline.js`}
-                            config={{ feedMode: 'symbol', symbol: technicalsSymbol, colorTheme: 'dark', isTransparent: true, displayMode: 'regular', locale: 'en' }}
-                            height={600}
+                            config={{ feedMode: 'symbol', symbol: qualified, colorTheme: 'dark', isTransparent: true, displayMode: 'regular', locale: 'en' }}
+                            height={440}
                         />
                     </Block>
                 </div>
@@ -180,6 +176,24 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
                 meta="to start, and to keep using. Charts, watchlists and these pages are free."
             />
         </article>
+    );
+}
+
+const SYMBOL_INFO_HEIGHT = 180;
+
+// Exchanges TradingView doesn't license for embedded charts (Tadawul, Tokyo, Hong Kong, London, ...): say so and link out
+function ChartElsewhere({ tvSymbol, tvHref }: { tvSymbol: string; tvHref: string }) {
+    return (
+        <div className="st-chart flex min-h-[420px] flex-col items-center justify-center gap-[12px] px-[24px] py-[48px] text-center">
+            <CandlestickChart aria-hidden className="size-[28px] text-[var(--muted)]" />
+            <p className="ok-ui-title text-[var(--ink)]">Chart not available here</p>
+            <p className="st-empty max-w-[420px]">
+                TradingView doesn&apos;t license {exchangeOf(tvSymbol) || 'this exchange'}&apos;s charts for other sites. The technicals, news and company profile on this page still work.
+            </p>
+            <a href={tvHref} target="_blank" rel="noopener nofollow" className="st-a">
+                Open chart on TradingView <ArrowUpRight aria-hidden className="size-[14px]" />
+            </a>
+        </div>
     );
 }
 
@@ -258,8 +272,8 @@ function About({ ticker, symbol, intro }: { ticker: UsTicker | undefined; symbol
     const { prev, next } = ticker ? adjacentTickers(ticker) : { prev: undefined, next: undefined };
     const faq = [
         {
-            q: 'Where do the prices on this page come from?',
-            a: `The price, ranges, volume and moving averages come from Yahoo Finance and refresh hourly, so they can lag the market. Market cap and P/E come from Finnhub for US listings. The chart is TradingView’s widget, rendered in your browser. A free account adds ${symbol} to a watchlist; email alerts, when that deployment has them, run inside the app.`,
+            q: 'Does this page show a live price?',
+            a: `The numbers you see in the chart and the quote are rendered by TradingView’s widgets in your browser. OpenStock does not print a quote of its own on this page. A free account adds ${symbol} to a watchlist; email alerts, when that deployment has them, run inside the app.`,
         },
         ...(ticker
             ? [{

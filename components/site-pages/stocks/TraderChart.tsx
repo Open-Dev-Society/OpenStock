@@ -1,14 +1,13 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, SlidersHorizontal } from 'lucide-react';
 import TradingViewWidget from '@/components/TradingViewWidget';
 import { CANDLE_CHART_WIDGET_CONFIG } from '@/lib/constants';
-import { useQuote } from './live';
 
 // The hero chart: TradingView's advanced chart with a timeframe switch and the app's indicator picks (same browser
-// key as the app's stock page, so they carry over). Exchanges TradingView refuses in embeds (Tadawul) get the same
-// switch over a year of real daily closes from Yahoo instead of an error panel.
+// key as the app's stock page, so they carry over). Exchanges TradingView refuses in embeds (Tadawul) never get here:
+// the page shows a link to TradingView instead.
 
 // Each range with the bar size TradingView uses for it anyway (it overrides the interval for 3M with hourly bars)
 const TV_FRAMES = [
@@ -24,12 +23,6 @@ type TvFrame = (typeof TV_FRAMES)[number];
 const EOD_EXCHANGES = new Set(['GPW']);
 const framesFor = (tvSymbol: string): readonly TvFrame[] =>
     EOD_EXCHANGES.has(tvSymbol.split(':')[0]) ? TV_FRAMES.filter((f) => f.id === '1Y' || f.id === '5Y') : TV_FRAMES;
-const DAILY_FRAMES = [
-    { id: '1M', bars: 21 },
-    { id: '3M', bars: 63 },
-    { id: '6M', bars: 126 },
-    { id: '1Y', bars: 260 },
-] as const;
 const INDICATORS = [
     ['STD;SMA', 'SMA'], ['STD;EMA', 'EMA'], ['STD;Bollinger_Bands', 'Bollinger'], ['STD;VWAP', 'VWAP'],
     ['STD;RSI', 'RSI'], ['STD;MACD', 'MACD'], ['STD;Stochastic', 'Stochastic'], ['STD;Average_True_Range', 'ATR'],
@@ -77,9 +70,6 @@ function TvLink({ tvHref, label }: { tvHref: string; label: string }) {
     );
 }
 
-export default function TraderChart({ symbol, tvSymbol, embeddable, tvHref }: { symbol: string; tvSymbol: string; embeddable: boolean; tvHref: string }) {
-    return embeddable ? <TvChart tvSymbol={tvSymbol} tvHref={tvHref} /> : <DailyChart symbol={symbol} tvHref={tvHref} />;
-}
 
 type TvState = { frame: TvFrame['id']; studies: string[]; bg?: string; grid?: string; narrow?: boolean };
 const DEFAULT_TV: TvState = { frame: '3M', studies: [] };
@@ -98,7 +88,7 @@ function savedTv(frames: readonly TvFrame[]): TvState {
     };
 }
 
-function TvChart({ tvSymbol, tvHref }: { tvSymbol: string; tvHref: string }) {
+export default function TraderChart({ tvSymbol, tvHref }: { tvSymbol: string; tvHref: string }) {
     // The embed must mount once, at hydration, with the saved settings: re-mounting it before TradingView's script has
     // loaded makes that script run against a removed node (a console error). Its frame renders the same DOM whatever
     // the config, so the config can be read in the browser at hydration; the buttons, which do render it, catch up
@@ -161,55 +151,6 @@ function TvChart({ tvSymbol, tvHref }: { tvSymbol: string; tvHref: string }) {
                 height={CHART_HEIGHT}
                 allowExpand
             />
-        </div>
-    );
-}
-
-// Daily closes as an area, drawn in SVG: no chart library on the public site for the one exchange family that needs it
-function DailyChart({ symbol, tvHref }: { symbol: string; tvHref: string }) {
-    const quote = useQuote(symbol);
-    const [frame, setFrame] = useState<(typeof DAILY_FRAMES)[number]['id']>('3M');
-    const bars = DAILY_FRAMES.find((f) => f.id === frame)!.bars;
-    const candles = quote?.candles.slice(-bars) ?? [];
-
-    let body: ReactNode;
-    if (quote === undefined) body = <div className="st-wait" style={{ height: CHART_HEIGHT, borderRadius: 0 }} aria-busy="true" />;
-    else if (candles.length < 2) body = <p className="st-empty" style={{ height: CHART_HEIGHT }}>No daily candles for this listing right now.</p>;
-    else {
-        const closes = candles.map((c) => c.close);
-        const lo = Math.min(...closes);
-        const hi = Math.max(...closes);
-        const [w, h, pad] = [1000, CHART_HEIGHT, 24];
-        const x = (i: number) => (i / (closes.length - 1)) * w;
-        const y = (v: number) => pad + (hi > lo ? (1 - (v - lo) / (hi - lo)) : 0.5) * (h - pad * 2);
-        const line = closes.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
-        const first = candles[0].close;
-        const last = closes[closes.length - 1];
-        const day = (t: number) => new Date(t * 1000).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: '2-digit' });
-        body = (
-            <figure className="relative" style={{ height: CHART_HEIGHT }}>
-                <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="block size-full" role="img"
-                    aria-label={`Daily closes from ${day(candles[0].time)} to ${day(candles[candles.length - 1].time)}: ${first.toFixed(2)} to ${last.toFixed(2)}, low ${lo.toFixed(2)}, high ${hi.toFixed(2)}`}>
-                    <path d={`${line}L${w},${h}L0,${h}Z`} fill="var(--tint-1)" />
-                    <path d={line} fill="none" stroke="var(--accent)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-                </svg>
-                <figcaption className="st-label pointer-events-none absolute inset-x-0 top-[4px] flex justify-between">
-                    <span className="st-num">High {hi.toFixed(2)}</span>
-                    <span className="st-num">{day(candles[0].time)} – {day(candles[candles.length - 1].time)}</span>
-                </figcaption>
-                <p className="st-label st-num pointer-events-none absolute bottom-[4px] left-0">Low {lo.toFixed(2)}</p>
-            </figure>
-        );
-    }
-
-    return (
-        <div className="st-chart">
-            <div className="st-chart-bar">
-                <Frames frames={DAILY_FRAMES} value={frame} onChange={setFrame} />
-                <span className="st-label">Daily closes · Yahoo Finance</span>
-                <TvLink tvHref={tvHref} label="TradingView" />
-            </div>
-            {body}
         </div>
     );
 }
