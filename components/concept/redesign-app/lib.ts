@@ -1,127 +1,68 @@
-// Shared bits of the app concept: where things live, and TradingView embeds re-skinned for the fusion page.
+// Shared bits of the app concept: where things live, and TradingView embed configs for the light page.
 
 export const BASE = "/concept/app";
 export const paths = {
-  dashboard: `${BASE}/dashboard`,
+  dashboard: BASE,
   watchlist: `${BASE}/watchlist`,
   profile: `${BASE}/profile`,
-  stock: (symbol: string) => `${BASE}/stocks/${encodeURIComponent(symbol)}`,
+  // The trader-focused stock page (redesign/stock-trader) is the stock view for the whole redesign
+  stock: (symbol: string) => `/concept/s/${encodeURIComponent(symbol)}`,
   list: (id: string) => `${BASE}/watchlist?list=${id}`,
 };
 
 export const TV = "https://s3.tradingview.com/external-embedding/embed-widget-";
 
+export const amount = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: Math.abs(v) < 1 ? 4 : 2 });
+
 export const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
 
-const COBALT = "#2563eb";
-
-// The app's widget configs are dark; the concept pages are white (Simple) or the black terminal card.
-// Only colours change: symbols, locale and every other setting stay as the real page sends them.
-export function tvSkin<T extends Record<string, unknown>>(config: T, dark = false): T {
-  const out: Record<string, unknown> = { ...config };
-  if ("colorTheme" in out) out.colorTheme = dark ? "dark" : "light";
-  if ("theme" in out) out.theme = dark ? "dark" : "light";
-  if ("backgroundColor" in out) out.backgroundColor = dark ? "#0b0b0c" : "#ffffff";
-  if ("gridColor" in out) out.gridColor = dark ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.06)";
-  if ("plotLineColorGrowing" in out) {
-    Object.assign(out, {
-      plotLineColorGrowing: COBALT,
-      plotLineColorFalling: COBALT,
-      scaleFontColor: dark ? "#9aa1ad" : "#6a7282",
-      belowLineFillColorGrowing: "rgba(37, 99, 235, 0.14)",
-      belowLineFillColorFalling: "rgba(37, 99, 235, 0.14)",
-      belowLineFillColorGrowingBottom: "rgba(37, 99, 235, 0)",
-      belowLineFillColorFallingBottom: "rgba(37, 99, 235, 0)",
-      symbolActiveColor: "rgba(37, 99, 235, 0.1)",
-    });
-  }
+// The app's widget configs are dark; the concept is light. Only the theme changes, and the widget's own background
+// goes transparent so the card's surface shows through. Symbols, locale and every other setting stay as the app sends them.
+export function tvSkin<T extends Record<string, unknown>>(config: T): T {
+  const out: Record<string, unknown> = { ...config, isTransparent: true };
+  if ("colorTheme" in out) out.colorTheme = "light";
+  if ("theme" in out) out.theme = "light";
+  delete out.backgroundColor;
+  delete out.gridColor;
   return out as T;
 }
 
-// Words the real pages never needed (the view toggle and the terminal). Kept here so the concept
-// doesn't touch messages/*.json; the real feature would move them there.
-const WORDS = {
-  en: {
-    view: "View",
-    simple: "Simple",
-    terminal: "Terminal",
-    openTabs: "Open tabs",
-    menu: "Menu",
-    closeMenu: "Close menu",
-    account: "Account",
-    resources: "Resources",
-    sponsors: "Sponsors",
-    command: "Ticker or function: AAPL, HEAT, NEWS",
-    commandLabel: "Command line",
-    noMatch: "No match for “{q}”",
-    go: "GO",
-    functions: "Functions",
-    clocks: "Market clocks",
-    open: "open",
-    closed: "closed",
-    hint: "⌘K search · / command line · ↵ go · esc clear",
-    chart: "Chart",
-    pulse: "Pulse",
-    watchlist: "Watchlist",
-    watchlistEmpty: "Star a stock to see it here.",
-    terminalNote: "Same feeds as the simple view: our quotes, Yahoo and TradingView.",
-    signedInAs: "Signed in as",
-  },
-  pl: {
-    view: "Widok",
-    simple: "Prosty",
-    terminal: "Terminal",
-    openTabs: "Otwarte karty",
-    menu: "Menu",
-    closeMenu: "Zamknij menu",
-    account: "Konto",
-    resources: "Zasoby",
-    sponsors: "Sponsorzy",
-    command: "Ticker lub funkcja: AAPL, HEAT, NEWS",
-    commandLabel: "Wiersz poleceń",
-    noMatch: "Brak wyników dla „{q}”",
-    go: "IDŹ",
-    functions: "Funkcje",
-    clocks: "Zegary giełd",
-    open: "otwarta",
-    closed: "zamknięta",
-    hint: "⌘K szukaj · / wiersz poleceń · ↵ idź · esc wyczyść",
-    chart: "Wykres",
-    pulse: "Puls",
-    watchlist: "Obserwowane",
-    watchlistEmpty: "Oznacz spółkę gwiazdką, aby ją tu zobaczyć.",
-    terminalNote: "Te same źródła co widok prosty: nasze notowania, Yahoo i TradingView.",
-    signedInAs: "Zalogowano jako",
-  },
-  ar: {
-    view: "العرض",
-    simple: "بسيط",
-    terminal: "الطرفية",
-    openTabs: "علامات التبويب المفتوحة",
-    menu: "القائمة",
-    closeMenu: "إغلاق القائمة",
-    account: "الحساب",
-    resources: "موارد",
-    sponsors: "الرعاة",
-    command: "رمز أو أمر: AAPL، HEAT، NEWS",
-    commandLabel: "سطر الأوامر",
-    noMatch: "لا نتائج لـ «{q}»",
-    go: "اذهب",
-    functions: "الوظائف",
-    clocks: "ساعات الأسواق",
-    open: "مفتوح",
-    closed: "مغلق",
-    hint: "⌘K بحث · / سطر الأوامر · ↵ اذهب · esc مسح",
-    chart: "الرسم البياني",
-    pulse: "النبض",
-    watchlist: "قائمة المتابعة",
-    watchlistEmpty: "ضع نجمة على سهم ليظهر هنا.",
-    terminalNote: "نفس مصادر العرض البسيط: أسعارنا وYahoo وTradingView.",
-    signedInAs: "مسجّل الدخول باسم",
-  },
-} as const;
+// Words the real pages never needed. Kept here so the concept doesn't touch messages/*.json; the real feature
+// would move them there. Missing translations fall back to English.
+const EN = {
+  menu: "Menu",
+  closeMenu: "Close menu",
+  sponsors: "Sponsors",
+  greeting: "Good to see you, {name}",
+  marketsLabel: "Markets",
+  openNow: "open now",
+  yourWatchlist: "Your watchlist",
+  yourAlerts: "Your alerts",
+  yourNews: "Your news",
+  yourLists: "Your lists",
+  viewAll: "View all",
+  manage: "Manage",
+  more: "+{count} more on your watchlist",
+  gainers: "Gainers",
+  losers: "Losers",
+  noMovers: "No moves to rank right now.",
+  lists: "Lists",
+  newList: "New list",
+  stocks: "{count, plural, one {# stock} other {# stocks}}",
+  alertsShort: "{count} active",
+  signedInAs: "Signed in as",
+  stockPage: "Open {symbol}",
+};
+const WORDS: Record<string, Partial<typeof EN>> = {
+  en: EN,
+  pl: { menu: "Menu", closeMenu: "Zamknij menu", sponsors: "Sponsorzy", signedInAs: "Zalogowano jako" },
+  ar: { menu: "القائمة", closeMenu: "إغلاق القائمة", sponsors: "الرعاة", signedInAs: "مسجّل الدخول باسم" },
+};
 
-export type Words = Record<keyof (typeof WORDS)["en"], string>;
-export const words = (locale: string): Words => WORDS[(locale in WORDS ? locale : "en") as keyof typeof WORDS];
-
-export const VIEW_COOKIE = "openstock-concept-view";
+export type Words = typeof EN;
+export const words = (locale: string): Words => ({ ...EN, ...WORDS[locale] });
+/** Fills {name} / {count} slots in a concept word; `{count, plural, one {…} other {…}}` picks by count. */
+export const fill = (s: string, v: Record<string, string | number>) =>
+  s
+    .replace(/\{(\w+), plural, one \{([^}]*)\} other \{([^}]*)\}\}/g, (_, k, one, other) => (v[k] === 1 ? one : other).replace("#", String(v[k])))
+    .replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));

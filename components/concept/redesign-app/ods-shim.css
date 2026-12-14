@@ -1,0 +1,32 @@
+/* TEMPORARY: the Open Dev Society token values redesign/kit-ods puts on .fusion (names from its author, CC28).
+   Delete this file and its import in app/concept/app/layout.tsx once origin/redesign/kit-ods is merged. */
+.fusion {
+  --bg: #f8f9fa;
+  --ink: #051c20;
+  --body: #2b3f44;
+  --muted: #43565b;
+  --subtle: #5c6c70;
+  --accent: #10777b;
+  --accent-ink: #ffffff;
+  --accent-hover: #00656a;
+  --accent-soft: #dcf4f4;
+  --surface: #fdfefe;
+  --surface-2: #edf1f1;
+  --panel-fill: #edf1f1;
+  --line: rgba(5, 28, 32, 0.12);
+  --rose: #d03c5c;
+  --rose-soft: #ffe2e5;
+  --rose-ink: #ae2749;
+  --up: #2f7a1f;
+  --down: #b8401a;
+  --up-soft: #e3f1dc;
+  --down-soft: #fbe6dd;
+  --dark: #031a1e;
+  --dark-card: #0d272c;
+  --dark-ink: #e9f2f2;
+  --dark-muted: #9fb3b5;
+  --dark-line: rgba(255, 255, 255, 0.12);
+  --dark-accent: #5ecbcb;
+  --dark-rose: #f08695;
+}
+.fusion .ok-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }

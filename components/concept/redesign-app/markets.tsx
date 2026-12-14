@@ -3,30 +3,37 @@ import { getTranslations } from "next-intl/server";
 import type { Messages } from "next-intl";
 import { getLiveQuotes } from "@/lib/actions/finnhub.actions";
 import { getYahooDailyQuotes } from "@/lib/actions/yahoo.actions";
-import { singleQuoteConfig } from "@/lib/constants";
+import { marketOverviewConfig, marketQuotesConfig, singleQuoteConfig } from "@/lib/constants";
 import { yahooAppSymbol } from "@/lib/yahoo";
-import type { Market } from "@/lib/markets";
+import { hasFinnhubQuotes, type Market } from "@/lib/markets";
+import { formatPrice } from "@/lib/utils";
 import { toMessageKey, type Locale } from "@/i18n/config";
 import { TvWidget } from "@/components/concept/redesign-app/client";
 import { LivePulseTile, PulseBody } from "@/components/concept/redesign-app/live";
 import { Change } from "@/components/concept/redesign-app/ui";
-import { TV, cx, paths, tvSkin } from "@/components/concept/redesign-app/lib";
+import { TV, amount, paths, tvSkin, type Words } from "@/components/concept/redesign-app/lib";
 
-const fmt = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const symbolsOf = (market: Market) => [...new Set(market.groups.flatMap((g) => g.symbols.map(([s]) => s)))];
 type GroupKey = keyof Messages["Markets"]["groups"];
+const symbolsOf = (market: Market) => [...new Set(market.groups.flatMap((g) => g.symbols.map(([s]) => s)))];
+// US listings are grouped as NASDAQ:AAPL for TradingView; Finnhub prices the bare ticker. Binance pairs keep the prefix.
+const finnhubSymbol = (tv: string) => (tv.startsWith("BINANCE:") ? tv : tv.split(":").pop()!);
+const pulseGrid = "grid grid-cols-2 lg:grid-cols-4 [&>*]:shadow-[inset_-1px_-1px_0_var(--line)]";
+
+export const translatedGroups = async (market: Market) => {
+  const tm = await getTranslations("Markets");
+  return market.groups.map((g) => ({ ...g, title: tm(`groups.${toMessageKey(g.title) as GroupKey}`) }));
+};
 
 /**
  * The four headline tiles (components/IndexPulse.tsx): Finnhub-priced markets from our shared cache, Yahoo-priced
  * markets (Tadawul, Warsaw) from Yahoo, the rest from TradingView's single-quote embed. Same calls, same split.
  */
-export async function Pulse({ market, locale, dark }: { market: Market; locale: Locale; dark?: boolean }) {
+export async function Pulse({ market, locale }: { market: Market; locale: Locale }) {
   const t = await getTranslations("PulseTile");
-  const grid = "grid grid-cols-1 gap-[7px] min-[420px]:grid-cols-2 xl:grid-cols-4";
   if (market.yahoo) {
     const yahoo = await getYahooDailyQuotes(market.pulse.map((p) => p.symbol));
     return (
-      <div className={grid}>
+      <div className={pulseGrid}>
         {market.pulse.map((tile) => {
           const q = yahoo[tile.symbol] ?? null;
           const app = yahooAppSymbol(tile.symbol);
@@ -36,10 +43,9 @@ export async function Pulse({ market, locale, dark }: { market: Market; locale: 
               href={app ? paths.stock(app) : undefined}
               label={tile.label}
               tag={tile.symbol.split(":").pop() ?? tile.symbol}
-              price={q ? `${app ? `${q.currency} ` : ""}${fmt(q.price)}` : "—"}
+              price={q ? formatPrice(q.price, q.currency) : "—"}
               change={q?.changePercent}
-              foot={q ? t("vsPrevClose", { change: `${q.change > 0 ? "+" : ""}${fmt(q.change)}` }) : t("unavailable")}
-              dark={dark}
+              foot={q ? `${q.change > 0 ? "+" : ""}${amount(q.change)}` : t("unavailable")}
             />
           );
         })}
@@ -49,13 +55,13 @@ export async function Pulse({ market, locale, dark }: { market: Market; locale: 
   const native = market.pulse.flatMap((p) => (p.finnhub ? [p.finnhub] : []));
   const quotes = native.length ? await getLiveQuotes(native) : {};
   return (
-    <div className={grid}>
+    <div className={pulseGrid}>
       {market.pulse.map((tile) =>
         tile.finnhub ? (
-          <LivePulseTile key={tile.symbol} symbol={tile.finnhub} label={tile.label} initial={quotes[tile.finnhub] ?? null} dark={dark} />
+          <LivePulseTile key={tile.symbol} symbol={tile.finnhub} label={tile.label} initial={quotes[tile.finnhub] ?? null} />
         ) : (
-          <div key={tile.symbol} className={cx("rounded-[14px] p-1.5", dark ? "bg-[var(--t-panel)]" : "bg-white")}>
-            <TvWidget src={`${TV}single-quote.js`} config={tvSkin(singleQuoteConfig(tile.symbol, locale), dark)} height={112} />
+          <div key={tile.symbol} className="p-1">
+            <TvWidget src={`${TV}single-quote.js`} config={tvSkin(singleQuoteConfig(tile.symbol, locale))} height={96} />
           </div>
         ),
       )}
@@ -63,11 +69,11 @@ export async function Pulse({ market, locale, dark }: { market: Market; locale: 
   );
 }
 
-export function PulseSkeleton({ dark }: { dark?: boolean }) {
+export function PulseSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-[7px] min-[420px]:grid-cols-2 xl:grid-cols-4" aria-busy="true">
+    <div className={pulseGrid} aria-busy="true">
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className={cx("h-[118px] rounded-[14px] p-3.5", dark ? "bg-[var(--t-panel)]" : "bg-white")}>
+        <div key={i} className="h-[96px] p-3.5">
           <span className="fa-skel block h-full" />
         </div>
       ))}
@@ -75,77 +81,101 @@ export function PulseSkeleton({ dark }: { dark?: boolean }) {
   );
 }
 
-/** Today's biggest moves across the market's groups, ranked by day change (YahooMovers). */
-export async function YahooMovers({ market, count = 8, dark }: { market: Market; count?: number; dark?: boolean }) {
+/** Markets whose movers we rank from our own quotes (Yahoo, or Finnhub for US and crypto); the rest show TradingView's leaders. */
+export const ownMovers = (market: Market) => !!market.yahoo || symbolsOf(market).every((s) => hasFinnhubQuotes(finnhubSymbol(s)));
+
+type Move = { symbol: string; name: string; price: number; currency?: string; changePercent: number };
+
+/**
+ * Today's biggest gainers and losers among the market's groups. Yahoo-priced markets use the same Yahoo quotes the
+ * app's YahooMovers ranks; US and crypto use our shared Finnhub quote cache (getLiveQuotes, the path the pulse
+ * tiles use); markets neither can price keep the app's TradingView leaders widget.
+ */
+export async function Movers({ market, locale, w }: { market: Market; locale: Locale; w: Words }) {
   const symbols = symbolsOf(market);
   const nameOf = Object.fromEntries(market.groups.flatMap((g) => g.symbols));
-  const [quotes, t] = await Promise.all([getYahooDailyQuotes(symbols), getTranslations("YahooQuotes")]);
-  const ranked = symbols
-    .flatMap((symbol) => (quotes[symbol] ? [{ symbol, name: nameOf[symbol], quote: quotes[symbol] }] : []))
-    .sort((a, b) => Math.abs(b.quote.changePercent) - Math.abs(a.quote.changePercent))
-    .slice(0, count);
-  const max = Math.max(0.01, ...ranked.map((r) => Math.abs(r.quote.changePercent)));
-  if (ranked.length === 0) return <p className="ok-meta p-4">{t("unavailable")}</p>;
+  let moves: Move[];
+  if (market.yahoo) {
+    const quotes = await getYahooDailyQuotes(symbols);
+    moves = symbols.flatMap((s) => (quotes[s] ? [{ symbol: yahooAppSymbol(s) ?? s, name: nameOf[s], price: quotes[s].price, currency: quotes[s].currency, changePercent: quotes[s].changePercent }] : []));
+  } else if (ownMovers(market)) {
+    const quotes = await getLiveQuotes(symbols.map(finnhubSymbol));
+    moves = symbols.flatMap((s) => {
+      const q = quotes[finnhubSymbol(s)];
+      return q?.c && q.dp != null ? [{ symbol: finnhubSymbol(s), name: nameOf[s], price: q.c, currency: s.startsWith("BINANCE:") ? undefined : "USD", changePercent: q.dp }] : [];
+    });
+  } else {
+    return <TvWidget src={`${TV}market-overview.js`} config={tvSkin(marketOverviewConfig(await translatedGroups(market), locale))} height={420} />;
+  }
+
+  const sorted = [...moves].sort((a, b) => b.changePercent - a.changePercent);
+  const gainers = sorted.filter((m) => m.changePercent > 0).slice(0, 5);
+  const losers = sorted.filter((m) => m.changePercent < 0).reverse().slice(0, 5);
+  if (!gainers.length && !losers.length) return <p className="fa-card-sub p-4">{w.noMovers}</p>;
+
   return (
-    <ul>
-      {ranked.map(({ symbol, name, quote }) => {
-        const up = quote.changePercent >= 0;
-        return (
-          <li key={symbol} className="po-row">
-            <Link href={paths.stock(yahooAppSymbol(symbol) ?? symbol)} className={cx("flex items-center gap-3 px-4 py-2.5 transition-colors", dark ? "hover:bg-white/5" : "hover:bg-[#f8faff]")}>
-              <span className="min-w-0 flex-1">
-                <span dir="auto" className="ok-ui block truncate !text-inherit rtl:text-right">{name}</span>
-                <span className={cx("block font-[family-name:var(--font-mono)] text-[11.5px]", dark ? "text-[var(--t-faint)]" : "text-[var(--muted)]")}>{symbol.split(":").pop()}</span>
-              </span>
-              <span className={cx("relative h-1.5 w-16 overflow-hidden rounded-full sm:w-20", dark ? "bg-white/10" : "bg-[var(--tab-track)]")} aria-hidden="true">
-                <span className={cx("absolute inset-y-0 rounded-full", up ? "start-0 bg-[var(--accent)]" : "end-0", !up && (dark ? "bg-white" : "bg-black"))} style={{ width: `${(Math.abs(quote.changePercent) / max) * 100}%` }} />
-              </span>
-              <Change value={quote.changePercent} className="w-[78px] justify-center" />
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    // Side by side in a wide card, stacked in the dashboard's narrow column or on a phone
+    <div className="@container">
+    <div className="grid [&>*+*]:shadow-[inset_0_1px_0_var(--line)] @min-[520px]:grid-cols-2 @min-[520px]:[&>*+*]:shadow-[inset_1px_0_0_var(--line)]">
+      {[{ title: w.gainers, rows: gainers }, { title: w.losers, rows: losers }].map(({ title, rows }) => (
+        <div key={title} className="min-w-0">
+          <p className="fa-side-label px-3.5 pb-1 pt-2.5">{title}</p>
+          {rows.length === 0 ? (
+            <p className="fa-card-sub px-3.5 pb-3">—</p>
+          ) : (
+            <ul>
+              {rows.map((m) => (
+                <li key={m.symbol}>
+                  <Link href={paths.stock(m.symbol)} className="flex h-10 items-center gap-2 px-3.5 transition-colors hover:bg-[var(--bg)]">
+                    <span className="min-w-0 flex-1">
+                      <span className="fa-sym block truncate !text-[12.5px]">{m.symbol.replace("BINANCE:", "")}</span>
+                    </span>
+                    <span className="ok-num shrink-0 text-[12.5px] text-[var(--body)]">{m.currency ? formatPrice(m.price, m.currency) : amount(m.price)}</span>
+                    <Change value={m.changePercent} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
+    </div>
+    </div>
   );
 }
 
-/** Our own quotes table for Yahoo-priced markets (YahooQuotesTable). */
-export async function YahooQuotes({ market, dark }: { market: Market; dark?: boolean }) {
-  const [quotes, t, th, tm] = await Promise.all([
-    getYahooDailyQuotes(symbolsOf(market)),
-    getTranslations("YahooQuotes"),
-    getTranslations("WatchlistTable.headers"),
-    getTranslations("Markets"),
-  ]);
+/** Quotes by group: our own table for Yahoo-priced markets (YahooQuotesTable), TradingView's elsewhere (as the app). */
+export async function Quotes({ market, locale }: { market: Market; locale: Locale }) {
+  const groups = await translatedGroups(market);
+  if (!market.yahoo) return <TvWidget src={`${TV}market-quotes.js`} config={tvSkin(marketQuotesConfig(groups, locale))} height={440} />;
+  const [quotes, t, th] = await Promise.all([getYahooDailyQuotes(symbolsOf(market)), getTranslations("YahooQuotes"), getTranslations("WatchlistTable.headers")]);
   const currency = Object.values(quotes)[0]?.currency;
   return (
-    <div className="overflow-x-auto">
-      <table className={cx("fa-table", dark && "!text-[var(--t-text)]")}>
+    <div>
+      <table className="fa-table table-fixed">
         <thead>
           <tr>
             <th>{th("company")}</th>
-            <th className="is-num">{th("price")}</th>
-            <th className="is-num max-sm:hidden">{th("change")}</th>
-            <th className="is-num">{t("changePercent")}</th>
+            <th className="is-num w-[104px]">{th("price")}</th>
+            <th className="is-num w-[92px]">{t("changePercent")}</th>
           </tr>
         </thead>
-        {market.groups.map((group) => (
+        {groups.map((group) => (
           <tbody key={group.title}>
-            <tr className="!shadow-none">
-              <td colSpan={4} className="ok-chip !pb-1 !pt-4 !text-[var(--accent)]">{tm(`groups.${toMessageKey(group.title) as GroupKey}`)}</td>
+            <tr className="fa-group">
+              <td colSpan={3}>{group.title}</td>
             </tr>
             {group.symbols.map(([tvSymbol, name]) => {
               const q = quotes[tvSymbol];
-              const app = yahooAppSymbol(tvSymbol);
+              const app = yahooAppSymbol(tvSymbol) ?? tvSymbol;
               return (
-                <tr key={tvSymbol} className={dark ? "!shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] hover:!bg-white/5" : undefined}>
-                  <td>
-                    <Link href={paths.stock(app ?? tvSymbol)} className="hover:text-[var(--accent)]">
-                      {name} <span className="font-[family-name:var(--font-mono)] text-[11px] opacity-60">{app}</span>
+                <tr key={tvSymbol}>
+                  <td className="truncate">
+                    <Link href={paths.stock(app)} className="hover:text-[var(--accent)]">
+                      <span dir="auto">{name}</span> <span className="ok-num text-[11px] text-[var(--subtle)]">{app}</span>
                     </Link>
                   </td>
-                  <td className="is-num">{q ? fmt(q.price) : "—"}</td>
-                  <td className={cx("is-num max-sm:hidden", q && q.change >= 0 ? "fa-up" : "")}>{q ? `${q.change > 0 ? "+" : ""}${fmt(q.change)}` : "—"}</td>
+                  <td className="is-num">{q ? amount(q.price) : "—"}</td>
                   <td className="is-num"><Change value={q?.changePercent} /></td>
                 </tr>
               );
@@ -153,7 +183,8 @@ export async function YahooQuotes({ market, dark }: { market: Market; dark?: boo
           </tbody>
         ))}
       </table>
-      <p className={cx("ok-axis px-3 py-2", dark && "!text-[var(--t-faint)]")}>{currency ? t("source", { currency }) : t("sourceNoCurrency")}</p>
+      <p className="fa-card-sub px-3.5 py-2">{currency ? t("source", { currency }) : t("sourceNoCurrency")}</p>
     </div>
   );
 }
+

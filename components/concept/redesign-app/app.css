@@ -1,242 +1,195 @@
-/* The signed-in app in the fusion system. The kit (fusion.css) owns the page; this file only adds the app's own
-   product pieces (tables, inputs, small buttons) and the terminal's black card, built from the kit's tokens.
-   Square and black = page chrome; rounded and cobalt = product. One hue: up is cobalt, down is ink. */
+/* The signed-in app in the Open Dev Society palette, built only from the kit's tokens (fusion.css on .fusion).
+   Dense and calm: hairline cards on the off-white page, a dark header, teal for actions, rose for what is yours,
+   green/orange for up/down (always with a sign and an arrow too). */
+
+/* Real app components reused inside the concept (profile forms, alert/list triggers) read the app's own tokens.
+   Inside .fa-app they point at the kit's, so they render in the new palette without forking them. */
+.fusion .fa-app {
+  --page: var(--surface-2);
+  --side: var(--surface);
+  --canvas: var(--bg);
+  --card: var(--surface);
+  --hover: var(--surface-2);
+  --line-strong: var(--line);
+  --text: var(--ink);
+  --faint: var(--subtle);
+  --brand: var(--accent);
+  --brand-strong: var(--accent-hover);
+  --brand-ink: var(--accent);
+  --brand-soft: var(--accent-soft);
+  --on-brand: var(--accent-ink);
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-ink);
+  --muted-foreground: var(--muted);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--accent);
+  font-family: var(--font-text);
+}
 
 @layer components {
-/* ---------- page chrome ---------- */
-.fa-title {
-  font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 28px;
-  letter-spacing: -0.3px;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-.fa-sec {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-bottom: 12px;
-}
-.fa-rule { border: 2px solid var(--line); }
-.fa-rail-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 36px;
-  padding: 6px 12px;
-  font-family: var(--font-text);
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ink);
-  text-align: start;
-  transition: background-color 0.15s ease-out, color 0.15s ease-out;
-}
-.fa-rail-item svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
-@media (hover: hover) and (pointer: fine) {
-  .fa-rail-item:hover { background: var(--tint-1); }
-}
-.fa-rail-item[aria-current="page"] { background: var(--ink); color: #fff; }
-.fa-rail-item[aria-current="page"] svg { color: #fff; }
+/* ---------- frame ---------- */
+.fa-wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: 16px; }
+@media (min-width: 768px) { .fa-wrap { padding-inline: 24px; } }
 
-/* the black header's Bebas links */
+.fa-head { position: sticky; top: 0; z-index: 50; height: 56px; background: var(--dark); color: var(--dark-ink); box-shadow: inset 0 -1px 0 var(--dark-line); }
 .fa-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-family: var(--font-display);
-  font-size: 24px;
-  line-height: 24px;
-  color: #fff;
-  transition: opacity 0.15s ease-out;
+  display: inline-flex; align-items: center; gap: 6px; height: 56px; padding-inline: 2px;
+  font-size: 14px; font-weight: 500; color: var(--dark-muted);
+  transition: color 0.15s ease-out;
 }
-.fa-nav[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--accent); }
-@media (hover: hover) and (pointer: fine) { .fa-nav:hover { opacity: 0.7; } }
+.fa-nav[aria-current="page"] { color: var(--dark-ink); box-shadow: inset 0 -2px 0 var(--dark-accent); }
+@media (hover: hover) and (pointer: fine) { .fa-nav:hover { color: var(--dark-ink); } }
+.fa-search {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding-inline: 10px 6px; border-radius: 8px;
+  background: var(--dark-card); color: var(--dark-muted); font-size: 13px; box-shadow: inset 0 0 0 1px var(--dark-line);
+  transition: color 0.15s ease-out;
+}
+.fa-search:hover { color: var(--dark-ink); }
+.fa-search kbd { border-radius: 4px; padding: 1px 6px; font-family: var(--font-mono); font-size: 11px; box-shadow: inset 0 0 0 1px var(--dark-line); }
+.fa-avatar { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 999px; background: var(--rose); color: var(--accent-ink); font-size: 14px; font-weight: 600; }
 
-/* ---------- product objects ---------- */
-.fa-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 10px;
-  font-family: var(--font-text);
-  font-size: 14px;
-  line-height: 20px;
-  white-space: nowrap;
-  background: var(--accent);
-  color: #fff;
-  transition: background-color 0.15s ease-out, color 0.15s ease-out, opacity 0.15s ease-out;
-}
-.fa-btn svg { width: 16px; height: 16px; flex: none; }
-.fa-btn:disabled, .fa-btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
-.fa-btn-soft { background: var(--tint-1); color: var(--accent); }
-.fa-btn-ghost { background: var(--tab-track); color: var(--ink); }
-.fa-btn-soft[aria-pressed="true"] { background: var(--accent); color: #fff; }
-@media (hover: hover) and (pointer: fine) {
-  .fa-btn:not(:disabled):hover { background: #1d4ed8; }
-  .fa-btn-soft:not(:disabled):hover { background: var(--tint-2); }
-  .fa-btn-soft[aria-pressed="true"]:not(:disabled):hover { background: #1d4ed8; }
-  .fa-btn-ghost:not(:disabled):hover { background: rgba(0, 0, 0, 0.08); }
-}
-
-.fa-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex: none;
-  border-radius: 999px;
-  color: var(--muted);
+.fa-side-item {
+  display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 6px 10px; border-radius: 8px;
+  font-size: 13.5px; line-height: 20px; color: var(--body); text-align: start;
   transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+.fa-side-item svg { width: 16px; height: 16px; flex: none; color: var(--subtle); }
+@media (hover: hover) and (pointer: fine) { .fa-side-item:hover { background: var(--surface-2); color: var(--ink); } }
+.fa-side-item[aria-current="page"] { background: var(--accent-soft); color: var(--ink); font-weight: 500; }
+.fa-side-label { padding: 0 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle); }
+
+/* ---------- cards ---------- */
+.fa-card { min-width: 0; overflow: hidden; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 2px color-mix(in srgb, var(--ink) 4%, transparent); }
+.fa-card-head { display: flex; align-items: center; gap: 8px 12px; min-height: 48px; padding: 10px 14px; box-shadow: inset 0 -1px 0 var(--line); }
+.fa-card-title { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.fa-card-sub { font-size: 12px; color: var(--subtle); }
+/* what is yours: a rose tick before the title */
+.fa-yours::before { content: ""; width: 3px; height: 14px; flex: none; border-radius: 2px; background: var(--rose); }
+
+.fa-link { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--accent); white-space: nowrap; }
+.fa-link svg { width: 14px; height: 14px; }
+@media (hover: hover) and (pointer: fine) { .fa-link:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 3px; } }
+
+/* ---------- controls ---------- */
+.fa-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 12px;
+  border-radius: 8px; font-size: 13.5px; font-weight: 500; white-space: nowrap;
+  background: var(--accent); color: var(--accent-ink);
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+.fa-btn svg { width: 15px; height: 15px; flex: none; }
+.fa-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.fa-btn-quiet { background: var(--surface-2); color: var(--ink); }
+.fa-btn-danger { background: transparent; color: var(--down); box-shadow: inset 0 0 0 1px var(--line); }
+@media (hover: hover) and (pointer: fine) {
+  .fa-btn:not(:disabled):hover { background: var(--accent-hover); }
+  .fa-btn-quiet:not(:disabled):hover { background: var(--accent-soft); }
+  .fa-btn-danger:not(:disabled):hover { background: var(--down-soft); }
+}
+.fa-icon {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px;
+  color: var(--subtle); transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
 .fa-icon svg { width: 16px; height: 16px; }
-.fa-icon[aria-pressed="true"] { color: var(--accent); }
 .fa-icon:disabled { opacity: 0.4; cursor: not-allowed; }
-@media (hover: hover) and (pointer: fine) {
-  .fa-icon:not(:disabled):hover { background: var(--tint-1); color: var(--accent); }
-}
+.fa-icon.is-yours { color: var(--rose); }
+@media (hover: hover) and (pointer: fine) { .fa-icon:not(:disabled):hover { background: var(--surface-2); color: var(--ink); } }
+/* the app's own icon buttons (AddToListMenu's trigger) inside our tables */
+.fa-app .icon-btn { width: 30px; height: 30px; border-radius: 8px; color: var(--subtle); }
 
 .fa-input {
-  height: 40px;
-  width: 100%;
-  min-width: 0;
-  padding: 0 12px;
-  border-radius: 10px;
-  background: var(--tab-track);
-  font-family: var(--font-text);
-  font-size: 14px;
-  color: var(--ink);
-  outline: none;
+  height: 34px; width: 100%; min-width: 0; padding: 0 10px; border-radius: 8px;
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 13.5px; color: var(--ink); outline: none;
 }
-.fa-input::placeholder { color: var(--muted); }
-.fa-input:focus-visible { box-shadow: 0 0 0 2px var(--accent); outline: none; }
+.fa-input::placeholder { color: var(--subtle); }
+.fa-input:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 
+/* segmented chips: markets, lists */
+.fa-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fa-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 999px;
+  font-size: 13px; color: var(--body); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+  white-space: nowrap; transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+.fa-chip .ok-num { font-size: 11.5px; color: var(--subtle); }
+@media (hover: hover) and (pointer: fine) { .fa-chip:hover { background: var(--surface-2); color: var(--ink); } }
+.fa-chip[aria-current="page"], .fa-chip[aria-current="true"] { background: var(--ink); color: var(--surface); box-shadow: none; }
+.fa-chip[aria-current] .ok-num { color: inherit; opacity: 0.7; }
+.fa-dot { width: 6px; height: 6px; flex: none; border-radius: 999px; background: var(--line); }
+.fa-dot.is-open { background: var(--up); }
+
+/* change pill */
 .fa-chg {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  min-height: 22px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-family: var(--font-text);
-  font-size: 12px;
-  line-height: 16px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  background: var(--accent-ring);
-  color: var(--accent);
+  display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; min-width: 66px; height: 22px; padding: 0 7px;
+  border-radius: 6px; font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap;
+  background: var(--up-soft); color: var(--up);
 }
-.fa-chg.is-down { background: rgba(0, 0, 0, 0.06); color: var(--ink); }
-.fa-chg.is-flat { background: var(--tab-track); color: var(--muted); }
-.fa-up { color: var(--accent); }
-.fa-down { color: var(--ink); }
+.fa-chg.is-down { background: var(--down-soft); color: var(--down); }
+.fa-chg.is-flat { background: var(--surface-2); color: var(--subtle); }
+.fa-up { color: var(--up); }
+.fa-down { color: var(--down); }
 
-.fa-table { width: 100%; border-collapse: collapse; font-family: var(--font-text); font-size: 14px; color: var(--ink); }
+/* ---------- data ---------- */
+.fa-table { width: 100%; border-collapse: collapse; font-size: 13.5px; color: var(--ink); }
 .fa-table th {
-  padding: 10px 12px;
-  font-size: 10px;
-  line-height: 15px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  font-weight: 400;
-  color: var(--muted);
-  text-align: start;
-  white-space: nowrap;
+  height: 32px; padding: 0 10px; font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--subtle); text-align: start; white-space: nowrap; background: var(--bg); box-shadow: inset 0 -1px 0 var(--line);
 }
-.fa-table td { padding: 10px 12px; vertical-align: middle; }
-.fa-table .is-num { text-align: end; font-variant-numeric: tabular-nums; }
-.fa-table tbody tr { box-shadow: inset 0 1px 0 0 rgba(0, 0, 0, 0.08); transition: background-color 0.15s ease-out; }
-@media (hover: hover) and (pointer: fine) { .fa-table tbody tr:hover { background: #f8faff; } }
+.fa-table td { height: 44px; padding: 4px 10px; vertical-align: middle; box-shadow: inset 0 -1px 0 var(--line); }
+.fa-table tr:last-child td { box-shadow: none; }
+.fa-table .is-num { text-align: end; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fa-table th:first-child, .fa-table td:first-child { padding-inline-start: 14px; }
+.fa-table th:last-child, .fa-table td:last-child { padding-inline-end: 14px; }
+.fa-table tbody tr { transition: background-color 0.12s ease-out; }
+@media (hover: hover) and (pointer: fine) { .fa-table tbody tr:hover { background: var(--bg); } }
+.fa-table .fa-group td { height: 28px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); background: var(--bg); }
+
+.fa-sym { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--ink); }
+.fa-name { font-size: 12px; color: var(--subtle); }
+
+.fa-rows > li + li { box-shadow: inset 0 1px 0 var(--line); }
 
 .fa-logo {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  flex: none;
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--panel-fill);
-  font-family: var(--font-data);
-  font-weight: 900;
-  font-size: 18px;
-  color: var(--accent);
+  display: grid; place-items: center; width: 28px; height: 28px; flex: none; overflow: hidden; border-radius: 7px;
+  background: var(--surface-2); font-family: var(--font-mono); font-weight: 600; font-size: 12px; color: var(--accent);
 }
-.fa-logo img { width: 100%; height: 100%; object-fit: contain; padding: 5px; }
+.fa-logo img { width: 100%; height: 100%; object-fit: contain; padding: 3px; background: var(--surface); }
 
-.fa-skel { border-radius: 8px; background: var(--tab-track); animation: fa-pulse 1.4s ease-in-out infinite; }
-@keyframes fa-pulse { 50% { opacity: 0.45; } }
+.fa-tile { display: block; min-width: 0; padding: 12px 14px; transition: background-color 0.12s ease-out; }
+@media (hover: hover) and (pointer: fine) { a.fa-tile:hover { background: var(--bg); } }
 
-.fa-tv { position: relative; overflow: hidden; border-radius: 12px; }
-.fa-tv-expanded { position: fixed; inset: 12px; z-index: 60; border-radius: var(--r-card); background: #fff; box-shadow: 0 0 0 7px var(--tint-1), 0 24px 60px rgba(0, 0, 0, 0.35); }
+.fa-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 11.5px; font-weight: 500; white-space: nowrap; background: var(--surface-2); color: var(--muted); }
+.fa-pill.is-on { background: var(--up-soft); color: var(--up); }
+.fa-pill.is-fired { background: var(--rose-soft); color: var(--rose-ink); }
 
-/* dialogs (portalled outside the page, so they carry .fusion themselves) */
-.fa-dialog.fusion {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  box-shadow: none;
-  gap: 0;
-}
+.fa-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px 16px; }
+.fa-empty h3 { font-size: 14px; font-weight: 600; color: var(--ink); }
+.fa-empty p { max-width: 420px; font-size: 13px; line-height: 19px; color: var(--muted); }
 
-/* ---------- the terminal: one black product card ---------- */
-.fa-term {
-  --t-bg: #000000;
-  --t-panel: #0e0e10;
-  --t-line: rgba(255, 255, 255, 0.09);
-  --t-text: #eceef2;
-  --t-muted: #9aa1ad;
-  --t-faint: #6b7280;
-  border-radius: var(--r-inner);
-  background: var(--t-bg);
-  padding: 6px;
-  color: var(--t-text);
-}
-.fa-tp { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border-radius: 14px; background: var(--t-panel); }
-.fa-tp-head { display: flex; align-items: center; gap: 8px; height: 34px; flex: none; padding: 0 12px; box-shadow: inset 0 -1px 0 var(--t-line); }
-.fa-code {
-  border-radius: 5px;
-  padding: 1px 6px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 15px;
-  letter-spacing: 0.08em;
-  background: rgba(37, 99, 235, 0.22);
-  color: #93b4fb;
-}
-.fa-term .fa-chg { background: rgba(37, 99, 235, 0.22); color: #93b4fb; }
-.fa-term .fa-chg.is-down { background: rgba(255, 255, 255, 0.08); color: var(--t-text); }
-.fa-tkey {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 30px;
-  padding: 0 10px;
-  border-radius: 8px;
-  font-family: var(--font-text);
-  font-size: 13px;
-  color: var(--t-muted);
-  transition: background-color 0.15s ease-out, color 0.15s ease-out;
-}
-.fa-tkey[aria-pressed="true"], .fa-tkey[aria-current="true"] { background: rgba(255, 255, 255, 0.08); color: var(--t-text); }
-@media (hover: hover) and (pointer: fine) { .fa-tkey:hover { background: rgba(255, 255, 255, 0.06); color: var(--t-text); } }
-.fa-term :focus-visible { outline: 2px solid #5182ef; outline-offset: 2px; }
-
-@keyframes fa-tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.fa-tape { animation: fa-tape 60s linear infinite; }
-.fa-tape:hover { animation-play-state: paused; }
-:where([dir="rtl"]) .fa-tape { animation-direction: reverse; }
+.fa-skel { border-radius: 6px; background: var(--surface-2); animation: fa-pulse 1.4s ease-in-out infinite; }
+@keyframes fa-pulse { 50% { opacity: 0.5; } }
 @keyframes fa-live { 50% { opacity: 0.35; } }
 .fa-live { animation: fa-live 1.6s ease-in-out infinite; }
 
+.fa-tv { position: relative; overflow: hidden; }
+.fa-tv-expanded { position: fixed; inset: 12px; z-index: 60; border-radius: 12px; background: var(--surface); box-shadow: 0 24px 60px color-mix(in srgb, var(--dark) 35%, transparent); }
+
+/* dialogs are portalled outside the page, so they carry .fusion themselves */
+.fa-dialog.fusion { background: transparent; border: 0; padding: 0; box-shadow: none; gap: 0; }
+.fa-dialog .fa-card { box-shadow: 0 0 0 1px var(--line), 0 24px 60px color-mix(in srgb, var(--dark) 30%, transparent); }
+
 @media (prefers-reduced-motion: reduce) {
-  .fa-skel, .fa-tape, .fa-live { animation: none; }
-  .fa-btn, .fa-icon, .fa-rail-item, .fa-nav, .fa-tkey { transition: none; }
+  .fa-skel, .fa-live { animation: none; }
+  .fa-btn, .fa-icon, .fa-side-item, .fa-nav, .fa-chip, .fa-table tbody tr { transition: none; }
 }
 }
+
+/* the app is a dense tool page: no page rails */
+.fa-root > .fx-rails { display: none; }
