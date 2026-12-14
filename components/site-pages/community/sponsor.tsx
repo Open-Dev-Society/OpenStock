@@ -1,8 +1,10 @@
+import { Fragment } from "react";
 import { ArrowDown, Check, Minus } from "lucide-react";
 import Pair from "@/components/site/Pair";
 import RailSection from "@/components/site/RailSection";
 import { Accent, Board, Button, DotFigure, Heading, Kicker, Lede, LinkArrow, ProductCard, cx } from "@/components/site/primitives";
 import SponsorLink from "@/components/sponsors/SponsorLink";
+import { OpenSlotTile, openSlots } from "@/components/site/sponsor-bits";
 import { Avatar, Head, MAILTO, SponsorLogo, tierName } from "@/components/site-pages/community/shared";
 import { DISCORD_URL, sponsorCheckoutUrl } from "@/lib/constants";
 import { formatCount, type getRepoStats } from "@/lib/github";
@@ -124,8 +126,9 @@ export function BackedBy() {
 
         {ACTIVE_SPONSORS.length > 0 && (
           <ul className="relative z-[2] grid gap-[12px] sm:grid-cols-2 lg:grid-cols-3" aria-labelledby="backed-h">
-            {ACTIVE_SPONSORS.map((sponsor) => (
-              <li key={sponsor.slug} className="min-w-0">
+            {ACTIVE_SPONSORS.map((sponsor, i) => (
+              <Fragment key={sponsor.slug}>
+              <li className="min-w-0">
                 <SponsorLink
                   sponsor={sponsor}
                   placement="sponsor-page"
@@ -142,6 +145,20 @@ export function BackedBy() {
                     </span>
                   </span>
                 </SponsorLink>
+              </li>
+              {/* the Partner tier's open slots right after the last Partner */}
+              {sponsor.tier === "partner" && ACTIVE_SPONSORS[i + 1]?.tier !== "partner" &&
+                Array.from({ length: openSlots("partner") }, (_, k) => (
+                  <li key={`open-partner-${k}`} className="min-w-0">
+                    <OpenSlotTile tier="partner" named className="h-full min-h-[240px] !rounded-[var(--r-card)]" />
+                  </li>
+                ))}
+              </Fragment>
+            ))}
+            {/* Company has no slot limit: open Company cards fill the last row of three */}
+            {Array.from({ length: (3 - ((ACTIVE_SPONSORS.length + openSlots("partner")) % 3)) % 3 }, (_, k) => (
+              <li key={`open-company-${k}`} className="min-w-0 max-lg:hidden">
+                <OpenSlotTile tier="company" named className="h-full min-h-[240px] !rounded-[var(--r-card)]" />
               </li>
             ))}
           </ul>
@@ -194,7 +211,7 @@ export function Tiers() {
             return (
               <article key={tier.id} className={cx("flex flex-col gap-[20px] p-[24px]", tier.featured && "fill")} aria-labelledby={`tier-${tier.id}`}>
                 <div className="flex flex-col items-start gap-[10px]">
-                  <h3 id={`tier-${tier.id}`} className="ok-title">
+                  <h3 id={`tier-${tier.id}`} className="ok-title scroll-mt-[120px]">
                     {tier.name}
                   </h3>
                   {/* a row every tier keeps, tagged or not, so the prices line up */}

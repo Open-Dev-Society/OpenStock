@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { signInWithEmail } from '@/lib/actions/auth.actions';
-import { Field, FooterLink, SocialButtons, Submit } from '@/components/site-pages/auth/fields';
+import { Field, SocialButtons, Submit } from '@/components/site-pages/auth/fields';
 
 // Same fields, validation, messages, toasts and redirect as the previous app/(auth)/sign-in/page.tsx
 export default function SignInForm() {
@@ -78,7 +78,11 @@ export default function SignInForm() {
                 </div>
                 <div className="mt-[8px] flex flex-col gap-[16px]">
                     <Submit busy={isSubmitting} idle={t('submit')} pending={t('submitting')} />
-                    <FooterLink text={t('noAccount')} linkText={t('createAccount')} href="/sign-up" />
+                    {/* "Get started" lands here, so the way to a new account is a full button, not a footnote */}
+                    <div className="flex flex-col gap-[8px]">
+                        <p className="ok-meta text-center">{t('noAccount')}</p>
+                        <Link href="/sign-up" className="ok-btn ok-btn-outline w-full !min-h-[44px] !text-[15px]">{t('createAccount')}</Link>
+                    </div>
                 </div>
             </form>
         </>

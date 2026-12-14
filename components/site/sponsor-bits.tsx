@@ -1,7 +1,9 @@
 // Plain <img>: small sponsor logos at fixed sizes, nothing for next/image to gain.
 /* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import SponsorLink from "@/components/sponsors/SponsorLink";
-import { ACTIVE_SPONSORS, type Sponsor, type SponsorPlacement, type SponsorTierId } from "@/lib/sponsors";
+import { ACTIVE_SPONSORS, SPONSOR_TIERS, type Sponsor, type SponsorPlacement, type SponsorTierId } from "@/lib/sponsors";
 
 // Each logo's own size, so its box is right before it loads. Every logo in lib/sponsors.ts is drawn for dark grounds,
 // except the white badges (logo === banner), which are shown whole as their own white tile.
@@ -16,6 +18,27 @@ const SIZE: Record<string, [number, number]> = {
 export const TIER_LABEL: Record<SponsorTierId, string> = { partner: "Partner", company: "Company", supporter: "Supporter", backer: "Backer" };
 export const sponsorsOf = (tier: SponsorTierId) => ACTIVE_SPONSORS.filter((s) => s.tier === tier);
 const isBadge = (s: Sponsor) => !!s.logo && s.logo === s.banner;
+
+/** A tier's open slots: its slot limit minus its current sponsors, or one when the tier has no limit. */
+export const openSlots = (tier: SponsorTierId) => {
+  const slots = SPONSOR_TIERS.find((t) => t.id === tier)?.slots;
+  return slots ? Math.max(0, slots - sponsorsOf(tier).length) : 1;
+};
+
+/** An open slot, the same size as a sponsor tile (the parent sets it): a dashed hairline, a plus, "Your logo here". */
+export function OpenSlotTile({ tier, named, className = "" }: { tier: SponsorTierId; /** add a line naming the tier */ named?: boolean; className?: string }) {
+  return (
+    <Link
+      href={`/sponsor#tier-${tier}`}
+      aria-label={`Open ${TIER_LABEL[tier]} slot: become a sponsor`}
+      className={`flex flex-col items-center justify-center gap-[6px] rounded-[12px] border border-dashed border-[var(--hairline-strong)] text-center text-[var(--muted)] transition-colors duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] ${className}`}
+    >
+      <Plus aria-hidden strokeWidth={2} className="size-[18px]" />
+      <span className="text-[13px] font-medium leading-[18px]">Your logo here</span>
+      {named && <span className="ok-axis">Open {TIER_LABEL[tier]} slot</span>}
+    </Link>
+  );
+}
 
 /**
  * A sponsor's tile: every one the same size within a group (the parent sets it with className), the logo centred at

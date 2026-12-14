@@ -87,7 +87,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
                             <Heading as="h1" size="h1" className="max-w-[720px] [overflow-wrap:anywhere]">{guide.title}</Heading>
                             <Lede className="mt-[20px] max-w-[620px]">{guide.lede}</Lede>
                             <div className="mt-[28px] flex flex-wrap gap-[12px]">
-                                <Button href="/sign-up" variant="accent">Get started free</Button>
+                                <Button href="/sign-in" variant="accent">Get started free</Button>
                                 <Button href="/s" variant="outline">Browse US stocks</Button>
                             </div>
                         </div>

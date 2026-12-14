@@ -291,7 +291,10 @@
     "listLimit": "Możesz mieć maksymalnie {max} list. Usuń jedną, żeby zrobić miejsce.",
     "listExists": "Masz już listę o nazwie „{name}”.",
     "symbolInvalid": "Nie możemy wyszukać takiego symbolu.",
-    "listFull": "Lista może zawierać maksymalnie {max} symboli."
+    "listFull": "Lista może zawierać maksymalnie {max} symboli.",
+    "invalidCredentials": "Nieprawidłowy adres e-mail lub hasło.",
+    "emailTaken": "Konto z tym adresem e-mail już istnieje. Zaloguj się.",
+    "tryAgain": "Coś poszło nie tak. Spróbuj ponownie."
   },
   "NewsSources": {
     "companyNews": "Aktualności firmy",

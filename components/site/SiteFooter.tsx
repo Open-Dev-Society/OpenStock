@@ -11,7 +11,7 @@ const ODS_URL = "https://opendevsociety.org";
 
 // Every link the previous site footer carried, plus the app's way in.
 const COLUMNS = [
-  { head: "App", links: [["/sign-up", "Get started"], ["/sign-in", "Sign in"]] },
+  { head: "App", links: [["/sign-in", "Get started"], ["/sign-up", "Create account"]] },
   { head: "Product", links: [["/s", "Stocks"], ["/compare", "Guides"], ["/changelog", "Changelog"], ["/api-docs", "Architecture"]] },
   { head: "Community", links: [["/love", "Wall of love"], ["/sponsor", "Sponsor"], [REPO_URL, "GitHub"], [DISCORD_URL, "Discord"]] },
   { head: "Company", links: [["/about", "About"], ["/help", "Help"], ["/terms", "Terms"]] },

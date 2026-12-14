@@ -53,7 +53,7 @@ export default function SiteHeader({ stars }: { stars?: number }) {
             <Button href="/sponsor" size="sm" arrow={false} icon={<Heart aria-hidden strokeWidth={2} className="text-[var(--accent)]" />} className="hidden sm:inline-flex">
               Sponsor
             </Button>
-            <Button href="/sign-up" variant="accent" size="sm" arrow={false}>Get started</Button>
+            <Button href="/sign-in" variant="accent" size="sm" arrow={false}>Get started</Button>
           </div>
         </div>
       </header>

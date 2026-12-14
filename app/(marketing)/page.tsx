@@ -27,7 +27,7 @@ const TIERS = [
     {
         name: 'Community', price: 'Free', cadence: 'Hourly', perHour: 1,
         body: 'This site. Quotes refresh every hour and are shared by everyone from the edge. Charts stay live.',
-        cta: { label: 'Get started', href: '/sign-up' },
+        cta: { label: 'Get started', href: '/sign-in' },
     },
     {
         name: 'OpenStock Cloud', price: '$5', per: '/month', tag: 'Coming soon', cadence: 'Every 15 seconds', perHour: 240,
@@ -137,7 +137,7 @@ export default async function LandingPage() {
                             </Lede>
                         </div>
                         <div className="flex flex-wrap items-center gap-[16px] lg:shrink-0 lg:pb-[2px]">
-                            <Button href="/sign-up" variant="accent">Get started free</Button>
+                            <Button href="/sign-in" variant="accent">Get started free</Button>
                             <Button href={REPO_URL} icon={<Github aria-hidden strokeWidth={2} />}>
                                 Self-host it{repo && <span className="font-normal text-[var(--muted)]">· {formatCount(repo.stars)} stars</span>}
                             </Button>
@@ -353,7 +353,7 @@ export default async function LandingPage() {
                             Technology should belong to everyone. <Accent>Knowledge should be open, free, and accessible.</Accent>
                         </Heading>
                         <div className="mt-[32px] flex flex-wrap gap-[16px]">
-                            <Button href="/sign-up" variant="accent">Get started free</Button>
+                            <Button href="/sign-in" variant="accent">Get started free</Button>
                             <Button href="/about">Read the manifesto</Button>
                         </div>
                     </div>

@@ -1,11 +1,11 @@
 import { Mail } from "lucide-react";
 import { Button } from "@/components/site/primitives";
-import { SponsorTile, TIER_LABEL, sponsorsOf } from "@/components/site/sponsor-bits";
+import { OpenSlotTile, SponsorTile, TIER_LABEL, openSlots, sponsorsOf } from "@/components/site/sponsor-bits";
 import { SPONSOR_CONTACT_EMAIL, type SponsorPlacement } from "@/lib/sponsors";
 
 /**
  * The sponsors, from lib/sponsors.ts, as rows of equal tiles: one small label per tier, then "Become a sponsor" and
- * "Talk with us". `tiers` picks the groups: the footer shows Partner and Company; the landing's partners section,
+ * "Talk with us". Each tier ends with its open slots (OpenSlotTile, counted from lib/sponsors.ts). `tiers` picks the groups: the footer shows Partner and Company; the landing's partners section,
  * which features the partners above it, shows Company alone. Every tile links through /go/[slug] with `placement`.
  */
 export default function SponsorBand({
@@ -30,6 +30,11 @@ export default function SponsorBand({
             {sponsorsOf(tier).map((s) => (
               <li key={s.slug}>
                 <SponsorTile sponsor={s} placement={placement} className="h-[88px] w-full px-[16px]" />
+              </li>
+            ))}
+            {Array.from({ length: openSlots(tier) }, (_, i) => (
+              <li key={`open-${i}`}>
+                <OpenSlotTile tier={tier} className="h-[88px] w-full px-[16px]" />
               </li>
             ))}
           </ul>

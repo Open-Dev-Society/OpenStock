@@ -40,7 +40,7 @@ export default function Page() {
   return (
     <>
       <PageTop kicker="About" title={<>Open by <Accent>default.</Accent></>} lede="…">
-        <Button href="/sign-up" variant="accent">Get started free</Button>
+        <Button href="/sign-in" variant="accent">Get started free</Button>
       </PageTop>
       <RailSection id="story" className="ok-section">
         <div className="ok-wrap">…</div>
