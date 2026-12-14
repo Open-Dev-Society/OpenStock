@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import PageHero from '@/components/marketing/PageHero';
+import PageTop from '@/components/site/PageTop';
+import RailSection from '@/components/site/RailSection';
+import { Accent, LinkArrow } from '@/components/site/primitives';
+import '@/components/site-pages/stocks/stocks.css';
 import { GUIDES } from '@/lib/seo/comparisons';
 import { siteUrl } from '@/lib/seo/site';
 
@@ -21,22 +24,30 @@ export function generateMetadata(): Metadata {
 export default function GuideIndexPage() {
     return (
         <>
-            <PageHero
+            <PageTop
                 kicker="Guides"
-                title="What OpenStock is for."
-                sub="Short, factual pages for the questions people actually ask. Charts on this site are TradingView widgets. The signed-in app is free to try."
+                title={<>What OpenStock <Accent>is for.</Accent></>}
+                lede="Short, factual pages for the questions people actually ask. Charts on this site are TradingView widgets. The signed-in app is free to try."
+                streams
             />
-            <section className="mx-auto mt-12 grid max-w-[1200px] gap-3 px-5 md:grid-cols-2">
-                {GUIDES.map((guide) => (
-                    <Link key={guide.slug} href={`/compare/${guide.slug}`} className="hatch group">
-                        <article className="card flex h-full flex-col gap-3 p-6">
-                            <p className="kicker text-brand-ink">{guide.kicker}</p>
-                            <h2 className="text-[22px] font-bold tracking-[-0.03em] group-hover:text-brand-ink">{guide.title}</h2>
-                            <p className="text-[15px] leading-relaxed text-muted-foreground">{guide.description}</p>
-                        </article>
-                    </Link>
-                ))}
-            </section>
+
+            <RailSection className="ok-section" aria-label="All guides">
+                <ul className="ok-wrap grid gap-[24px] md:grid-cols-2">
+                    {GUIDES.map((guide, i) => (
+                        <li key={guide.slug} className={`st-card ok-panel flex flex-col gap-[16px] ${i % 4 === 1 || i % 4 === 2 ? 'ok-panel-fill' : ''}`}>
+                            <div className="flex items-center justify-between gap-[16px]">
+                                <p className="ok-chip !text-[var(--accent)]">{guide.kicker}</p>
+                                <p className="ok-chip !text-[var(--muted)]">{String(i + 1).padStart(2, '0')}</p>
+                            </div>
+                            <h2 className="ok-title">
+                                <Link href={`/compare/${guide.slug}`} className="st-stretch">{guide.title}</Link>
+                            </h2>
+                            <p className="ok-body">{guide.description}</p>
+                            <p className="ok-chip st-go mt-auto pt-[8px]" aria-hidden="true">Read the guide <LinkArrow /></p>
+                        </li>
+                    ))}
+                </ul>
+            </RailSection>
         </>
     );
 }
