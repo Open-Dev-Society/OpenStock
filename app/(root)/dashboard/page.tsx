@@ -58,11 +58,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
             <section className="hatch">
                 <div className="section-head">
-                    <div>
-                        <h2 className="section-title">{t('pulseTitle')}</h2>
-                        <p className="section-sub">{pulseSub}</p>
-                    </div>
-                    {native && <LocalizedDataFreshness />}
+                    <h2 className="section-title">{t('pulseTitle')}</h2>
+                    <p className="section-sub">{native ? <LocalizedDataFreshness /> : pulseSub}</p>
                 </div>
                 {/* Keyed so switching markets swaps the tiles instead of reusing old widgets */}
                 <Suspense key={market.id} fallback={<PulseSkeleton />}>
@@ -73,20 +70,20 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <div key={market.id} className="flex flex-col gap-3">
                 <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                     {market.yahoo ? (
-                        <Panel title={t('moversTitle')} sub={t('moversSub')}>
+                        <Panel title={t('moversTitle')}>
                             <YahooMovers market={market} />
                         </Panel>
                     ) : (
-                        <Panel title={t('leadersTitle')} sub={t('leadersSub')}>
+                        <Panel title={t('leadersTitle')}>
                             <TradingViewWidget scriptUrl={`${scriptUrl}market-overview.js`} config={marketOverviewConfig(groups, locale)} height={560} />
                         </Panel>
                     )}
                     {heatmap ? (
-                        <Panel title={heatmap.title} sub={t('heatmapSub')}>
+                        <Panel title={heatmap.title}>
                             <TradingViewWidget scriptUrl={`${scriptUrl}${heatmap.script}`} config={heatmap.config} height={560} allowExpand labels={expandLabels} />
                         </Panel>
                     ) : (
-                        <Panel title={t('quotesTitle')} sub={t('quotesSub', { market: name })}>
+                        <Panel title={t('quotesTitle')}>
                             {market.yahoo
                                 ? <YahooQuotesTable market={market} />
                                 : <TradingViewWidget scriptUrl={`${scriptUrl}market-quotes.js`} config={marketQuotesConfig(groups, locale)} height={560} />}
@@ -96,11 +93,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
                 <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                     {heatmap && (
-                        <Panel title={t('quotesTitle')} sub={t('quotesSub', { market: name })}>
+                        <Panel title={t('quotesTitle')}>
                             <TradingViewWidget scriptUrl={`${scriptUrl}market-quotes.js`} config={marketQuotesConfig(groups, locale)} height={560} />
                         </Panel>
                     )}
-                    <Panel title={t('storiesTitle')} sub={t('storiesSub')} className={heatmap ? '' : 'xl:col-span-2'}>
+                    <Panel title={t('storiesTitle')} className={heatmap ? '' : 'xl:col-span-2'}>
                         <TradingViewWidget scriptUrl={`${scriptUrl}timeline.js`} config={timelineConfig(market.news, locale)} height={560} />
                     </Panel>
                 </div>

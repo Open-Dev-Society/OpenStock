@@ -29,7 +29,7 @@ export default function YahooPulseTile({ tvSymbol, label, quote, labels = ENGLIS
                 {quote ? (
                     <>
                         <ChangePill value={quote.changePercent} />
-                        <span className="num truncate">{labels.vsPrevClose(`${quote.change > 0 ? '+' : ''}${formatAmount(quote.change)}`)}</span>
+                        <span className="truncate tabular-nums">{labels.vsPrevClose(`${quote.change > 0 ? '+' : ''}${formatAmount(quote.change)}`)}</span>
                     </>
                 ) : (
                     <span>{labels.unavailable}</span>
