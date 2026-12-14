@@ -46,27 +46,27 @@ export default async function ProfilePage() {
     return (
         <>
             <section className="hatch">
-                <div className="card flex flex-wrap items-center gap-4 p-5">
-                    <span className="grid size-14 flex-none place-items-center rounded-full bg-brand-soft text-[22px] font-bold text-brand-ink">
+                <div className="card flex flex-wrap items-center gap-4 px-4 py-4">
+                    <span className="grid size-12 flex-none place-items-center rounded-full bg-brand-soft text-[19px] font-bold text-brand-ink shadow-[inset_0_0_0_1px_oklch(0.8_0.13_176/0.35),0_0_24px_oklch(0.8_0.13_176/0.12)]">
                         {user.name?.[0]?.toUpperCase() ?? '?'}
                     </span>
                     <div className="min-w-0 flex-1">
-                        <h1 dir="auto" className="truncate text-[22px] font-bold tracking-[-0.03em] rtl:text-right">{user.name}</h1>
-                        <p className="truncate text-faint">{user.email} · {t('memberSince', { date: memberSince })}</p>
+                        <h1 dir="auto" className="truncate text-[20px] font-bold tracking-[-0.03em] rtl:text-right">{user.name}</h1>
+                        <p className="truncate text-[13px] text-faint">{user.email} · {t('memberSince', { date: memberSince })}</p>
                     </div>
                 </div>
-                <div className="bento mt-[3px]">
+                <div className="bento mt-1">
                     {stats.map(({ label, value, icon: Icon }) => (
-                        <div key={label} className="bento-tile col-span-4 gap-2.5 max-lg:col-span-12">
+                        <div key={label} className="bento-tile col-span-4 gap-3 max-lg:col-span-12">
                             <div className="bento-head"><span className="bento-ico"><Icon /></span>{label}</div>
-                            <p className="bento-value text-[26px]">{value}</p>
+                            <p className="bento-value">{value}</p>
                         </div>
                     ))}
                 </div>
             </section>
 
-            <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(320px,420px)]">
-                <Panel title={t('detailsTitle')} sub={t('detailsSub')}>
+            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(320px,420px)]">
+                <Panel title={t('detailsTitle')}>
                     <ProfileForm
                         initial={{
                             name: user.name,
@@ -78,14 +78,14 @@ export default async function ProfilePage() {
                     />
                 </Panel>
 
-                <div className="flex min-w-0 flex-col gap-3">
-                    <Panel title={t('signInMethodsTitle')} sub={t('signInMethodsSub')}>
+                <div className="flex min-w-0 flex-col gap-4">
+                    <Panel title={t('signInMethodsTitle')}>
                         <ul className="row-list">
                             {[...linked].map((id) => (
                                 <li key={id} className="flex items-center gap-3 px-3.5 py-3">
                                     <span className="bento-ico"><KeyRound /></span>
                                     <span className="flex-1 font-semibold">{methodLabels[id] ?? id}</span>
-                                    <span className="pill is-up">{t('connected')}</span>
+                                    <span className="pill is-brand">{t('connected')}</span>
                                 </li>
                             ))}
                         </ul>
