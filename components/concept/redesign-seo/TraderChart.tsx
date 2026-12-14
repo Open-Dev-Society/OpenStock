@@ -33,7 +33,17 @@ const FRAME_KEY = 'openstock:trader-frame';
 export const CHART_HEIGHT = 520;
 
 // The chart libraries take colour strings, not CSS variables: read the kit's tokens off the page
-const token = (el: Element, name: string) => getComputedStyle(el).getPropertyValue(name).trim();
+// (as rgba: the kit may write oklch, which lightweight-charts can't parse; a canvas resolves any CSS colour)
+function token(el: Element, name: string) {
+    const value = getComputedStyle(el).getPropertyValue(name).trim();
+    if (!value || name.startsWith('--font')) return value;
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    if (!ctx) return value;
+    ctx.fillStyle = value;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    return `rgba(${r}, ${g}, ${b}, ${+(a / 255).toFixed(3)})`;
+}
 const read = <T,>(key: string, fallback: T): T => {
     try { return (JSON.parse(localStorage.getItem(key) ?? 'null') as T) ?? fallback; } catch { return fallback; }
 };
@@ -57,38 +67,50 @@ export default function TraderChart({ tvSymbol, embeddable, candles, tvHref }: {
     return embeddable ? <TvChart tvSymbol={tvSymbol} tvHref={tvHref} /> : <DailyChart candles={candles} tvHref={tvHref} />;
 }
 
-function TvChart({ tvSymbol, tvHref }: { tvSymbol: string; tvHref: string }) {
-    const box = useRef<HTMLDivElement>(null);
-    // null until the browser's picks and the page's colours are read, so the embed mounts once, right
-    const [state, setState] = useState<{ frame: (typeof TV_FRAMES)[number]['id']; studies: string[]; bg: string; grid: string } | null>(null);
-    useEffect(() => {
-        const el = box.current!;
-        const saved = read<string>(FRAME_KEY, '3M');
-        const studies = read<unknown>(STUDIES_KEY, []);
-        setState({
-            frame: TV_FRAMES.find((f) => f.id === saved)?.id ?? '3M',
-            studies: Array.isArray(studies) ? INDICATORS.map(([id]) => id as string).filter((id) => studies.includes(id)) : [],
-            bg: token(el, '--surface') || token(el, '--bg'),
-            grid: token(el, '--line'),
-        });
-    }, []);
+type TvState = { frame: (typeof TV_FRAMES)[number]['id']; studies: string[]; bg?: string; grid?: string; narrow?: boolean };
+const DEFAULT_TV: TvState = { frame: '3M', studies: [] };
 
-    const set = (patch: Partial<NonNullable<typeof state>>) => {
-        if (!state) return;
-        const next = { ...state, ...patch };
-        setState(next);
+// The browser's saved frame and indicators, and the page's surface colours. Client only.
+function savedTv(): TvState {
+    const frame = read<string>(FRAME_KEY, '3M');
+    const studies = read<unknown>(STUDIES_KEY, []);
+    const page = document.querySelector('.fusion') ?? document.body;
+    return {
+        frame: TV_FRAMES.find((f) => f.id === frame)?.id ?? '3M',
+        studies: Array.isArray(studies) ? INDICATORS.map(([id]) => id as string).filter((id) => studies.includes(id)) : [],
+        bg: token(page, '--surface') || token(page, '--bg') || undefined,
+        grid: token(page, '--line') || undefined,
+        narrow: window.innerWidth < 640, // phones: no drawing toolbar, the candles get the width
+    };
+}
+
+function TvChart({ tvSymbol, tvHref }: { tvSymbol: string; tvHref: string }) {
+    // The embed must mount once, at hydration, with the saved settings: re-mounting it before TradingView's script has
+    // loaded makes that script run against a removed node (a console error). Its frame renders the same DOM whatever
+    // the config, so the config can be read in the browser at hydration; the buttons, which do render it, catch up
+    // in an effect so the server HTML still matches.
+    const [initial] = useState<TvState | null>(() => (typeof window === 'undefined' ? null : savedTv()));
+    const [ui, setUi] = useState<TvState>(DEFAULT_TV);
+    const [touched, setTouched] = useState(false);
+    useEffect(() => { if (initial) setUi(initial); }, [initial]);
+
+    const tv = touched ? ui : (initial ?? DEFAULT_TV);
+    const set = (patch: Partial<TvState>) => {
+        const next = { ...tv, ...patch };
+        setUi(next);
+        setTouched(true);
         write(FRAME_KEY, next.frame);
         write(STUDIES_KEY, next.studies);
     };
-    const frame = TV_FRAMES.find((f) => f.id === state?.frame) ?? TV_FRAMES[3];
+    const frame = TV_FRAMES.find((f) => f.id === tv.frame) ?? TV_FRAMES[3];
 
     return (
-        <div ref={box} className="tr-chart">
+        <div className="tr-chart">
             <div className="tr-chart-bar">
-                <Frames frames={TV_FRAMES} value={frame.id} onChange={(id) => set({ frame: id })} />
+                <Frames frames={TV_FRAMES} value={ui.frame} onChange={(id) => set({ frame: id })} />
                 <details className="tr-menu">
                     <summary className="tr-chip-btn">
-                        Indicators{state?.studies.length ? <span className="tr-num tr-dim"> {state.studies.length}</span> : null}
+                        Indicators{ui.studies.length ? <span className="tr-num tr-dim">&nbsp;{ui.studies.length}</span> : null}
                     </summary>
                     <div className="tr-menu-pop">
                         <p className="tr-label">Kept in this browser</p>
@@ -96,35 +118,32 @@ function TvChart({ tvSymbol, tvHref }: { tvSymbol: string; tvHref: string }) {
                             <label key={id} className="tr-check">
                                 <input
                                     type="checkbox"
-                                    checked={state?.studies.includes(id) ?? false}
-                                    onChange={() => state && set({ studies: state.studies.includes(id) ? state.studies.filter((s) => s !== id) : [...state.studies, id] })}
+                                    checked={ui.studies.includes(id)}
+                                    onChange={() => set({ studies: tv.studies.includes(id) ? tv.studies.filter((s) => s !== id) : [...tv.studies, id] })}
                                 />
                                 {label}
                             </label>
                         ))}
                     </div>
                 </details>
-                <a href={tvHref} target="_blank" rel="noopener nofollow" className="tr-link ms-auto">TradingView ↗</a>
+                <a href={tvHref} target="_blank" rel="noopener nofollow" className="tr-link ms-auto">{tvSymbol} on TradingView ↗</a>
             </div>
-            {state ? (
-                <TradingViewWidget
-                    key={frame.id}
-                    scriptUrl="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"
-                    config={{
-                        ...CANDLE_CHART_WIDGET_CONFIG(tvSymbol),
-                        interval: frame.interval,
-                        range: frame.range,
-                        studies: state.studies,
-                        theme: 'light',
-                        backgroundColor: state.bg,
-                        gridColor: state.grid,
-                    }}
-                    height={CHART_HEIGHT}
-                    allowExpand
-                />
-            ) : (
-                <div className="tr-chart-wait" style={{ height: CHART_HEIGHT }} />
-            )}
+            <TradingViewWidget
+                scriptUrl="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"
+                config={{
+                    ...CANDLE_CHART_WIDGET_CONFIG(tvSymbol),
+                    interval: frame.interval,
+                    range: frame.range,
+                    studies: tv.studies,
+                    ...(tv.narrow ? { hide_side_toolbar: true } : {}),
+                    details: false, // the key-numbers block beside the chart already has these
+                    theme: 'light',
+                    backgroundColor: tv.bg,
+                    gridColor: tv.grid,
+                }}
+                height={CHART_HEIGHT}
+                allowExpand
+            />
         </div>
     );
 }

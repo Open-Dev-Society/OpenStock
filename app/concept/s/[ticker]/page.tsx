@@ -83,8 +83,9 @@ export default async function TraderStockPage({ params }: { params: Promise<Para
     const name = ticker?.name ?? profile?.name ?? q?.name ?? symbol;
     const currency = q?.currency ?? profile?.currency ?? 'USD';
     const title = ticker ? `${ticker.name} (${ticker.symbol}) stock chart and SEC filings` : `${name} (${symbol}) stock chart`;
+    // The public page's intro says it has no quote; this one does
     const intro = ticker
-        ? tickerIntro(ticker)
+        ? tickerIntro(ticker).replace(' It does not include a price quote.', ' It also shows the price, day and 52-week range, volume and moving averages.')
         : `${name} (${symbol}) trades on ${q?.exchange || tvSymbol.split(':')[0]} in ${currency}. Prices come from Yahoo Finance and refresh with the app's quote cache.`;
 
     const actions = (

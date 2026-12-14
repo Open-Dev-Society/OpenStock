@@ -102,7 +102,7 @@
   padding: 8px 0;
 }
 .tr-chart-wait { background: var(--surface); }
-.tr-chart .tv-frame { border-radius: 0; background: var(--surface); }
+.tr .tv-frame { border-radius: 0; background: var(--surface); box-shadow: none; }
 
 .tr-seg {
   display: inline-flex;
