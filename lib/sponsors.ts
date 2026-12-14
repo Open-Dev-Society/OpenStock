@@ -104,7 +104,7 @@ export const SPONSOR_RECIPIENT = { name: 'Ravi Pratap Singh', handle: 'ravixalgo
 // Where sponsorship money goes. Add `monthly` (USD) to a line once the real bill is known;
 // the page then shows amounts and each line's share. Lines without it never show a figure.
 export const FUNDING_USES: { label: string; detail: string; monthly?: number }[] = [
-    { label: 'Hosting', detail: 'Vercel serves the app and site. Our traffic is past the free tier.' },
+    { label: 'Hosting', detail: 'Cloudflare Workers serves the app and site, on the Workers Paid plan ($5 a month).' },
     { label: 'Market data', detail: 'Finnhub keys, so quotes stay fast for everyone and OpenStock Cloud can go live.' },
     { label: 'Database', detail: 'MongoDB Atlas for accounts, watchlists and alerts.' },
     { label: 'AI and email', detail: 'Gemini for welcome emails and the weekly digest, plus email delivery.' },
