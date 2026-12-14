@@ -153,10 +153,7 @@ export function CountryField({ name, label, control, error, required = false }: 
                                     className="au-input flex items-center justify-between gap-[8px] text-start"
                                 >
                                     {current ? (
-                                        <span className="flex min-w-0 items-center gap-[8px]">
-                                            <span className="ok-pill !min-h-[20px] !px-[6px] font-[family-name:var(--font-mono)] !text-[10.5px]">{current.value}</span>
-                                            <span className="truncate text-[var(--ink)]">{current.label}</span>
-                                        </span>
+                                        <span className="truncate text-[var(--ink)]">{current.label}</span>
                                     ) : (
                                         <span className="text-[var(--muted)]">{t('placeholder')}</span>
                                     )}
@@ -177,8 +174,7 @@ export function CountryField({ name, label, control, error, required = false }: 
                                                     onSelect={() => { field.onChange(c.value); setOpen(false); }}
                                                     className="min-h-[36px] gap-[6px] rounded-[7px] font-[family-name:var(--font-text)] text-[14px] text-[var(--ink)] data-[selected=true]:bg-[var(--tint-2)] data-[selected=true]:text-[var(--ink)]"
                                                 >
-                                                    <span className="w-[28px] shrink-0 font-[family-name:var(--font-mono)] text-[11px] text-[var(--muted)]">{c.value}</span>
-                                                    <span className="truncate">{c.label}</span>
+                                                                                                        <span className="truncate">{c.label}</span>
                                                     {c.value === field.value && <Check aria-hidden className="ms-auto size-[14px] shrink-0 text-[var(--accent)]" />}
                                                 </CommandItem>
                                             ))}
@@ -245,7 +241,7 @@ export function SocialButtons() {
         <div className="mb-[20px] flex flex-col gap-[16px]">
             <div className={providers.length > 1 ? 'grid grid-cols-2 gap-[8px]' : 'grid'}>
                 {providers.map(({ id, label, icon }) => (
-                    <button key={id} type="button" disabled={pending !== null} onClick={() => onClick(id)} className="au-social">
+                    <button key={id} type="button" disabled={pending !== null} onClick={() => onClick(id)} className="ok-btn ok-btn-outline disabled:cursor-default disabled:opacity-60">
                         {icon}
                         {pending === id ? t('redirecting') : label}
                     </button>
@@ -264,7 +260,7 @@ export function SocialButtons() {
 
 export function Submit({ busy, idle, pending }: { busy: boolean; idle: string; pending: string }) {
     return (
-        <button type="submit" disabled={busy} aria-busy={busy || undefined} className="au-submit">
+        <button type="submit" disabled={busy} aria-busy={busy || undefined} className="ok-btn ok-btn-accent au-submit w-full !min-h-[44px] !text-[15px]">
             {busy ? <span className="au-spin" aria-hidden="true" /> : null}
             {busy ? pending : idle}
             {!busy && <ArrowRight aria-hidden strokeWidth={2} className="size-[16px] rtl:-scale-x-100" />}

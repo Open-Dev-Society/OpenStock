@@ -1,4 +1,4 @@
-/* The auth forms in the kit's product layer, dark: filled rounded fields, emerald for focus and action, no rules.
+/* The auth forms, dark: filled rounded fields, emerald focus; buttons are the kit's ok-btn.
    The one other hue is the error red, because an error must read as one. Scoped to .os-site like site.css (the
    country popover portals out, so it carries .os-site itself). Sizes in px: the app keeps a 14px root. */
 @layer components {
@@ -71,44 +71,6 @@
     .au-rule[data-state="fail"] { color: var(--au-error); }
     .au-rule[data-state="fail"] .au-rule-mark { background: oklch(0.74 0.16 25 / 0.14); color: var(--au-error); box-shadow: none; }
 
-    .au-social {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 44px;
-      padding: 0 14px;
-      border: 0;
-      border-radius: var(--r-btn);
-      background: var(--au-field);
-      font-family: var(--font-text);
-      font-size: 15px;
-      color: var(--ink);
-      cursor: pointer;
-      transition: background-color 0.15s ease-out;
-    }
-    .au-social:disabled { opacity: 0.6; cursor: default; }
-
-    .au-submit {
-      display: inline-flex;
-      width: 100%;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      min-height: 48px;
-      padding: 0 16px;
-      border: 0;
-      border-radius: var(--r-btn);
-      background: var(--accent);
-      font-family: var(--font-text);
-      font-size: 16px;
-      font-weight: 500;
-      line-height: 24px;
-      color: var(--accent-ink);
-      cursor: pointer;
-      transition: background-color 0.15s ease-out, transform 0.15s ease-out;
-    }
-    .au-submit:active:not(:disabled) { transform: scale(0.985); }
     .au-submit:disabled { background: var(--tint-4); cursor: progress; }
     .au-spin {
       width: 14px;
@@ -133,14 +95,11 @@
     @media (hover: hover) and (pointer: fine) {
       .au-input:hover:not(:focus) { background: var(--au-field-hover); }
       .au-tab[data-active="false"]:hover { color: var(--ink); background: oklch(1 0 0 / 0.06); }
-      .au-social:hover:not(:disabled) { background: var(--tint-2); }
-      .au-submit:hover:not(:disabled) { background: var(--accent-hover); }
       .au-link:hover { text-decoration-thickness: 2px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .au-input, .au-rule, .au-rule-mark, .au-social, .au-submit, .au-tab { transition: none; }
-      .au-submit:active:not(:disabled) { transform: none; }
+      .au-input, .au-rule, .au-rule-mark, .au-tab { transition: none; }
       .au-spin { animation: none; }
     }
   }

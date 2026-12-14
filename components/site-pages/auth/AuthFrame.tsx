@@ -67,8 +67,8 @@ async function Founder() {
 }
 
 /**
- * An auth page in the public-site kit: Bebas title (last word in emerald) and mono lede, then a pair of panels: the
- * form on the emerald dot mat, and the founder's quote. The layout around it gives the header, rails and footer.
+ * An auth page in the public-site kit: title (last word in emerald) and lede, then two cards: the form, and the
+ * founder's quote. The layout around it gives the header, rails and footer.
  */
 export default async function AuthFrame({ title, lede, children }: { title: string; lede: string; children: ReactNode }) {
   const tBrand = await getTranslations("OpenDevSocietyBranding");
@@ -85,16 +85,10 @@ export default async function AuthFrame({ title, lede, children }: { title: stri
           className="mt-[32px]"
           split={[690, 509]}
           fill="right"
-          tone={{ side: "right", corner: "tr" }}
           left={
-            <div className="flex h-full flex-col gap-[24px]">
-              <div className="relative flex flex-1 flex-col justify-center rounded-[var(--r-inner)] bg-[var(--tint-1)] p-[6px] sm:p-[36px]">
-                <div className="ok-dotgrid absolute inset-0 rounded-[var(--r-inner)] max-sm:hidden" aria-hidden="true" />
-                <div className="relative mx-auto w-full max-w-[460px] rounded-[var(--r-inner)] bg-[var(--tint-2)] p-[6px]">
-                  <div className="po-card p-[20px] sm:p-[28px]">{children}</div>
-                </div>
-              </div>
-              <OpenDevSocietyBranding outerClassName="flex" className="whitespace-nowrap rounded-[8px] px-[12px] py-[2px] shadow-[inset_0_0_0_1px_var(--hairline-strong)]" style={{ fontSize: "14px" }} textColor="var(--body)" logoSize={28} text={tBrand("initiativeBy")} />
+            <div className="mx-auto flex h-full w-full max-w-[440px] flex-col justify-center gap-[28px] sm:py-[16px]">
+              <div>{children}</div>
+              <OpenDevSocietyBranding outerClassName="flex justify-center" className="whitespace-nowrap" style={{ fontSize: "14px" }} textColor="var(--body)" logoSize={28} text={tBrand("initiativeBy")} />
             </div>
           }
           right={<Founder />}
