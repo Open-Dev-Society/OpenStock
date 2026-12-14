@@ -66,7 +66,7 @@ export default function StockChart({ tvSymbol, scriptUrl }: { tvSymbol: string; 
     return (
         <Panel title={t('title')} sub={t('sub')} action={menu}>
             {studies ? (
-                <TradingViewWidget scriptUrl={scriptUrl} config={{ ...CANDLE_CHART_WIDGET_CONFIG(tvSymbol, locale), studies }} height={CHART_HEIGHT} allowExpand
+                <TradingViewWidget scriptUrl={scriptUrl} config={{ ...CANDLE_CHART_WIDGET_CONFIG(tvSymbol, locale), backgroundColor: "#000000", studies }} height={CHART_HEIGHT} allowExpand
                     labels={{ fullScreen: tw('fullScreen'), exitFullScreen: tw('exitFullScreen'), exitFullScreenHint: tw('exitFullScreenHint') }} />
             ) : (
                 <div className="tv-frame" style={{ height: CHART_HEIGHT }} />

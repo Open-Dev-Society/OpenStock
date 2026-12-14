@@ -66,13 +66,13 @@ export default function NamedListTabs({
     };
 
     return (
-        <div className="flex flex-wrap items-center gap-1.5 px-1 pb-1">
-            <Link href="/watchlist" className={cn('pill h-8', !activeId && 'is-up')}>
+        <div className="flex flex-wrap items-center gap-1.5 px-4 py-3">
+            <Link href="/watchlist" className={cn('pill h-8 px-3', !activeId && 'is-brand')}>
                 <Star className="size-3.5" /> {t('starred')} <span className="num">· {starredCount}</span>
             </Link>
 
             {lists.map((list) => (
-                <Link key={list.id} href={`/watchlist?list=${list.id}`} className={cn('pill h-8 max-w-full', activeId === list.id && 'is-up')}>
+                <Link key={list.id} href={`/watchlist?list=${list.id}`} className={cn('pill h-8 max-w-full px-3', activeId === list.id && 'is-brand')}>
                     <span dir="auto" className="truncate">{list.name}</span> <span className="num">· {list.count}</span>
                 </Link>
             ))}
@@ -89,7 +89,7 @@ export default function NamedListTabs({
                     onChange={(e) => setName(e.target.value)}
                     placeholder={t('newListName')}
                     aria-label={t('newListName')}
-                    className="h-8 w-40 rounded-full bg-page px-3 text-[13px] shadow-[inset_0_0_0_1px_var(--line)] outline-none placeholder:text-faint focus-visible:ring-2 focus-visible:ring-ring"
+                    className="h-8 w-40 rounded-[6px] bg-page px-3 text-[13px] shadow-[inset_0_0_0_1px_var(--line)] outline-none placeholder:text-faint focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <button type="submit" disabled={busy || !name.trim()} className="pill h-8" title={t('createTitle')}>
                     <Plus className="size-3.5" /> {t('create')}

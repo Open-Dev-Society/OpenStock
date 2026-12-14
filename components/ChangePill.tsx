@@ -6,7 +6,7 @@ const ChangePill = ({ value }: { value?: number | null }) => {
     if (value === 0) return <span className="pill">0.00%</span>;
     const up = value > 0;
     return (
-        <span className={up ? 'pill is-up' : 'pill is-down'}>
+        <span className={up ? 'pill is-change is-up' : 'pill is-change is-down'}>
             {up ? <ArrowUpRight /> : <ArrowDownRight />}
             {Math.abs(value).toFixed(2)}%
         </span>

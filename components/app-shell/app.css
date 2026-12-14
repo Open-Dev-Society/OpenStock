@@ -3,7 +3,7 @@
 
    Scope: the app's tokens (app/globals.css) are re-pointed only while the app shell (.os-app) is on the page, so the
    public pages keep theirs, and dialogs portaled to <body> (search, alerts, language menu) follow the app. The shared
-   component classes from globals.css (.hatch, .card, .bento, .data-table, .btn, ...) are restyled under .os-app only. */
+   component classes from globals.css (.hatch, .card, .bento, .data-table, .btn, ...) are restyled only while the app is mounted. */
 
 :root:has(.os-app) {
     --page: #000;
@@ -201,8 +201,8 @@
         .as-work-inner { padding: 14px 14px 40px; gap: 14px; }
     }
 
-    /* ---------- the shared component classes, restyled for the app ---------- */
-    .os-app {
+    /* ---------- the shared component classes, restyled for the app (dialogs included, hence :root:has) ---------- */
+    :root:has(.os-app) {
         .side-label {
             padding: 0 10px;
             font-size: 12px;
@@ -273,13 +273,13 @@
 
         /* Change figures: colour on the number only, no tinted chip */
         .pill { height: 22px; border-radius: 6px; font-weight: 500; }
-        .pill.is-up, .pill.is-down {
+        .pill.is-change {
             padding: 0;
             background: none;
             font-family: var(--font-plex-mono), ui-monospace, monospace;
             font-size: 12.5px;
         }
-        .pill.is-brand { background: var(--brand-soft); }
+        .pill.is-brand { background: none; color: var(--brand-ink); box-shadow: inset 0 0 0 1px oklch(0.8 0.13 176 / 0.45); }
 
         .btn { height: 36px; border-radius: 10px; font-weight: 600; font-size: 13.5px; }
         .btn-primary { color: #000; background: var(--brand); box-shadow: none; }
@@ -319,6 +319,11 @@
             font-weight: 500;
             letter-spacing: 0;
             text-transform: none;
+        }
+        /* Dialogs: a hairline and a soft drop, no ring around the edge */
+        [data-slot="dialog-content"] {
+            border-color: var(--line-strong);
+            box-shadow: 0 24px 60px oklch(0 0 0 / 0.7);
         }
         .search-dialog {
             border: 1px solid var(--line-strong);
