@@ -14,7 +14,7 @@ const countSponsorEvent = vi.fn();
 vi.mock('@/lib/sponsor-stats', () => ({ countSponsorEvent: (...args: unknown[]) => countSponsorEvent(...args) }));
 
 const updateOne = vi.fn();
-vi.mock('@/database/mongoose', () => ({ connectToDatabase: vi.fn().mockResolvedValue({}) }));
+vi.mock('@/database/mongoose', () => ({ withDatabase: (work: (db: object) => unknown) => work({}) }));
 vi.mock('@/database/models/sponsor-stat.model', () => ({ sponsorStatModel: () => ({ updateOne: (...args: unknown[]) => updateOne(...args) }) }));
 
 import { GET } from '@/app/go/[slug]/route';

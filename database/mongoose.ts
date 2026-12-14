@@ -46,7 +46,7 @@ async function workersRequestKey(): Promise<string | undefined> {
     }
 }
 
-async function openWorkersConnection(key: string | undefined): Promise<Connection> {
+async function createWorkersConnection(): Promise<Connection> {
     const conn = mongoose.createConnection(MONGODB_URI!, { bufferCommands: false, family: 4 });
     try {
         await conn.asPromise();
@@ -54,7 +54,11 @@ async function openWorkersConnection(key: string | undefined): Promise<Connectio
         await conn.close().catch(() => {});
         throw error;
     }
+    return conn;
+}
 
+async function openWorkersConnection(key: string | undefined): Promise<Connection> {
+    const conn = await createWorkersConnection();
     const { after } = await import("next/server");
     after(async () => {
         if (key) workersConnections.delete(key);
@@ -107,4 +111,18 @@ export const connectToDatabase = async () => {
 
     console.log(`MongoDB Connected ${MONGODB_URI.replace(/\/\/[^@]*@/, '//***@')} in ${process.env.NODE_ENV}`);
     return cached.conn;
+}
+
+// For DB work that runs inside after(). Once the response is closed, a nested after() starts at once, so the
+// connection connectToDatabase() opens on Workers would be closed before the work used it. This one lives exactly
+// as long as `work`. Node and Vercel use the shared connection.
+export async function withDatabase<T>(work: (db: { connection: Connection }) => Promise<T>): Promise<T> {
+    if (!MONGODB_URI) throw new Error("MongoDB URI is missing");
+    if (!isWorkersRuntime()) return work(await connectToDatabase());
+    const conn = await createWorkersConnection();
+    try {
+        return await work({ connection: conn });
+    } finally {
+        await conn.close().catch(() => {});
+    }
 }
