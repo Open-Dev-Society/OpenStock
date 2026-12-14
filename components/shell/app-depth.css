@@ -34,7 +34,6 @@
    the app marks symbols with .mono, which here means "a code", set as tracked semibold sans rather than a typewriter face. */
 :root:has(.shell) .num,
 :root:has(.shell) .bento-value,
-:root:has(.shell) .pill,
 :root:has(.shell) .data-table td.is-num {
     font-family: var(--font-plex-mono), ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
@@ -45,7 +44,6 @@
     font-weight: 600;
     letter-spacing: 0.02em;
 }
-:root:has(.shell) .pill.is-brand { font-family: inherit; }
 
 @layer components {
     /* ============ Shell ============ */
@@ -184,7 +182,7 @@
     :root:has(.shell) .pill { height: 22px; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 500; gap: 2px; background: oklch(1 0 0 / 0.05); }
     :root:has(.shell) .pill.is-up { background: oklch(0.70 0.164 150 / 0.12); color: var(--up); box-shadow: inset 0 0 0 1px oklch(0.70 0.164 150 / 0.16); }
     :root:has(.shell) .pill.is-down { background: oklch(0.70 0.162 25 / 0.12); color: var(--down); box-shadow: inset 0 0 0 1px oklch(0.70 0.162 25 / 0.16); }
-    :root:has(.shell) .pill.is-brand { background: oklch(0.8 0.13 176 / 0.12); color: var(--brand-ink); box-shadow: inset 0 0 0 1px var(--brand-line); font-family: inherit; font-weight: 600; }
+    :root:has(.shell) .pill.is-brand { background: oklch(0.8 0.13 176 / 0.12); color: var(--brand-ink); box-shadow: inset 0 0 0 1px var(--brand-line); font-weight: 600; }
 
     :root:has(.shell) .btn { height: 34px; padding: 0 12px; border-radius: 9px; font-size: 13.5px; font-weight: 600; }
     :root:has(.shell) .btn-primary { box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.4), 0 0 0 1px oklch(0.8 0.13 176 / 0.5), 0 6px 20px var(--glow); }
@@ -198,6 +196,45 @@
     :root:has(.shell) .icon-btn svg { width: 15px; height: 15px; }
 
     :root:has(.shell) .kbd { height: 18px; padding: 0 5px; border-radius: 5px; font-size: 10.5px; font-weight: 500; }
+
+    /* ============ Chips (named lists): quiet outline, emerald only when selected ============ */
+
+    :root:has(.shell) .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted);
+        box-shadow: inset 0 0 0 1px var(--line-strong);
+        transition: background-color 150ms var(--ui-ease), color 150ms var(--ui-ease), box-shadow 150ms var(--ui-ease);
+    }
+    :root:has(.shell) .chip svg { width: 14px; height: 14px; }
+    :root:has(.shell) .chip:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+    :root:has(.shell) .chip:disabled { opacity: 0.45; }
+    :root:has(.shell) .chip.is-active {
+        color: var(--brand-ink);
+        background: oklch(0.8 0.13 176 / 0.1);
+        box-shadow: inset 0 0 0 1px oklch(0.8 0.13 176 / 0.4), 0 0 16px oklch(0.8 0.13 176 / 0.1);
+    }
+    :root:has(.shell) .chip.is-danger:hover:not(:disabled) { color: var(--down); box-shadow: inset 0 0 0 1px oklch(0.70 0.162 25 / 0.4); background: oklch(0.70 0.162 25 / 0.08); }
+    :root:has(.shell) .chip-input {
+        height: 30px;
+        width: 168px;
+        padding: 0 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        background: var(--canvas);
+        box-shadow: inset 0 0 0 1px var(--line-strong);
+        outline: none;
+        transition: box-shadow 150ms var(--ui-ease);
+    }
+    :root:has(.shell) .chip-input::placeholder { color: var(--faint); }
+    :root:has(.shell) .chip-input:focus-visible { box-shadow: inset 0 0 0 1px oklch(0.8 0.13 176 / 0.55), 0 0 0 3px oklch(0.8 0.13 176 / 0.12); }
 
     /* ============ Segmented control (chart timeframe, style) ============ */
 

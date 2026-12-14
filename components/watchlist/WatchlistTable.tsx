@@ -51,7 +51,7 @@ export default function WatchlistTable({ initialRows, lists = [] }: { initialRow
     return (
         // Columns drop by the card's width, not the viewport's, so the table fits wherever it sits.
         // In a phone-width card the layout is fixed: the name truncates and the % pill sits under the price.
-        <div className="@container overflow-x-auto rounded-[14px]">
+        <div className="@container overflow-x-auto rounded-[inherit]">
             <table className="data-table @max-[560px]:table-fixed @max-[560px]:[&_td]:px-2 @max-[560px]:[&_th]:px-2">
                 <thead>
                     <tr>

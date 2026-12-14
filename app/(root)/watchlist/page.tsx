@@ -19,10 +19,10 @@ import { SearchButton } from '@/components/SearchCommand';
 const RowsSkeleton = ({ rows = 4 }: { rows?: number }) => (
     <div className="row-list" aria-busy="true">
         {Array.from({ length: rows }, (_, i) => (
-            <div key={i} className="flex items-center gap-3 px-3.5 py-3.5">
-                <span className="size-8 animate-pulse rounded-full bg-hover" />
-                <span className="h-3.5 flex-1 animate-pulse rounded-md bg-hover" />
-                <span className="h-3.5 w-20 animate-pulse rounded-md bg-hover" />
+            <div key={i} className="flex h-[52px] items-center gap-3 px-3">
+                <span className="skeleton size-[30px] rounded-full" />
+                <span className="skeleton h-3.5 flex-1" />
+                <span className="skeleton h-3.5 w-20" />
             </div>
         ))}
     </div>
@@ -56,7 +56,7 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
             <header className="page-head">
                 <div>
                     <h1 className="page-title">{t('title')}</h1>
-                    <p className="page-sub num flex flex-wrap items-center gap-x-2">
+                    <p className="page-sub flex flex-wrap items-center gap-x-2 tabular-nums">
                         {t('symbolCount', { count: symbols.length })} <span aria-hidden>·</span> <LocalizedDataFreshness />
                     </p>
                 </div>
@@ -65,9 +65,7 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
 
             <Panel
                 title={t('listsTitle')}
-                sub={t('listsSub')}
                 action={active ? <AddToListButton listId={active.id} listName={active.name} /> : undefined}
-                className="mb-3"
             >
                 <NamedListTabs lists={lists} activeId={active?.id ?? null} starredCount={symbols.length} />
                 {active && (
@@ -77,14 +75,14 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                 )}
             </Panel>
 
-            <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(300px,360px)]">
-                <div className="flex min-w-0 flex-col gap-3">
-                    <Panel title={t('symbolsTitle')} sub={t('symbolsSub')}>
+            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(300px,360px)]">
+                <div className="flex min-w-0 flex-col gap-4">
+                    <Panel title={t('symbolsTitle')} bodyClassName="overflow-hidden">
                         <Suspense fallback={<RowsSkeleton rows={Math.max(1, Math.min(symbols.length, 6))} />}>
                             <Symbols symbols={symbols} lists={listOptions} />
                         </Suspense>
                     </Panel>
-                    <Panel title={t('newsTitle')} sub={symbols.length ? t('newsSubWatched') : t('newsSubGeneral')}>
+                    <Panel title={t('newsTitle')}>
                         <Suspense fallback={<RowsSkeleton />}>
                             <News symbols={symbols} />
                         </Suspense>

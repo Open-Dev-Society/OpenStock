@@ -131,7 +131,10 @@ export default function StockChart({ tvSymbol, scriptUrl }: { tvSymbol: string; 
                         style: settings.style,
                         studies: settings.studies,
                         hide_top_toolbar: true,
-                        ...(settings.narrow ? { hide_side_toolbar: true, details: false } : {}),
+                        details: false, // the price strip above already has these numbers; the candles get the width
+                        hotlist: false,
+                        calendar: false,
+                        ...(settings.narrow ? { hide_side_toolbar: true } : {}),
                         backgroundColor: CARD,
                         gridColor: 'rgba(255, 255, 255, 0.045)',
                     }}
