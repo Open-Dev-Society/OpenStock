@@ -28,7 +28,7 @@ export const creditLabel = ({ prs = [], issues = [] }: Credit) =>
 export const creditTitle = ({ prs = [], issues = [] }: Credit) =>
   [prs.length ? `Pull requests ${prs.map((n) => `#${n}`).join(" ")}` : "", issues.length ? `Issues ${issues.map((n) => `#${n}`).join(" ")}` : ""].filter(Boolean).join(" · ");
 
-/** A square GitHub avatar: people are page, not product. */
+/** A round GitHub avatar. */
 export function Avatar({ login, size }: { login: string; size: number }) {
   return (
     <img
@@ -37,7 +37,7 @@ export function Avatar({ login, size }: { login: string; size: number }) {
       width={size}
       height={size}
       loading="lazy"
-      className="flex-none bg-[var(--tint-1)] object-cover"
+      className="flex-none rounded-full bg-[var(--tint-1)] object-cover"
       style={{ width: size, height: size }}
     />
   );

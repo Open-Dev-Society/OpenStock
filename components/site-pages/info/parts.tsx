@@ -9,11 +9,13 @@ import { Heading, Kicker, Lede } from "@/components/site/primitives";
 /** Running text. */
 export const PROSE = "font-[family-name:var(--font-text)] text-[16px] leading-[1.65] text-[var(--body)] max-w-[68ch] [&_strong]:font-semibold [&_strong]:text-[var(--ink)]";
 /** An inline link in running text: ink with an emerald underline. */
-export const LINK = "font-medium text-[var(--ink)] underline decoration-[var(--accent)] decoration-2 underline-offset-[3px] transition-colors hover:text-[var(--accent)]";
+export const LINK = "font-medium text-[var(--ink)] underline decoration-[var(--accent)] underline-offset-[4px] transition-colors hover:text-[var(--accent)]";
 /** Anchored blocks land below the sticky header. */
 export const ANCHOR = "scroll-mt-[96px]";
 /** Rows inside a ruled list share the panel rule. */
-export const RULE = "border-[var(--line)]";
+export const RULE = "border-[var(--hairline-strong)]";
+/** A card: hairline and the site radius. */
+export const CARD = "rounded-[var(--r-card)] border border-[var(--hairline-strong)]";
 
 export const ext = { target: "_blank", rel: "noreferrer" } as const;
 

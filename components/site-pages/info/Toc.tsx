@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus } from "@/components/site-pages/info/parts";
+import { CARD, Plus } from "@/components/site-pages/info/parts";
 
 export type TocItem = { id: string; label: string; meta?: string };
 
 const LINK =
   "relative flex min-h-[36px] items-baseline gap-[10px] py-[6px] pe-[12px] ps-[14px] font-[family-name:var(--font-text)] text-[14px] leading-[20px] text-[var(--muted)] transition-colors duration-150 " +
-  "before:absolute before:inset-y-[6px] before:start-0 before:w-[3px] before:content-[''] before:transition-colors " +
+  "before:absolute before:inset-y-[8px] before:start-0 before:w-[2px] before:rounded-full before:content-[''] before:transition-colors " +
   "hover:bg-[var(--panel-fill)] hover:text-[var(--ink)] aria-[current=true]:text-[var(--ink)] aria-[current=true]:before:bg-[var(--accent)] motion-reduce:transition-none";
 
 /**
@@ -59,16 +59,16 @@ export default function Toc({ items, title = "On this page" }: { items: TocItem[
 
   return (
     <>
-      <nav aria-label={title} className="sticky top-[88px] z-[2] hidden max-h-[calc(100dvh-112px)] overflow-y-auto border-2 border-[var(--line)] bg-[var(--bg)] py-[12px] lg:block">
-        <p className="ok-chip px-[14px] pb-[8px] !text-[var(--muted)]">{title}</p>
+      <nav aria-label={title} className={`sticky top-[88px] z-[2] hidden max-h-[calc(100dvh-112px)] overflow-y-auto ${CARD} bg-[var(--bg)] py-[12px] lg:block`}>
+        <p className="ok-chip px-[14px] pb-[8px]">{title}</p>
         {list}
       </nav>
-      <details className="ok-faq relative z-[2] border-2 border-[var(--line)] bg-[var(--bg)] lg:hidden">
+      <details className={`ok-faq relative z-[2] overflow-hidden ${CARD} bg-[var(--bg)] lg:hidden`}>
         <summary className="flex min-h-[52px] items-center justify-between gap-[16px] px-[20px]">
-          <span className="ok-chip">{title}</span>
+          <span className="ok-chip !text-[var(--ink)]">{title}</span>
           <Plus className="size-[22px]" />
         </summary>
-        <nav aria-label={`${title} (menu)`} className="border-t-2 border-[var(--line)] py-[8px]">
+        <nav aria-label={`${title} (menu)`} className="border-t border-[var(--hairline-strong)] py-[8px]">
           {list}
         </nav>
       </details>

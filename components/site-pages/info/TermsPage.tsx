@@ -27,9 +27,9 @@ const TOC = [
 ];
 
 const RuleList = ({ items, Icon, tone }: { items: string[]; Icon: typeof Check; tone: string }) => (
-  <ul className={`mt-[20px] flex flex-col border-t-2 ${RULE}`}>
+  <ul className={`mt-[20px] flex flex-col border-t ${RULE}`}>
     {items.map((item) => (
-      <li key={item} className={`flex min-h-[52px] items-center gap-[12px] border-b-2 ${RULE} py-[12px]`}>
+      <li key={item} className={`flex min-h-[52px] items-center gap-[12px] border-b ${RULE} py-[12px]`}>
         <Icon className={`size-[20px] flex-none ${tone}`} strokeWidth={2.5} aria-hidden="true" />
         <span className="ok-ui !text-[16px] !leading-[24px]">{item}</span>
       </li>
@@ -40,13 +40,11 @@ const RuleList = ({ items, Icon, tone }: { items: string[]; Icon: typeof Check; 
 export default function TermsPage() {
   return (
     <>
-      <RailSection line={false} streams className="ok-section" aria-label="Terms of Service">
+      <RailSection line={false} className="ok-section" aria-label="Terms of Service">
         <div className="ok-wrap">
           <Pair
-            className="max-lg:[&_.ok-halftone]:hidden"
             split={[646, 553]}
             fill="right"
-            tone={{ side: "left", corner: "tr" }}
             left={
               <HeroText
                 kicker="Terms · Last updated October 2025"
@@ -80,7 +78,7 @@ export default function TermsPage() {
                 <Board cols={2} className="mt-[32px]">
                   {PROMISES.map((promise, i) => (
                     <div key={promise} className="flex gap-[16px] p-[24px]">
-                      <span className="ok-chip ok-num pt-[6px] !text-[var(--accent)]">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="ok-num pt-[4px] font-[family-name:var(--font-text)] text-[14px] font-semibold text-[var(--accent)]">{String(i + 1).padStart(2, "0")}</span>
                       <span className="ok-ui-title">{promise}</span>
                     </div>
                   ))}

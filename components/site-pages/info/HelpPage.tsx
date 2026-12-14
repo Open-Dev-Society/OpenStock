@@ -1,8 +1,8 @@
 import { ArrowDown, Mail } from "lucide-react";
 import Pair from "@/components/site/Pair";
 import RailSection from "@/components/site/RailSection";
-import { Accent, Button, Halftone, Heading, Kicker, Lede } from "@/components/site/primitives";
-import { ANCHOR, HeroText, PROSE, RULE, Plus } from "@/components/site-pages/info/parts";
+import { Accent, Button, Heading, Kicker, Lede } from "@/components/site/primitives";
+import { ANCHOR, CARD, HeroText, PROSE, RULE, Plus } from "@/components/site-pages/info/parts";
 import OpenOnHash from "@/components/site-pages/info/OpenOnHash";
 import { DISCORD_URL, REPO_URL } from "@/lib/constants";
 
@@ -57,34 +57,32 @@ export default function HelpPage() {
     <>
       <OpenOnHash />
 
-      <RailSection line={false} streams className="ok-section" aria-label="Help">
+      <RailSection line={false} className="ok-section" aria-label="Help">
         <div className="ok-wrap">
           <Pair
-            className="max-lg:[&_.ok-halftone]:hidden"
             split={[620, 579]}
             fill="right"
-            tone={{ side: "left", corner: "tr" }}
             left={
               <HeroText kicker="Help" title={<>How can we <Accent>help?</Accent></>} lede="Community-powered support for everyone.">
                 <Button href="#faq" variant="accent" arrow={false}>
                   Read the FAQ <ArrowDown aria-hidden="true" />
                 </Button>
-                <Button href={EMAIL} variant="dark" arrow={false}>
-                  <Mail aria-hidden="true" /> Email support
+                <Button href={EMAIL} variant="outline" arrow={false} icon={<Mail aria-hidden="true" />}>
+                  Email support
                 </Button>
               </HeroText>
             }
             right={
               <div>
-                <h2 className="ok-chip !text-[var(--muted)]">Three ways in</h2>
-                <ul className={`mt-[12px] border-t-2 ${RULE}`}>
+                <h2 className="ok-chip">Three ways in</h2>
+                <ul className="mt-[12px]">
                   {ROUTES.map((r) => (
-                    <li key={r.title} className={`flex flex-col gap-[12px] border-b-2 ${RULE} py-[20px] xl:flex-row xl:items-center xl:justify-between xl:gap-[24px]`}>
+                    <li key={r.title} className={`flex flex-col gap-[12px] border-t ${RULE} py-[20px] last:pb-0 xl:flex-row xl:items-center xl:justify-between xl:gap-[24px]`}>
                       <div className="min-w-0">
-                        <Heading as="h3" size="title" className="!text-[28px] !leading-[28px]">{r.title}</Heading>
+                        <Heading as="h3" size="title">{r.title}</Heading>
                         <p className="ok-meta mt-[6px] max-w-[34ch]">{r.body}</p>
                       </div>
-                      <Button href={r.href} variant="light" className="shrink-0 self-start xl:self-auto">{r.cta}</Button>
+                      <Button href={r.href} variant="outline" className="shrink-0 self-start xl:self-auto">{r.cta}</Button>
                     </li>
                   ))}
                 </ul>
@@ -106,10 +104,10 @@ export default function HelpPage() {
             <ul className="flex flex-col gap-[12px]">
               {FAQS.map((f, i) => (
                 <li key={f.question}>
-                  <details id={faqId(i)} className={`ok-faq ${ANCHOR} relative z-[2] border-2 ${RULE} bg-[var(--bg)] open:bg-[var(--panel-fill)]`}>
+                  <details id={faqId(i)} className={`ok-faq ${ANCHOR} relative z-[2] overflow-hidden ${CARD} bg-[var(--bg)] open:bg-[var(--panel-fill)]`}>
                     <summary className="flex min-h-[56px] items-center justify-between gap-[16px] px-[20px] py-[16px] transition-colors hover:bg-[var(--panel-fill)] sm:px-[24px]">
-                      <h3 className="font-[family-name:var(--font-display)] text-[24px] uppercase leading-[24px] text-[var(--ink)]">{f.question}</h3>
-                      <Plus className="size-[24px]" />
+                      <h3 className="font-[family-name:var(--font-text)] text-[17px] font-semibold leading-[24px] text-[var(--ink)]">{f.question}</h3>
+                      <Plus className="size-[20px]" />
                     </summary>
                     <p className={`${PROSE} px-[20px] pb-[20px] sm:px-[24px]`}>{f.answer}</p>
                   </details>
@@ -123,7 +121,6 @@ export default function HelpPage() {
       <RailSection className="ok-section" aria-labelledby="stuck-h">
         <div className="ok-wrap">
           <div className="ok-panel ok-panel-fill">
-            <Halftone corner="tr" />
             <div className="relative flex flex-col items-start justify-between gap-[24px] md:flex-row md:items-end">
               <div>
                 <Heading id="stuck-h">
@@ -131,8 +128,8 @@ export default function HelpPage() {
                 </Heading>
                 <Lede className="mt-[16px]">Our team and community answer emails, for free.</Lede>
               </div>
-              <Button href={EMAIL} variant="accent" arrow={false}>
-                <Mail aria-hidden="true" /> Email support
+              <Button href={EMAIL} variant="accent" arrow={false} icon={<Mail aria-hidden="true" />}>
+                Email support
               </Button>
             </div>
           </div>

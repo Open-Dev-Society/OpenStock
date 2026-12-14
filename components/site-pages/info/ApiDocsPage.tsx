@@ -81,13 +81,11 @@ export default function ApiDocsPage() {
   const version = `v${LATEST_RELEASE.id.replaceAll("-", ".")}`;
   return (
     <>
-      <RailSection line={false} streams className="ok-section" aria-label="Architecture">
+      <RailSection line={false} className="ok-section" aria-label="Architecture">
         <div className="ok-wrap">
           <Pair
-            className="max-lg:[&_.ok-halftone]:hidden"
             split={[680, 519]}
             fill="right"
-            tone={{ side: "left", corner: "tr" }}
             left={
               <HeroText
                 kicker="Architecture"
@@ -97,11 +95,11 @@ export default function ApiDocsPage() {
             }
             right={
               <dl className="flex h-full flex-col justify-center">
-                <dt className="ok-chip !text-[var(--muted)]">Current release</dt>
-                <dd className="ok-figure ok-num mt-[12px] !text-[40px] !leading-[44px] !tracking-[-2px] sm:!text-[52px] sm:!leading-[56px]">{version}</dd>
-                <dt className="ok-chip mt-[32px] !text-[var(--muted)]">AI</dt>
+                <dt className="ok-chip">Current release</dt>
+                <dd className="ok-figure ok-num mt-[8px] !text-[36px] !leading-[42px] sm:!text-[44px] sm:!leading-[50px]">{version}</dd>
+                <dt className="ok-chip mt-[28px]">AI</dt>
                 <dd className="mt-[8px]"><span className="ok-pill !text-[13px]">Gemini with MiniMax fallback</span></dd>
-                <dt className="ok-chip mt-[24px] !text-[var(--muted)]">License</dt>
+                <dt className="ok-chip mt-[20px]">License</dt>
                 <dd className="mt-[8px]"><span className="ok-pill !text-[13px]">Open source · AGPL-3.0</span></dd>
               </dl>
             }
@@ -144,7 +142,7 @@ export default function ApiDocsPage() {
                     </tbody>
                   </table>
                 </ProductCard>
-                <Button href={`${REPO_URL}/blob/main/MARKET_SUPPORT.md`} variant="light" className="mt-[24px]">
+                <Button href={`${REPO_URL}/blob/main/MARKET_SUPPORT.md`} variant="outline" className="mt-[24px]">
                   Full market support notes
                 </Button>
               </section>
@@ -162,7 +160,7 @@ export default function ApiDocsPage() {
                       {FLOW.map((step, i) => (
                         <li key={step} className="po-row flex items-center gap-[12px] px-[12px] py-[12px]">
                           <span
-                            className={`grid size-[32px] flex-none place-items-center rounded-full font-[family-name:var(--font-data)] text-[15px] font-black ${i === FLOW.length - 1 ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "bg-[var(--tint-1)] text-[var(--accent)]"}`}
+                            className={`grid size-[32px] flex-none place-items-center rounded-full ok-num font-[family-name:var(--font-text)] text-[14px] font-semibold ${i === FLOW.length - 1 ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "bg-[var(--tint-1)] text-[var(--accent)]"}`}
                             aria-hidden="true"
                           >
                             {i + 1}
@@ -180,7 +178,7 @@ export default function ApiDocsPage() {
                 <Board cols={2} className="mt-[32px]">
                   {JOBS.map(({ title, trigger, body }) => (
                     <div key={title} className="flex flex-col p-[24px]">
-                      <p className="ok-typing !text-[18px] !text-[var(--accent)]">{trigger}</p>
+                      <p className="font-[family-name:var(--font-mono)] text-[13px] leading-[18px] text-[var(--accent)]">{trigger}</p>
                       <Heading as="h3" size="title" className="mt-[12px]">{title}</Heading>
                       <p className={`${PROSE} mt-[12px]`}>{body}</p>
                     </div>
@@ -190,13 +188,13 @@ export default function ApiDocsPage() {
 
               <section id="stack" className={ANCHOR} aria-labelledby="stack-h">
                 <SectionHead id="stack-h" kicker="Stack" title={<>Built on services you can <Accent>inspect</Accent></>} />
-                <ul className={`mt-[32px] border-t-2 ${RULE}`}>
+                <ul className={`mt-[32px] border-t ${RULE}`}>
                   {STACK.map(([name, body, url]) => (
-                    <li key={name} className={`border-b-2 ${RULE}`}>
+                    <li key={name} className={`border-b ${RULE}`}>
                       <a href={url} {...ext} className="group flex flex-col gap-[4px] py-[16px] sm:flex-row sm:items-baseline sm:gap-[24px]">
-                        <span className="flex w-[176px] flex-none items-center gap-[6px] font-[family-name:var(--font-display)] text-[26px] uppercase leading-[26px] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+                        <span className="flex w-[176px] flex-none items-center gap-[6px] font-[family-name:var(--font-text)] text-[17px] font-semibold leading-[24px] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
                           {name}
-                          <LinkArrow external className="text-[18px] text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]" />
+                          <LinkArrow external className="text-[15px] text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]" />
                         </span>
                         <span className={PROSE}>{body}</span>
                       </a>
