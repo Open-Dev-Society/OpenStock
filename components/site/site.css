@@ -1,0 +1,542 @@
+/* The public site's kit (components/site): the capy.ai x context.dev "fusion" design, in OpenStock's dark theme.
+   Pure black page, the site's emerald (app/globals.css --brand) as the one accent. capy owns the page (square ruled
+   comic panels, slanted gutters, halftone, Bebas headings, mono ledes, hard-shadow buttons); context.dev owns what
+   sits inside a panel (rounded product UI on an emerald mat, Doto dot-matrix figures) and the rails.
+
+   Every rule is scoped to the .os-site wrapper (SiteRoot), so nothing reaches the logged-in app, even after a client
+   navigation leaves this stylesheet loaded. Sizes are px: the app keeps its 14px root, so rem would shrink the kit.
+   Rules sit in Tailwind's components layer, so a utility class on an element wins. */
+
+@layer components {
+.os-site {
+  /* ---- colour. WCAG 2 ratios on #000 unless noted ---- */
+  --bg: #000000;
+  --panel-fill: oklch(0.15 0.005 95);   /* a filled panel, a hair off black */
+  --raised: oklch(0.19 0.006 95);       /* product cards */
+  --line: oklch(0.46 0.008 95);         /* the comic panel rule, 2px */
+  --hairline: oklch(1 0 0 / 0.1);       /* rails, row dividers */
+  --hairline-strong: oklch(1 0 0 / 0.16); /* sponsor tiles, quiet outlines */
+  --ink: oklch(0.97 0.004 95);          /* headings, 19:1 */
+  --body: oklch(0.82 0.008 95);         /* running text, 12:1 */
+  --muted: oklch(0.7 0.01 95);          /* meta, 7.9:1 (6.9:1 on --raised) */
+  --accent: var(--brand);               /* the site's emerald: fills and text, 11.9:1 */
+  --accent-hover: var(--brand-ink);
+  --accent-ink: #000000;                /* text on --accent, 11.9:1 */
+  --accent-ring: oklch(0.8 0.13 176 / 0.14);
+  /* the emerald ramp, dark to light (names kept from the source kit) */
+  --tint-1: oklch(0.2 0.04 176);        /* the product mat */
+  --tint-2: oklch(0.26 0.05 176);
+  --tint-3: oklch(0.34 0.06 176);
+  --tint-4: oklch(0.5 0.08 176);
+  --tint-5: oklch(0.66 0.11 176);
+  --tint-6: oklch(0.75 0.12 176);
+  --up: var(--up);
+  --down: var(--down);
+  --tab-track: oklch(1 0 0 / 0.05);
+  --tab-inactive: var(--muted);
+  --tab-active: oklch(0.27 0.008 95);
+  --code: oklch(0.13 0.005 95);
+  --syn-text: var(--ink);
+  --syn-keyword: oklch(0.8 0.1 300);
+  --syn-string: var(--brand-ink);
+  --syn-punct: var(--muted);
+  --syn-tag: oklch(0.8 0.13 150);
+  --syn-number: oklch(0.82 0.11 70);
+  --syn-constant: oklch(0.8 0.1 240);
+  --btn-shadow: oklch(0.55 0.01 95);
+  --btn-border: oklch(0.6 0.01 95);
+
+  /* ---- type: the source's four faces (fonts.ts puts them on the wrapper) ---- */
+  --font-display: var(--os-bebas), "Arial Narrow", sans-serif;
+  --font-text: var(--os-rethink), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--os-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-data: var(--os-doto), ui-monospace, monospace;
+
+  /* ---- grid + space ---- */
+  --content: 1124px;
+  --side: 20px;
+  --gutter: 24px;
+  --pad: 24px;
+  --dot-pitch: 14.41px;
+  --sec-top: 48px;
+  --sec-bottom: 48px;
+  /* the rails sit 43px outside the content column, 8px inside the viewport on phones */
+  --rail-half: min(calc(var(--content) / 2 + 43px), calc(50% - 8px));
+
+  /* ---- radius (product layer and buttons; page panels are square) ---- */
+  --r-btn: 8px;
+  --r-inner: 25px;
+  --r-card: 18px;
+  --r-track: 11px;
+  --r-tab: 7px;
+  --r-code: 7px;
+
+  --ease-feed: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  background: var(--bg);
+  color: var(--body);
+}
+@media (min-width: 768px) {
+  .os-site {
+    --side: 32px;
+    --sec-top: 72px;
+    --sec-bottom: 72px;
+  }
+}
+.os-site ::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Every rule below is nested in .os-site, so it only matches inside the wrapper. */
+.os-site {
+  /* ---------- layout ---------- */
+  .ok-wrap {
+    width: 100%;
+    max-width: calc(var(--content) + var(--side) * 2);
+    margin-inline: auto;
+    padding-inline: var(--side);
+  }
+  .ok-section {
+    padding-top: var(--sec-top);
+    padding-bottom: var(--sec-bottom);
+  }
+
+  /* ---------- type ---------- */
+  .ok-h1,
+  .ok-h2,
+  .ok-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .ok-h1 {
+    font-size: 48px;
+    line-height: 46px;
+    letter-spacing: -0.5px;
+  }
+  .ok-h2 {
+    font-size: 44px;
+    line-height: 40px;
+    letter-spacing: -0.5px;
+  }
+  .ok-title {
+    font-size: 28px;
+    line-height: 28px;
+    letter-spacing: -0.3px;
+  }
+  .ok-accent { color: var(--accent); }
+  .ok-lead {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--ink);
+  }
+  .ok-body {
+    font-family: var(--font-text);
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--body);
+  }
+  .ok-ui-title {
+    font-family: var(--font-text);
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .ok-ui {
+    font-family: var(--font-text);
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--ink);
+  }
+  .ok-meta {
+    font-family: var(--font-text);
+    font-size: 14px;
+    line-height: 19px;
+    color: var(--muted);
+  }
+  .ok-chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.66px;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .ok-axis {
+    font-family: var(--font-text);
+    font-size: 10px;
+    line-height: 15px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  /* every price and count in body text: tabular, so columns of figures line up */
+  .ok-num {
+    font-variant-numeric: tabular-nums;
+  }
+  .ok-figure {
+    font-family: var(--font-data);
+    font-weight: 900;
+    font-size: 64px;
+    line-height: 64px;
+    letter-spacing: -3px;
+    color: var(--accent);
+  }
+  .ok-typing {
+    font-family: var(--font-data);
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 28px;
+    color: var(--ink);
+  }
+  @media (min-width: 768px) {
+    .ok-h1 { font-size: 72px; line-height: 68px; letter-spacing: -0.8px; }
+    .ok-h2 { font-size: 56px; line-height: 51px; letter-spacing: -0.64px; }
+    .ok-title { font-size: 36px; line-height: 34px; }
+    .ok-lead { font-size: 18px; line-height: 26px; }
+    .ok-figure { font-size: 72px; line-height: 72px; }
+  }
+
+  /* ---------- page chrome: square comic panels ---------- */
+  .ok-panel {
+    position: relative;
+    border: 2px solid var(--line);
+    background: var(--bg);
+    padding: var(--pad);
+    overflow: hidden;
+  }
+  .ok-panel-fill { background: var(--panel-fill); }
+
+  /* halftone corners, 7px pitch, white ink at low strength */
+  .ok-halftone {
+    position: absolute;
+    pointer-events: none;
+    width: 60%;
+    height: 70%;
+    background-image: radial-gradient(circle, oklch(1 0 0 / 0.26) 1.1px, transparent 1.4px);
+    background-size: 7px 7px;
+  }
+  .ok-halftone-bl {
+    left: 0;
+    bottom: 0;
+    -webkit-mask-image: linear-gradient(to right top, #000 0%, transparent 55%);
+    mask-image: linear-gradient(to right top, #000 0%, transparent 55%);
+  }
+  .ok-halftone-tr {
+    right: 0;
+    top: 0;
+    -webkit-mask-image: linear-gradient(to left bottom, #000 0%, transparent 55%);
+    mask-image: linear-gradient(to left bottom, #000 0%, transparent 55%);
+  }
+  /* hollow-dot grid, 14.41 pitch, emerald */
+  .ok-dotgrid {
+    background-image: radial-gradient(circle, transparent 2.4px, oklch(0.8 0.13 176 / 0.3) 2.5px, oklch(0.8 0.13 176 / 0.3) 3.5px, transparent 3.6px);
+    background-size: var(--dot-pitch) var(--dot-pitch);
+  }
+  .ok-dotgrid-soft {
+    background-image: radial-gradient(circle, transparent 2.4px, oklch(1 0 0 / 0.16) 2.5px, oklch(1 0 0 / 0.16) 3.5px, transparent 3.6px);
+    background-size: var(--dot-pitch) var(--dot-pitch);
+  }
+
+  /* ---------- the hero's slanted comic page (Slant) ---------- */
+  .ok-slant { position: relative; z-index: 2; padding: 2px; background: var(--line); }
+  .ok-slant-in { position: relative; background: var(--bg); overflow: hidden; height: 100%; padding: 24px; }
+  .ok-slant-in.fill { background: var(--panel-fill); }
+  .ok-slant[data-cut="bottom"] { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), 0 100%); }
+  .ok-slant[data-cut="bottom"] > .ok-slant-in { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 27.5px), 0 100%); padding-bottom: 52px; }
+  .ok-slant[data-cut="top"] { clip-path: polygon(0 28px, 100% 0, 100% 100%, 0 100%); }
+  .ok-slant[data-cut="top"] > .ok-slant-in { clip-path: polygon(0 27.5px, 100% 0, 100% 100%, 0 100%); padding-top: 52px; }
+  .ok-slant[data-cut="top-rev"] { clip-path: polygon(0 0, 100% 28px, 100% 100%, 0 100%); }
+  .ok-slant[data-cut="top-rev"] > .ok-slant-in { clip-path: polygon(0 0, 100% 27.5px, 100% 100%, 0 100%); padding-top: 52px; }
+
+  /* ---------- page buttons: a 1px rule and a hard shadow down-left ---------- */
+  .ok-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-text);
+    font-size: 15px;
+    line-height: 20px;
+    padding: 10px 14px;
+    min-height: 44px;
+    border-radius: var(--r-btn);
+    border: 1px solid var(--btn-border);
+    white-space: nowrap;
+    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, background-color 0.15s ease-out;
+  }
+  .ok-btn svg { width: 16px; height: 16px; flex: none; }
+  @media (min-width: 768px) {
+    .ok-btn { font-size: 16px; line-height: 24px; padding: 8px 14px 9px; min-height: 40px; }
+  }
+  .ok-btn-accent {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    box-shadow: -2px 2px 0 0 var(--ink);
+  }
+  .ok-btn-light {
+    background: var(--ink);
+    color: #000000;
+    border-color: var(--ink);
+    box-shadow: -2px 2px 0 0 var(--btn-shadow);
+  }
+  .ok-btn-dark {
+    background: #000000;
+    color: var(--ink);
+    box-shadow: -2px 2px 0 0 var(--btn-shadow);
+  }
+  .ok-btn:active {
+    transform: translate(-2px, 2px);
+    box-shadow: 0 0 0 0 transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ok-btn-accent:hover { background: var(--accent-hover); }
+    .ok-btn-light:hover { background: oklch(0.88 0.006 95); }
+    .ok-btn-dark:hover { background: var(--panel-fill); }
+  }
+  .ok-link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+  .ok-link:hover { color: var(--accent-hover); }
+
+
+  /* ---------- product objects: rounded, no rules, on an emerald mat ---------- */
+  .po-mat { border-radius: var(--r-inner); background: var(--tint-1); padding: 7px; }
+  .po-card { border-radius: var(--r-card); background: var(--raised); }
+  .po-row + .po-row { box-shadow: inset 0 1px 0 0 var(--hairline); }
+  .ok-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 22px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-family: var(--font-text);
+    font-size: 11px;
+    line-height: 14px;
+    color: var(--accent);
+    background: var(--accent-ring);
+    white-space: nowrap;
+  }
+  .ok-track {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: var(--r-track);
+    background: var(--tab-track);
+  }
+  .ok-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: var(--r-tab);
+    font-family: var(--font-text);
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--tab-inactive);
+    white-space: nowrap;
+  }
+  .ok-tab[data-active="true"] { background: var(--tab-active); color: var(--ink); }
+  .ok-code {
+    background: var(--code);
+    border-radius: var(--r-code);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    color: var(--syn-text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 24px;
+  }
+  .syn-k { color: var(--syn-keyword); }
+  .syn-s { color: var(--syn-string); }
+  .syn-p { color: var(--syn-punct); }
+  .syn-t { color: var(--syn-tag); }
+  .syn-n { color: var(--syn-number); }
+  .syn-c { color: var(--syn-constant); }
+
+  /* a Doto sound effect, set on a panel at the moment of action */
+  .ok-sfx {
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+    font-family: var(--font-data);
+    font-weight: 900;
+    font-size: 40px;
+    line-height: 40px;
+    letter-spacing: -1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    transform: rotate(-8deg);
+  }
+
+  /* ---------- comic pairs: two panels on a slanted 24px gutter (Pair) ---------- */
+  .sp { display: flex; flex-direction: column; gap: var(--gutter); }
+  .sp-l, .sp-r { position: relative; z-index: 2; padding: 2px; background: var(--line); }
+  .sp-in { position: relative; height: 100%; background: var(--bg); overflow: hidden; padding: var(--pad); }
+  .sp-in.fill { background: var(--panel-fill); }
+  .sp-in > .ok-halftone { width: 45%; height: 45%; }
+  .sp-body { position: relative; height: 100%; }
+  @media (min-width: 1024px) {
+    .sp { flex-direction: row; gap: 0; align-items: stretch; --s: 56px; --ov: 32px; }
+    .sp-l { width: calc((100% + var(--ov)) * var(--a)); flex: none; }
+    .sp-r { width: calc((100% + var(--ov)) * var(--b)); flex: none; margin-left: calc(-1 * var(--ov)); }
+    .sp[data-lean="fwd"] .sp-l, .sp[data-lean="fwd"] .sp-l > .sp-in { clip-path: polygon(0 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
+    .sp[data-lean="fwd"] .sp-r, .sp[data-lean="fwd"] .sp-r > .sp-in { clip-path: polygon(var(--s) 0, 100% 0, 100% 100%, 0 100%); }
+    .sp[data-lean="back"] .sp-l, .sp[data-lean="back"] .sp-l > .sp-in { clip-path: polygon(0 0, calc(100% - var(--s)) 0, 100% 100%, 0 100%); }
+    .sp[data-lean="back"] .sp-r, .sp[data-lean="back"] .sp-r > .sp-in { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--s) 100%); }
+    .sp-l > .sp-in { padding-right: calc(var(--pad) + var(--s)); }
+    .sp-r > .sp-in { padding-left: calc(var(--pad) + var(--s)); }
+  }
+
+  /* ---------- a ruled board: square cells sharing 2px rules (Board) ---------- */
+  .ok-board {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 2px;
+    padding: 2px;
+    background: var(--line);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ok-board > * { background: var(--bg); min-width: 0; }
+  .ok-board > .fill { background: var(--panel-fill); }
+  @media (min-width: 640px) {
+    .ok-board[data-cols="2"], .ok-board[data-cols="3"], .ok-board[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .ok-board[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ok-board[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  /* ---------- rails: context.dev's page frame ----------
+     Two 1px hairlines the page's full height, 43px outside the content column; RailRow puts a hairline across each
+     section boundary with a node where it meets a rail. Under the panels (z-index 2), above section grounds. */
+  .os-rails {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .os-rails::before,
+  .os-rails::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--hairline);
+    left: calc(50% - var(--rail-half));
+  }
+  .os-rails::after { left: calc(50% + var(--rail-half)); }
+  .os-rail-row { position: relative; height: 0; }
+  .os-rail-line,
+  .os-rail-node {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .os-rail-line {
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--hairline);
+    transform: translateY(-50%);
+  }
+  .os-rail-node {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: oklch(0.42 0.01 95);
+    box-shadow: 0 0 0 3px #000000;
+    transform: translate(-50%, -50%);
+    left: calc(50% - var(--rail-half));
+  }
+  .os-rail-node-r { left: calc(50% + var(--rail-half)); }
+  /* the hero's dot streams fill the margins outside the rails, from 1024px */
+  .os-streams {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: calc(50% - var(--rail-half) - 12px);
+    overflow: hidden;
+    pointer-events: none;
+    display: none;
+  }
+  .os-streams-l { left: 0; }
+  .os-streams-r { right: 0; }
+  /* from 1680px the gutters hold the sponsors instead, so nothing sits behind them */
+  @media (min-width: 1024px) and (max-width: 1679.98px) {
+    .os-streams { display: block; }
+  }
+
+  /* ---------- gutter sponsors: small cards outside the rails, from 1680px (SiteRails) ---------- */
+  .os-gutter {
+    /* up to 224px, and always 24px clear of the rail and of the window edge */
+    --gw: min(224px, calc(50% - var(--rail-half) - 48px));
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 3;
+    display: none;
+    width: var(--gw);
+  }
+  .os-gutter-l { left: calc((50% - var(--rail-half) - var(--gw)) / 2); }
+  .os-gutter-r { right: calc((50% - var(--rail-half) - var(--gw)) / 2); }
+  @media (min-width: 1680px) {
+    .os-gutter { display: block; }
+  }
+
+  /* ---------- motion ---------- */
+
+
+
+  .ok-feed { animation: ok-feed 0.42s var(--ease-feed) both; }
+  .ok-cursor { animation: ok-blink 1s steps(1) infinite; }
+  .ok-strike { stroke-dasharray: 240; }
+  .ok-live { display: inline-block; width: 8px; height: 8px; flex: none; background: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ok-live { animation: ok-blink 1.6s steps(1) infinite; }
+    .ok-strike { animation: ok-strike-draw 0.5s var(--ease-reveal) 0.4s both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ok-feed, .ok-cursor { animation: none; }
+    .ok-btn { transition: none; }
+  }
+
+  /* ---------- FAQ ---------- */
+  .ok-faq summary { list-style: none; cursor: pointer; }
+  .ok-faq summary::-webkit-details-marker { display: none; }
+  .ok-faq .ok-plus { transition: transform 0.26s var(--ease-feed); }
+  .ok-faq[open] .ok-plus { transform: rotate(45deg); }
+}
+
+/* keyframes cannot nest */
+@keyframes ok-feed { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes ok-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes ok-strike-draw { from { stroke-dashoffset: 240; } to { stroke-dashoffset: 0; } }
+
+/* focus everywhere: a 2px emerald ring */
+:where(.os-site) :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+}
+
+/* The page behind an overscroll is black too. Only while a public page is mounted, so the app keeps its own. */
+:root:has(.os-site) {
+  background: #000000;
+}
