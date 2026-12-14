@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import RailSection from '@/components/site/RailSection';
-import { Button, DotFigure, Halftone, Heading, Lede, Panel } from '@/components/site/primitives';
+import { Button, DotFigure, Heading, Lede, Panel } from '@/components/site/primitives';
 import './stocks.css';
 
 // Pieces shared by the public stock and guide pages, on the site kit. All server-rendered.
@@ -39,12 +39,12 @@ export function Faq({ id, title, lede, items }: { id: string; title: ReactNode; 
                 <ul className="flex flex-col gap-[12px]">
                     {items.map((item) => (
                         <li key={item.q}>
-                            <details className="ok-faq border-2 border-[var(--line)] bg-[var(--bg)]">
-                                <summary className="flex min-h-[56px] items-center justify-between gap-[16px] px-[20px] py-[16px] sm:px-[24px]">
-                                    <span className="font-[family-name:var(--font-display)] text-[24px] uppercase leading-[26px] text-[var(--ink)]">{item.q}</span>
-                                    <Plus className="ok-plus size-[24px] shrink-0 text-[var(--accent)]" aria-hidden />
+                            <details className="ok-faq rounded-[var(--r-card)] border border-[var(--hairline-strong)] bg-[var(--bg)]">
+                                <summary className="flex min-h-[56px] items-center justify-between gap-[16px] px-[20px] py-[14px]">
+                                    <span className="text-[16px] font-semibold leading-[24px] text-[var(--ink)]">{item.q}</span>
+                                    <Plus className="ok-plus size-[18px] shrink-0 text-[var(--muted)]" aria-hidden />
                                 </summary>
-                                <p className="ok-body px-[20px] pb-[20px] sm:px-[24px] [overflow-wrap:anywhere]">{item.a}</p>
+                                <p className="ok-body px-[20px] pb-[18px] [overflow-wrap:anywhere]">{item.a}</p>
                             </details>
                         </li>
                     ))}
@@ -66,9 +66,8 @@ export function Closing({ title, body, href, label, figure, meta }: { title: Rea
                         <Button href={href} variant="accent">{label}</Button>
                     </div>
                 </div>
-                <Panel fill className="relative min-h-[220px]">
-                    <Halftone corner="tr" />
-                    <div className="relative flex h-full min-h-[172px] flex-col justify-end">
+                <Panel fill className="min-h-[200px]">
+                    <div className="flex h-full min-h-[160px] flex-col justify-end">
                         <DotFigure className="[overflow-wrap:anywhere]">{figure}</DotFigure>
                         <p className="ok-meta mt-[12px] max-w-[340px]">{meta}</p>
                     </div>

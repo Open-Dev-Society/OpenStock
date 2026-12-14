@@ -1,27 +1,26 @@
 /* The public stock pages (/s, /s/[ticker], /compare, /compare/[slug]) on the site kit (components/site/site.css).
    Kit tokens only, scoped to .os-site. The stock page is the quiet trader view: hairlines, no panels around data,
-   JetBrains Mono with tabular figures for every number, up/down colour only on numbers that move. */
+   the mono face only for prices and tickers. Every number on the stock page is a TradingView widget or SEC EDGAR. */
 
 @layer components {
 /* ---------- shared: directory, guides ---------- */
+/* cells sharing hairlines inside one rounded card (the 1px gap shows the card's line colour) */
 .os-site .st-cells {
   display: grid;
-  border-top: 2px solid var(--line);
-  border-left: 2px solid var(--line);
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-card);
+  background: var(--hairline-strong);
 }
-.os-site .st-cells > * {
-  border-right: 2px solid var(--line);
-  border-bottom: 2px solid var(--line);
-  background: var(--bg);
-  min-width: 0;
-}
+.os-site .st-cells > * { background: var(--bg); min-width: 0; }
 .os-site .st-cell {
   display: flex;
   height: 100%;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 14px;
+  gap: 6px;
+  padding: 14px 16px;
   min-height: 44px;
   transition: background-color 150ms ease-out;
 }
@@ -36,10 +35,11 @@
   border-radius: var(--r-btn);
   transition: background-color 150ms ease-out;
 }
-.os-site .st-co .ok-chip { color: var(--muted); transition: color 150ms ease-out; }
+/* tickers: the one place outside prices that keeps mono */
+.os-site .st-sym { font-family: var(--font-mono); font-size: 12px; line-height: 18px; color: var(--muted); transition: color 150ms ease-out; }
 @media (hover: hover) and (pointer: fine) {
   .os-site .st-cell:hover, .os-site .st-co:hover { background: var(--tint-1); }
-  .os-site .st-co:hover .ok-chip { color: var(--accent); }
+  .os-site .st-co:hover .st-sym { color: var(--accent); }
 }
 .os-site .st-link {
   color: var(--ink);
@@ -70,10 +70,9 @@
   letter-spacing: 0;
 }
 .os-site .st-label {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 16px;
-  letter-spacing: 0.02em;
+  font-family: var(--font-text);
+  font-size: 13px;
+  line-height: 18px;
   color: var(--muted);
 }
 .os-site .st-dim { color: var(--muted); }
@@ -94,9 +93,6 @@
   outline-offset: 2px;
 }
 
-.os-site .st-move[data-dir="up"] { color: var(--up); }
-.os-site .st-move[data-dir="down"] { color: var(--down); }
-.os-site .st-move[data-dir="flat"] { color: var(--muted); }
 
 /* identity line */
 .os-site .st-id {
@@ -106,13 +102,6 @@
   column-gap: 14px;
   row-gap: 4px;
   margin-top: 16px;
-}
-.os-site .st-logo {
-  width: 32px;
-  height: 32px;
-  border-radius: 7px;
-  object-fit: contain;
-  background: #fff;
 }
 .os-site .st-name { overflow-wrap: anywhere; min-width: 0; }
 
@@ -135,7 +124,7 @@
   padding: 8px 0;
 }
 .os-site .st .tv-frame { border-radius: 0; background: var(--bg); box-shadow: none; }
-.os-site .st .tradingview-widget-copyright { text-align: left; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.os-site .st .tradingview-widget-copyright { text-align: left; font-family: var(--font-text); font-size: 12px; color: var(--muted); }
 .os-site .st .tradingview-widget-copyright a { color: var(--muted); }
 .os-site .st .icon-btn { color: var(--body); background: oklch(0 0 0 / 0.7); }
 
@@ -151,8 +140,9 @@
   min-width: 40px;
   padding: 0 8px;
   border-radius: var(--r-tab);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 500;
   color: var(--muted);
   cursor: pointer;
   transition: color 150ms ease-out, background-color 150ms ease-out;
@@ -168,8 +158,9 @@
   min-height: 36px;
   padding: 0 10px;
   border-radius: var(--r-btn);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 500;
   color: var(--body);
   cursor: pointer;
   list-style: none;
@@ -200,27 +191,6 @@
 }
 .os-site .st-check input { accent-color: var(--accent); }
 
-/* key numbers */
-.os-site .st-quote { display: flex; flex-direction: column; gap: 4px; }
-.os-site .st-price {
-  font-size: 40px;
-  line-height: 44px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-.os-site .st-quote-move { font-size: 16px; line-height: 22px; }
-.os-site .st-extended {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--hairline);
-  font-size: 14px;
-}
 .os-site .st-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .os-site .st-btn {
   display: inline-flex;
@@ -259,31 +229,8 @@
   line-height: 22px;
   color: var(--ink);
 }
-.os-site .st-stat-wide { grid-column: 1 / -1; }
 .os-site .st-stats-row { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: 24px; }
-.os-site .st-vol { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
-.os-site .st-vol .st-dim { font-size: 12.5px; }
 
-.os-site .st-range { padding-top: 6px; }
-.os-site .st-range-track { position: relative; height: 4px; border-radius: 2px; background: var(--tab-active); }
-.os-site .st-range-fill { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--tint-4); }
-.os-site .st-range-mark {
-  position: absolute;
-  top: -4px;
-  width: 2px;
-  height: 12px;
-  margin-left: -1px;
-  border-radius: 1px;
-  background: var(--ink);
-}
-.os-site .st-range-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: 12.5px; color: var(--body); }
-
-/* placeholders while the numbers load: same heights, so nothing jumps */
-.os-site .st-wait { border-radius: 6px; background: var(--tab-track); }
-@media (prefers-reduced-motion: no-preference) {
-  .os-site .st-wait { animation: st-pulse 1.6s ease-in-out infinite; }
-}
-@keyframes st-pulse { 50% { opacity: 0.5; } }
 
 /* below the fold */
 .os-site .st-grid {
@@ -309,11 +256,7 @@
 .os-site .st-split { display: grid; gap: 24px 48px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 1024px) { .os-site .st-split { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.os-site .st-table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--body); }
-.os-site .st-table th, .os-site .st-table td { padding: 9px 0; text-align: right; border-bottom: 1px solid var(--hairline); font-weight: 400; }
-.os-site .st-table th:first-child, .os-site .st-table td:first-child { text-align: left; }
-.os-site .st-table thead th { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); padding-top: 4px; }
-.os-site .st-table tbody th { color: var(--ink); }
+
 
 /* SEO copy, last */
 .os-site .st-prose { color: var(--body); font-size: 15px; line-height: 24px; margin-top: 10px; overflow-wrap: anywhere; }

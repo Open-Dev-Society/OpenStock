@@ -28,22 +28,18 @@ export default function GuideIndexPage() {
                 kicker="Guides"
                 title={<>What OpenStock <Accent>is for.</Accent></>}
                 lede="Short, factual pages for the questions people actually ask. Charts on this site are TradingView widgets. The signed-in app is free to try."
-                streams
             />
 
             <RailSection className="ok-section" aria-label="All guides">
                 <ul className="ok-wrap grid gap-[24px] md:grid-cols-2">
-                    {GUIDES.map((guide, i) => (
-                        <li key={guide.slug} className={`st-card ok-panel flex flex-col gap-[16px] ${i % 4 === 1 || i % 4 === 2 ? 'ok-panel-fill' : ''}`}>
-                            <div className="flex items-center justify-between gap-[16px]">
-                                <p className="ok-chip !text-[var(--accent)]">{guide.kicker}</p>
-                                <p className="ok-chip !text-[var(--muted)]">{String(i + 1).padStart(2, '0')}</p>
-                            </div>
+                    {GUIDES.map((guide) => (
+                        <li key={guide.slug} className="st-card ok-panel flex flex-col gap-[12px]">
+                            <p className="ok-chip !text-[var(--accent)]">{guide.kicker}</p>
                             <h2 className="ok-title">
                                 <Link href={`/compare/${guide.slug}`} className="st-stretch">{guide.title}</Link>
                             </h2>
                             <p className="ok-body">{guide.description}</p>
-                            <p className="ok-chip st-go mt-auto pt-[8px]" aria-hidden="true">Read the guide <LinkArrow /></p>
+                            <p className="ok-chip st-go mt-auto pt-[8px] !text-[var(--ink)]" aria-hidden="true">Read the guide <LinkArrow /></p>
                         </li>
                     ))}
                 </ul>

@@ -115,7 +115,7 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
                     />
                     <div className="st-id">
                         <div className="min-w-0">
-                            <h1 id="name-h" className="ok-title st-name">{name}</h1>
+                            <h1 id="name-h" className="ok-h2 st-name">{name}</h1>
                             <p className="st-label mt-[4px]">{[ticker ? symbol : null, exchange, ticker?.sector].filter(Boolean).join(' · ')}</p>
                         </div>
                         {/* Alerts run on US tickers only (the symbols the alert job prices) */}
@@ -253,7 +253,7 @@ function Filings({ ticker, edgar }: { ticker: UsTicker; edgar: Awaited<ReturnTyp
                     <FilingCell label="Latest annual report" filing={edgar.annual} />
                     <FilingCell label="Latest quarterly report" filing={edgar.quarterly} />
                     <div className="st-stat"><dt className="st-label">SIC</dt><dd>{[edgar.sic, edgar.sicDescription].filter(Boolean).join(' · ') || 'Not listed'}</dd></div>
-                    <div className="st-stat"><dt className="st-label">Fiscal year ends</dt><dd className="st-num">{edgar.fiscalYearEnd || 'Not listed'}</dd></div>
+                    <div className="st-stat"><dt className="st-label">Fiscal year ends</dt><dd>{edgar.fiscalYearEnd || 'Not listed'}</dd></div>
                     <div className="st-stat"><dt className="st-label">Incorporated</dt><dd>{edgar.stateOfIncorporation || 'Not listed'}</dd></div>
                 </dl>
             ) : (

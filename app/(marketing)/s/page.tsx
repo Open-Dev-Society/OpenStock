@@ -3,16 +3,15 @@ import Link from 'next/link';
 import JsonLd from '@/components/seo/JsonLd';
 import PageTop from '@/components/site/PageTop';
 import RailSection from '@/components/site/RailSection';
-import { Accent, Button, DotFigure, LinkArrow } from '@/components/site/primitives';
+import { Accent, Button, DotFigure, LinkArrow, Panel } from '@/components/site/primitives';
 import '@/components/site-pages/stocks/stocks.css';
 import { siteUrl } from '@/lib/seo/site';
 import { sectorAnchor, tickerPath, tickersBySector, US_TICKERS } from '@/lib/seo/tickers';
 
 const title = 'US stock charts and SEC filings | OpenStock';
-const description = `Public pages for ${US_TICKERS.length} S&P 500 and Nasdaq-100 companies: a TradingView chart, the price and key numbers, and links to recent SEC EDGAR filings. No account required.`;
+const description = `Public pages for ${US_TICKERS.length} S&P 500 and Nasdaq-100 companies: a TradingView chart and links to recent SEC EDGAR filings. No account required.`;
 
 const inIndex = (id: 'SP500' | 'NDX100') => US_TICKERS.filter((ticker) => ticker.indexes.includes(id)).length;
-const pad = (n: number) => String(n).padStart(2, '0');
 
 export function generateMetadata(): Metadata {
     const url = `${siteUrl()}/s`;
@@ -34,16 +33,15 @@ export default function StockDirectoryPage() {
             <PageTop
                 kicker="US stocks"
                 title={<>Charts and filings, <span className="whitespace-nowrap"><Accent>no account.</Accent></span></>}
-                lede={`${US_TICKERS.length} companies from the S&P 500 and the Nasdaq-100. Each page is a TradingView chart with the price, ranges and volume, plus the latest annual and quarterly report on SEC EDGAR. The signed-in app is where watchlists and alerts live.`}
-                streams
+                lede={`${US_TICKERS.length} companies from the S&P 500 and the Nasdaq-100. Each page is a TradingView chart plus the latest annual and quarterly report on SEC EDGAR. The signed-in app is where watchlists and alerts live.`}
             >
                 <Button href="/sign-up" variant="accent">Track them free</Button>
-                <Button href="/compare" variant="dark">Read the guides</Button>
+                <Button href="/compare" variant="outline">Read the guides</Button>
             </PageTop>
 
             <RailSection className="ok-section" aria-label="Sectors">
                 <div className="ok-wrap grid gap-[24px] lg:grid-cols-[300px_minmax(0,1fr)]">
-                    <div className="ok-panel ok-panel-fill flex flex-col justify-between gap-[24px]">
+                    <Panel fill className="flex flex-col justify-between gap-[24px]">
                         <div>
                             <DotFigure>{US_TICKERS.length}</DotFigure>
                             <p className="ok-meta mt-[8px]">public company pages, free to read</p>
@@ -60,26 +58,23 @@ export default function StockDirectoryPage() {
                                 </div>
                             ))}
                         </dl>
-                    </div>
+                    </Panel>
                     <nav aria-label="Jump to a sector">
                         <ul className="st-cells grid-cols-2 sm:grid-cols-3">
-                            {groups.map(({ sector, tickers }, i) => (
+                            {groups.map(({ sector, tickers }) => (
                                 <li key={sector}>
                                     <a href={`#${sectorAnchor(sector)}`} className="st-cell">
-                                        <span className="ok-chip !text-[var(--muted)]">{pad(i + 1)}</span>
-                                        <span>
-                                            <span className="block font-[family-name:var(--font-display)] text-[22px] uppercase leading-[22px] text-[var(--ink)] [overflow-wrap:anywhere]">{sector}</span>
-                                            <span className="ok-meta st-num mt-[4px] block">{tickers.length} companies</span>
-                                        </span>
+                                        <span className="text-[16px] font-semibold leading-[22px] text-[var(--ink)] [overflow-wrap:anywhere]">{sector}</span>
+                                        <span className="ok-meta">{tickers.length} companies</span>
                                     </a>
                                 </li>
                             ))}
                             <li className="!bg-[var(--accent)]">
                                 <Link href="/sign-up" className="st-cell !bg-[var(--accent)] text-[var(--accent-ink)] hover:!bg-[var(--accent-hover)]">
-                                    <span className="ok-chip !text-[var(--accent-ink)]">Free account</span>
-                                    <span className="flex items-end justify-between gap-[8px] font-[family-name:var(--font-display)] text-[22px] uppercase leading-[22px]">
+                                    <span className="flex items-center justify-between gap-[8px] text-[16px] font-semibold leading-[22px]">
                                         Watchlists and alerts <LinkArrow className="size-[18px]" />
                                     </span>
+                                    <span className="text-[14px] leading-[20px] opacity-80">Free account</span>
                                 </Link>
                             </li>
                         </ul>
@@ -89,11 +84,11 @@ export default function StockDirectoryPage() {
 
             <RailSection className="ok-section" aria-label="Companies by sector">
                 <div className="ok-wrap flex flex-col gap-[24px]">
-                    {groups.map(({ sector, tickers }, i) => (
+                    {groups.map(({ sector, tickers }) => (
                         <section key={sector} id={sectorAnchor(sector)} aria-labelledby={`${sectorAnchor(sector)}-h`} className="ok-panel scroll-mt-[96px]">
-                            <div className="flex flex-wrap items-end justify-between gap-x-[24px] gap-y-[8px] border-b-2 border-[var(--line)] pb-[16px]">
+                            <div className="flex flex-wrap items-end justify-between gap-x-[24px] gap-y-[8px] border-b border-[var(--hairline-strong)] pb-[16px]">
                                 <h2 id={`${sectorAnchor(sector)}-h`} className="ok-title">{sector}</h2>
-                                <p className="ok-chip !text-[var(--muted)]">Sector {pad(i + 1)} · {tickers.length} companies</p>
+                                <p className="ok-chip">{tickers.length} companies</p>
                             </div>
                             <ul className="mt-[12px] grid gap-x-[32px] sm:grid-cols-2 lg:grid-cols-3">
                                 {tickers.map((ticker) => (
@@ -101,7 +96,7 @@ export default function StockDirectoryPage() {
                                         {/* No prefetch: 518 links in view as you scroll would each fetch a page */}
                                         <Link href={tickerPath(ticker.symbol)} prefetch={false} className="st-co">
                                             <span className="ok-ui truncate">{ticker.name}</span>
-                                            <span className="ok-chip shrink-0">{ticker.symbol}</span>
+                                            <span className="st-sym shrink-0">{ticker.symbol}</span>
                                         </Link>
                                     </li>
                                 ))}
