@@ -1,0 +1,334 @@
+/* The logged-in app in the public site's clean dark look (components/site): a pure black page, emerald as the one
+   accent, 1px hairline cards with a 14px radius, sentence-case labels, IBM Plex Mono only for prices and codes.
+
+   Scope: the app's tokens (app/globals.css) are re-pointed only while the app shell (.os-app) is on the page, so the
+   public pages keep theirs, and dialogs portaled to <body> (search, alerts, language menu) follow the app. The shared
+   component classes from globals.css (.hatch, .card, .bento, .data-table, .btn, ...) are restyled under .os-app only. */
+
+:root:has(.os-app) {
+    --page: #000;
+    --side: #000;
+    --frame: #000;
+    --canvas: #000;
+    --card: oklch(0.165 0.004 95);      /* popovers, inputs, dialogs: one step off black */
+    --hover: oklch(0.21 0.005 95);
+    --line: oklch(0.25 0.004 95);        /* hairlines between rows and around cards */
+    --line-strong: oklch(0.33 0.005 95); /* quiet outlines, inputs */
+    --text: oklch(0.97 0.004 95);
+    --muted: oklch(0.75 0.008 95);
+    --faint: oklch(0.62 0.008 95);
+    --brand-soft: oklch(0.25 0.045 176);
+    --on-brand: #000;
+}
+
+@layer components {
+    /* ---------- shell ---------- */
+    .as-shell {
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        height: 100dvh;
+        overflow: hidden;
+        background: #000;
+    }
+    .as-shell > * { min-width: 0; min-height: 0; }
+    .as-drawer { min-height: 0; }
+
+    .as-side {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        height: 100%;
+        padding: 16px 12px 12px;
+        overflow-y: auto;
+        background: #000;
+        border-inline-end: 1px solid var(--line);
+        color: var(--muted);
+        scrollbar-width: none;
+    }
+
+    .as-search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 6px 0 10px;
+        border-radius: 10px;
+        border: 1px solid var(--line-strong);
+        color: var(--faint);
+        font-size: 13px;
+        transition: border-color 150ms var(--ui-ease), color 150ms var(--ui-ease);
+    }
+    .as-search:hover { border-color: oklch(1 0 0 / 0.3); color: var(--muted); }
+    .as-kbd {
+        display: inline-flex;
+        align-items: center;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        font-family: var(--font-plex-mono), ui-monospace, monospace;
+        font-size: 11px;
+        color: var(--faint);
+    }
+
+    .as-partner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 44px;
+        padding: 0 12px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        transition: border-color 150ms var(--ui-ease);
+    }
+    .as-partner:hover { border-color: var(--brand); }
+    /* The site kit's tokens, for its sponsor pieces (OpenSlotTile) */
+    .as-kit {
+        --bg: #000;
+        --hairline: var(--line);
+        --hairline-strong: var(--line-strong);
+        --ink: var(--text);
+        --accent: var(--brand);
+    }
+
+    .as-main {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .as-top {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 52px;
+        min-width: 0;
+        padding: 0 12px 0 16px;
+        border-bottom: 1px solid var(--line);
+        user-select: none;
+    }
+    .as-tabs {
+        display: flex;
+        align-items: stretch;
+        align-self: stretch;
+        gap: 2px;
+        min-width: 0;
+        flex: 1;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .as-tab {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex: none;
+        max-width: 180px;
+        padding: 0 10px;
+        color: var(--faint);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: color 150ms var(--ui-ease);
+    }
+    .as-tab:hover { color: var(--text); }
+    .as-tab.is-active { color: var(--text); }
+    /* The open page: an emerald rule on the bar's hairline */
+    .as-tab.is-active::after {
+        content: "";
+        position: absolute;
+        inset-inline: 8px;
+        bottom: -1px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--brand);
+    }
+    .as-tab svg { flex: none; width: 15px; height: 15px; }
+    .as-tab-close {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        color: inherit;
+        opacity: 0.55;
+        transition: background-color 150ms var(--ui-ease), opacity 150ms var(--ui-ease);
+    }
+    .as-tab-close:hover { opacity: 1; background: oklch(1 0 0 / 0.1); }
+    .as-tab-close svg { width: 12px; height: 12px; }
+
+    .as-work {
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line-strong) transparent;
+    }
+    .as-work-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        max-width: 1560px;
+        margin-inline: auto;
+        padding: 20px 24px 48px;
+    }
+
+    .as-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: oklch(0 0 0 / 0.6);
+        backdrop-filter: blur(2px);
+    }
+
+    @media (max-width: 1023px) {
+        .as-shell { grid-template-columns: minmax(0, 1fr); }
+        .as-drawer {
+            position: fixed;
+            inset-block: 0;
+            inset-inline-start: 0;
+            z-index: 50;
+            width: 280px;
+            transform: translateX(-100%);
+            transition: transform 200ms var(--ui-ease);
+        }
+        [dir="rtl"] .as-drawer { transform: translateX(100%); }
+        .as-drawer.is-open { transform: none; }
+        .as-top { padding: 0 8px; gap: 2px; }
+        .as-work-inner { padding: 14px 14px 40px; gap: 14px; }
+    }
+
+    /* ---------- the shared component classes, restyled for the app ---------- */
+    .os-app {
+        .side-label {
+            padding: 0 10px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0;
+            text-transform: none;
+            color: var(--faint);
+        }
+        .side-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--muted);
+            transition: background-color 150ms var(--ui-ease), color 150ms var(--ui-ease);
+        }
+        .side-item:hover { background: oklch(1 0 0 / 0.05); color: var(--text); }
+        .side-item.is-active { background: oklch(1 0 0 / 0.07); color: var(--text); }
+        .side-item svg { flex: none; width: 16px; height: 16px; }
+
+        .page-head { padding: 0; align-items: flex-end; }
+        .page-title { font-size: 24px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; }
+        .page-sub { margin-top: 4px; font-size: 13.5px; color: var(--faint); }
+
+        .kicker { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+
+        /* One hairline card per panel: the head, a hairline, the body */
+        .hatch {
+            padding: 0;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: #000;
+            box-shadow: none;
+        }
+        .section-head { padding: 14px 16px 12px; align-items: center; }
+        .section-title { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+        .section-sub { margin-top: 2px; font-size: 12.5px; }
+        .card {
+            border-radius: 14px;
+            background: #000;
+            box-shadow: inset 0 0 0 1px var(--line);
+        }
+        .hatch > .card { border-radius: 13px; box-shadow: none; }
+        .hatch > .section-head + .card,
+        .hatch > .section-head + * > .card:first-child {
+            border-top: 1px solid var(--line);
+            border-start-start-radius: 0;
+            border-start-end-radius: 0;
+        }
+
+        /* Stat tiles: cells of one card, split by hairlines */
+        .bento { gap: 1px; background: var(--line); border-radius: 13px; overflow: hidden; }
+        .hatch > .section-head + .bento { border-top: 1px solid var(--line); border-start-start-radius: 0; border-start-end-radius: 0; }
+        .bento-tile { border-radius: 0; background: #000; box-shadow: none; padding: 14px 16px; gap: 10px; }
+        .bento-head { font-size: 13px; font-weight: 500; }
+        .bento-ico { width: auto; height: auto; background: none; color: var(--faint); }
+        .bento-value {
+            font-family: var(--font-plex-mono), ui-monospace, monospace;
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+        }
+        .bento-value small { font-size: 0.6em; font-weight: 400; letter-spacing: 0; color: var(--faint); }
+
+        /* Change figures: colour on the number only, no tinted chip */
+        .pill { height: 22px; border-radius: 6px; font-weight: 500; }
+        .pill.is-up, .pill.is-down {
+            padding: 0;
+            background: none;
+            font-family: var(--font-plex-mono), ui-monospace, monospace;
+            font-size: 12.5px;
+        }
+        .pill.is-brand { background: var(--brand-soft); }
+
+        .btn { height: 36px; border-radius: 10px; font-weight: 600; font-size: 13.5px; }
+        .btn-primary { color: #000; background: var(--brand); box-shadow: none; }
+        .btn-primary:hover:not(:disabled) { background: var(--brand-ink); }
+        .btn-ghost { color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+        .btn-ghost:hover:not(:disabled) { background: oklch(1 0 0 / 0.06); color: var(--text); }
+        .btn-ghost.is-on { color: var(--brand-ink); background: transparent; box-shadow: inset 0 0 0 1px oklch(0.8 0.13 176 / 0.45); }
+        .icon-btn:hover:not(:disabled) { background: oklch(1 0 0 / 0.06); }
+
+        /* Compact tables: sentence-case heads, hairline rows, mono figures */
+        .data-table th {
+            height: 36px;
+            background: #000;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0;
+            text-transform: none;
+            color: var(--faint);
+        }
+        .data-table td { height: 52px; border-bottom: 1px solid var(--line); }
+        .data-table tbody tr:nth-child(odd) td { background: none; }
+        .data-table tbody tr:hover td { background: oklch(1 0 0 / 0.03); }
+        .data-table td.is-num { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 13px; }
+
+        .row-list > * + * { border-top-color: var(--line); }
+        .empty-state .empty-icon { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+        .tv-frame { background: transparent; }
+    }
+}
+
+/* Utility-layer classes from globals.css (forms, search) set uppercase with @apply, so they are matched here */
+@layer utilities {
+    :root:has(.os-app) {
+        .form-label,
+        .search-count {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+        .search-dialog {
+            border: 1px solid var(--line-strong);
+            box-shadow: 0 24px 60px oklch(0 0 0 / 0.7);
+        }
+        .form-input,
+        .select-trigger,
+        .country-select-trigger {
+            background: #000;
+            border-color: var(--line-strong);
+        }
+    }
+}

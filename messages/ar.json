@@ -381,7 +381,10 @@
     "sponsorSlotsOpen": "أماكن الرعاة متاحة",
     "sponsorSlotsLeft": "{count, plural, one {بقي مكان رعاية واحد} two {بقي مكانا رعاية} few {بقيت # أماكن رعاية} many {بقي # مكانًا للرعاية} other {بقي # مكان رعاية}}",
     "sponsorPitch": "اجعل شركتك أمام كل مستخدمي OpenStock.",
-    "signOut": "تسجيل الخروج"
+    "signOut": "تسجيل الخروج",
+    "partners": "الشركاء",
+    "becomePartner": "كن شريكًا",
+    "closeMenu": "إغلاق القائمة"
   },
   "TabBar": {
     "pages": {

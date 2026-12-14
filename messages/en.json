@@ -381,7 +381,10 @@
     "sponsorSlotsOpen": "Sponsor slots open",
     "sponsorSlotsLeft": "{count, plural, one {# sponsor slot left} other {# sponsor slots left}}",
     "sponsorPitch": "Put your company in front of every OpenStock user.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "partners": "Partners",
+    "becomePartner": "Become a Partner",
+    "closeMenu": "Close menu"
   },
   "TabBar": {
     "pages": {

@@ -381,7 +381,10 @@
     "sponsorSlotsOpen": "Otwarte są miejsca dla sponsorów",
     "sponsorPitch": "Zaprezentuj swoją firmę każdemu użytkownikowi OpenStock.",
     "signOut": "Wyloguj się",
-    "sponsorSlotsLeft": "{count, plural, one {Zostało # miejsce dla sponsora} few {Zostały # miejsca dla sponsorów} many {Zostało # miejsc dla sponsorów} other {Zostało # miejsca dla sponsorów}}"
+    "sponsorSlotsLeft": "{count, plural, one {Zostało # miejsce dla sponsora} few {Zostały # miejsca dla sponsorów} many {Zostało # miejsc dla sponsorów} other {Zostało # miejsca dla sponsorów}}",
+    "partners": "Partnerzy",
+    "becomePartner": "Zostań partnerem",
+    "closeMenu": "Zamknij menu"
   },
   "TabBar": {
     "pages": {
