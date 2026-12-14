@@ -1,12 +1,9 @@
 /* eslint-disable @next/next/no-img-element -- a 22px mark, nothing for next/image to gain */
 import Link from "next/link";
 import { Github, Linkedin } from "lucide-react";
-import Wordmark from "@/components/site/Wordmark";
-import LazyMount from "@/components/site/LazyMount";
 import SponsorBand from "@/components/site/SponsorBand";
 import { RailRow } from "@/components/site/RailSection";
 import { LinkArrow } from "@/components/site/primitives";
-import { bebas } from "@/components/site/fonts";
 import { DISCORD_URL, REPO_URL } from "@/lib/constants";
 
 const LINKEDIN_URL = "https://www.linkedin.com/company/opendevsociety-in/";
@@ -37,8 +34,8 @@ const SOCIAL = [
 const ext = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {});
 
 /**
- * The sponsor band (placement "footer"), then the black footer: every site link, the socials, the Open Dev Society
- * line and the OPENSTOCK wordmark, which lights up as a pixel grid under the pointer (WebGL, mounted near the screen).
+ * The sponsor band (placement "footer"), then the black footer: every site link, the socials and the Open Dev Society
+ * line.
  */
 export default function SiteFooter() {
   return (
@@ -50,7 +47,7 @@ export default function SiteFooter() {
         </div>
       </div>
       <RailRow />
-      <footer className="relative pt-[56px]">
+      <footer className="relative pb-[40px] pt-[56px]">
         <div className="ok-wrap">
           <div className="grid grid-cols-2 gap-x-[32px] gap-y-[40px] md:grid-cols-4 lg:grid-cols-[1.5fr_repeat(4,minmax(0,1fr))] lg:gap-x-[24px]">
             <div className="col-span-2 flex flex-col gap-[20px] md:col-span-4 lg:col-span-1">
@@ -58,7 +55,7 @@ export default function SiteFooter() {
               <ul className="flex items-center gap-[8px]">
                 {SOCIAL.map(({ href, label, Icon }) => (
                   <li key={label}>
-                    <a href={href} target="_blank" rel="noreferrer" aria-label={label} className="grid size-[40px] place-items-center rounded-[var(--r-btn)] border border-[var(--line)] text-[var(--body)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">
+                    <a href={href} target="_blank" rel="noreferrer" aria-label={label} className="grid size-[40px] place-items-center rounded-[var(--r-btn)] border border-[var(--hairline-strong)] text-[var(--body)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">
                       <Icon className="size-[17px]" />
                     </a>
                   </li>
@@ -71,7 +68,7 @@ export default function SiteFooter() {
                 <ul className="mt-[16px] flex flex-col gap-[4px]">
                   {c.links.map(([href, label]) => (
                     <li key={label}>
-                      <Link href={href} {...ext(href)} className="inline-flex min-h-[44px] items-center text-[16px] leading-[22px] text-[var(--muted)] transition-colors duration-150 hover:text-[var(--ink)] md:min-h-[32px]">
+                      <Link href={href} {...ext(href)} className="inline-flex min-h-[44px] items-center text-[15px] leading-[22px] text-[var(--muted)] transition-colors duration-150 hover:text-[var(--ink)] md:min-h-[32px]">
                         {label}
                         {href.startsWith("http") && <LinkArrow external className="ml-[4px] !size-[14px] text-[var(--muted)]" />}
                       </Link>
@@ -90,30 +87,6 @@ export default function SiteFooter() {
             </a>
           </div>
         </div>
-        {/* the wordmark's font scales with its width (quoted at 1200), so its box keeps one ratio */}
-        <LazyMount
-          className="relative mt-[32px] aspect-[1200/300] w-full overflow-hidden"
-          fallback={
-            <p aria-hidden="true" className="flex h-full items-center justify-center font-[family-name:var(--font-display)] text-[23vw] leading-none text-[var(--ink)]">
-              OPENSTOCK
-            </p>
-          }
-        >
-          <Wordmark
-            text="OPENSTOCK"
-            font={{ fontFamily: bebas.style.fontFamily, fontWeight: 400, fontSize: 280, lineHeight: "1em", letterSpacing: "-0.01em", textAlign: "center" }}
-            // WebGL takes plain colours: black, the ink, a deep emerald and the site's --brand (#47d9bb)
-            background="#000000"
-            textColor="#f6f5f2"
-            shade="#0b3a30"
-            accent="rgba(71, 217, 187, 0.9)"
-            reach={200}
-            speed={50}
-            damping={35}
-            grid={{ size: 14, gap: 20, labels: false }}
-            style={{ width: "100%", height: "100%", minWidth: 0, minHeight: 0 }}
-          />
-        </LazyMount>
       </footer>
     </>
   );

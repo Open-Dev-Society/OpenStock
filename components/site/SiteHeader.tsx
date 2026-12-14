@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Github, Star } from "lucide-react";
+import { Github, Heart, Star } from "lucide-react";
+import { Button } from "@/components/site/primitives";
 import UpdateBanner from "@/components/UpdateBanner";
 import { formatCount } from "@/lib/github";
 import { REPO_URL } from "@/lib/constants";
@@ -12,12 +13,11 @@ const NAV = [
   ["/about", "About"],
 ] as const;
 
-// Bebas links, white on black, as the source header draws them
-const link = "flex min-h-[44px] items-center whitespace-nowrap font-[family-name:var(--font-display)] text-[21px] leading-none tracking-[0.2px] text-[var(--body)] transition-colors duration-150 hover:text-[var(--ink)]";
+const link = "flex min-h-[44px] items-center whitespace-nowrap text-[14px] font-medium leading-none text-[var(--body)] transition-colors duration-150 hover:text-[var(--ink)]";
 
 /**
- * The black page header: the release banner above it, then logo, the landing's sections, About and Sponsor, GitHub
- * with live stars, Sign in and Get started. No session read: /sign-in and /sign-up send a signed-in visitor on.
+ * The black page header: the release banner above it, then logo, the landing's sections and About, GitHub with live
+ * stars, Sign in, a Sponsor button and Get started. No session read: /sign-in and /sign-up send a signed-in visitor on.
  */
 export default function SiteHeader({ stars }: { stars?: number }) {
   return (
@@ -32,27 +32,28 @@ export default function SiteHeader({ stars }: { stars?: number }) {
             <Image src="/assets/images/logo.png" alt="OpenStock" width={750} height={140} priority className="h-auto w-[112px] sm:w-[140px]" />
           </Link>
           {/* Not below lg: the links plus the buttons don't fit a 768px tablet */}
-          <nav aria-label="Main" className="hidden items-center gap-[22px] lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-[24px] lg:flex">
             {NAV.map(([href, label]) => (
               <Link key={href} href={href} className={link}>{label}</Link>
             ))}
-            <Link href="/sponsor" className={`${link} gap-[8px] !text-[var(--accent)]`}>
-              <span className="ok-live" aria-hidden="true" /> Sponsor
-            </Link>
           </nav>
-          <div className="ml-auto flex items-center gap-[14px] sm:gap-[24px]">
+          <div className="ml-auto flex items-center gap-[12px] sm:gap-[20px]">
             <a href={REPO_URL} target="_blank" rel="noreferrer" className={`${link} hidden gap-[8px] sm:flex`} aria-label={`OpenStock on GitHub${stars ? `, ${formatCount(stars)} stars` : ""}`}>
-              <Github aria-hidden strokeWidth={2} className="size-[16px] -translate-y-px" />
+              <Github aria-hidden strokeWidth={2} className="size-[16px]" />
               GitHub
               {stars ? (
-                <span className="flex items-center gap-[4px] font-[family-name:var(--font-mono)] text-[13px] text-[var(--muted)]">
+                <span className="flex items-center gap-[4px] font-[family-name:var(--font-mono)] text-[12px] text-[var(--muted)]">
                   <Star aria-hidden strokeWidth={2} className="size-[12px]" />
                   {formatCount(stars)}
                 </span>
               ) : null}
             </a>
             <Link href="/sign-in" className={link}>Sign in</Link>
-            <Link href="/sign-up" className="ok-btn ok-btn-light !min-h-[38px] !px-[12px] !py-[6px] !text-[15px]">Get started</Link>
+            {/* not on phones: Sign in and Get started fill the bar; the footer band carries the sponsor buttons */}
+            <Button href="/sponsor" size="sm" arrow={false} icon={<Heart aria-hidden strokeWidth={2} className="text-[var(--accent)]" />} className="hidden sm:inline-flex">
+              Sponsor
+            </Button>
+            <Button href="/sign-up" variant="accent" size="sm" arrow={false}>Get started</Button>
           </div>
         </div>
       </header>

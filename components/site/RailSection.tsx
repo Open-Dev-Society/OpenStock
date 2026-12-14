@@ -1,5 +1,4 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import DotStreams from "@/components/site/DotStreams";
 
 /** The hairline across a section boundary, with a node on each rail. It takes no height. */
 export function RailRow() {
@@ -13,14 +12,14 @@ export function RailRow() {
 }
 
 /**
- * One top-level block of a page: the rails' hairline along its top edge (`line`, default on) and, for a hero, the dot
- * streams in the margins outside the rails (`streams`). Use one per section, straight inside the page, so the
- * hairlines land on the boundaries.
+ * One top-level block of a page, with the rails' hairline along its top edge (`line`, default on). Use one per
+ * section, straight inside the page, so the hairlines land on the boundaries. `streams` is retired (ignored).
  */
 export default function RailSection({
   as: Tag = "section",
   line = true,
-  streams = false,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- retired prop, kept so old call sites compile
+  streams: _streams,
   className = "",
   children,
   ...rest
@@ -29,7 +28,6 @@ export default function RailSection({
     <>
       {line && <RailRow />}
       <Tag className={`relative ${className}`.trim()} {...rest}>
-        {streams && <DotStreams />}
         {children}
       </Tag>
     </>

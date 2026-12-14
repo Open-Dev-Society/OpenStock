@@ -1,4 +1,4 @@
-import { Bell, CandlestickChart, Command, FileText, GitPullRequest, Grid3x3, HeartHandshake, Languages, ListChecks, MailOpen, MessagesSquare, Star } from "lucide-react";
+import { Bell, CandlestickChart, Command, FileText, Github, GitPullRequest, Grid3x3, HeartHandshake, Languages, ListChecks, MailOpen, MessagesSquare, Star } from "lucide-react";
 import { MarketDial, MarketStatus } from "@/components/landing/MarketClock";
 import ProductPreview from "@/components/landing/ProductPreview";
 import RailSection from "@/components/site/RailSection";
@@ -78,7 +78,7 @@ const CadenceRail = ({ perHour }: { perHour: number }) => (
     />
 );
 
-// A section's opening: kicker, Bebas heading with its emerald words, the mono lede under it.
+// A section's opening: kicker, heading with its emerald words, the lede under it.
 const Head = ({ id, kicker, title, lede }: { id: string; kicker: string; title: React.ReactNode; lede?: string }) => (
     <div className="mb-[40px] max-w-[760px]">
         <Kicker>{kicker}</Kicker>
@@ -98,15 +98,15 @@ function PartnerPanel({ sponsor }: { sponsor: Sponsor }) {
                 {sponsor.perk && (
                     <>
                         <div>
-                            <DotFigure className="!text-[56px] !leading-[56px]">{sponsor.perk.discount.split(' ')[0]}</DotFigure>
+                            <DotFigure className="!text-[40px] !leading-[44px]">{sponsor.perk.discount.split(' ')[0]}</DotFigure>
                             <p className="ok-meta mt-[4px]">off with code</p>
                         </div>
-                        <p className="mb-[6px] border border-dashed border-[var(--body)] px-[16px] py-[6px] font-[family-name:var(--font-data)] text-[20px] font-bold tracking-[0.2em] text-[var(--ink)]">
+                        <p className="mb-[4px] rounded-[8px] border border-dashed border-[var(--hairline-strong)] px-[14px] py-[6px] font-[family-name:var(--font-mono)] text-[16px] font-medium tracking-[0.16em] text-[var(--ink)]">
                             {sponsor.perk.code}
                         </p>
                     </>
                 )}
-                <SponsorLink sponsor={sponsor} placement="landing" className="ok-btn ok-btn-light mb-[6px] [&_svg]:size-[16px]">
+                <SponsorLink sponsor={sponsor} placement="landing" className="ok-btn ok-btn-outline mb-[4px]">
                     {sponsor.perk ? `Claim ${sponsor.perk.discount}` : `Visit ${sponsor.name}`}
                     <LinkArrow external />
                 </SponsorLink>
@@ -123,20 +123,13 @@ export default async function LandingPage() {
     return (
         <>
             {/* ---------- hero ---------- */}
-            <RailSection line={false} streams id="top" className="pb-[var(--sec-bottom)] pt-[40px] md:pt-[56px]">
+            <RailSection line={false} id="top" className="pb-[var(--sec-bottom)] pt-[40px] md:pt-[56px]">
                 <div className="ok-wrap">
                     <div className="flex flex-col gap-[28px] lg:flex-row lg:items-end lg:justify-between">
                         <div className="min-w-0">
                             <MarketStatus />
                             <Heading as="h1" size="h1" className="mt-[24px]">
-                                Markets, minus
-                                <br />
-                                <span className="relative inline-block">
-                                    the paywall.
-                                    <svg viewBox="0 0 220 24" preserveAspectRatio="none" className="pointer-events-none absolute left-[-4px] top-[44%] h-[0.3em] w-[calc(100%+8px)]" aria-hidden="true">
-                                        <path className="ok-strike" d="M2 16 C50 8 90 14 130 9 S190 6 218 10" fill="none" stroke="var(--accent)" strokeWidth="6" strokeLinecap="round" />
-                                    </svg>
-                                </span>
+                                Markets, minus <Accent>the paywall.</Accent>
                             </Heading>
                             <Lede className="mt-[24px] max-w-[560px]">
                                 OpenStock is an open-source alternative to expensive market platforms. Track prices, watch the whole market and dig
@@ -145,14 +138,14 @@ export default async function LandingPage() {
                         </div>
                         <div className="flex flex-wrap items-center gap-[16px] lg:shrink-0 lg:pb-[2px]">
                             <Button href="/sign-up" variant="accent">Get started free</Button>
-                            <Button href={REPO_URL} variant="light">
-                                Self-host it{repo && <span className="text-black/60">· {formatCount(repo.stars)} stars</span>}
+                            <Button href={REPO_URL} icon={<Github aria-hidden strokeWidth={2} />}>
+                                Self-host it{repo && <span className="font-normal text-[var(--muted)]">· {formatCount(repo.stars)} stars</span>}
                             </Button>
                         </div>
                     </div>
 
                     {/* the app itself, live: the same chrome and data a signed-in user sees */}
-                    <Slant cut="bottom" className="mt-[40px]" innerClassName="!p-[12px] sm:!p-[20px]">
+                    <Slant className="mt-[40px]" innerClassName="!p-[12px] sm:!p-[20px]">
                         <div className="po-mat">
                             <ProductPreview />
                         </div>
@@ -161,7 +154,6 @@ export default async function LandingPage() {
                         className="mt-[24px]"
                         split={[560, 639]}
                         fill="left"
-                        tone={{ side: "left", corner: "bl" }}
                         left={
                             <div className="flex h-full flex-col gap-[16px] sm:flex-row sm:items-center lg:flex-col lg:items-start xl:flex-row xl:items-center">
                                 <div className="w-full max-w-[220px] shrink-0"><MarketDial /></div>
@@ -195,7 +187,7 @@ export default async function LandingPage() {
                                     <span className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--muted)]">{String(i + 1).padStart(2, '0')}</span>
                                     <Icon className="size-[20px] text-[var(--accent)]" aria-hidden />
                                 </div>
-                                <h3 className="font-[family-name:var(--font-display)] text-[28px] uppercase leading-[28px] text-[var(--ink)]">{title}</h3>
+                                <h3 className="ok-title">{title}</h3>
                                 <p className="ok-body !text-[15px] !leading-[22px]">{body}</p>
                             </div>
                         ))}
@@ -236,11 +228,11 @@ export default async function LandingPage() {
                         {TIERS.map((tier, i) => (
                             <div key={tier.name} className={`flex flex-col gap-[16px] p-[24px] ${i === 1 ? 'fill' : ''}`}>
                                 <div className="flex min-h-[28px] items-center justify-between gap-[12px]">
-                                    <h3 className="ok-title !text-[30px] !leading-[30px]">{tier.name}</h3>
+                                    <h3 className="ok-title">{tier.name}</h3>
                                     {tier.tag && <span className="ok-pill">{tier.tag}</span>}
                                 </div>
                                 <div className="flex items-baseline gap-[8px]">
-                                    <DotFigure className="!text-[56px] !leading-[56px]">{tier.price}</DotFigure>
+                                    <DotFigure>{tier.price}</DotFigure>
                                     {tier.per && <span className="ok-meta">{tier.per}</span>}
                                 </div>
                                 <p className="ok-body !text-[15px] !leading-[22px]">{tier.body}</p>
@@ -251,7 +243,7 @@ export default async function LandingPage() {
                                         <span className="ok-num">{tier.perHour} {tier.perHour === 1 ? 'update' : 'updates'} an hour</span>
                                     </p>
                                 </div>
-                                <Button href={tier.cta.href} variant={i === 0 ? 'accent' : 'dark'} className="self-start">{tier.cta.label}</Button>
+                                <Button href={tier.cta.href} variant={i === 0 ? 'accent' : 'outline'} className="self-start">{tier.cta.label}</Button>
                             </div>
                         ))}
                     </Board>
@@ -292,7 +284,7 @@ export default async function LandingPage() {
                                     </pre>
                                 </div>
                                 <div className="mt-[24px] lg:mt-auto lg:pt-[24px]">
-                                    <Button href={`${REPO_URL}#docker-setup`} variant="light">Full setup in the README</Button>
+                                    <Button href={`${REPO_URL}#docker-setup`}>Full setup in the README</Button>
                                 </div>
                             </div>
                         }
@@ -302,10 +294,10 @@ export default async function LandingPage() {
                                     <DotFigure>60</DotFigure>
                                     <p className="ok-meta pb-[6px]">more requests a minute for each free Finnhub key you add</p>
                                 </div>
-                                <ul className="mt-[24px] border-t-2 border-[var(--line)]">
+                                <ul className="mt-[24px] border-t border-[var(--hairline-strong)]">
                                     {HOSTS.map(([name, line]) => (
                                         <li key={name} className="border-b border-[var(--hairline)] py-[16px]">
-                                            <h4 className="font-[family-name:var(--font-display)] text-[26px] uppercase leading-[26px] text-[var(--ink)]">{name}</h4>
+                                            <h4 className="ok-ui-title !text-[17px] !leading-[24px]">{name}</h4>
                                             <p className="ok-meta mt-[6px]">{line}</p>
                                         </li>
                                     ))}
@@ -320,13 +312,13 @@ export default async function LandingPage() {
             <RailSection aria-labelledby="love-h" className="bg-[var(--tint-1)] py-[40px] md:py-[48px]">
                 <div className="ok-wrap flex flex-col gap-[24px] lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex flex-col gap-[8px] sm:flex-row sm:items-end sm:gap-[24px]">
-                        <DotFigure className="md:!text-[80px] md:!leading-[80px]">{REGISTERED_USERS}</DotFigure>
+                        <DotFigure className="md:!text-[64px] md:!leading-[68px]">{REGISTERED_USERS}</DotFigure>
                         <div className="sm:pb-[6px]">
                             <p className="ok-chip !text-[var(--body)]">Registered users</p>
                             <h2 id="love-h" className="ok-title mt-[6px]">Chose an open app over a paid plan</h2>
                         </div>
                     </div>
-                    <Button href="/love" variant="light" className="self-start lg:self-auto">Read the wall of love</Button>
+                    <Button href="/love" className="self-start lg:self-auto">Read the wall of love</Button>
                 </div>
             </RailSection>
 
@@ -342,11 +334,10 @@ export default async function LandingPage() {
                     <Board cols={3}>
                         {SUPPORT.map(({ icon: Icon, title, body, cta, primary }) => (
                             <div key={title} className={`relative flex flex-col gap-[14px] p-[24px] ${primary ? 'fill' : ''}`}>
-                                {primary && <div className="ok-halftone ok-halftone-tr !h-[60%] !w-[50%]" aria-hidden="true" />}
                                 <Icon className="relative size-[22px] text-[var(--accent)]" aria-hidden />
-                                <h3 className="relative ok-title !text-[30px] !leading-[30px]">{title}</h3>
+                                <h3 className="relative ok-title">{title}</h3>
                                 <p className="relative ok-body !text-[15px] !leading-[22px]">{body}</p>
-                                <Button href={cta.href} variant={primary ? 'accent' : 'dark'} className="relative mt-auto self-start">{cta.label}</Button>
+                                <Button href={cta.href} variant={primary ? 'accent' : 'outline'} className="relative mt-auto self-start">{cta.label}</Button>
                             </div>
                         ))}
                     </Board>
@@ -363,7 +354,7 @@ export default async function LandingPage() {
                         </Heading>
                         <div className="mt-[32px] flex flex-wrap gap-[16px]">
                             <Button href="/sign-up" variant="accent">Get started free</Button>
-                            <Button href="/about" variant="dark">Read the manifesto</Button>
+                            <Button href="/about">Read the manifesto</Button>
                         </div>
                     </div>
                     {repo && (
@@ -376,7 +367,7 @@ export default async function LandingPage() {
                             ].map(([label, value], i) => (
                                 <div key={label} className={`flex flex-col gap-[10px] p-[20px] ${i < 2 ? 'fill' : ''}`}>
                                     <dt className="ok-chip !text-[var(--muted)]">{label}</dt>
-                                    <dd className={i < 2 ? 'ok-figure !text-[48px] !leading-[48px]' : 'ok-title !text-[28px] !leading-[28px]'}>{value}</dd>
+                                    <dd className={i < 2 ? 'ok-figure !text-[40px] !leading-[44px]' : 'ok-title'}>{value}</dd>
                                 </div>
                             ))}
                         </dl>

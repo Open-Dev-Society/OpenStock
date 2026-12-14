@@ -60,7 +60,7 @@ export const SHARE_URL = `https://x.com/intent/post?text=${encodeURIComponent(SH
 const EDIT_URL = `${REPO_URL}/edit/main/app/%28marketing%29/love/page.tsx`;
 
 // Every chip one surface: black, a hairline, emerald on hover. Past names are greyed.
-const chipClass = "mr-[12px] flex h-[64px] shrink-0 items-center gap-[12px] border border-[var(--hairline-strong)] bg-[var(--bg)] px-[20px] transition-colors duration-150 hover:border-[var(--accent)]";
+const chipClass = "mr-[12px] flex h-[64px] shrink-0 items-center gap-[12px] rounded-[12px] border border-[var(--hairline-strong)] bg-[var(--bg)] px-[20px] transition-colors duration-150 hover:border-[var(--accent)]";
 
 const ChipInner = ({ item }: { item: WallItem }) => (
   <>
@@ -111,7 +111,8 @@ export function Wall() {
           Sponsors and supporters
         </h2>
       </div>
-      <div className="flex flex-col gap-[12px]">
+      {/* full-bleed, except from 1680px where the gutters hold the Partner cards: then inside the content column */}
+      <div className="flex flex-col gap-[12px] min-[1680px]:mx-auto min-[1680px]:max-w-[calc(var(--content)+var(--side)*2)] min-[1680px]:px-[var(--side)]">
         <MarqueeRow items={WALL} />
         <MarqueeRow items={[...WALL].reverse()} reverse />
       </div>
@@ -129,11 +130,11 @@ const PraiseCard = ({ praise }: { praise: Praise }) => {
     );
   if (praise.kind === "video")
     return (
-      <a href={praise.url} target="_blank" rel="noreferrer" className="group mb-[24px] block break-inside-avoid border-2 border-[var(--line)] bg-[var(--bg)]">
-        <span className="ok-dotgrid-soft relative block aspect-video border-b-2 border-[var(--line)] bg-[var(--panel-fill)]">
+      <a href={praise.url} target="_blank" rel="noreferrer" className="group mb-[24px] block break-inside-avoid overflow-hidden rounded-[var(--r-card)] border border-[var(--hairline-strong)] bg-[var(--bg)]">
+        <span className="relative block aspect-video border-b border-[var(--hairline-strong)] bg-[var(--panel-fill)]">
           {praise.thumbnail && <img src={praise.thumbnail} alt="" loading="lazy" className="size-full object-cover" />}
           <span className="absolute inset-0 grid place-items-center">
-            <span className="grid size-[56px] place-items-center rounded-[var(--r-btn)] border border-[var(--ink)] bg-[var(--ink)] text-black shadow-[-2px_2px_0_0_var(--btn-shadow)] transition-transform duration-150 group-hover:-translate-y-[2px] motion-reduce:transition-none">
+            <span className="grid size-[56px] place-items-center rounded-full bg-[var(--ink)] text-black transition-transform duration-150 group-hover:scale-105 motion-reduce:transition-none">
               <Play className="size-[20px] fill-current" aria-hidden />
             </span>
           </span>
@@ -145,7 +146,7 @@ const PraiseCard = ({ praise }: { praise: Praise }) => {
       </a>
     );
   return (
-    <a href={praise.url} target="_blank" rel="noreferrer" className="group mb-[24px] block break-inside-avoid border-2 border-[var(--line)] bg-[var(--bg)] p-[24px] transition-colors hover:bg-[var(--panel-fill)]">
+    <a href={praise.url} target="_blank" rel="noreferrer" className="group mb-[24px] block break-inside-avoid rounded-[var(--r-card)] border border-[var(--hairline-strong)] bg-[var(--bg)] p-[24px] transition-colors hover:bg-[var(--panel-fill)]">
       <span className="ok-chip block !text-[var(--muted)]">Article · {praise.source}</span>
       <span className="ok-ui-title mt-[12px] block">{praise.title}</span>
       <span className="ok-ui mt-[16px] inline-flex items-center gap-[6px] !text-[var(--accent)]">

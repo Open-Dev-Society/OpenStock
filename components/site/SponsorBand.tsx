@@ -1,4 +1,6 @@
-import { BecomeLink, SponsorTile, TIER_LABEL, sponsorsOf } from "@/components/site/sponsor-bits";
+import { Mail } from "lucide-react";
+import { Button } from "@/components/site/primitives";
+import { SponsorTile, TIER_LABEL, sponsorsOf } from "@/components/site/sponsor-bits";
 import { SPONSOR_CONTACT_EMAIL, type SponsorPlacement } from "@/lib/sponsors";
 
 /**
@@ -33,11 +35,11 @@ export default function SponsorBand({
           </ul>
         </div>
       ))}
-      <div className="flex flex-wrap items-center gap-x-[20px] lg:pl-[164px]">
-        <BecomeLink />
-        <a href={`mailto:${SPONSOR_CONTACT_EMAIL}?subject=Sponsoring%20OpenStock`} className="ok-meta inline-flex min-h-[32px] items-center transition-colors hover:!text-[var(--accent)]">
+      <div className="flex flex-wrap items-center gap-[12px] lg:pl-[164px]">
+        <Button href="/sponsor#tiers" variant="accent">Become a sponsor</Button>
+        <Button href={`mailto:${SPONSOR_CONTACT_EMAIL}?subject=Sponsoring%20OpenStock`} arrow={false} icon={<Mail aria-hidden strokeWidth={2} />}>
           Talk with us
-        </a>
+        </Button>
       </div>
     </section>
   );

@@ -3,7 +3,7 @@ import PageTop from '@/components/site/PageTop';
 import Pair from '@/components/site/Pair';
 import RailSection from '@/components/site/RailSection';
 import { Accent, Board, Button, Heading, Kicker } from '@/components/site/primitives';
-import { Head } from '@/components/site-pages/community/shared';
+import { Head, SponsorClose } from '@/components/site-pages/community/shared';
 import { GOOD_FIRST_ISSUES_URL, REPO_URL } from '@/lib/constants';
 
 export const metadata = {
@@ -24,10 +24,9 @@ export default function AboutPage() {
                 kicker="About"
                 title={<>Tools for <Accent>everyone.</Accent></>}
                 lede="We believe financial intelligence shouldn’t be locked behind paywalls. OpenStock is built by the community, for the community."
-                streams
             >
                 <Button href={REPO_URL} variant="accent">See the code</Button>
-                <Button href={GOOD_FIRST_ISSUES_URL} variant="dark">Contribute</Button>
+                <Button href={GOOD_FIRST_ISSUES_URL}>Contribute</Button>
             </PageTop>
 
             <RailSection className="ok-section" aria-labelledby="principles-h">
@@ -36,8 +35,8 @@ export default function AboutPage() {
                     <Board cols={3}>
                         {PRINCIPLES.map(({ title, body }, i) => (
                             <div key={title} className={`flex flex-col p-[24px] ${i === 1 ? 'fill' : ''}`}>
-                                <span className="ok-figure !text-[44px] !leading-[44px] !tracking-[-2px]" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
-                                <h3 className="ok-title mt-[32px]">{title}</h3>
+                                <span className="ok-num font-[family-name:var(--font-mono)] text-[13px] text-[var(--muted)]" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                                <h3 className="ok-title mt-[20px]">{title}</h3>
                                 <p className="ok-body mt-[12px]">{body}</p>
                             </div>
                         ))}
@@ -49,7 +48,6 @@ export default function AboutPage() {
                 <div className="ok-wrap">
                     <Pair
                         split={[700, 499]}
-                        lean="fwd"
                         fill="right"
                         left={
                             <div className="flex h-full flex-col">
@@ -63,25 +61,24 @@ export default function AboutPage() {
                                     mission is to democratise software by building high-quality, open-source alternatives to proprietary platforms.
                                 </p>
                                 <div className="mt-[32px] lg:mt-auto lg:pt-[32px]">
-                                    <Button href="https://github.com/Open-Dev-Society" variant="light">Open Dev Society on GitHub</Button>
+                                    <Button href="https://github.com/Open-Dev-Society">Open Dev Society on GitHub</Button>
                                 </div>
                             </div>
                         }
                         right={
                             <div className="relative grid h-full min-h-[280px] place-items-center lg:min-h-[340px]">
-                                <div
-                                    className="ok-dotgrid absolute inset-0"
-                                    style={{ maskImage: 'radial-gradient(ellipse at center, #000 30%, transparent 75%)', WebkitMaskImage: 'radial-gradient(ellipse at center, #000 30%, transparent 75%)' }}
-                                    aria-hidden
-                                />
                                 <div className="relative size-[180px] md:size-[220px]">
-                                    <Image src="/assets/icons/odsLogo.svg" alt="Open Dev Society" fill className="object-contain" />
+                                    <Image src="/assets/icons/odsLogo.svg" alt="Open Dev Society" fill priority className="object-contain" />
                                 </div>
                             </div>
                         }
                     />
                 </div>
             </RailSection>
+
+            <SponsorClose>
+                <Button href={REPO_URL}>See the code</Button>
+            </SponsorClose>
         </>
     );
 }

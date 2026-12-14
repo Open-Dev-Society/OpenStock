@@ -47,20 +47,16 @@ export function SponsorHero({ repo }: { repo: Repo }) {
       ]
     : [];
   return (
-    <RailSection line={false} streams className="pb-[var(--sec-bottom)] pt-[40px] md:pt-[56px]">
+    <RailSection line={false} className="pb-[var(--sec-bottom)] pt-[40px] md:pt-[56px]">
       <div className="ok-wrap">
         <Pair
           split={[660, 539]}
-          lean="fwd"
           fill="right"
-          tone={{ side: "right", corner: "bl" }}
           left={
             <div className="flex h-full flex-col">
               <Kicker live>Open for sponsors</Kicker>
               <Heading as="h1" size="h1" className="mt-[16px]">
-                Back free
-                <br />
-                <Accent>market data.</Accent>
+                Back free <Accent>market data.</Accent>
               </Heading>
               <Lede className="mt-[24px] max-w-[500px]">
                 OpenStock is an open-source market terminal used by {REGISTERED_USERS} registered people
@@ -70,7 +66,7 @@ export function SponsorHero({ repo }: { repo: Repo }) {
                 <Button href="#tiers" variant="accent" arrow={false}>
                   See tiers <ArrowDown aria-hidden />
                 </Button>
-                <Button href={MAILTO} variant="dark">
+                <Button href={MAILTO} variant="outline">
                   Talk with us
                 </Button>
               </div>
@@ -103,7 +99,7 @@ export function SponsorHero({ repo }: { repo: Repo }) {
                     {stats.map(([label, value]) => (
                       <div key={label} className="rounded-[12px] bg-[var(--tab-track)] px-[12px] py-[12px]">
                         <dt className="ok-axis">{label}</dt>
-                        <dd className="mt-[4px] font-[family-name:var(--font-data)] text-[24px] font-black leading-[28px] tracking-[-1px] text-[var(--accent)] sm:text-[30px] sm:leading-[32px]">
+                        <dd className="ok-num mt-[4px] text-[22px] font-semibold leading-[28px] tracking-[-0.02em] text-[var(--ink)] sm:text-[26px] sm:leading-[32px]">
                           {value}
                         </dd>
                       </div>
@@ -133,7 +129,7 @@ export function BackedBy() {
                 <SponsorLink
                   sponsor={sponsor}
                   placement="sponsor-page"
-                  className="group flex h-full flex-col border border-[var(--hairline-strong)] bg-[var(--bg)] transition-colors duration-150 hover:border-[var(--accent)]"
+                  className="group flex h-full flex-col overflow-hidden rounded-[var(--r-card)] border border-[var(--hairline-strong)] bg-[var(--bg)] transition-colors duration-150 hover:border-[var(--accent)]"
                 >
                   <span className="flex h-[112px] items-center justify-center border-b border-[var(--hairline)] px-[20px]">
                     <SponsorLogo sponsor={sponsor} />
@@ -157,7 +153,7 @@ export function BackedBy() {
             <ul className="mt-[16px] grid gap-[12px] sm:grid-cols-2 lg:grid-cols-3">
               {PREVIOUS_SPONSORS.map((sponsor) => (
                 <li key={sponsor.slug} className="min-w-0">
-                  <a href={sponsor.url} target="_blank" rel="noreferrer" className="flex h-[64px] items-center justify-between gap-[12px] border border-[var(--hairline)] px-[16px] transition-colors hover:border-[var(--hairline-strong)]">
+                  <a href={sponsor.url} target="_blank" rel="noreferrer" className="flex h-[64px] items-center justify-between gap-[12px] rounded-[12px] border border-[var(--hairline)] px-[16px] transition-colors hover:border-[var(--hairline-strong)]">
                     <SponsorLogo sponsor={sponsor} size="sm" past />
                     <span className="ok-meta ok-num shrink-0">
                       Past {tierName(sponsor.tier).toLowerCase()}
@@ -168,7 +164,7 @@ export function BackedBy() {
               ))}
               {PREVIOUS_SUPPORTERS.map(({ name, login }) => (
                 <li key={login} className="min-w-0">
-                  <a href={`https://github.com/${login}`} target="_blank" rel="noreferrer" className="flex h-[64px] items-center justify-between gap-[12px] border border-[var(--hairline)] px-[16px] transition-colors hover:border-[var(--hairline-strong)]">
+                  <a href={`https://github.com/${login}`} target="_blank" rel="noreferrer" className="flex h-[64px] items-center justify-between gap-[12px] rounded-[12px] border border-[var(--hairline)] px-[16px] transition-colors hover:border-[var(--hairline-strong)]">
                     <span className="flex min-w-0 items-center gap-[10px]">
                       <Avatar login={login} />
                       <span className="ok-ui truncate !text-[var(--body)]">{name}</span>
@@ -210,7 +206,7 @@ export function Tiers() {
                   </div>
                 </div>
                 <div className="flex items-end gap-[8px]">
-                  <DotFigure className="!text-[56px] !leading-[56px]">${tier.monthly}</DotFigure>
+                  <DotFigure>${tier.monthly}</DotFigure>
                   <span className="ok-meta pb-[6px]">/month</span>
                 </div>
                 <p className="ok-body">{tier.blurb}</p>
@@ -224,7 +220,7 @@ export function Tiers() {
                 </ul>
                 <Button
                   href={taken ? MAILTO : sponsorCheckoutUrl(tier.monthly)}
-                  variant={tier.featured ? "accent" : "light"}
+                  variant="accent"
                   className="mt-auto w-full"
                 >
                   {taken ? "Join the waitlist" : `Sponsor $${tier.monthly}/month`}
@@ -237,14 +233,13 @@ export function Tiers() {
         <Pair
           className="mt-[24px]"
           split={[600, 599]}
-          lean="back"
           fill="right"
           left={
             <div className="flex h-full flex-col">
               <h3 className="ok-title">Give once</h3>
               <p className="ok-body mt-[12px] max-w-[420px]">Any amount, one time, through GitHub Sponsors.</p>
               <div className="mt-[24px] lg:mt-auto lg:pt-[24px]">
-                <Button href={sponsorCheckoutUrl(undefined, "one-time")} variant="light">
+                <Button href={sponsorCheckoutUrl(undefined, "one-time")} variant="accent">
                   Give once
                 </Button>
               </div>
@@ -258,7 +253,7 @@ export function Tiers() {
                 <Button href={MAILTO} variant="accent">
                   Talk with us
                 </Button>
-                <Button href={DISCORD_URL} variant="dark">
+                <Button href={DISCORD_URL} variant="outline">
                   Discord
                 </Button>
               </div>
@@ -293,7 +288,6 @@ export function Transparency() {
 
         <Pair
           split={[700, 499]}
-          lean="fwd"
           fill="right"
           left={
             <ol className="flex flex-col" aria-label="Where sponsorships go">
@@ -302,10 +296,10 @@ export function Transparency() {
                   key={use.label}
                   className={cx("grid gap-x-[16px] gap-y-[4px] py-[16px] sm:grid-cols-[36px_140px_minmax(0,1fr)_auto] sm:items-baseline", i > 0 ? "border-t border-[var(--hairline-strong)]" : "pt-0")}
                 >
-                  <span className="font-[family-name:var(--font-data)] text-[19px] font-black leading-[24px] text-[var(--accent)]" aria-hidden>
+                  <span className="ok-num font-[family-name:var(--font-mono)] text-[13px] leading-[24px] text-[var(--muted)]" aria-hidden>
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className="font-[family-name:var(--font-display)] text-[26px] uppercase leading-[26px] text-[var(--ink)]">{use.label}</span>
+                  <span className="ok-ui-title !text-[17px] !leading-[24px]">{use.label}</span>
                   <span className="ok-body">{use.detail}</span>
                   {fundingTotal > 0 && (
                     <span className="ok-ui ok-num sm:text-right">{use.monthly ? `$${use.monthly}/mo · ${Math.round((use.monthly / fundingTotal) * 100)}%` : <Minus className="size-[16px] text-[var(--muted)] sm:ml-auto" aria-label="No fixed cost" />}</span>
@@ -347,15 +341,15 @@ export function Placements() {
     <RailSection className="ok-section" aria-labelledby="placements-h">
       <div className="ok-wrap">
         <Head id="placements-h" kicker="Placements" title={<>Where your <Accent>name shows up</Accent></>} />
-        <div className="relative z-[2] overflow-x-auto border-2 border-[var(--line)] bg-[var(--bg)]" tabIndex={0} role="region" aria-label="Placements by tier">
+        <div className="relative z-[2] overflow-x-auto rounded-[var(--r-card)] border border-[var(--hairline-strong)] bg-[var(--bg)]" tabIndex={0} role="region" aria-label="Placements by tier">
           <table className="w-full min-w-[620px] border-collapse">
             <thead>
-              <tr className="border-b-2 border-[var(--line)]">
+              <tr className="border-b border-[var(--hairline-strong)]">
                 <th scope="col" className="ok-chip px-[20px] py-[14px] text-start !text-[var(--muted)]">
                   Placement
                 </th>
                 {TIER_ORDER.map((id) => (
-                  <th key={id} scope="col" className="px-[20px] py-[14px] text-center font-[family-name:var(--font-display)] text-[22px] font-normal uppercase leading-[22px] text-[var(--ink)]">
+                  <th key={id} scope="col" className="px-[20px] py-[14px] text-center text-[14px] font-semibold leading-[20px] text-[var(--ink)]">
                     {tierName(id)}
                   </th>
                 ))}
@@ -393,7 +387,7 @@ export function SponsorFaq() {
         <Board cols={3}>
           {FAQ.map(([q, a]) => (
             <div key={q} className="p-[24px]">
-              <h3 className="ok-title !text-[28px] !leading-[28px]">{q}</h3>
+              <h3 className="ok-title">{q}</h3>
               <p className="ok-body mt-[12px]">{a}</p>
             </div>
           ))}

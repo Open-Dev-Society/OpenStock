@@ -1,7 +1,5 @@
 // Plain <img>: small sponsor logos at fixed sizes, nothing for next/image to gain.
 /* eslint-disable @next/next/no-img-element */
-import Link from "next/link";
-import { LinkArrow } from "@/components/site/primitives";
 import SponsorLink from "@/components/sponsors/SponsorLink";
 import { ACTIVE_SPONSORS, type Sponsor, type SponsorPlacement, type SponsorTierId } from "@/lib/sponsors";
 
@@ -32,7 +30,7 @@ export function SponsorTile({ sponsor, placement, className = "" }: { sponsor: S
       sponsor={sponsor}
       placement={placement}
       title={`Visit ${sponsor.name}`}
-      className={`flex items-center justify-center gap-[10px] border transition-colors duration-150 ${badge ? "border-white bg-white hover:border-[var(--accent)]" : "border-[var(--hairline-strong)] bg-[var(--bg)] hover:border-[var(--accent)]"} ${className}`}
+      className={`flex items-center justify-center gap-[10px] rounded-[12px] border transition-colors duration-150 ${badge ? "border-white bg-white hover:border-[var(--accent)]" : "border-[var(--hairline-strong)] bg-[var(--bg)] hover:border-[var(--accent)]"} ${className}`}
     >
       {badge ? (
         <img src={sponsor.logo} alt={sponsor.name} width={w} height={h} loading="lazy" decoding="async" className="h-full max-h-[64px] w-auto max-w-full object-contain" />
@@ -48,14 +46,6 @@ export function SponsorTile({ sponsor, placement, className = "" }: { sponsor: S
   );
 }
 
-/** The one quiet way in for a group: "Become a sponsor" with its arrow, emerald on hover. */
-export function BecomeLink({ className = "" }: { className?: string }) {
-  return (
-    <Link href="/sponsor#tiers" className={`ok-meta inline-flex min-h-[32px] items-center gap-[6px] transition-colors hover:!text-[var(--accent)] ${className}`}>
-      Become a sponsor <LinkArrow />
-    </Link>
-  );
-}
 
 /** A sponsor's mark at feature size, left aligned (the landing's partner panels): the logo, or the mark and the name. */
 export function SponsorMark({ sponsor, size = "md" }: { sponsor: Sponsor; size?: "sm" | "md" }) {

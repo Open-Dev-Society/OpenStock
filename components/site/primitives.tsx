@@ -7,7 +7,7 @@ import type { AnchorHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } f
 type Box = HTMLAttributes<HTMLElement> & { className?: string; children?: ReactNode };
 export const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
 
-/** Bebas display type, uppercase. size "h1" (hero), "h2" (section), "title" (panel). */
+/** A heading in the site face, sentence case. size "h1" (hero), "h2" (section), "title" (panel). */
 export function Heading({ as: Tag = "h2", size = "h2", className, ...rest }: Box & { as?: "h1" | "h2" | "h3" | "p"; size?: "h1" | "h2" | "title" }) {
   const cls = { h1: "ok-h1", h2: "ok-h2", title: "ok-title" }[size];
   return <Tag className={cx(cls, className)} {...rest} />;
@@ -18,7 +18,7 @@ export function Accent({ children }: { children: ReactNode }) {
   return <span className="ok-accent">{children}</span>;
 }
 
-/** The small mono label over a heading. `live` turns it emerald with a blinking square light. */
+/** The small label over a heading. `live` turns it emerald with a status dot. */
 export function Kicker({ live, className, children }: { live?: boolean; className?: string; children: ReactNode }) {
   return (
     <p className={cx("ok-chip flex items-center gap-2", live ? "!text-[var(--accent)]" : "!text-[var(--muted)]", className)}>
@@ -28,7 +28,7 @@ export function Kicker({ live, className, children }: { live?: boolean; classNam
   );
 }
 
-/** The mono lede under a heading. */
+/** The lede under a heading. */
 export function Lede({ className, ...rest }: Box) {
   return <p className={cx("ok-lead", className)} {...rest} />;
 }
@@ -40,19 +40,20 @@ export function LinkArrow({ external, className }: { external?: boolean; classNa
 }
 
 /**
- * A page button: a 1px rule and a hard shadow down-left. "accent" (emerald, the one call to action), "light" (white)
- * or "dark" (black). Internal paths render a next/link; http links open in a new tab. `arrow` (default on) ends it
- * with LinkArrow.
+ * A page button. "accent" is the filled emerald call to action; "outline" (and the old names "light" and "dark") is
+ * the quiet outline. `size` "sm" for headers and gutters. `icon` goes before the label (a lucide icon). Internal paths
+ * render a next/link, http links open in a new tab, mailto links stay plain. `arrow` (default on) ends it with LinkArrow.
  */
-export function Button({ variant = "light", arrow = true, className, href, children, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; variant?: "accent" | "light" | "dark"; arrow?: boolean }) {
+export function Button({ variant = "outline", size, icon, arrow = true, className, href, children, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; variant?: "accent" | "outline" | "light" | "dark"; size?: "sm"; icon?: ReactNode; arrow?: boolean }) {
   const cls = cx("ok-btn", `ok-btn-${variant}`, className);
   const external = href.startsWith("http");
-  const body = <>{children}{arrow && <LinkArrow external={external} />}</>;
-  if (external) return <a href={href} target="_blank" rel="noreferrer" className={cls} {...rest}>{body}</a>;
-  return <Link href={href} className={cls} {...rest}>{body}</Link>;
+  const body = <>{icon}{children}{arrow && <LinkArrow external={external} />}</>;
+  if (external) return <a href={href} target="_blank" rel="noreferrer" className={cls} data-size={size} {...rest}>{body}</a>;
+  if (href.startsWith("mailto:")) return <a href={href} className={cls} data-size={size} {...rest}>{body}</a>;
+  return <Link href={href} className={cls} data-size={size} {...rest}>{body}</Link>;
 }
 
-/** A square comic panel (2px rule, no radius). `fill`: the off-black ground. Page chrome, never product UI. */
+/** A card: a hairline and the site radius. `fill`: the off-black ground. */
 export function Panel({ fill, className, children, ...rest }: Box & { fill?: boolean }) {
   return (
     <div className={cx("ok-panel", fill && "ok-panel-fill", className)} {...rest}>
@@ -62,8 +63,8 @@ export function Panel({ fill, className, children, ...rest }: Box & { fill?: boo
 }
 
 /**
- * Square cells sharing 2px rules, like the source's listing board: one column on phones, `cols` (2, 3 or 4) from
- * 1024px (2 from 640px). Children are the cells; give a cell className "fill" for the off-black ground.
+ * Cells in one card, split by hairlines: one column on phones, `cols` (2, 3 or 4) from 1024px (2 from 640px).
+ * Children are the cells; give a cell className "fill" for the off-black ground.
  */
 export function Board({ cols = 3, className, children, ...rest }: Box & { cols?: 2 | 3 | 4 }) {
   return (
@@ -73,13 +74,10 @@ export function Board({ cols = 3, className, children, ...rest }: Box & { cols?:
   );
 }
 
-/**
- * The hero's slanted comic panel: square, ruled, one edge cut on a slant. `cut` "bottom" slants the foot (a panel
- * above another), "top" and "top-rev" slant the head (a panel below one).
- */
-export function Slant({ cut = "bottom", fill, className, innerClassName, children }: { cut?: "bottom" | "top" | "top-rev"; fill?: boolean; className?: string; innerClassName?: string; children: ReactNode }) {
+/** A card with an inner padded box (the old slanted panel, no longer cut). Prefer Panel in new code; `cut` is ignored. */
+export function Slant({ fill, className, innerClassName, children }: { cut?: "bottom" | "top" | "top-rev"; fill?: boolean; className?: string; innerClassName?: string; children: ReactNode }) {
   return (
-    <div className={cx("ok-slant", className)} data-cut={cut}>
+    <div className={cx("ok-slant", className)}>
       <div className={cx("ok-slant-in", fill && "fill", innerClassName)}>{children}</div>
     </div>
   );
@@ -94,21 +92,19 @@ export function ProductCard({ className, cardClassName, children, ...rest }: Box
   );
 }
 
-/** A Doto dot-matrix figure in emerald ($0, 15%, 13,000+). */
+/** A big figure ($0, 15%, 13,000+): the site face, semibold, tabular. */
 export function DotFigure({ className, ...rest }: Box) {
   return <p className={cx("ok-figure", className)} {...rest} />;
 }
 
-/** A Doto sound effect set on a panel at the moment of action ("SENT!"), tilted. Place it with absolute offsets. Decorative. */
-export function Sfx({ className, style, children }: { className?: string; style?: CSSProperties; children: ReactNode }) {
-  return (
-    <span className={cx("ok-sfx", className)} style={style} aria-hidden="true">
-      {children}
-    </span>
-  );
+/** @deprecated Retired with the comic look; renders nothing. Remove it from pages. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- retired prop, kept so old call sites compile
+export function Sfx(_: { className?: string; style?: CSSProperties; children?: ReactNode }) {
+  return null;
 }
 
-/** Halftone dots fading out of a panel corner: bl (bottom left) or tr (top right). Put it first in a relative panel. */
-export function Halftone({ corner }: { corner: "bl" | "tr" }) {
-  return <div className={`ok-halftone ok-halftone-${corner}`} aria-hidden="true" />;
+/** @deprecated Retired with the comic look; renders nothing. Remove it from pages. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- retired prop, kept so old call sites compile
+export function Halftone(_: { corner?: "bl" | "tr" }) {
+  return null;
 }

@@ -3,15 +3,14 @@ import { Heading, Kicker, Lede } from "@/components/site/primitives";
 import RailSection from "@/components/site/RailSection";
 
 /**
- * A page's opening block, as the landing's hero: kicker, Bebas h1 and mono lede on the left, page buttons (children)
- * on the right. It is the page's first RailSection (no hairline above it); `streams` adds the dot streams.
+ * A page's opening block, as the landing's hero: kicker, h1 and lede on the left, page buttons (children) on the
+ * right. It is the page's first RailSection (no hairline above it). `streams` is retired (ignored).
  */
 export default function PageTop({
   kicker,
   live,
   title,
   lede,
-  streams,
   children,
 }: {
   kicker?: ReactNode;
@@ -22,7 +21,7 @@ export default function PageTop({
   children?: ReactNode;
 }) {
   return (
-    <RailSection line={false} streams={streams} className="pb-[var(--sec-bottom)] pt-[40px] md:pt-[56px]">
+    <RailSection line={false} className="pb-[var(--sec-bottom)] pt-[40px] md:pt-[56px]">
       <div className="ok-wrap flex flex-col gap-[24px] lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           {kicker && <Kicker live={live} className="mb-[16px]">{kicker}</Kicker>}

@@ -1,15 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 
-/* Two comic panels on a slanted 24px gutter (stacked on phones). `split` is the two widths in the source's
-   1199-wide pair (they overlap along the slant). `fill` gives one panel the off-black ground; `tone` puts halftone
-   dots in an empty corner of one panel. */
+/* Two cards side by side from 1024px, stacked on phones. `split` is their width ratio; `fill` gives one the
+   off-black ground. `lean` and `tone` are retired (ignored): remove them from pages. */
 export default function Pair({
   left,
   right,
   split = [646, 553],
-  lean = "fwd",
   fill,
-  tone,
   className = "",
 }: {
   left: ReactNode;
@@ -25,13 +22,12 @@ export default function Pair({
   const panel = (side: "left" | "right", body: ReactNode) => (
     <div className={side === "left" ? "sp-l" : "sp-r"}>
       <div className={`sp-in ${fill === side ? "fill" : ""}`}>
-        {tone?.side === side && <div className={`ok-halftone ok-halftone-${tone.corner}`} aria-hidden="true" />}
         <div className="sp-body">{body}</div>
       </div>
     </div>
   );
   return (
-    <div className={`sp ${className}`} data-lean={lean} style={style}>
+    <div className={`sp ${className}`} style={style}>
       {panel("left", left)}
       {panel("right", right)}
     </div>

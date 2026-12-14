@@ -1,6 +1,7 @@
 import PageTop from "@/components/site/PageTop";
 import { Accent, Button } from "@/components/site/primitives";
 import { Praise, SHARE_URL, Wall } from "@/components/site-pages/community/love";
+import { SponsorClose } from "@/components/site-pages/community/shared";
 
 export const metadata = {
     title: 'Wall of love',
@@ -14,13 +15,15 @@ export default function LovePage() {
                 kicker="Wall of love"
                 title={<>Thank you for keeping <Accent>OpenStock free.</Accent></>}
                 lede="The sponsors who pay the bills, the supporters who chip in, and everyone who writes, posts or films something about it."
-                streams
             >
                 <Button href="/sponsor" variant="accent">Become a sponsor</Button>
-                <Button href={SHARE_URL} variant="dark">Post about OpenStock</Button>
+                <Button href={SHARE_URL}>Post about OpenStock</Button>
             </PageTop>
             <Wall />
             <Praise />
+            <SponsorClose>
+                <Button href={SHARE_URL}>Post about OpenStock</Button>
+            </SponsorClose>
         </>
     );
 }

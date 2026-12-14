@@ -13,7 +13,6 @@ import countryList from 'react-select-country-list';
 import { ArrowRight, Check, ChevronsUpDown, Github, X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { fontVariables } from '@/components/site/fonts';
 import { signInWithSocial } from '@/lib/actions/auth.actions';
 import { PASSWORD_RULES } from '@/lib/constants';
 import { toMessageKey } from '@/i18n/config';
@@ -164,8 +163,8 @@ export function CountryField({ name, label, control, error, required = false }: 
                                     <ChevronsUpDown aria-hidden className="size-[14px] shrink-0 text-[var(--muted)]" />
                                 </button>
                             </PopoverTrigger>
-                            {/* The popover portals out of the page wrapper, so it carries the kit's scope and fonts itself */}
-                            <PopoverContent align="start" className={`os-site w-[var(--radix-popover-trigger-width)] min-w-[240px] rounded-[18px] border-0 bg-[var(--raised)] p-0 text-[var(--ink)] shadow-[0_0_0_7px_var(--tint-1),0_16px_40px_rgba(0,0,0,0.6)] ${fontVariables}`}>
+                            {/* The popover portals out of the page wrapper, so it carries the kit's scope itself */}
+                            <PopoverContent align="start" className={`os-site w-[var(--radix-popover-trigger-width)] min-w-[240px] rounded-[18px] border-0 bg-[var(--raised)] p-0 text-[var(--ink)] shadow-[0_0_0_7px_var(--tint-1),0_16px_40px_rgba(0,0,0,0.6)]`}>
                                 <Command className="rounded-[18px] bg-transparent text-[var(--ink)] [&_[data-slot=command-input-wrapper]]:border-[var(--hairline)]">
                                     <CommandInput placeholder={t('searchPlaceholder')} className="au-cmd-input" />
                                     <CommandList className="max-h-[240px]">
