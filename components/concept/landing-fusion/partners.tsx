@@ -1,6 +1,6 @@
 // Plain <img>, as the source page draws them: small logos at fixed sizes, nothing for next/image to gain.
 /* eslint-disable @next/next/no-img-element */
-import { Accent, DotFigure, Heading, Lede } from "@/components/concept/fusion-kit/primitives";
+import { Accent, Figure, Heading, Kicker, Lede } from "@/components/concept/fusion-kit/primitives";
 import Pair from "@/components/concept/fusion-kit/Pair";
 import { CandleSvg, candles } from "@/components/concept/fusion-kit/charts";
 import SponsorBand from "@/components/concept/fusion-kit/SponsorBand";
@@ -19,12 +19,11 @@ const PROXY_FACTS = [
 /* Orbit's job in this page's story: recording a walkthrough of an OpenStock chart (illustrative). */
 function Recording() {
   return (
-    <div className="po-mat">
-      <div className="po-card overflow-hidden">
+    <div className="po-card overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-4 pt-3">
           <span className="ok-meta truncate">Recording a chart walkthrough</span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black px-2.5 py-1 font-[family-name:var(--font-text)] text-[10.8px] leading-[14.4px] text-white">
-            <span className="h-[7px] w-[7px] rounded-full bg-[#e5484d]" aria-hidden="true" />
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--dark)] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[11px] leading-[14px] text-[var(--dark-ink)]">
+            <span className="h-[7px] w-[7px] rounded-full bg-[var(--dark-rose)]" aria-hidden="true" />
             REC 00:42
           </span>
         </div>
@@ -33,35 +32,38 @@ function Recording() {
         </div>
         <div className="px-4 pb-4 pt-3">
           <div className="relative h-7 rounded-[var(--r-tab)] bg-[var(--tab-track)]" role="img" aria-label="Trim timeline, 00:05 to 00:29">
-            <div className="absolute inset-y-0 left-[12%] right-[30%] rounded-[var(--r-tab)] bg-[var(--tint-2)]" />
+            <div className="absolute inset-y-0 left-[12%] right-[30%] rounded-[var(--r-tab)] bg-[var(--tint-3)]" />
             <div className="absolute inset-y-[-3px] left-[12%] w-[4px] rounded-full bg-[var(--accent)]" />
             <div className="absolute inset-y-[-3px] right-[30%] w-[4px] rounded-full bg-[var(--accent)]" />
-            <div className="absolute inset-y-[-5px] left-[52%] w-[2px] bg-black" />
+            <div className="absolute inset-y-[-5px] left-[52%] w-[2px] bg-[var(--ink)]" />
           </div>
           <p className="ok-axis mt-2">Trim · 00:05 to 00:29</p>
         </div>
-      </div>
     </div>
   );
 }
 
 export default function Partners() {
   return (
-    <section className="ok-section bg-[var(--bg)]" aria-labelledby="partners-h">
+    <section className="ok-section" aria-labelledby="partners-h">
       <div className="ok-wrap">
-        <Heading id="partners-h">
-          Kept free by <Accent>our partners</Accent>
-        </Heading>
-        <Lede className="mt-4 max-w-[640px]">Two partners featured on OpenStock, and three sponsors. Every visit through these links helps keep the app free.</Lede>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
+          <div>
+            <Kicker>02 · Who keeps it free</Kicker>
+            <Heading id="partners-h" className="mt-4">
+              Kept free by <Accent>our partners.</Accent>
+            </Heading>
+          </div>
+          <Lede className="max-w-[34rem] lg:justify-self-end">Two partners featured on OpenStock, and three sponsors. Every visit through these links helps keep the app free.</Lede>
+        </div>
 
         <Pair
-          className="mt-8"
+          className="mt-10"
           split={[600, 599]}
-          lean="fwd"
           left={
             <div className="flex h-full flex-col">
               <div className="flex items-center gap-4">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--r-track)] bg-black">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--r-track)] bg-[var(--dark)]">
                   <img src={orbit.logo} alt="" width={245} height={160} loading="lazy" decoding="async" className="h-auto w-10" />
                 </span>
                 <div>
@@ -89,14 +91,14 @@ export default function Partners() {
               </div>
               <p className="ok-chip mt-1 text-[var(--muted)]">Partner · Proxies</p>
               <p className="ok-body mt-4 max-w-[420px]">Residential proxies with support around the clock. Use the code below at checkout.</p>
-              <div className="po-mat mt-5">
+              <div className="mt-5">
                 <ul className="po-card grid grid-cols-2 overflow-hidden sm:grid-cols-4" aria-label="Proxy-Seller in numbers">
                   {PROXY_FACTS.map((f, i) => (
                     <li
                       key={f.k}
-                      className={`px-4 py-3 ${i % 2 === 1 ? "shadow-[inset_1px_0_0_rgba(0,0,0,0.08)]" : ""} ${i === 2 ? "shadow-[inset_0_1px_0_rgba(0,0,0,0.08)] sm:shadow-[inset_1px_0_0_rgba(0,0,0,0.08)]" : ""} ${i === 3 ? "shadow-[inset_1px_1px_0_rgba(0,0,0,0.08)] sm:shadow-[inset_1px_0_0_rgba(0,0,0,0.08)]" : ""}`}
+                      className={`px-4 py-3 ${i % 2 === 1 ? "shadow-[inset_1px_0_0_var(--line)]" : ""} ${i === 2 ? "shadow-[inset_0_1px_0_var(--line)] sm:shadow-[inset_1px_0_0_var(--line)]" : ""} ${i === 3 ? "shadow-[inset_1px_1px_0_var(--line)] sm:shadow-[inset_1px_0_0_var(--line)]" : ""}`}
                     >
-                      <p className="po-num font-[family-name:var(--font-text)] text-[22px] font-[450] leading-[28px] text-black">{f.v}</p>
+                      <p className="ok-num text-[22px] leading-[28px] text-[var(--ink)]">{f.v}</p>
                       <p className="ok-meta">{f.k}</p>
                     </li>
                   ))}
@@ -104,10 +106,10 @@ export default function Partners() {
               </div>
               <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-4 lg:mt-auto lg:pt-6">
                 <div>
-                  <DotFigure>15%</DotFigure>
+                  <Figure>15%</Figure>
                   <p className="ok-meta mt-1">off with code</p>
                 </div>
-                <p className="mb-2 border-2 border-dashed border-black px-4 py-1.5 font-[family-name:var(--font-data)] text-[19px] font-black leading-[28.5px] tracking-[2px] text-black">
+                <p className="mb-2 rounded-[6px] border border-dashed border-[var(--frame)] bg-[var(--surface)] px-4 py-1.5 font-[family-name:var(--font-mono)] text-[18px] font-semibold leading-[26px] tracking-[0.2em] text-[var(--ink)]">
                   RAVI
                 </p>
                 <SponsorLink sponsor={proxySeller} placement="landing" className="ok-btn ok-btn-dark mb-2">

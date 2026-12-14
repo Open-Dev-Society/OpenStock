@@ -1,5 +1,5 @@
 "use client";
-import { Halftone } from "@/components/concept/fusion-kit/primitives";
+import { Stamp } from "@/components/concept/fusion-kit/primitives";
 
 import { useEffect, useRef, useState } from "react";
 import { motionGate } from "@/components/concept/fusion-kit/motion-gate";
@@ -12,7 +12,7 @@ type Stock = { q: string; sym: string; name: string; market: string; exch: strin
 // Prices and averages are illustrative.
 const STOCKS: Stock[] = [
   { q: "nvidia", sym: "NVDA", name: "NVIDIA Corp", market: "US", exch: "NASDAQ", price: "$182.40", avg: "$176.90", seed: 3 },
-  { q: "reliance", sym: "RELIANCE", name: "Reliance Industries", market: "India", exch: "NSE", price: "₹1,412.60", avg: "₹1,388.20", seed: 7 },
+  { q: "reliance", sym: "RELIANCE", name: "Reliance Industries", market: "India", exch: "BSE", price: "₹1,412.60", avg: "₹1,388.20", seed: 7 },
   { q: "sap", sym: "SAP", name: "SAP SE", market: "Germany", exch: "XETRA", price: "€241.30", avg: "€236.80", seed: 11 },
   { q: "bitcoin", sym: "BTC/USD", name: "Bitcoin", market: "Crypto", exch: "Crypto", price: "$96,420", avg: "$94,880", seed: 5 },
 ];
@@ -54,7 +54,6 @@ function rowsFor(s: Stock) {
 
 // the alert email reveals in this many parts
 const CODE_LINES = 5;
-const ROW_PL = [78, 68, 58, 48, 38];
 
 type State = {
   typed: string;
@@ -213,161 +212,125 @@ export default function HeroRun() {
   candles[CELLS - 1] = { ...last, c: last.c + wiggle, h: Math.max(last.h, last.c + wiggle) };
 
   return (
-    <div ref={rootRef} className="mt-10">
-      <div className="hero-ab">
-        {/* Panel A: the input */}
-        <div className="ok-slant hero-a">
-          <div className="ok-slant-in">
-            <Halftone corner="bl" />
-            <DemoObject typed={st.typed} cursor={st.cursor && animated} pressed={st.pressed} showSfx={st.pressed || !animated} />
-            <div className="relative mt-6">
-              <p className="ok-chip">Open tabs</p>
-              <div className="mt-2 w-fit max-w-full rounded-[var(--r-track)] bg-white">
-              <ul className="ok-track overflow-hidden" aria-label="Open stock tabs">
-                {st.tabs.map((t, idx) => {
-                  const active = idx === st.tabs.length - 1;
-                  return (
-                    <li key={t} className={`ok-tab ${animated && active ? "ok-feed" : ""}`} data-active={active}>
-                      <span aria-hidden="true" className="inline-block h-[7px] w-[7px] rounded-full" style={{ background: active ? "var(--accent)" : "var(--tint-4)" }} />
-                      {t}
-                    </li>
-                  );
-                })}
-              </ul>
-              </div>
-            </div>
-          </div>
+    <div ref={rootRef} className="mt-6 md:mt-8">
+      <div className="po-card overflow-hidden">
+        {/* the window's bar: the open tabs, as the terminal view shows them */}
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface-2)] px-3 py-2 md:px-4">
+          <ul className="flex min-w-0 gap-1 overflow-hidden" aria-label="Open stock tabs">
+            {st.tabs.map((t, idx) => {
+              const active = idx === st.tabs.length - 1;
+              return (
+                <li
+                  key={t}
+                  className={`ok-tab !h-8 shrink-0 ${animated && active ? "ok-feed" : ""} ${idx < st.tabs.length - 3 ? "hidden sm:inline-flex" : ""}`}
+                  data-active={active}
+                >
+                  <span aria-hidden="true" className={`inline-block h-[6px] w-[6px] rounded-full ${active ? "bg-[var(--accent)]" : "bg-[var(--tint-4)]"}`} />
+                  {t}
+                </li>
+              );
+            })}
+          </ul>
+          <span className="ok-axis hidden shrink-0 sm:inline">Terminal view · illustrative</span>
         </div>
 
-        {/* Panel B: the answer */}
-        <div className="ok-slant hero-b">
-          <div className="ok-slant-in">
-            <Halftone corner="tr" />
-            <div className="hero-b-top relative">
-              <div className="flex items-center justify-between gap-3">
-                <svg width={CELLS * 14.41} height="15" viewBox={`0 0 ${CELLS * 14.41} 15`} className="max-w-[70%]" aria-hidden="true">
-                  {Array.from({ length: CELLS }, (_, d) =>
-                    d < st.lit ? (
-                      <circle key={d} cx={7.2 + d * 14.41} cy="7.5" r="4.62" fill="#2563eb" />
-                    ) : (
-                      <circle key={d} cx={7.2 + d * 14.41} cy="7.5" r="3.5" fill="none" stroke="#2563eb" strokeOpacity="0.6" strokeWidth="1" />
-                    ),
-                  )}
-                </svg>
-                <span className="ok-axis whitespace-nowrap">{stock.sym} · 1D</span>
-              </div>
-              <CandleChart candles={candles} lit={st.lit} />
-            </div>
-            <ul className={`relative mt-3 flex flex-col gap-[3px] rounded-[var(--r-tab)] bg-[var(--bg)] py-2 pr-3 shadow-[0_0_0_1px_rgba(0,0,0,0.08)] ${animated && st.cycle > 1 ? "ok-xfade" : ""}`} key={`rows-${st.cycle > 1 ? st.cycle : 0}`} aria-label="What loaded">
+        <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          {/* left: search, and what opening the stock loaded */}
+          <div className="border-b border-[var(--line)] p-4 md:p-6 lg:border-b-0 lg:border-r">
+            <DemoObject typed={st.typed} cursor={st.cursor && animated} pressed={st.pressed} />
+            <p className="ok-axis mt-6">Loaded with it</p>
+            <ul
+              className={`mt-2 flex flex-col ${animated && st.cycle > 1 ? "ok-xfade" : ""}`}
+              key={`rows-${st.cycle > 1 ? st.cycle : 0}`}
+              aria-label="What loaded"
+            >
               {rows.map((r, idx) =>
                 idx < st.rows ? (
-                  <li
-                    key={idx}
-                    className={`hero-row flex items-center justify-between gap-3 ${animated && st.cycle <= 1 ? "ok-feed" : ""}`}
-                    style={{ ["--row-pl" as string]: `${ROW_PL[idx]}px` }}
-                  >
+                  <li key={idx} className={`po-row flex h-[52px] items-center justify-between gap-3 ${animated && st.cycle <= 1 ? "ok-feed" : ""}`}>
                     <div className="min-w-0">
                       <p className="ok-ui truncate">{r.t}</p>
                       <p className="ok-meta truncate">{r.src}</p>
                     </div>
-                    <span className="ok-pill min-w-[60px]">{idx < st.ok ? r.ok : "…"}</span>
+                    <span className={`ok-pill min-w-[64px] ${idx === 1 && idx < st.ok ? "ok-pill-rose" : ""}`}>{idx < st.ok ? r.ok : "…"}</span>
                   </li>
                 ) : (
-                  <li key={idx} className="h-[40.2px]" aria-hidden="true" />
+                  <li key={idx} className="h-[52px]" aria-hidden="true" />
                 ),
               )}
             </ul>
           </div>
-        </div>
-      </div>
 
-      {/* Panel C: the proof */}
-      <div className="ok-slant hero-c">
-        <div className="ok-slant-in">
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,691fr)_minmax(0,357fr)] lg:items-center">
-            <div className="relative">
+          {/* right: the chart, then the alert it sent */}
+          <div className="p-4 md:p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p className="ok-ui">
+                <span className="font-semibold">{stock.sym}</span> <span className="text-[var(--muted)]">{stock.name} · {stock.exch}</span>
+              </p>
+              <p className="ok-num text-[15px] text-[var(--ink)]">
+                {stock.price} <span className="ok-up text-[13px]">▲ 1.4%</span>
+              </p>
+            </div>
+            {/* candles loading, one segment each */}
+            <div className="mt-3 flex gap-[2px]" aria-hidden="true">
+              {Array.from({ length: CELLS }, (_, d) => (
+                <span key={d} className={`h-[3px] flex-1 transition-colors duration-150 ${d < st.lit ? "bg-[var(--accent)]" : "bg-[var(--surface-2)]"}`} />
+              ))}
+            </div>
+            <CandleChart candles={candles} lit={st.lit} />
+            <div className="relative mt-5">
               <AlertEmail stock={stock} parts={st.code} animated={animated} cycle={st.cycle} />
               {st.bubble && (
-                <div className={`absolute -top-5 right-3 sm:right-6 ${animated ? "ok-pop" : ""}`} aria-hidden="true">
-                  <div className="relative border-2 border-black bg-white px-3 py-1 font-[family-name:var(--font-display)] text-[22px] leading-[24px] text-black">
-                    ALERT FIRED. EMAIL SENT.
-                    <span className="absolute -bottom-[11px] left-4 h-0 w-0 border-l-[2px] border-r-[12px] border-t-[11px] border-l-transparent border-r-transparent border-t-black" />
-                    <span className="absolute -bottom-[7px] left-[18px] h-0 w-0 border-r-[8px] border-t-[7px] border-r-transparent border-t-white" />
-                  </div>
-                </div>
+                <Stamp className={`-top-4 right-4 sm:right-8 ${animated ? "ok-pop" : ""}`} note="to your inbox">
+                  Sent
+                </Stamp>
               )}
-            </div>
-            <div>
-              <p className="ok-chip">What it costs</p>
-              <p className="ok-figure mt-3 h-[72px]" aria-label="$0 a month">
-                <span className="relative inline-block">
-                  <span className="opacity-20" aria-hidden="true">$0</span>
-                  <span className={`absolute inset-0 ${st.figure ? (animated ? "ok-light" : "") : "invisible"}`} aria-hidden="true">$0</span>
-                </span>
-              </p>
-              <p className="ok-body mt-3">
-                a month for the search, charts, research and alerts above. A Bloomberg Terminal seat runs about $30k a year.
-              </p>
             </div>
           </div>
         </div>
       </div>
+      <p className="ok-meta mt-3">The app, running: search, open, chart, alert. Every price on this page is illustrative.</p>
     </div>
   );
 }
 
-export function DemoObject({ typed, cursor, pressed, showSfx }: { typed: string; cursor: boolean; pressed: boolean; showSfx: boolean }) {
+/** The search field: modes over a ⌘K box that types a name and opens it. ClosingDemo reuses it. */
+export function DemoObject({ typed, cursor, pressed }: { typed: string; cursor: boolean; pressed: boolean; showSfx?: boolean }) {
   return (
-    <div className="relative rounded-[var(--r-ring)] bg-[var(--accent-ring)] p-[5px] sm:p-[7.2px]">
-      <div className="relative rounded-[var(--r-frame)] bg-[var(--accent)] px-3 py-4 sm:px-[43.2px] sm:py-9">
-        <div className="ok-dotgrid-white absolute inset-0 rounded-[var(--r-frame)]" aria-hidden="true" />
-        <div className="relative rounded-[var(--r-inner)] bg-[var(--tint-6)] p-[5px] sm:p-[7.2px]">
-          <div className="rounded-[var(--r-card)] bg-white">
-            <div className="px-3 pt-3">
-              <ul className="ok-track" aria-label="Modes">
-                {MODES.map((m, i) => (
-                  <li key={m} className={`ok-tab ${i === 2 || i === 3 ? "hidden sm:inline-flex" : ""}`} data-active={i === 0}>
-                    {m}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="flex items-center gap-3 py-3 pl-4 pr-3 sm:pl-[22px]">
-              <span className="ok-chip hidden shrink-0 rounded-[7.2px] bg-[var(--tab-track)] px-2 py-1.5 sm:inline-block" aria-hidden="true">
-                ⌘K
-              </span>
-              <p className="ok-typing min-w-0 flex-1 truncate">
-                <span className="sr-only">Search: </span>
-                {typed}
-                {cursor && <span className="ok-cursor ml-[2px] inline-block h-[20px] w-[10px] translate-y-[3px] bg-black" aria-hidden="true" />}
-              </p>
-              <div className="relative shrink-0">
-                <span
-                  className="flex h-[46px] w-[64px] items-center justify-center rounded-[var(--r-track)] bg-[var(--accent)] text-white transition-[filter,transform] duration-[260ms]"
-                  style={{ filter: pressed ? "brightness(0.72)" : "none", transform: pressed ? "scale(0.96)" : "none" }}
-                  aria-hidden="true"
-                >
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                    <path d="M4 10h11M11 5l5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
-                  </svg>
-                </span>
-                {showSfx && (
-                  <span className="ok-sfx ok-pop pointer-events-none absolute -right-4 -top-6" aria-hidden="true">
-                    CLICK
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+    <div>
+      <ul className="ok-track w-fit max-w-full overflow-hidden" aria-label="Modes">
+        {MODES.map((m, i) => (
+          <li key={m} className={`ok-tab !h-8 ${i === 2 || i === 3 ? "hidden sm:inline-flex" : ""}`} data-active={i === 0}>
+            {m}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 flex items-center gap-3 rounded-[var(--r-track)] bg-[var(--surface)] py-2 pl-3 pr-2 shadow-[0_0_0_1px_var(--line-strong),0_0_0_4px_var(--accent-ring)]">
+        <span className="ok-chip hidden shrink-0 rounded-[6px] bg-[var(--surface-2)] px-1.5 py-1 !text-[var(--muted)] sm:inline-block" aria-hidden="true">
+          ⌘K
+        </span>
+        <p className="ok-typing min-w-0 flex-1 truncate">
+          <span className="sr-only">Search: </span>
+          {typed}
+          {cursor && <span className="ok-cursor ml-[2px] inline-block h-[18px] w-[2px] translate-y-[3px] bg-[var(--accent)]" aria-hidden="true" />}
+          {!typed && !cursor && <span className="text-[var(--subtle)]">Search nine markets</span>}
+        </p>
+        <span
+          className="flex h-10 w-12 shrink-0 items-center justify-center rounded-[8px] bg-[var(--accent)] text-[var(--accent-ink)] transition-[background-color,transform] duration-200"
+          style={{ background: pressed ? "var(--accent-hover)" : undefined, transform: pressed ? "scale(0.94)" : "none" }}
+          aria-hidden="true"
+        >
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+            <path d="M4 10h11M11 5l5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
       </div>
     </div>
   );
 }
 
 function CandleChart({ candles, lit }: { candles: Candle[]; lit: number }) {
-  const W = 410;
-  const H = 116;
+  const W = 520;
+  const H = 168;
   const step = W / CELLS;
   const lo = Math.min(...candles.map((c) => c.l)) - 2;
   const hi = Math.max(...candles.map((c) => c.h)) + 2;
@@ -388,14 +351,23 @@ function CandleChart({ candles, lit }: { candles: Candle[]; lit: number }) {
   const spread = (hi - lo) * 0.12;
   const upper = sma.map((v) => v + spread);
   const lower = sma.map((v) => v - spread);
+  const band = `${pts(upper)} ${lower
+    .slice(0, shown)
+    .map((v, i) => `${(i * step + step / 2).toFixed(1)},${y(v).toFixed(1)}`)
+    .reverse()
+    .join(" ")}`;
 
   return (
-    <div className="ok-dotgrid ok-dotgrid-fade relative mt-3 rounded-[var(--r-tab)]">
+    <div className="relative mt-3">
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} preserveAspectRatio="none" role="img" aria-label="Illustrative daily candles with SMA, EMA and Bollinger bands">
+        {[0.25, 0.5, 0.75].map((f) => (
+          <line key={f} x1="0" x2={W} y1={H * f} y2={H * f} style={{ stroke: "var(--line)" }} vectorEffect="non-scaling-stroke" />
+        ))}
         {lit > 1 && (
           <>
-            <polyline points={pts(upper)} fill="none" stroke="#92b1f5" strokeWidth="1" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
-            <polyline points={pts(lower)} fill="none" stroke="#92b1f5" strokeWidth="1" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
+            <polygon points={band} style={{ fill: "var(--accent)" }} fillOpacity="0.06" />
+            <polyline points={pts(upper)} fill="none" style={{ stroke: "var(--tint-4)" }} strokeWidth="1" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
+            <polyline points={pts(lower)} fill="none" style={{ stroke: "var(--tint-4)" }} strokeWidth="1" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
           </>
         )}
         {candles.map((c, i) => {
@@ -406,14 +378,13 @@ function CandleChart({ candles, lit }: { candles: Candle[]; lit: number }) {
           const bot = y(Math.min(c.o, c.c));
           return (
             <g key={i}>
-              <line x1={x} x2={x} y1={y(c.h)} y2={y(c.l)} stroke="#2563eb" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+              <line x1={x} x2={x} y1={y(c.h)} y2={y(c.l)} style={{ stroke: "var(--accent)" }} strokeWidth="1" vectorEffect="non-scaling-stroke" />
               <rect
                 x={x - step * 0.3}
                 y={top}
                 width={step * 0.6}
                 height={Math.max(1.5, bot - top)}
-                fill={up ? "#2563eb" : "#ffffff"}
-                stroke="#2563eb"
+                style={{ fill: up ? "var(--accent)" : "var(--surface)", stroke: "var(--accent)" }}
                 strokeWidth="1"
                 vectorEffect="non-scaling-stroke"
               />
@@ -422,15 +393,24 @@ function CandleChart({ candles, lit }: { candles: Candle[]; lit: number }) {
         })}
         {lit > 1 && (
           <>
-            <polyline points={pts(sma)} fill="none" stroke="#000000" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-            <polyline points={pts(ema)} fill="none" stroke="#5182ef" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <polyline points={pts(sma)} fill="none" style={{ stroke: "var(--ink)" }} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <polyline points={pts(ema)} fill="none" style={{ stroke: "var(--tint-5)" }} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
           </>
         )}
       </svg>
-      <div className="pointer-events-none absolute left-2 top-1 flex gap-3">
-        <span className="ok-axis">SMA</span>
-        <span className="ok-axis">EMA</span>
-        <span className="ok-axis">Illustrative</span>
+      <div className="pointer-events-none absolute left-0 top-0 flex gap-3">
+        <span className="ok-axis flex items-center gap-1.5">
+          <span className="h-[2px] w-3 bg-[var(--ink)]" aria-hidden="true" />
+          SMA
+        </span>
+        <span className="ok-axis flex items-center gap-1.5">
+          <span className="h-[2px] w-3 bg-[var(--tint-5)]" aria-hidden="true" />
+          EMA
+        </span>
+        <span className="ok-axis flex items-center gap-1.5">
+          <span className="h-0 w-3 border-t border-dashed border-[var(--tint-4)]" aria-hidden="true" />
+          Bollinger
+        </span>
       </div>
     </div>
   );
@@ -439,31 +419,29 @@ function CandleChart({ candles, lit }: { candles: Candle[]; lit: number }) {
 function AlertEmail({ stock, parts, animated, cycle }: { stock: Stock; parts: number; animated: boolean; cycle: number }) {
   const show = (n: number) => (n < parts ? (animated ? "ok-reveal" : "") : "invisible");
   return (
-    <div className="po-mat" aria-label={`Alert email for ${stock.sym}, illustrative values`}>
-      <div className="po-card px-5 py-4 sm:px-6">
-        <div key={`h-${cycle}`} className={`flex items-center justify-between gap-3 ${show(0)}`}>
-          <p className="ok-meta truncate">From OpenStock Alerts · to you</p>
-          <span className="ok-pill shrink-0">Triggered</span>
+    <div className="rounded-[var(--r-track)] bg-[var(--surface)] px-4 py-4 shadow-[0_0_0_1px_var(--line-strong)] sm:px-5" aria-label={`Your alert email for ${stock.sym}, illustrative values`}>
+      <div key={`h-${cycle}`} className={`flex items-center justify-between gap-3 ${show(0)}`}>
+        <p className="ok-meta truncate">OpenStock Alerts → you</p>
+        <span className="ok-pill ok-pill-rose shrink-0">Your alert</span>
+      </div>
+      <p key={`s-${cycle}`} className={`mt-2 font-[family-name:var(--font-text)] text-[16px] font-semibold leading-[22px] text-[var(--ink)] ${show(1)}`}>
+        {stock.sym} crossed above its 50-day average
+      </p>
+      <dl key={`v-${cycle}`} className={`mt-3 grid grid-cols-2 gap-2 ${show(2)}`}>
+        <div className="rounded-[var(--r-tab)] bg-[var(--surface-2)] px-3 py-2">
+          <dt className="ok-axis">Price</dt>
+          <dd className="ok-num text-[18px] leading-[26px] text-[var(--ink)]">{stock.price}</dd>
         </div>
-        <p key={`s-${cycle}`} className={`mt-2 font-[family-name:var(--font-text)] text-[18px] font-[450] leading-[24px] text-black ${show(1)}`}>
-          Price Alert: {stock.sym} crossed above its 50-day average
-        </p>
-        <div key={`v-${cycle}`} className={`mt-4 grid grid-cols-2 gap-2 ${show(2)}`}>
-          <div className="rounded-[var(--r-tab)] bg-[var(--panel-fill)] px-3 py-2">
-            <p className="ok-axis">Current price</p>
-            <p className="po-num font-[family-name:var(--font-text)] text-[22px] font-[450] leading-[28px] text-black">{stock.price}</p>
-          </div>
-          <div className="rounded-[var(--r-tab)] bg-[var(--panel-fill)] px-3 py-2">
-            <p className="ok-axis">SMA 50</p>
-            <p className="po-num font-[family-name:var(--font-text)] text-[22px] font-[450] leading-[28px] text-black">{stock.avg}</p>
-          </div>
+        <div className="rounded-[var(--r-tab)] bg-[var(--surface-2)] px-3 py-2">
+          <dt className="ok-axis">SMA 50</dt>
+          <dd className="ok-num text-[18px] leading-[26px] text-[var(--ink)]">{stock.avg}</dd>
         </div>
-        <p key={`n-${cycle}`} className={`ok-meta mt-3 ${show(3)}`}>Checked every 5 minutes. Values illustrative.</p>
-        <div key={`b-${cycle}`} className={`mt-3 ${show(4)}`}>
-          <span className="inline-flex h-9 items-center rounded-[var(--r-track)] bg-[var(--accent)] px-4 font-[family-name:var(--font-text)] text-[14px] leading-[22px] text-white">
-            Open {stock.sym} in OpenStock
-          </span>
-        </div>
+      </dl>
+      <div key={`n-${cycle}`} className={`mt-3 flex flex-wrap items-center justify-between gap-3 ${show(3)}`}>
+        <p className="ok-meta">Checked every 5 minutes.</p>
+        <span className={`inline-flex h-8 items-center rounded-[8px] bg-[var(--accent)] px-3 font-[family-name:var(--font-text)] text-[13px] font-medium text-[var(--accent-ink)] ${parts > 4 ? "" : "invisible"}`}>
+          Open {stock.sym} →
+        </span>
       </div>
     </div>
   );

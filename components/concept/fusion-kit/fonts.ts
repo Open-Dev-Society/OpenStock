@@ -1,11 +1,12 @@
-import { Bebas_Neue, Doto, JetBrains_Mono, Rethink_Sans } from "next/font/google";
+import { Geist_Mono, Mona_Sans, Newsreader } from "next/font/google";
 
-// The fusion system's four faces, as CSS variables put on the page's wrapper (fusion.css reads them). No adjusted
-// fallback face: the arrows (U+2192, U+2197) aren't in Google's subsets, and the source draws them in the system font
-// that follows in fusion.css's stacks, not in a resized Arial.
-export const bebas = Bebas_Neue({ subsets: ["latin"], weight: "400", adjustFontFallback: false, variable: "--fx-bebas" });
-export const doto = Doto({ subsets: ["latin"], weight: ["700", "900"], adjustFontFallback: false, variable: "--fx-doto" });
-export const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: "400", adjustFontFallback: false, variable: "--fx-jetbrains" });
-export const rethink = Rethink_Sans({ subsets: ["latin"], adjustFontFallback: false, variable: "--fx-rethink" });
+// Open Dev Society's own faces (opendevsociety.org): Mona Sans is the machine (display, widened, and text), Newsreader
+// italic the hand that signs a clause, Geist Mono every figure (tabular). As CSS variables on the page's wrapper.
+export const mona = Mona_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--fx-mona", display: "swap" });
+export const sign = Newsreader({ subsets: ["latin"], style: "italic", axes: ["opsz"], variable: "--fx-sign", display: "swap" });
+export const mono = Geist_Mono({ subsets: ["latin"], variable: "--fx-mono", display: "swap" });
 
-export const fontVariables = [bebas, doto, jetbrains, rethink].map((f) => f.variable).join(" ");
+/** @deprecated the display face is Mona Sans now; kept so `bebas.style.fontFamily` callers still build. */
+export const bebas = mona;
+
+export const fontVariables = [mona, sign, mono].map((f) => f.variable).join(" ");

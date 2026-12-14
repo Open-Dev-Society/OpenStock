@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- a 22px mark, nothing for next/image to gain */
 import VectorWordmarkRaster from "@/components/concept/fusion-kit/Wordmark";
-import { bebas } from "@/components/concept/fusion-kit/fonts";
+import { mona } from "@/components/concept/fusion-kit/fonts";
 import LazyMount from "@/components/concept/fusion-kit/LazyMount";
 import SponsorBand from "@/components/concept/fusion-kit/SponsorBand";
 import { DISCORD_URL, REPO_URL } from "@/lib/constants";
@@ -55,9 +55,9 @@ const columns = (partnersHref: string) => [
 ];
 
 /**
- * The black page footer with the OPENSTOCK wordmark. `sponsorBand` puts the company-tier sponsor band (placement
- * "footer") on a white strip above it: on by default, off on the landing, which shows the band in its partners section.
- * `partnersHref` is where "Our partners" goes; the partners live on the landing.
+ * The dark page footer with the OPENSTOCK wordmark, under ODS's dither edge (paper dissolving into ink). `sponsorBand`
+ * puts the full sponsor band (placement "footer") above it: on by default, off on the landing, which shows sponsors in
+ * its partners section. `partnersHref` is where "Our partners" goes; the partners live on the landing.
  */
 export default function Footer({ sponsorBand = true, partnersHref = "/concept/landing/fusion#partners" }: { sponsorBand?: boolean; partnersHref?: string }) {
   return (
@@ -69,26 +69,27 @@ export default function Footer({ sponsorBand = true, partnersHref = "/concept/la
         </div>
       </div>
     )}
-    <footer className="bg-[var(--dark)] pt-16">
+    <div className="ok-dither" aria-hidden="true" />
+    <footer className="ok-on-dark bg-[var(--dark)] pt-14">
       <div className="ok-wrap">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-3 lg:grid-cols-[1.4fr_repeat(5,minmax(0,1fr))] lg:gap-x-6">
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
-            <p className="max-w-[300px] font-[family-name:var(--font-text)] text-[14px] leading-[18.2px] text-white/60">
+            <p className="max-w-[300px] font-[family-name:var(--font-text)] text-[14px] leading-[20px] text-[var(--dark-muted)]">
               A free, open-source stock market app by Open Dev Society. Market numbers on this page are illustrative.
             </p>
           </div>
           {columns(partnersHref).map((c) => (
             <nav key={c.head} aria-label={c.head}>
-              <p className="ok-chip text-white">{c.head}</p>
+              <p className="ok-chip !text-[var(--dark-ink)]">{c.head}</p>
               <ul className="mt-4 flex flex-col gap-1">
                 {c.links.map((l) => (
                   <li key={l.label}>
                     <a
                       href={l.href}
                       {...(l.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                      className="inline-flex min-h-11 items-center md:min-h-8 font-[family-name:var(--font-text)] text-[16px] leading-[22.4px] text-white/60 transition-colors duration-150 ease-out hover:text-white"
+                      className="inline-flex min-h-11 items-center md:min-h-8 font-[family-name:var(--font-text)] text-[15px] leading-[22px] text-[var(--dark-muted)] transition-colors duration-150 ease-out hover:text-[var(--dark-accent)]"
                     >
-                      {l.label} ↗
+                      {l.label}{l.href.startsWith("http") ? " ↗" : ""}
                     </a>
                   </li>
                 ))}
@@ -96,13 +97,13 @@ export default function Footer({ sponsorBand = true, partnersHref = "/concept/la
             </nav>
           ))}
         </div>
-        <div className="mt-12 flex flex-col gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-[family-name:var(--font-text)] text-[14px] leading-[18.2px] text-white/60">© Open Dev Society · AGPL-3.0</p>
+        <div className="mt-12 flex flex-col gap-4 border-t border-[var(--dark-line)] pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-[family-name:var(--font-text)] text-[13px] leading-[18px] text-[var(--dark-muted)]">© Open Dev Society · AGPL-3.0</p>
           <a
             href={ODS_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 w-fit items-center gap-2 font-[family-name:var(--font-text)] text-[14px] leading-[18.2px] text-white/60 transition-colors duration-150 ease-out hover:text-white md:min-h-8"
+            className="inline-flex min-h-11 w-fit items-center gap-2 font-[family-name:var(--font-text)] text-[13px] leading-[18px] text-[var(--dark-muted)] transition-colors duration-150 ease-out hover:text-[var(--dark-accent)] md:min-h-8"
           >
             <img src="/assets/icons/odsLogo.svg" alt="" width={22} height={22} className="size-[22px]" />
             An Open Dev Society initiative ↗
@@ -113,18 +114,19 @@ export default function Footer({ sponsorBand = true, partnersHref = "/concept/la
       <LazyMount
         className="relative mt-8 aspect-[1200/300] w-full overflow-hidden"
         fallback={
-          <p aria-hidden="true" className="flex h-full items-center justify-center font-[family-name:var(--font-display)] text-[23vw] leading-none text-white">
+          <p aria-hidden="true" className="flex h-full items-center justify-center font-[family-name:var(--font-display)] text-[19vw] font-[760] leading-none tracking-[-0.04em] text-[var(--dark-accent)]">
             OPENSTOCK
           </p>
         }
       >
         <VectorWordmarkRaster
           text="OPENSTOCK"
-          font={{ fontFamily: bebas.style.fontFamily, fontWeight: 400, fontSize: 280, lineHeight: "1em", letterSpacing: "-0.01em", textAlign: "center" }}
-          background="#000000"
-          textColor="#ffffff"
-          shade="#1e3a8a"
-          accent="rgba(37, 99, 235, 0.9)"
+          font={{ fontFamily: mona.style.fontFamily, fontWeight: 760, fontSize: 250, lineHeight: "1em", letterSpacing: "-0.04em", textAlign: "center" }}
+          // WebGL takes plain colours: --dark, --dark-accent, --frame and --dark-rose from fusion.css
+          background="#031a1e"
+          textColor="#5ecbcb"
+          shade="#0b4e52"
+          accent="rgba(240, 134, 149, 0.9)"
           reach={200}
           speed={50}
           damping={35}

@@ -1,5 +1,7 @@
-/* Product-UI charts in the system's cobalt. Every series is generated from a seed
-   and shown as illustrative. */
+/* Product-UI charts, engraved in the kit's teal: rising candles filled, falling ones hollow, the average in ink.
+   Colours come from tokens (style, not attributes). Every series is generated from a seed and shown as illustrative. */
+
+const T = { accent: "var(--accent)", soft: "var(--tint-4)", ink: "var(--ink)", paper: "var(--surface)" };
 
 export type Candle = { o: number; h: number; l: number; c: number };
 
@@ -59,35 +61,34 @@ export function CandleSvg({
   const b = data.length - 6;
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width="100%" height={height} preserveAspectRatio="none" role="img" aria-label={label}>
-      {bands && <polygon points={band} fill="#2563eb" fillOpacity="0.07" />}
-      {bands && <polyline points={pts(up)} fill="none" stroke="#92b1f5" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
-      {bands && <polyline points={pts(dn)} fill="none" stroke="#92b1f5" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
+      {bands && <polygon points={band} style={{ fill: T.accent }} fillOpacity="0.07" />}
+      {bands && <polyline points={pts(up)} fill="none" style={{ stroke: T.soft }} strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
+      {bands && <polyline points={pts(dn)} fill="none" style={{ stroke: T.soft }} strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
       {data.map((d, i) => {
         const top = y(Math.max(d.o, d.c));
         const bot = y(Math.min(d.o, d.c));
         const rise = d.c >= d.o;
         return (
           <g key={i}>
-            <line x1={x(i)} x2={x(i)} y1={y(d.h)} y2={y(d.l)} stroke="#2563eb" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <line x1={x(i)} x2={x(i)} y1={y(d.h)} y2={y(d.l)} style={{ stroke: T.accent }} strokeWidth="1" vectorEffect="non-scaling-stroke" />
             <rect
               x={x(i) - step * 0.32}
               y={top}
               width={step * 0.64}
               height={Math.max(1.5, bot - top)}
-              fill={rise ? "#2563eb" : "#ffffff"}
-              stroke="#2563eb"
+              style={{ fill: rise ? T.accent : T.paper, stroke: T.accent }}
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"
             />
           </g>
         );
       })}
-      <polyline points={pts(avg)} fill="none" stroke="#000000" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      <polyline points={pts(avg)} fill="none" style={{ stroke: T.ink }} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       {trendline && (
         <>
-          <line x1={x(a)} y1={y(data[a].l)} x2={x(b)} y2={y(data[b].l)} stroke="#000000" strokeWidth="1.5" strokeDasharray="0" vectorEffect="non-scaling-stroke" />
-          <rect x={x(a) - 3.5} y={y(data[a].l) - 3.5} width="7" height="7" fill="#ffffff" stroke="#000000" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-          <rect x={x(b) - 3.5} y={y(data[b].l) - 3.5} width="7" height="7" fill="#ffffff" stroke="#000000" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <line x1={x(a)} y1={y(data[a].l)} x2={x(b)} y2={y(data[b].l)} style={{ stroke: T.ink }} strokeWidth="1.5" strokeDasharray="0" vectorEffect="non-scaling-stroke" />
+          <rect x={x(a) - 3.5} y={y(data[a].l) - 3.5} width="7" height="7" style={{ fill: T.paper, stroke: T.ink }} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <rect x={x(b) - 3.5} y={y(data[b].l) - 3.5} width="7" height="7" style={{ fill: T.paper, stroke: T.ink }} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
         </>
       )}
     </svg>
@@ -102,8 +103,8 @@ export function LineSvg({ data, width, height, label }: { data: number[]; width:
   const line = data.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width="100%" height={height} preserveAspectRatio="none" role="img" aria-label={label}>
-      <polygon points={`0,${height} ${line} ${width},${height}`} fill="#2563eb" fillOpacity="0.08" />
-      <polyline points={line} fill="none" stroke="#2563eb" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      <polygon points={`0,${height} ${line} ${width},${height}`} style={{ fill: T.accent }} fillOpacity="0.08" />
+      <polyline points={line} fill="none" style={{ stroke: T.accent }} strokeWidth="1.75" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

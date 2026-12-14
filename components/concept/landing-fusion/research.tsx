@@ -1,4 +1,4 @@
-import { Accent, Heading, Lede, Sfx } from "@/components/concept/fusion-kit/primitives";
+import { Accent, Heading, Kicker, Lede } from "@/components/concept/fusion-kit/primitives";
 import Pair from "@/components/concept/fusion-kit/Pair";
 import { CandleSvg, candles } from "@/components/concept/fusion-kit/charts";
 
@@ -36,11 +36,11 @@ function RsiStrip() {
   const h = 40;
   const line = pts.map((v, i) => `${((i / (pts.length - 1)) * w).toFixed(1)},${(h - ((v - 30) / 50) * h).toFixed(1)}`).join(" ");
   return (
-    <div className="relative mt-2 rounded-[var(--r-tab)] bg-[var(--panel-fill)] px-2 py-1">
+    <div className="relative mt-2 rounded-[var(--r-tab)] bg-[var(--surface-2)] px-2 py-1">
       <span className="ok-axis absolute left-2 top-1">RSI 14</span>
       <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h} preserveAspectRatio="none" aria-hidden="true">
-        <line x1="0" x2={w} y1={h - (40 / 50) * h} y2={h - (40 / 50) * h} stroke="#92b1f5" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
-        <polyline points={line} fill="none" stroke="#2563eb" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <line x1="0" x2={w} y1={h - (40 / 50) * h} y2={h - (40 / 50) * h} style={{ stroke: "var(--tint-4)" }} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+        <polyline points={line} fill="none" style={{ stroke: "var(--accent)" }} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       </svg>
     </div>
   );
@@ -52,15 +52,15 @@ function ChartObject() {
       <div className="po-card p-3 sm:p-4">
         <div className="flex items-center justify-between gap-3">
           <p className="ok-ui">
-            <span className="font-[450]">NVDA</span> <span className="text-[var(--muted)]">· 1D · illustrative</span>
+            <span className="font-semibold">NVDA</span> <span className="text-[var(--muted)]">· 1D · illustrative</span>
           </p>
-          <span className="ok-pill">Trend line</span>
+          <span className="ok-pill ok-pill-rose">Your trend line</span>
         </div>
         <ul className="mt-3 flex flex-wrap gap-1" aria-label="Your 8 saved indicators">
           {INDICATORS.map((i) => (
             <li
               key={i}
-              className={`rounded-[var(--r-tab)] px-2 py-1 font-[family-name:var(--font-text)] text-[12px] leading-[16px] ${ON.has(i) ? "bg-[var(--accent)] text-white" : "bg-[var(--tab-track)] text-[var(--tab-inactive)]"}`}
+              className={`rounded-[var(--r-tab)] px-2 py-1 font-[family-name:var(--font-text)] text-[12px] leading-[16px] ${ON.has(i) ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "bg-[var(--surface-2)] text-[var(--muted)]"}`}
             >
               {i}
             </li>
@@ -100,10 +100,10 @@ function FinancialsObject() {
           </thead>
           <tbody>
             {FIN.rows.map((r) => (
-              <tr key={r.k} className="shadow-[inset_0_1px_0_rgba(0,0,0,0.08)]">
+              <tr key={r.k} className="shadow-[inset_0_1px_0_var(--line)]">
                 <th className="py-2 text-left font-normal text-[var(--body)]">{r.k}</th>
                 {r.v.map((v, i) => (
-                  <td key={i} className={`po-num py-2 text-right ${i === 2 ? "text-black" : "text-[var(--body)]"}`}>
+                  <td key={i} className={`ok-num py-2 text-right ${i === 2 ? "text-[var(--ink)]" : "text-[var(--muted)]"}`}>
                     {v}
                   </td>
                 ))}
@@ -113,7 +113,7 @@ function FinancialsObject() {
         </table>
         <div className="mt-3 flex items-center justify-between rounded-[var(--r-tab)] bg-[var(--tint-1)] px-3 py-2">
           <span className="ok-ui">Dividend yield</span>
-          <span className="po-num ok-ui font-[450] text-[var(--accent)]">0.03%</span>
+          <span className="ok-num ok-ui !text-[var(--accent-hover)]">0.03%</span>
         </div>
         <p className="ok-axis mt-2">Illustrative figures</p>
       </div>
@@ -127,7 +127,7 @@ function SentimentObject() {
       <div className="po-card p-3 sm:p-4">
         <div className="flex items-center justify-between gap-3">
           <p className="ok-ui">
-            <span className="font-[450]">NVDA</span> <span className="text-[var(--muted)]">· sentiment, 7 days</span>
+            <span className="font-semibold">NVDA</span> <span className="text-[var(--muted)]">· sentiment, 7 days</span>
           </p>
           <span className="ok-pill">Leaning bullish</span>
         </div>
@@ -136,13 +136,13 @@ function SentimentObject() {
             <li key={s.src} className="grid grid-cols-[84px_1fr] items-center gap-3">
               <span className="ok-ui">{s.src}</span>
               <div>
-                <div className="flex h-3 overflow-hidden rounded-full bg-[var(--tab-track)]" role="img" aria-label={`${s.src}: ${s.bull}% bullish, ${s.bear}% bearish`}>
-                  <span className="h-full bg-[var(--accent)]" style={{ width: `${s.bull}%` }} />
-                  <span className="h-full bg-[var(--tint-3)]" style={{ width: `${100 - s.bull - s.bear}%` }} />
-                  <span className="h-full bg-black" style={{ width: `${s.bear}%` }} />
+                <div className="flex h-2.5 gap-[2px] overflow-hidden rounded-full bg-[var(--surface-2)]" role="img" aria-label={`${s.src}: ${s.bull}% bullish, ${s.bear}% bearish`}>
+                  <span className="h-full bg-[var(--up)]" style={{ width: `${s.bull}%` }} />
+                  <span className="h-full bg-[var(--line-strong)]" style={{ width: `${100 - s.bull - s.bear}%` }} />
+                  <span className="h-full bg-[var(--down)]" style={{ width: `${s.bear}%` }} />
                 </div>
-                <p className="ok-axis po-num mt-1">
-                  {s.bull}% bull · {s.bear}% bear
+                <p className="ok-axis ok-num mt-1">
+                  <span className="text-[var(--up)]">▲ {s.bull}% bull</span> · <span className="text-[var(--down)]">▼ {s.bear}% bear</span>
                 </p>
               </div>
             </li>
@@ -161,15 +161,15 @@ function NewsObject() {
         {NEWS.map((n) => (
           <li key={n.head} className="po-row grid grid-cols-[44px_1fr] gap-3 p-3 sm:p-4">
             <span
-              className={`flex h-11 w-11 items-center justify-center rounded-[var(--r-track)] font-[family-name:var(--font-data)] text-[22px] font-black leading-none ${n.score >= 7 ? "bg-[var(--accent)] text-white" : n.score >= 5 ? "bg-[var(--tint-2)] text-black" : "bg-[var(--tab-track)] text-black"}`}
+              className={`ok-num flex h-11 w-11 items-center justify-center rounded-[var(--r-track)] text-[20px] font-semibold leading-none ${n.score >= 7 ? "bg-[var(--accent)] text-[var(--accent-ink)]" : n.score >= 5 ? "bg-[var(--accent-soft)] text-[var(--accent-hover)]" : "bg-[var(--surface-2)] text-[var(--muted)]"}`}
               aria-label={`Score ${n.score} of 10`}
             >
               {n.score}
             </span>
             <div className="min-w-0">
-              <p className="ok-ui font-[450]">{n.head}</p>
+              <p className="ok-ui font-semibold">{n.head}</p>
               <p className="ok-meta mt-1">
-                <span className="text-black">What it means:</span> {n.means}
+                <span className="text-[var(--ink)]">What it means:</span> {n.means}
               </p>
             </div>
           </li>
@@ -182,26 +182,27 @@ function NewsObject() {
 
 export default function Research() {
   return (
-    <section className="ok-section bg-[var(--bg)]" aria-labelledby="research-h">
+    <section className="ok-section" aria-labelledby="research-h">
       <div className="ok-wrap">
-        <Heading id="research-h">
-          Research, <Accent>all included</Accent>
-        </Heading>
-        <Lede className="mt-4 max-w-[680px]">Everything a paid plan keeps behind a lock: indicators, fundamentals, sentiment and scored news.</Lede>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
+          <div>
+            <Kicker>03 · Research</Kicker>
+            <Heading id="research-h" className="mt-4">
+              Research, <Accent>all included.</Accent>
+            </Heading>
+          </div>
+          <Lede className="max-w-[34rem] lg:justify-self-end">Everything a paid plan keeps behind a lock: indicators, fundamentals, sentiment and scored news.</Lede>
+        </div>
 
         <Pair
-          className="mt-8"
+          className="mt-10"
           split={[666, 533]}
-          lean="fwd"
           fill="left"
           left={
             <div className="relative">
-              <Sfx className="-top-1 right-20 hidden lg:block">
-                SNAP!
-              </Sfx>
               <div>
                 <h3 className="ok-title">Chart and draw</h3>
-                <p className="ok-body mt-4 max-w-[480px]">
+                <p className="ok-body mt-3 max-w-[480px]">
                   Candles with drawing tools for trend lines and levels. Save the indicators you use and they come back on every chart you open.
                 </p>
                 <div className="mt-6">
@@ -213,7 +214,7 @@ export default function Research() {
           right={
             <div>
               <h3 className="ok-title">Read the company</h3>
-              <p className="ok-body mt-4 max-w-[420px]">Financials, technicals and the company profile on one page, with dividend yield shown up front.</p>
+              <p className="ok-body mt-3 max-w-[420px]">Financials, technicals and the company profile on one page, with dividend yield shown up front.</p>
               <div className="mt-6">
                 <FinancialsObject />
               </div>
@@ -224,13 +225,12 @@ export default function Research() {
         <Pair
           className="mt-6"
           split={[533, 666]}
-          lean="back"
           fill="right"
           tone={{ side: "left", corner: "bl" }}
           left={
             <div>
               <h3 className="ok-title">Hear the crowd</h3>
-              <p className="ok-body mt-4 max-w-[420px]">Sentiment from Reddit, X, the news and Polymarket, side by side, before you decide.</p>
+              <p className="ok-body mt-3 max-w-[420px]">Sentiment from Reddit, X, the news and Polymarket, side by side, before you decide.</p>
               <div className="mt-6">
                 <SentimentObject />
               </div>
@@ -240,7 +240,7 @@ export default function Research() {
             <div>
               <div>
                 <h3 className="ok-title">News, scored 1 to 10</h3>
-                <p className="ok-body mt-4 max-w-[480px]">AI reads each story, scores how much it matters and says in a line what it means for the stock.</p>
+                <p className="ok-body mt-3 max-w-[480px]">AI reads each story, scores how much it matters and says in a line what it means for the stock.</p>
                 <div className="mt-6">
                   <NewsObject />
                 </div>

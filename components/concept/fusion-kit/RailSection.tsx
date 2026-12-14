@@ -1,21 +1,20 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import DotStreams from "@/components/concept/fusion-kit/DotStreams";
 
-/** The hairline across a section boundary, with a node on each rail. It takes no height. */
+/** A section boundary: a hairline across the content column with a short engraved band at its middle. No height of its own. */
 export function RailRow() {
   return (
-    <div className="fx-rail-row" aria-hidden="true">
-      <span className="fx-rail-line" />
-      <span className="fx-rail-node" />
-      <span className="fx-rail-node fx-rail-node-r" />
+    <div className="ok-wrap h-0" aria-hidden="true">
+      <div className="ok-rule -translate-y-1/2">
+        <span className="ok-guilloche-band" />
+      </div>
     </div>
   );
 }
 
 /**
- * One top-level block of a fusion page. It draws the rails' hairline along its top edge (line, default on) and, for
- * a hero, the diagonal dot streams in the margins outside the rails (streams). Use one per section, straight inside
- * FusionRoot, so the hairlines land on the boundaries.
+ * One top-level block of a page. `line` (default on) draws the engraved boundary on its top edge; `streams` lays the
+ * guilloche field behind a hero. The name is kept from the earlier rails so page code merges unchanged.
  */
 export default function RailSection({
   as: Tag = "section",
@@ -28,7 +27,7 @@ export default function RailSection({
   return (
     <>
       {line && <RailRow />}
-      <Tag className={`${streams ? "relative" : ""} ${className}`.trim() || undefined} {...rest}>
+      <Tag className={`${streams ? "relative isolate" : ""} ${className}`.trim() || undefined} {...rest}>
         {streams && <DotStreams />}
         {children}
       </Tag>

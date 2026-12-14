@@ -1,4 +1,5 @@
-import { Accent, Button, DotFigure, Halftone, Heading, Lede } from "@/components/concept/fusion-kit/primitives";
+import { Accent, Button, Certificate, Figure, Heading, Kicker, Lede, Serial } from "@/components/concept/fusion-kit/primitives";
+import { Rosette } from "@/components/concept/fusion-kit/Guilloche";
 import ClosingDemo from "@/components/concept/landing-fusion/ui/closing/closing-demo";
 
 const G = "https://github.com/Open-Dev-Society/OpenStock";
@@ -32,63 +33,67 @@ const FAQ = [
 
 export default function FaqClosing() {
   return (
-    <section className="ok-section bg-[var(--bg)]" aria-labelledby="faq-h">
+    <section className="ok-section" aria-labelledby="faq-h">
       <div className="ok-wrap">
-        <div className="grid gap-10 lg:grid-cols-[430fr_670fr] lg:gap-6">
+        <div className="grid gap-10 lg:grid-cols-[400fr_700fr] lg:gap-12">
           <div>
-            <Heading id="faq-h">
-              Straight <Accent>answers</Accent>
+            <Kicker>06 · Questions</Kicker>
+            <Heading id="faq-h" className="mt-4">
+              Straight <Accent>answers.</Accent>
             </Heading>
-            <Lede className="mt-6 max-w-[400px]">Price, license and self-hosting, the questions people ask first.</Lede>
+            <Lede className="mt-5 max-w-[400px]">Price, license and self-hosting, the questions people ask first.</Lede>
           </div>
-          <ul className="flex flex-col gap-3">
-            {FAQ.map((f) => (
-              <li key={f.q}>
-                <details className="ok-faq border-2 border-black bg-white">
-                  <summary className="flex min-h-[56px] items-center justify-between gap-4 px-6 py-4">
-                    <h3 className="font-[family-name:var(--font-display)] text-[24px] leading-[24px] text-black">{f.q}</h3>
-                    <span className="ok-plus font-[family-name:var(--font-display)] text-[32px] leading-[24px] text-black" aria-hidden="true">
+          <ul className="border-t border-[var(--line-strong)]">
+            {FAQ.map((f, i) => (
+              <li key={f.q} className="border-b border-[var(--line-strong)]">
+                <details className="ok-faq group">
+                  <summary className="flex min-h-[64px] items-center gap-4 py-4">
+                    <span className="ok-num w-7 shrink-0 text-[12px] text-[var(--subtle)]">{String(i + 1).padStart(2, "0")}</span>
+                    <h3 className="flex-1 font-[family-name:var(--font-display)] text-[17px] font-semibold leading-[24px] tracking-[-0.01em] text-[var(--ink)] [font-variation-settings:'wdth'_106] md:text-[19px]">{f.q}</h3>
+                    <span className="ok-plus flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[20px] leading-none text-[var(--accent)] shadow-[0_0_0_1px_var(--line-strong)] group-hover:shadow-[0_0_0_1px_var(--accent)]" aria-hidden="true">
                       +
                     </span>
                   </summary>
-                  <p className="ok-body px-6 pb-5">{f.a}</p>
+                  <p className="ok-body pb-5 pl-11 pr-12">{f.a}</p>
                 </details>
               </li>
             ))}
           </ul>
         </div>
 
-        {/* closing */}
-        <div className="mt-16 grid gap-10 border-t-2 border-black pt-16 lg:grid-cols-[514fr_586fr] lg:items-center lg:gap-6">
-          <div>
-            <Heading size="close" className="max-w-[480px]">
-              Your terminal,
-              <br />
-              <Accent>minus the bill</Accent>
-            </Heading>
-            <Lede className="mt-6 max-w-[469px]">Make a free account and open your first stock in a minute. Or read the code first.</Lede>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Button href="/sign-up" variant="dark">
-                Get started, free →
-              </Button>
-              <Button href={G} variant="light">
-                View on GitHub ↗
-              </Button>
-            </div>
+        {/* closing: the counterpart of the hero certificate */}
+        <Certificate className="mt-16 md:mt-24">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-[var(--line-strong)] px-5 py-3 md:px-8">
+            <p className="ok-chip !text-[var(--frame)]">Issued to you, on sign-up</p>
+            <Serial>No. OS 2026 · your number</Serial>
           </div>
-          <div className="ok-panel">
-            <Halftone corner="tr" />
-            <div className="relative">
+          <div className="grid gap-10 px-5 py-9 md:px-8 md:py-12 lg:grid-cols-[minmax(0,500fr)_minmax(0,560fr)] lg:items-center lg:gap-12 lg:px-12">
+            <div>
+              <Heading size="close" className="max-w-[480px]">
+                Your terminal, <Accent>minus the bill.</Accent>
+              </Heading>
+              <Lede className="mt-5 max-w-[440px]">Make a free account and open your first stock in a minute. Or read the code first.</Lede>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button href="/sign-up" variant="accent">
+                  Get started, free →
+                </Button>
+                <Button href={G} variant="light">
+                  View on GitHub ↗
+                </Button>
+              </div>
+            </div>
+            <div>
               <ClosingDemo />
-              <div className="mt-6 flex items-end gap-4">
-                <DotFigure>$0</DotFigure>
-                <p className="ok-meta pb-2">to start, and to keep using. Sign up with an email.</p>
+              <div className="mt-6 flex items-center gap-4">
+                <Rosette rings={2} className="w-[92px] shrink-0 text-[var(--accent)]">
+                  <Figure className="!text-[30px]">$0</Figure>
+                </Rosette>
+                <p className="ok-meta">To start, and to keep using. Sign up with an email; no card.</p>
               </div>
             </div>
           </div>
-        </div>
+        </Certificate>
       </div>
-
     </section>
   );
 }
