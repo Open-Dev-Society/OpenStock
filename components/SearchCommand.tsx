@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { CommandDialog, CommandEmpty, CommandInput, CommandList } from "@/components/ui/command"
+import { useEffect, useRef, useState } from "react"
+import { CommandDialog, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { ArrowUpRight, Loader2, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -46,6 +46,8 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
     // The palette starts closed, so render it only after hydration (avoids Radix id mismatches)
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
+    // A cmd/ctrl/shift click opens the link the browser's way; the item's onSelect must then stay out of it
+    const modifiedClick = useRef(false);
 
     const isSearchMode = !!searchTerm.trim();
     const displayStocks = isSearchMode ? stocks : stocks?.slice(0, 10);
@@ -130,6 +132,7 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
             title={t('dialogTitle')}
             description={t('dialogDescription')}
             className="search-dialog"
+            shouldFilter={false}
         >
             <div className="search-field">
                 <CommandInput
@@ -148,40 +151,45 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
                         {isSearchMode ? t('noMatch', { query: searchTerm.trim() }) : t('noStocks')}
                     </div>
                 ) : (
-                    <ul>
-                        <li className="search-count">
+                    <>
+                        <div className="search-count">
                             {listTarget
                                 ? t.rich('addingTo', { list: listTarget.name, name: (chunks) => <span className="font-semibold">{chunks}</span> })
                                 : isSearchMode ? t('results') : t('popular')}
                             <span className="num"> · {displayStocks?.length || 0}</span>
-                        </li>
+                        </div>
+                        {/* Command items: arrow keys move, Enter opens the stock (or, in list mode, files it) */}
                         {displayStocks?.map((stock) => (
-                            <li key={stock.symbol} className={cn('search-item', listTarget && 'flex items-center gap-1 pe-2')}>
+                            <CommandItem
+                                key={stock.symbol}
+                                value={stock.symbol}
+                                onSelect={() => {
+                                    if (modifiedClick.current) { modifiedClick.current = false; return; }
+                                    // In list mode the row files the stock instead of navigating: the prompt says "add"
+                                    if (listTarget) return addToList(stock);
+                                    router.push(`/stocks/${stock.symbol}`);
+                                    handleSelectStock();
+                                }}
+                                className={cn('search-item-link group data-[selected=true]:bg-hover', listTarget && 'pe-2')}
+                            >
                                 <Link
                                     href={`/stocks/${stock.symbol}`}
+                                    tabIndex={-1}
                                     onClick={(e) => {
-                                        // In list mode the row files the stock instead of navigating:
-                                        // the prompt says "add", and the row is the biggest target.
-                                        // A modified click is still a request to open the stock.
-                                        if (listTarget) {
-                                            if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-                                            e.preventDefault();
-                                            addToList(stock);
-                                            return;
-                                        }
-                                        handleSelectStock();
+                                        if (e.metaKey || e.ctrlKey || e.shiftKey) { modifiedClick.current = true; return; }
+                                        e.preventDefault(); // the item's onSelect handles a plain click, as it does Enter
                                     }}
-                                    className={cn('search-item-link group', listTarget && 'min-w-0 flex-1')}
+                                    className="flex h-full min-w-0 flex-1 items-center gap-3"
                                 >
-                                    <span className="mono w-20 shrink-0 text-[13px] font-semibold text-brand-ink truncate">{stock.symbol}</span>
+                                    <span className="mono w-20 shrink-0 text-[13px] font-semibold text-brand-ink truncate">{stock.symbol.replace('BINANCE:', '')}</span>
                                     <span className="search-item-name flex-1">{stock.name}</span>
                                     <span className="hidden sm:block text-xs text-faint truncate max-w-40">{[stock.exchange, stock.type].filter(Boolean).join(' · ')}</span>
-                                    <ArrowUpRight className="size-4 text-faint opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    <ArrowUpRight className="size-4 text-faint opacity-0 transition-opacity group-hover:opacity-100 group-data-[selected=true]:opacity-100" />
                                 </Link>
                                 {listTarget && (
                                     <button
                                         type="button"
-                                        onClick={() => addToList(stock)}
+                                        onClick={(e) => { e.stopPropagation(); addToList(stock); }}
                                         disabled={adding !== null}
                                         className="pill h-7 shrink-0"
                                         title={t('addTitle', { symbol: stock.symbol, list: listTarget.name })}
@@ -189,9 +197,9 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
                                         <Plus className="size-3.5" /> {adding === stock.symbol ? t('adding') : t('add')}
                                     </button>
                                 )}
-                            </li>
+                            </CommandItem>
                         ))}
-                    </ul>
+                    </>
                 )}
             </CommandList>
         </CommandDialog>
