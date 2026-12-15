@@ -1,4 +1,4 @@
-import { Bell } from "lucide-react";
+import { Bell, CalendarClock, Gauge, Landmark, MoveVertical, Percent } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import WatchlistButton from "@/components/WatchlistButton";
 import CreateAlertModal from "@/components/watchlist/CreateAlertModal";
@@ -34,7 +34,7 @@ async function TradingViewHeader({ symbol }: { symbol: string }) {
                 <div className="flex min-w-0 items-center gap-3">
                     <span className="logo-well is-empty size-10 text-[14px]">{symbol[0]}</span>
                     <div className="min-w-0">
-                    <h1 className="truncate text-[19px] font-bold tracking-[-0.02em]">{symbol}</h1>
+                    <h1 className="truncate text-[19px] font-bold tracking-[-0.02em]">{symbol.replace('BINANCE:', '')}</h1>
                     <p className="truncate text-[12.5px] text-faint">
                         {[tvSymbol.split(':')[0], quote?.name, yahooPriced ? t('quoteViaYahoo') : t('quoteViaTradingView')].filter(Boolean).join(' · ')}
                     </p>
@@ -80,11 +80,11 @@ export default async function StockHeader({ symbol }: { symbol: string }) {
     const money = (value?: number) => (value ? formatPrice(value, currency) : '—');
 
     const stats = [
-        { label: t('open'), value: money(quote?.o) },
-        { label: t('dayRange'), value: quote?.l && quote?.h ? `${money(quote.l)} – ${money(quote.h)}` : '—' },
-        { label: t('prevClose'), value: money(quote?.pc) },
-        { label: t('marketCap'), value: profile?.marketCapitalization ? `${formatNumber(profile.marketCapitalization)} ${currency}` : '—' },
-        ...(dividendYield !== undefined ? [{ label: t('dividendYield'), value: dividendYield !== null ? `${dividendYield.toFixed(2)}%` : '—' }] : []),
+        { label: t('open'), icon: CalendarClock, value: money(quote?.o) },
+        { label: t('dayRange'), icon: MoveVertical, value: quote?.l && quote?.h ? `${money(quote.l)} – ${money(quote.h)}` : '—' },
+        { label: t('prevClose'), icon: Gauge, value: money(quote?.pc) },
+        { label: t('marketCap'), icon: Landmark, value: profile?.marketCapitalization ? `${formatNumber(profile.marketCapitalization)} ${currency}` : '—' },
+        ...(dividendYield !== undefined ? [{ label: t('dividendYield'), icon: Percent, value: dividendYield !== null ? `${dividendYield.toFixed(2)}%` : '—' }] : []),
     ];
 
     return (
@@ -115,10 +115,10 @@ export default async function StockHeader({ symbol }: { symbol: string }) {
                 </div>
             </div>
 
-            <dl className="stat-strip card mt-1">
-                {stats.map(({ label, value }) => (
-                    <div key={label}>
-                        <dt>{label}</dt>
+            <dl className="stat-grid mt-1">
+                {stats.map(({ label, icon: Icon, value }) => (
+                    <div key={label} className="bento-tile">
+                        <dt className="bento-head"><span className="bento-ico"><Icon /></span>{label}</dt>
                         <dd className="num">{value}</dd>
                     </div>
                 ))}
@@ -138,9 +138,9 @@ export function StockHeaderSkeleton() {
                 </span>
                 <span className="skeleton ms-auto h-8 w-40" />
             </div>
-            <div className="stat-strip card mt-1">
-                {[0, 1, 2, 3].map((i) => (
-                    <div key={i}><span className="skeleton h-3 w-16" /><span className="skeleton mt-1 h-4 w-24" /></div>
+            <div className="stat-grid mt-1">
+                {[0, 1, 2, 3, 4].map((i) => (
+                    <div key={i} className="bento-tile h-[84px]"><span className="skeleton h-4 w-24" /><span className="skeleton h-4 w-20" /></div>
                 ))}
             </div>
         </section>

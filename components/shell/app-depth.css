@@ -4,24 +4,25 @@
  * (components/shell/AppShell) is on the page, so the public site and the auth pages never see any of it.
  * Portaled UI (menus, dialogs, ⌘K) reads the same tokens because they are set on :root.
  *
- * Surfaces, darkest to lightest: page/chrome #000 → workspace #070707 → hatch shell #0b0b0b → raised card #121212 → hover #181818.
+ * Surfaces, darkest to lightest: page/chrome #000 → workspace #0b0b0b → hatch shell #161616 (visible hatch) → raised card #1e1e1e → hover #262626.
+ * Each step is a clear lightness jump, so a shell reads as a recessed tray and a card as a raised tile, as in the original app.
  */
 :root:has(.shell) {
     --page:        #000;
     --side:        #000;
-    --canvas:      #070707;
-    --frame:       #0b0b0b;
-    --card:        #121212;
-    --hover:       #181818;
-    --line:        #202020;
-    --line-strong: #2c2c2c;
+    --canvas:      #0b0b0b;
+    --frame:       #161616;
+    --card:        #1e1e1e;
+    --hover:       #262626;
+    --line:        #2a2a2a;
+    --line-strong: #363636;
     --text:        oklch(0.96 0.003 95);
     --muted:       oklch(0.75 0.006 95);
-    --faint:       oklch(0.6 0.006 95);
+    --faint:       oklch(0.64 0.006 95);
 
-    --hatch-line:  oklch(1 0 0 / 0.035);
+    --hatch-line:  oklch(1 0 0 / 0.075);
     --ring-soft:   oklch(1 0 0 / 0.06);
-    --highlight:   oklch(1 0 0 / 0.06);
+    --highlight:   oklch(1 0 0 / 0.08);
     --glow:        oklch(0.8 0.13 176 / 0.16);
     --brand-line:  oklch(0.8 0.13 176 / 0.32);
     --brand-soft:  oklch(0.26 0.045 176);
@@ -75,7 +76,7 @@
         font-size: 10.5px;
         font-weight: 600;
         letter-spacing: 0.08em;
-        color: oklch(0.5 0.004 95);
+        color: oklch(0.64 0.004 95);
     }
     :root:has(.shell) .side-item {
         position: relative;
@@ -138,14 +139,14 @@
         --shell-pad: 4px;
         --inner-r: 12px;
         background:
-            repeating-linear-gradient(-45deg, var(--hatch-line) 0 1px, transparent 1px 4px),
+            repeating-linear-gradient(-45deg, var(--hatch-line) 0 1px, transparent 1px 5px),
             var(--frame);
-        box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.05), 0 1px 0 oklch(1 0 0 / 0.02), 0 12px 32px oklch(0 0 0 / 0.5);
+        box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 3px oklch(0 0 0 / 0.5), 0 14px 36px oklch(0 0 0 / 0.55);
     }
     :root:has(.shell) .card {
         border-radius: 12px;
         background: var(--card);
-        box-shadow: inset 0 1px 0 var(--highlight), inset 0 0 0 1px oklch(1 0 0 / 0.035), 0 1px 2px oklch(0 0 0 / 0.6);
+        box-shadow: inset 0 1px 0 var(--highlight), inset 0 0 0 1px oklch(1 0 0 / 0.045), 0 1px 2px oklch(0 0 0 / 0.7), 0 4px 12px oklch(0 0 0 / 0.35);
     }
 
     :root:has(.shell) .section-head { align-items: center; min-height: 40px; padding: 8px 10px 8px 12px; }
@@ -165,10 +166,10 @@
         padding: 14px 16px 14px;
         border-radius: 12px;
         background: var(--card);
-        box-shadow: inset 0 1px 0 var(--highlight), inset 0 0 0 1px oklch(1 0 0 / 0.035);
+        box-shadow: inset 0 1px 0 var(--highlight), inset 0 0 0 1px oklch(1 0 0 / 0.045), 0 1px 2px oklch(0 0 0 / 0.7), 0 4px 12px oklch(0 0 0 / 0.35);
         transition: background-color 150ms var(--ui-ease), box-shadow 150ms var(--ui-ease);
     }
-    :root:has(.shell) a.bento-tile:hover { background: var(--hover); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), inset 0 0 0 1px oklch(1 0 0 / 0.06); }
+    :root:has(.shell) a.bento-tile:hover { background: var(--hover); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.1), inset 0 0 0 1px oklch(1 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.7), 0 6px 16px oklch(0 0 0 / 0.4); }
     :root:has(.shell) a.bento-tile:focus-visible { outline: 2px solid var(--brand-line); outline-offset: -2px; }
     :root:has(.shell) .bento-head { gap: 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
     :root:has(.shell) .bento-ico { width: 24px; height: 24px; background: oklch(1 0 0 / 0.05); color: var(--faint); }
@@ -264,28 +265,20 @@
     :root:has(.shell) .seg button:hover:not(:disabled) { color: var(--text); }
     :root:has(.shell) .seg button[aria-pressed="true"] {
         color: var(--text);
-        background: #222;
+        background: #303030;
         box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.09), 0 1px 2px oklch(0 0 0 / 0.6);
     }
     :root:has(.shell) .seg button:focus-visible { outline: 2px solid var(--brand-line); outline-offset: 1px; }
 
-    /* ============ Stat strip (stock header): label over figure, hairline between ============ */
+    /* ============ Stat tiles (stock header): individual raised cards, icon well + label over one figure ============ */
 
-    :root:has(.shell) .stat-strip {
+    :root:has(.shell) .stat-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        overflow: hidden;
-    }
-    :root:has(.shell) .stat-strip > div {
-        display: flex;
-        flex-direction: column;
+        grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
         gap: 4px;
-        min-width: 0;
-        padding: 10px 16px 11px;
-        box-shadow: -1px 0 0 oklch(1 0 0 / 0.05), 0 -1px 0 oklch(1 0 0 / 0.05);
     }
-    :root:has(.shell) .stat-strip dt { font-size: 12px; color: var(--faint); }
-    :root:has(.shell) .stat-strip dd { font-size: 14.5px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+    :root:has(.shell) .stat-grid .bento-tile { grid-column: auto; gap: 10px; padding: 12px 14px; }
+    :root:has(.shell) .stat-grid dd { font-size: 16px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 
     /* ============ Tables and rows ============ */
 
@@ -297,7 +290,7 @@
         font-size: 10.5px;
         font-weight: 600;
         letter-spacing: 0.08em;
-        color: oklch(0.52 0.004 95);
+        color: oklch(0.66 0.004 95);
     }
     :root:has(.shell) .data-table td { height: 52px; padding: 0 12px; border-bottom: 1px solid oklch(1 0 0 / 0.04); }
     :root:has(.shell) .data-table tbody tr:nth-child(odd) td { background: transparent; }
@@ -315,6 +308,27 @@
     :root:has(.shell) .card > .tv-frame { border-radius: inherit; }
     :root:has(.shell) .tradingview-widget-container iframe { display: block; }
 
+    /* A widget taller than its card scrolls inside TradingView's frame: fade the bottom edge so it reads as "more", not clipped */
+    :root:has(.shell) .tv-fade { position: relative; overflow: hidden; }
+    :root:has(.shell) .tv-fade::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 56px;
+        border-radius: 0 0 12px 12px;
+        background: linear-gradient(to bottom, transparent, var(--card) 85%);
+        pointer-events: none;
+    }
+
+    /* Phones: the pinned tabs (Overview, Watchlist) collapse to their icons so stock tabs keep their symbols */
+    @media (max-width: 639px) {
+        :root:has(.shell) .tab.is-pinned { min-width: 0; padding-inline: 12px; }
+        :root:has(.shell) .tab.is-pinned .tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        :root:has(.shell) .section-head { flex-wrap: wrap; }
+        /* compact Financials is one ~380px card per section (swipe for the next): no empty tail under it */
+        :root:has(.shell) .fin-tv .tv-frame { height: 420px !important; }
+    }
+
     /* ============ Skeletons: the card's own surface, a slow sheen instead of a blink ============ */
 
     :root:has(.shell) .skeleton {
@@ -328,12 +342,12 @@
     :root:has(.shell) [data-slot="dropdown-menu-content"],
     :root:has(.shell) [data-slot="popover-content"],
     :root:has(.shell) [data-slot="select-content"] {
-        background: #141414;
+        background: #1c1c1c;
         border-color: var(--line-strong);
         box-shadow: inset 0 1px 0 var(--highlight), 0 16px 40px oklch(0 0 0 / 0.7);
     }
     :root:has(.shell) [data-slot="dialog-content"] {
-        background: #101010;
+        background: #181818;
         border-color: var(--line-strong);
         box-shadow: inset 0 1px 0 var(--highlight), 0 0 0 4px var(--frame), 0 24px 64px oklch(0 0 0 / 0.75);
     }
@@ -347,7 +361,7 @@
 
 /* The country picker hard-codes Tailwind greys; in the app they become the popover surface (unlayered to beat utilities) */
 :root:has(.shell) [data-slot="popover-content"].bg-gray-800,
-:root:has(.shell) [data-slot="popover-content"] .bg-gray-800 { background-color: #141414; }
+:root:has(.shell) [data-slot="popover-content"] .bg-gray-800 { background-color: #1c1c1c; }
 :root:has(.shell) [data-slot="popover-content"].border-gray-600 { border-color: var(--line-strong); }
 
 /* Form fields: recessed into the raised card. Unlayered: the auth forms' classes are Tailwind utilities (bg-card). */
@@ -367,7 +381,7 @@
     border-color: oklch(0.8 0.13 176 / 0.6) !important;
     box-shadow: 0 0 0 3px oklch(0.8 0.13 176 / 0.12);
 }
-:root:has(.shell) .form-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; color: oklch(0.55 0.004 95); }
+:root:has(.shell) .form-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; color: oklch(0.68 0.004 95); }
 
 /* Right to left: figures keep their own order ("-5.98", not "5.98-"), table cells included */
 html[dir="rtl"]:has(.shell) .data-table td.is-num,

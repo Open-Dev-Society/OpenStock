@@ -42,7 +42,7 @@ const STUDIES_KEY = 'openstock:chart-indicators';
 const FRAME_KEY = 'openstock:trader-frame';
 const STYLE_KEY = 'openstock:chart-style';
 const CHART_HEIGHT = 600;
-const CARD = '#121212'; // components/shell/app-depth.css --card: the chart's ground is the raised card, edge to edge
+const CARD = '#1e1e1e'; // components/shell/app-depth.css --card: the chart's ground is the raised card, edge to edge
 
 type Settings = { frame: FrameId; style: StyleId; studies: string[]; narrow: boolean };
 
@@ -88,7 +88,7 @@ export default function StockChart({ tvSymbol, scriptUrl }: { tvSymbol: string; 
     const frame = frames.find((f) => f.id === settings?.frame) ?? frames[0];
 
     const controls = (
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
+        <div className="flex min-w-0 items-center justify-end gap-1.5 max-sm:w-full max-sm:justify-between">
             <div className="seg" role="group" aria-label={t('timeframe')}>
                 {frames.map((f) => (
                     <button key={f.id} type="button" aria-pressed={settings?.frame === f.id} disabled={!settings} onClick={() => update({ frame: f.id })} className="num">
@@ -104,8 +104,8 @@ export default function StockChart({ tvSymbol, scriptUrl }: { tvSymbol: string; 
                 ))}
             </div>
             <DropdownMenu>
-                <DropdownMenuTrigger className={cn('btn btn-ghost h-[30px] px-2.5 text-[13px]', settings?.studies.length && 'is-on')} disabled={!settings}>
-                    <SlidersHorizontal /> {t('indicatorsButton')}{settings?.studies.length ? <span className="num text-[12px]">{settings.studies.length}</span> : null}
+                <DropdownMenuTrigger className={cn('btn btn-ghost h-[30px] px-2.5 text-[13px] max-sm:px-2', settings?.studies.length && 'is-on')} disabled={!settings}>
+                    <SlidersHorizontal /> <span className="max-sm:sr-only">{t('indicatorsButton')}</span>{settings?.studies.length ? <span className="num text-[12px]">{settings.studies.length}</span> : null}
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel className="text-[12px] font-normal text-faint">{t('keptNote')}</DropdownMenuLabel>
