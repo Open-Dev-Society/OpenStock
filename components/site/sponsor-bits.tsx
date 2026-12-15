@@ -26,7 +26,7 @@ export const openSlots = (tier: SponsorTierId) => {
 };
 
 /** An open slot, the same size as a sponsor tile (the parent sets it): a dashed hairline, a plus, "Your logo here". */
-export function OpenSlotTile({ tier, named, className = "" }: { tier: SponsorTierId; /** add a line naming the tier */ named?: boolean; className?: string }) {
+export function OpenSlotTile({ tier, named, className = "", label = "Your logo here" }: { tier: SponsorTierId; /** add a line naming the tier */ named?: boolean; className?: string; /** translated pages (the app sidebar) pass their own */ label?: string }) {
   return (
     <Link
       href={`/sponsor#tier-${tier}`}
@@ -34,7 +34,7 @@ export function OpenSlotTile({ tier, named, className = "" }: { tier: SponsorTie
       className={`flex flex-col items-center justify-center gap-[6px] rounded-[12px] border border-dashed border-[var(--hairline-strong)] text-center text-[var(--muted)] transition-colors duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] ${className}`}
     >
       <Plus aria-hidden strokeWidth={2} className="size-[18px]" />
-      <span className="text-[13px] font-medium leading-[18px]">Your logo here</span>
+      <span className="text-[13px] font-medium leading-[18px]">{label}</span>
       {named && <span className="ok-axis">Open {TIER_LABEL[tier]} slot</span>}
     </Link>
   );

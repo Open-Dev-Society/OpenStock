@@ -74,8 +74,8 @@ export default function WatchlistTable({ initialRows, lists = [] }: { initialRow
                                         <span className="logo-well is-empty @max-[560px]:hidden">{row.symbol[0]}</span>
                                     )}
                                     <span className="min-w-0">
-                                        <span dir="auto" className="block max-w-40 truncate font-semibold rtl:text-right @min-[900px]:max-w-56 text-foreground group-hover:text-brand-ink transition-colors" title={row.name}>{row.name}</span>
-                                        <span className="mono block truncate text-[12px] text-faint">{row.symbol}</span>
+                                        <span dir="auto" className="block max-w-48 truncate font-semibold rtl:text-right @min-[900px]:max-w-72 @max-[560px]:line-clamp-2 @max-[560px]:whitespace-normal @max-[560px]:leading-snug text-foreground group-hover:text-brand-ink transition-colors" title={row.name}>{row.name}</span>
+                                        <span className="mono block truncate text-[12px] text-faint">{row.symbol.replace('BINANCE:', '')}</span>
                                     </span>
                                 </Link>
                             </td>

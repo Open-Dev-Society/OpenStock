@@ -32,8 +32,9 @@ export default async function IndexPulse({ market = getMarket('us'), locale }: {
             {market.pulse.map((tile) => {
                 if (!tile.finnhub) {
                     return (
-                        <div key={tile.symbol} className="bento-tile p-1.5">
-                            <TradingViewWidget scriptUrl={SINGLE_QUOTE} config={singleQuoteConfig(tile.symbol, locale)} height={112} />
+                        // TradingView's quote tile is a fixed 80px strip: fit the card to it, and give it the full row on phones
+                        <div key={tile.symbol} className="bento-tile justify-center p-1 max-sm:col-span-12">
+                            <TradingViewWidget scriptUrl={SINGLE_QUOTE} config={singleQuoteConfig(tile.symbol, locale)} height={80} />
                         </div>
                     );
                 }

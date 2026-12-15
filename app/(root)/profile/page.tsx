@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { Bell, KeyRound, ShieldCheck, Star } from "lucide-react";
+import { Bell, KeyRound, Star } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Panel from "@/components/Panel";
 import ProfileForm from "@/components/profile/ProfileForm";
@@ -40,7 +40,6 @@ export default async function ProfilePage() {
     const stats = [
         { label: t('statWatching'), value: watchlist.length, icon: Star },
         { label: alertsEnabled ? t('statActiveAlerts') : t('statPausedAlerts'), value: activeAlerts, icon: Bell },
-        { label: t('statSignInMethods'), value: linked.size, icon: ShieldCheck },
     ];
 
     return (
@@ -57,7 +56,7 @@ export default async function ProfilePage() {
                 </div>
                 <div className="bento mt-1">
                     {stats.map(({ label, value, icon: Icon }) => (
-                        <div key={label} className="bento-tile col-span-4 gap-3 max-lg:col-span-12">
+                        <div key={label} className="bento-tile col-span-6 gap-3 max-sm:col-span-12">
                             <div className="bento-head"><span className="bento-ico"><Icon /></span>{label}</div>
                             <p className="bento-value">{value}</p>
                         </div>

@@ -115,7 +115,7 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
                 {openSlots > 0 && (
                     // OpenSlotTile is the public site's; give it the site's hairline and accent in the app
                     <div className="[--accent:var(--brand)] [--hairline-strong:oklch(1_0_0/0.14)]">
-                        <OpenSlotTile tier="partner" className="h-[52px] !gap-0.5 !rounded-[9px] [&_span]:!text-[12px]" />
+                        <OpenSlotTile tier="partner" label={t('yourLogoHere')} className="h-[52px] !gap-0.5 !rounded-[9px] [&_span]:!text-[12px]" />
                     </div>
                 )}
                 <Link href="/sponsor#tiers" className="btn btn-primary mt-1 h-8 w-full text-[13px]" title={t('sponsorPitch')}>

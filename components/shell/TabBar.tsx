@@ -22,7 +22,7 @@ const PAGE_LABELS: Record<string, 'overview' | 'watchlist' | 'profile'> = {
 // Pages become browser-style tabs; stock pages are labelled by their symbol.
 const stockSymbol = (path: string) => {
     const stock = path.match(/^\/stocks\/([^/]+)$/);
-    return stock ? decodeURIComponent(stock[1]).toUpperCase() : null;
+    return stock ? decodeURIComponent(stock[1]).toUpperCase().replace(/^BINANCE:/, '') : null;
 };
 
 const withTab = (tabs: string[], path: string) => {
@@ -97,7 +97,7 @@ const TabBar = ({ onMenu }: { onMenu: () => void }) => {
                         <div
                             key={path}
                             ref={(el) => { if (el) tabRefs.current.set(path, el); else tabRefs.current.delete(path); }}
-                            className={cn('tab', active && 'is-active', pinned && 'pe-4')}
+                            className={cn('tab', active && 'is-active', pinned && 'is-pinned pe-4')}
                         >
                             {/* Stretched link: the whole tab navigates, while the close button stays a real, focusable button */}
                             <Link href={path} aria-current={active ? 'page' : undefined} className="flex min-w-0 flex-1 items-center gap-2 before:absolute before:inset-0 before:content-['']">

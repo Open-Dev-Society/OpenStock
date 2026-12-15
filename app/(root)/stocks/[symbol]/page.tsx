@@ -47,10 +47,10 @@ async function Technicals({ symbol, tvSymbol, locale }: { symbol: string; tvSymb
     return <TechnicalsPanel tvSymbol={qualifyTradingViewSymbol(tvSymbol, exchange)} locale={locale} />;
 }
 
-async function TechnicalsPanel({ tvSymbol, locale, loading }: { tvSymbol: string; locale: Locale; loading?: boolean }) {
-    const t = await getTranslations('StockPage');
+function TechnicalsPanel({ tvSymbol, locale, loading }: { tvSymbol: string; locale: Locale; loading?: boolean }) {
     return (
-        <Panel title={t('technicalsTitle')} bodyClassName="overflow-hidden">
+        // TradingView's widget carries its own "Technical analysis for …" heading, so the shell has none
+        <Panel bodyClassName="overflow-hidden">
             {loading ? (
                 <div className="tv-frame" style={{ height: TECHNICALS_HEIGHT }}><div className="skeleton m-4 h-[calc(100%-32px)]" /></div>
             ) : (
@@ -109,7 +109,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
                     <Suspense fallback={null}>
                         <AlphaiNews symbol={symbol} />
                     </Suspense>
-                    <Panel title={t('profileTitle')} bodyClassName="overflow-hidden">
+                    <Panel bodyClassName="tv-fade">
                         <TradingViewWidget
                             scriptUrl={`${scriptUrl}symbol-profile.js`}
                             config={COMPANY_PROFILE_WIDGET_CONFIG(tvSymbol, locale)}
@@ -119,11 +119,12 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
                 </div>
             </div>
 
-            <Panel title={t('financialsTitle')} bodyClassName="overflow-hidden">
+            <Panel bodyClassName="tv-fade fin-tv">
                 <TradingViewWidget
                     scriptUrl={`${scriptUrl}financials.js`}
-                    config={COMPANY_FINANCIALS_WIDGET_CONFIG(tvSymbol, locale)}
-                    height={520}
+                    // compact: one column of figures under section tabs, so labels stay whole at any width
+                    config={{ ...COMPANY_FINANCIALS_WIDGET_CONFIG(tvSymbol, locale), displayMode: 'compact' }}
+                    height={640}
                 />
             </Panel>
         </>

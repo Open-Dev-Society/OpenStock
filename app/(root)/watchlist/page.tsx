@@ -28,8 +28,11 @@ const RowsSkeleton = ({ rows = 4 }: { rows?: number }) => (
     </div>
 );
 
-async function Symbols({ symbols, lists }: { symbols: string[]; lists: { id: string; name: string }[] }) {
-    return <WatchlistTable initialRows={await getWatchlistData(symbols)} lists={lists} />;
+async function Symbols({ items, lists }: { items: { symbol: string; company: string }[]; lists: { id: string; name: string }[] }) {
+    const rows = await getWatchlistData(items.map((i) => i.symbol));
+    // Quote sources without a company name (crypto, some non-US listings) fall back to the name saved with the star
+    const saved = new Map(items.map((i) => [i.symbol, i.company]));
+    return <WatchlistTable initialRows={rows.map((r) => (r.name === r.symbol && saved.get(r.symbol) ? { ...r, name: saved.get(r.symbol)! } : r))} lists={lists} />;
 }
 
 async function News({ symbols }: { symbols: string[] }) {
@@ -79,7 +82,7 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                 <div className="flex min-w-0 flex-col gap-4">
                     <Panel title={t('symbolsTitle')} bodyClassName="overflow-hidden">
                         <Suspense fallback={<RowsSkeleton rows={Math.max(1, Math.min(symbols.length, 6))} />}>
-                            <Symbols symbols={symbols} lists={listOptions} />
+                            <Symbols items={items} lists={listOptions} />
                         </Suspense>
                     </Panel>
                     <Panel title={t('newsTitle')}>

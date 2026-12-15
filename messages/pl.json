@@ -382,6 +382,7 @@
     "sponsorPitch": "Zaprezentuj swoją firmę każdemu użytkownikowi OpenStock.",
     "partners": "Partnerzy",
     "becomePartner": "Zostań partnerem",
+    "yourLogoHere": "Twoje logo tutaj",
     "signOut": "Wyloguj się",
     "sponsorSlotsLeft": "{count, plural, one {Zostało # miejsce dla sponsora} few {Zostały # miejsca dla sponsorów} many {Zostało # miejsc dla sponsorów} other {Zostało # miejsca dla sponsorów}}"
   },

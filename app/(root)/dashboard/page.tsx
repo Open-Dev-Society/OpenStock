@@ -83,7 +83,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                             <TradingViewWidget scriptUrl={`${scriptUrl}${heatmap.script}`} config={heatmap.config} height={560} allowExpand labels={expandLabels} />
                         </Panel>
                     ) : (
-                        <Panel title={t('quotesTitle')}>
+                        <Panel title={t('quotesTitle')} bodyClassName={market.yahoo ? undefined : 'tv-fade'}>
                             {market.yahoo
                                 ? <YahooQuotesTable market={market} />
                                 : <TradingViewWidget scriptUrl={`${scriptUrl}market-quotes.js`} config={marketQuotesConfig(groups, locale)} height={560} />}
@@ -93,11 +93,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
                 <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                     {heatmap && (
-                        <Panel title={t('quotesTitle')}>
+                        <Panel title={t('quotesTitle')} bodyClassName="tv-fade">
                             <TradingViewWidget scriptUrl={`${scriptUrl}market-quotes.js`} config={marketQuotesConfig(groups, locale)} height={560} />
                         </Panel>
                     )}
-                    <Panel title={t('storiesTitle')} className={heatmap ? '' : 'xl:col-span-2'}>
+                    {/* TradingView's timeline carries its own "Top stories" heading, so the shell has none */}
+                    <Panel className={heatmap ? '' : 'xl:col-span-2'} bodyClassName="tv-fade">
                         <TradingViewWidget scriptUrl={`${scriptUrl}timeline.js`} config={timelineConfig(market.news, locale)} height={560} />
                     </Panel>
                 </div>
