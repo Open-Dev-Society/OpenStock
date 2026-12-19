@@ -129,7 +129,7 @@ export default function Questions() {
   const [open, setOpen] = useState<number | undefined>(0);
   return (
     <section id="questions" aria-label="Questions" className="os-section">
-      <SectionDivider index={6} total={7} label="Questions" />
+      <SectionDivider index={7} total={8} label="Questions" />
       <div className="os-container grid min-[996px]:grid-cols-12">
         <div className="min-[996px]:col-span-4">
           <div className="px-[var(--cell)] pb-10 pt-12 min-[996px]:sticky min-[996px]:top-[var(--nav-h)] min-[996px]:pt-6">

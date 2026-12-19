@@ -42,7 +42,7 @@ export function parseXPost(oembed: { html?: unknown; url?: unknown; author_name?
     return text ? { url, name, handle: match[1], text, date } : null;
 }
 
-// X's public oEmbed endpoint, read once a day. (The older endpoint embeds use has answered 403 since December 2026.)
+// X's public oEmbed endpoint, read once a day. (The endpoint react-tweet uses answers 403 since December 2026.)
 // A deleted post is a 404 and drops off the wall. When X fails in any other way the last good copy stands in: after
 // adding a post, refresh lib/praise-posts.json with `npx tsx scripts/praise-posts.mts`.
 export async function fetchXPost(id: string): Promise<XPost | null> {

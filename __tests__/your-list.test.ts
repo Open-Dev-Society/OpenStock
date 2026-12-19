@@ -1,3 +1,4 @@
+import { formatCount } from '@/lib/format-count';
 import { describe, expect, it } from 'vitest';
 import { parseList } from '@/components/site/star-list';
 
@@ -10,5 +11,11 @@ describe('the signed-out star list kept in the browser', () => {
     it('starts empty on anything broken, foreign or oversized', () => {
         for (const kept of [null, '', '{', '{}', '"KO"', '[null, 3, "KO", {"symbol":"<b>","name":"x"}, {"symbol":"KO"}]']) expect(parseList(kept), String(kept)).toEqual([]);
         expect(parseList(JSON.stringify(Array.from({ length: 80 }, (_, i) => ({ symbol: `T${i}`, name: 'x' }))))).toHaveLength(50);
+    });
+});
+
+describe('formatCount', () => {
+    it('rounds down, so the site never claims more than there is', () => {
+        expect([999, 1000, 22_557, 22_599].map(formatCount)).toEqual(['999', '1k', '22.5k', '22.5k']);
     });
 });

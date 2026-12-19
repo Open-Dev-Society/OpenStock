@@ -48,9 +48,7 @@
     "minLength": "Password must be at least 8 characters",
     "pattern": "Password must include uppercase, lowercase, and a number",
     "met": "met",
-    "notMet": "not met",
-    "show": "Show password",
-    "hide": "Hide password"
+    "notMet": "not met"
   },
   "Markets": {
     "names": {

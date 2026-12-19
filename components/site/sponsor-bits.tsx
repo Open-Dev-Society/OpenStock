@@ -1,8 +1,9 @@
 // Plain <img>: small sponsor logos at fixed sizes, nothing for next/image to gain.
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import type { CSSProperties, ReactNode } from "react";
 import SponsorLink from "@/components/sponsors/SponsorLink";
-import { ACTIVE_SPONSORS, SPONSOR_TIERS, type Sponsor, type SponsorPlacement, type SponsorTierId } from "@/lib/sponsors";
+import { ACTIVE_SPONSORS, SPONSOR_TIERS, TIER_COLOR, tierBorder, type Sponsor, type SponsorPlacement, type SponsorTierId } from "@/lib/sponsors";
 import { PlusIcon } from "./icons";
 
 // Each logo's own size, so its box is right before it loads. Every logo in lib/sponsors.ts is drawn for dark grounds,
@@ -25,22 +26,47 @@ export const openSlots = (tier: SponsorTierId) => {
   return slots ? Math.max(0, slots - sponsorsOf(tier).length) : 1;
 };
 
-const TILE = "flex items-center justify-center rounded-[var(--os-radius-control)] border transition-[border-color,color,transform] duration-[var(--os-dur-short)] hover:border-[var(--accent)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
+/**
+ * A tier by name: gold for Partner, blue for Company, neutral for the rest and for anyone who has left (`past`). `open`
+ * is an empty slot's, quieter. Children replace the word, for a plural, a translation or a count. It leans only on
+ * :root tokens, so the app can use it too.
+ */
+export function TierTag({ tier, past, open, children, className = "" }: { tier?: SponsorTierId; past?: boolean; open?: boolean; children?: ReactNode; className?: string }) {
+  const color = tier && !past ? TIER_COLOR[tier] : "var(--os-muted)";
+  const name = tier ? TIER_LABEL[tier] : "Sponsor";
+  return (
+    <span
+      style={{
+        color: open ? `color-mix(in srgb, ${color} 78%, var(--os-paper))` : color,
+        borderColor: `color-mix(in srgb, ${color} 35%, transparent)`,
+        backgroundColor: `color-mix(in srgb, ${color} ${open ? 7 : 14}%, transparent)`,
+      }}
+      className={`inline-flex min-h-[22px] w-fit items-center whitespace-nowrap rounded-[6px] border px-[7px] font-[family-name:var(--font-jetbrains),"IBM_Plex_Sans_Arabic",monospace] text-[12px] font-normal leading-4 tracking-normal ${className}`}
+    >
+      {children ?? (past ? `Past ${name.toLowerCase()}` : open ? `${name}, open` : name)}
+    </span>
+  );
+}
+
+// A tile stays neutral, so the sponsor's own colours lead: the tier's shows on the border, at hover
+const tierStyle = (tier?: SponsorTierId) => ({ "--tier": tier ? TIER_COLOR[tier] : "var(--os-line-strong)", "--tier-line": tier ? tierBorder(tier) : "var(--os-line-strong)" }) as CSSProperties;
+const TILE = "flex items-center justify-center rounded-[var(--os-radius-control)] border transition-[border-color,color,transform] duration-[var(--os-dur-short)] hover:border-[var(--tier)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
 
 /**
  * An open slot, the same size as a sponsor tile (the parent sets it): a dashed line, a plus, "Your logo here". It links
  * to its tier on /sponsor. The app's sidebar uses it too, so it leans only on names both sides have.
  */
-export function OpenSlotTile({ tier, named, className = "", label = "Your logo here" }: { tier: SponsorTierId; /** add a line naming the tier */ named?: boolean; className?: string; /** translated pages (the app sidebar) pass their own */ label?: string }) {
+export function OpenSlotTile({ tier, named, className = "", label = "Your logo here" }: { tier: SponsorTierId; /** name the tier under it */ named?: boolean; className?: string; /** translated pages (the app sidebar) pass their own */ label?: string }) {
   return (
     <Link
       href={`/sponsor#tier-${tier}`}
       aria-label={`Open ${TIER_LABEL[tier]} slot: become a sponsor`}
-      className={`${TILE} flex-col gap-1 border-dashed border-[var(--line-strong)] text-center text-[var(--muted)] hover:text-[var(--accent)] ${className}`}
+      style={tierStyle(tier)}
+      className={`${TILE} flex-col gap-1 border-dashed border-[var(--tier-line)] text-center text-[var(--muted)] hover:text-[var(--tier)] ${className}`}
     >
       <PlusIcon className="size-4" />
       <span className="text-[13px] font-medium leading-[18px]">{label}</span>
-      {named && <span className="text-[13px] leading-[18px]">Open {TIER_LABEL[tier]} slot</span>}
+      {named && <TierTag tier={tier} open className="mt-1" />}
     </Link>
   );
 }
@@ -56,6 +82,7 @@ export function SponsorTile({ sponsor, placement, className = "" }: { sponsor: S
       sponsor={sponsor}
       placement={placement}
       title={`Visit ${sponsor.name}`}
+      style={tierStyle(sponsor.tier)}
       className={`${TILE} ${badge ? "border-white bg-white" : "border-[var(--line)] bg-[var(--surface)]"} ${className}`}
     >
       <SponsorMark sponsor={sponsor} size={badge ? "badge" : "sm"} />

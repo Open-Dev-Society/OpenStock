@@ -8,7 +8,7 @@ import { Mark } from "./frame";
 import { DiscordIcon, GithubIcon, HeartIcon, LinkedinIcon, MailIcon } from "./icons";
 import { LINKS } from "./links";
 import { Reveal } from "./reveal";
-import { OpenSlotTile, SponsorTile, openSlots, sponsorsOf } from "./sponsor-bits";
+import { OpenSlotTile, SponsorTile, TierTag, openSlots, sponsorsOf } from "./sponsor-bits";
 
 const GROUPS = [
   { name: "Partners", tier: "partner", span: "min-[996px]:col-span-3", grid: "sm:grid-cols-3" },
@@ -90,8 +90,8 @@ export default function SiteFooter() {
           <div className="os-rule-t grid min-[996px]:grid-cols-7">
             {GROUPS.map(({ name, tier, span, grid }, index) => (
               <div key={tier} className={`px-[var(--cell)] py-6 ${span} ${index === 1 ? "border-[var(--line)] max-[995px]:border-t min-[996px]:border-l" : ""}`}>
-                <p id={`sponsors-${tier}`} className="os-label text-[var(--muted)]">
-                  {name}
+                <p id={`sponsors-${tier}`}>
+                  <TierTag tier={tier}>{name}</TierTag>
                 </p>
                 <ul aria-labelledby={`sponsors-${tier}`} className={`mt-3 grid grid-cols-2 gap-2 ${grid}`}>
                   {sponsorsOf(tier).map((each) => (

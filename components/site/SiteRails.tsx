@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "./controls";
 import { LINKS } from "./links";
-import { OpenSlotTile, SponsorTile, openSlots, sponsorsOf } from "./sponsor-bits";
+import { OpenSlotTile, SponsorTile, TierTag, openSlots, sponsorsOf } from "./sponsor-bits";
 
 const PARTNERS = sponsorsOf("partner");
 const OPEN = openSlots("partner");
@@ -58,7 +58,9 @@ export default function SiteRails() {
           className={`fixed top-1/2 z-30 hidden w-[calc(50%-556px)] -translate-y-1/2 px-2 transition-opacity duration-[var(--dur-base)] motion-reduce:transition-none min-[1400px]:block ${side === 0 ? "left-0" : "right-0"} ${aside ? "opacity-0" : "opacity-100"}`}
         >
           <ul className="mx-auto flex max-w-[160px] flex-col gap-2">
-            <li className="os-mono text-center text-[var(--muted)]">Partner</li>
+            <li className="text-center">
+              <TierTag tier="partner" />
+            </li>
             {partners.map((each) => (
               <li key={each.slug}>
                 <SponsorTile sponsor={each} placement="rail" className="h-16 w-full px-2" />

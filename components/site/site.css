@@ -77,6 +77,7 @@
 [dir="rtl"] .os-site, .os-site [dir="rtl"] {
   --font-body: "IBM Plex Sans Arabic", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-body);
+  --font-mono: "JetBrains Mono", "IBM Plex Sans Arabic", ui-monospace, monospace;
   font-family: var(--font-body);
   letter-spacing: 0;
 }
@@ -428,7 +429,7 @@
 .os-reveal[data-kind="wipe-up"] { clip-path: inset(98% 0 0 0); }
 .os-reveal[data-kind="draw-x"] { transform: scaleX(0); transform-origin: left; }
 .os-reveal[data-kind="draw-y"] { transform: scaleY(0); transform-origin: top; }
-.os-reveal[data-in] { opacity: 1; transform: none; clip-path: inset(0); }
+.os-reveal[data-in], .os-reveal[data-kind]:focus-within { opacity: 1; transform: none; clip-path: inset(0); } /* keyboard focus never waits for an entrance */
 /* without JavaScript nothing would ever come in */
 @media (scripting: none) {
   .os-reveal[data-kind] { opacity: 1; transform: none; clip-path: none; }

@@ -27,32 +27,25 @@ export const Thumbnail = ({ card, className }: { readonly card: PraiseCardData; 
   </span>
 );
 
-const languages = new Intl.DisplayNames("en", { type: "language" });
-
-/**
- * What was said, in English first: our translation, what it was translated from, then the original. `lines` cuts a card
- * to that many lines (two for the original); without it all of it shows.
- */
+/** What was said, and our translation under it. `lines` cuts each to that many lines; without it all of it shows. */
 export function Words({ card, lines }: { readonly card: PraiseCardData; readonly lines?: number }) {
-  const cut = (most: number) => (lines === undefined ? {} : { className: styles.clamp, style: { "--lines": most } as CSSProperties });
+  const clamp = lines === undefined ? "" : styles.clamp;
   // A cut card closes up the blank lines, which would otherwise use up its few
   const tidy = (text = "") => (lines === undefined ? text : text.replace(/\n{2,}/g, "\n"));
-  const original = (
-    <span dir="auto" lang={card.lang} {...cut(card.translation ? 2 : (lines ?? 0))}>
-      {card.title ?? tidy(card.text)}
-    </span>
-  );
-  const weight = card.title ? "font-medium" : "";
-  if (!card.translation) return <span className={`${styles.words} ${weight}`}>{original}</span>;
+  const style = { "--lines": card.translation && lines ? Math.ceil(lines * 0.6) : lines } as CSSProperties;
   return (
     <>
-      <span dir="ltr" lang="en" className={`${styles.words} ${weight}`}>
-        <span {...cut(lines ?? 0)}>{tidy(card.translation)}</span>
+      <span dir="auto" lang={card.lang} style={style} className={`block ${styles.words} ${clamp} ${card.title ? "font-medium" : ""}`}>
+        {card.title ?? tidy(card.text)}
       </span>
-      <span dir="ltr" className="block">
-        <span className="os-mono block pb-1 text-[var(--accent)]">Translated from {languages.of(card.lang ?? "") ?? "the original"}</span>
-        <span className={`${styles.words} ${styles.original}`}>{original}</span>
-      </span>
+      {card.translation && (
+        <span dir="ltr" className="block">
+          <span className="os-mono block pb-1 text-[var(--accent)]">Translated</span>
+          <span lang="en" style={style} className={`block text-[var(--muted)] ${styles.words} ${clamp}`}>
+            {tidy(card.translation)}
+          </span>
+        </span>
+      )}
     </>
   );
 }

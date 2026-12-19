@@ -48,9 +48,7 @@
     "minLength": "Hasło musi mieć co najmniej 8 znaków",
     "pattern": "Hasło musi zawierać wielką literę, małą literę i cyfrę",
     "met": "spełnione",
-    "notMet": "niespełnione",
-    "show": "Pokaż hasło",
-    "hide": "Ukryj hasło"
+    "notMet": "niespełnione"
   },
   "Markets": {
     "names": {

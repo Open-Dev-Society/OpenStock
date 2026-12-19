@@ -17,8 +17,7 @@ import { Track } from "./PraiseCard";
 const CARDS_PER_ROW = 6;
 
 export async function TestimonialsSection({ index, total }: { readonly index: number; readonly total: number }) {
-  // English first, so each row opens on words most visitors can read as they were written
-  const cards = (await praiseCards(FEATURED)).sort((a, b) => Number(!!a.translation) - Number(!!b.translation));
+  const cards = await praiseCards(FEATURED);
   return (
     <section className="os-section">
       <SectionDivider index={index} total={total} label="In their words" />
@@ -40,7 +39,7 @@ export async function TestimonialsSection({ index, total }: { readonly index: nu
           }
         >
           {dealTracks(cards, 2, CARDS_PER_ROW).map((row, i) => (
-            <Track key={i} cards={row} axis="x" reverse={i === 1} seconds={i === 1 ? 13 : 11} start={i === 1 ? 0 : 0.96} lines={5} />
+            <Track key={i} cards={row} axis="x" reverse={i === 1} seconds={i === 1 ? 13 : 11} start={i * 0.3} lines={5} />
           ))}
         </Drift>
       </div>

@@ -17,14 +17,12 @@
 }
 .card:active { background: var(--surface); }
 .words {
-  display: block;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: -0.011em;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-.original { font-size: 14px; line-height: 20px; color: var(--muted); }
 .clamp {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -99,15 +97,10 @@
   .clamp { display: block; }
 }
 
-/* The list under it: one kind at a time, and the first few of it until asked for the rest. Without JavaScript, all. */
+/* The list under it: one kind at a time */
 .list[data-show="post"] > li:not([data-group="post"]),
 .list[data-show="article"] > li:not([data-group="article"]),
 .list[data-show="video"] > li:not([data-group="video"]) { display: none; }
-@media (scripting: none) { .more { display: none; } }
-@media (scripting: enabled) {
-  .list[data-few][data-show="all"] > li:not([data-early]),
-  .list[data-few]:not([data-show="all"]) > li:not([data-early-of-kind]) { display: none; }
-}
 
 /* The last sponsor tile takes whatever its row has left */
 .open { grid-column: span var(--s2); }

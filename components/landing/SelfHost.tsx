@@ -24,7 +24,7 @@ const STACK = [
 export default function SelfHost() {
   return (
     <section id="self-host" aria-label="Self-host" className="os-section">
-      <SectionDivider index={4} total={7} label="Self-host" />
+      <SectionDivider index={5} total={8} label="Self-host" />
 
       <div className="os-container grid min-[996px]:min-h-[320px] min-[996px]:grid-cols-[5fr_7fr]">
         <Reveal kind="wipe-right" className="relative h-32 overflow-hidden max-[995px]:border-b max-[995px]:border-[var(--line)] min-[996px]:h-auto">

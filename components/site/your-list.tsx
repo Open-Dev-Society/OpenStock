@@ -95,7 +95,8 @@ function flyToBar(row: HTMLElement) {
   Object.assign(shell.style, { position: "fixed", zIndex: "60", left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, pointerEvents: "none" });
   Object.assign(copy.style, { width: "100%", height: "100%", background: "var(--surface)", outline: "1px solid var(--accent)", transformOrigin: "left center", listStyle: "none" });
   shell.append(copy);
-  document.body.append(shell);
+  // Inside the site's own wrapper, or the copy would lose its typeface and colours
+  (row.closest(".os-site") ?? document.body).append(shell);
   // Across at one pace, up then down at another: the two together draw the arc.
   shell.animate([{ transform: "translateX(0)" }, { transform: `translateX(${dx}px)` }], { duration: 600, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "forwards" });
   copy

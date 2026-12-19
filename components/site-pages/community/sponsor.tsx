@@ -1,20 +1,21 @@
 // Sponsor: the goal as a ruler, who backs it now in ruled rows, the four tiers side by side, where the money goes and
 // where each tier shows up. Every fact comes from lib/sponsors.ts.
-/* eslint-disable @next/next/no-img-element -- small GitHub avatars at a fixed size */
 
+import { Avatar } from "@/components/site/Avatar";
 import { Button, TextLink } from "@/components/site/controls";
 import { Mark, SectionDivider, SectionHeading } from "@/components/site/frame";
 import { CheckIcon, HeartIcon } from "@/components/site/icons";
 import { LINKS } from "@/components/site/links";
 import { PageHead } from "@/components/site/page-head";
 import { Reveal } from "@/components/site/reveal";
-import { OpenSlotTile, SponsorMark, TIER_LABEL, openSlots, sponsorsOf } from "@/components/site/sponsor-bits";
+import { OpenSlotTile, SponsorMark, TIER_LABEL, TierTag, openSlots, sponsorsOf } from "@/components/site/sponsor-bits";
 import SponsorLink from "@/components/sponsors/SponsorLink";
 import { sponsorCheckoutUrl } from "@/lib/constants";
-import { formatCount, type getRepoStats } from "@/lib/github";
+import { formatCount } from "@/lib/format-count";
+import type { getRepoStats } from "@/lib/github";
 import {
   FUNDING_USES, PREVIOUS_SPONSORS, PREVIOUS_SUPPORTERS, REGISTERED_USERS, SPONSOR_CONTACT_EMAIL, SPONSOR_GOAL,
-  SPONSOR_RECIPIENT, SPONSOR_TIERS, type SponsorTierId,
+  SPONSOR_RECIPIENT, SPONSOR_TIERS, TIER_COLOR, type SponsorTierId,
 } from "@/lib/sponsors";
 
 type Repo = Awaited<ReturnType<typeof getRepoStats>>;
@@ -31,8 +32,8 @@ const PLACEMENTS: ReadonlyArray<{ readonly label: string; readonly from: Sponsor
 
 /** People and companies who used to sponsor. */
 const PAST = [
-  ...PREVIOUS_SPONSORS.map(({ name, url, tier, period }) => ({ name, url, avatar: undefined, label: [`Past ${tier ? TIER_LABEL[tier].toLowerCase() : "sponsor"}`, period].filter(Boolean).join(" · ") })),
-  ...PREVIOUS_SUPPORTERS.map(({ name, login }) => ({ name, url: `https://github.com/${login}`, avatar: `https://github.com/${login}.png?size=64`, label: "Past supporter" })),
+  ...PREVIOUS_SPONSORS.map(({ name, url, tier, period }) => ({ name, url, login: undefined, label: [`Past ${tier ? TIER_LABEL[tier].toLowerCase() : "sponsor"}`, period].filter(Boolean).join(" · ") })),
+  ...PREVIOUS_SUPPORTERS.map(({ name, login }) => ({ name, url: `https://github.com/${login}`, login, label: "Past supporter" })),
 ];
 
 const FAQ = [
@@ -102,8 +103,8 @@ function Backers() {
                   )}
                 </span>
                 <span className="os-desc px-[var(--cell)] py-3 min-[768px]:col-span-6 min-[768px]:self-center min-[768px]:py-6">{sponsor.blurb}</span>
-                <span className="flex flex-wrap items-baseline gap-x-3 px-[var(--cell)] pb-5 min-[768px]:col-span-3 min-[768px]:flex-col min-[768px]:items-end min-[768px]:justify-center min-[768px]:py-6">
-                  <span className="os-mono text-[var(--accent)]">{TIER_LABEL[tier]}</span>
+                <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5 px-[var(--cell)] pb-5 min-[768px]:col-span-3 min-[768px]:flex-col min-[768px]:items-end min-[768px]:justify-center min-[768px]:py-6">
+                  <TierTag tier={tier} />
                   <span className="os-label text-[var(--muted)] group-hover:text-[var(--ink)]">Visit {sponsor.name}</span>
                 </span>
               </SponsorLink>
@@ -124,14 +125,14 @@ function Backers() {
           {PAST.map((backer) => (
             <li key={backer.name} className={CELL}>
               <a href={backer.url} target="_blank" rel="noreferrer" className="os-row-hover flex size-full min-h-32 flex-col justify-between gap-3 p-4 -outline-offset-2! active:bg-[var(--tint-strong)]">
-                {backer.avatar === undefined ? (
+                {backer.login === undefined ? (
                   <span aria-hidden="true" className="h-8" />
                 ) : (
-                  <img src={backer.avatar} alt="" width={32} height={32} loading="lazy" decoding="async" className="size-8 rounded-[var(--radius-pill)] grayscale" />
+                  <Avatar login={backer.login} size={32} className="grayscale" />
                 )}
                 <span className="flex flex-col">
                   <span className="text-base font-medium">{backer.name}</span>
-                  <span className="os-label text-[var(--muted)]">{backer.label}</span>
+                  <TierTag past className="mt-1">{backer.label}</TierTag>
                 </span>
               </a>
             </li>
@@ -165,11 +166,13 @@ function Tiers() {
             const taken = open === 0;
             return (
               <li key={tier.id} id={`tier-${tier.id}`} className={`${CELL} flex scroll-mt-[calc(var(--nav-h)+16px)] flex-col`}>
-                <div className={`flex flex-1 flex-col gap-5 p-[var(--cell)] ${tier.featured ? "bg-[var(--tint)]" : ""}`}>
+                <div className="flex flex-1 flex-col gap-5 p-[var(--cell)]" style={tier.featured ? { backgroundColor: `color-mix(in srgb, ${TIER_COLOR[tier.id]} 9%, transparent)` } : undefined}>
                   <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
-                    <h3 className="os-h4">{tier.name}</h3>
-                    {tier.featured && <span className="os-chip">For teams</span>}
-                    {tier.slots !== undefined && <span className="os-chip">{taken ? "All taken" : `${open} of ${tier.slots} open`}</span>}
+                    <h3 className="leading-none">
+                      <TierTag tier={tier.id} />
+                    </h3>
+                    {tier.featured && <span className="os-mono" style={{ color: TIER_COLOR[tier.id] }}>For teams</span>}
+                    {tier.slots !== undefined && <span className="os-mono" style={{ color: TIER_COLOR[tier.id] }}>{taken ? "All taken" : `${open} of ${tier.slots} open`}</span>}
                   </div>
                   <p>
                     <span className="os-h2 tabular-nums">${tier.monthly}</span> <span className="os-mono text-[var(--muted)]">/month</span>
@@ -294,7 +297,7 @@ function Placements() {
                 </th>
                 {SPONSOR_TIERS.map((tier) => (
                   <th key={tier.id} scope="col" className="w-[13%] border-l border-[var(--line)] px-3 py-4 text-center font-medium">
-                    {tier.name}
+                    <TierTag tier={tier.id} />
                   </th>
                 ))}
               </tr>

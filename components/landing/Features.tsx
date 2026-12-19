@@ -3,7 +3,7 @@
 // Features. One list in the markup: on a laptop each item's view lies over the left two thirds and the one in step
 // shows; on a phone the same items run down the page, each with its view under its name.
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from "react";
 import { Button } from "@/components/site/controls";
 import { SectionDivider, SectionHeading } from "@/components/site/frame";
 import { LINKS } from "@/components/site/links";
@@ -54,15 +54,30 @@ export default function Features() {
     return () => watch.disconnect();
   }, []);
 
-  const go = (index: number) => {
+  // Scrolls to the middle of a step, or as near to it as the panel stays pinned.
+  const go = (index: number, behavior: ScrollBehavior = "smooth") => {
     const box = steps.current[index]?.getBoundingClientRect();
-    if (box === undefined || panel.current === null || getComputedStyle(panel.current).position !== "sticky") return show(index);
-    window.scrollBy({ top: box.top + box.height / 2 - window.innerHeight / 2, behavior: "smooth" });
+    const held = panel.current;
+    const stage = held?.parentElement?.getBoundingClientRect();
+    if (box === undefined || held === null || stage === undefined || getComputedStyle(held).position !== "sticky") return show(index);
+    const pin = parseFloat(getComputedStyle(held).top);
+    const first = stage.top - pin;
+    const last = stage.bottom - pin - held.offsetHeight;
+    window.scrollBy({ top: Math.min(last, Math.max(first, box.top + box.height / 2 - window.innerHeight / 2)), behavior });
+  };
+
+  // Tabbing through a view makes the browser scroll to each control, and that scroll would move on to the next step and
+  // hide the one in focus. With the panel pinned first, every control is already on screen.
+  const pinForKeyboard = (event: FocusEvent<HTMLElement>, index: number) => {
+    const held = panel.current;
+    if (held === null || event.target instanceof HTMLInputElement || !event.target.matches(":focus-visible")) return;
+    const { top } = held.getBoundingClientRect();
+    if (getComputedStyle(held).position === "sticky" && Math.abs(top - parseFloat(getComputedStyle(held).top)) > 1) go(index, "instant");
   };
 
   return (
     <section id="features" aria-label="Features" className="os-section">
-      <SectionDivider index={2} total={7} label="Features" />
+      <SectionDivider index={2} total={8} label="Features" />
       <div className={`os-container ${styles.stage}`}>
         <div aria-hidden="true" className={`pointer-events-none absolute inset-0 flex-col ${styles.steps}`}>
           {FEATURES.map((feature, index) => (
@@ -115,6 +130,7 @@ export default function Features() {
                     </div>
                     <div
                       inert={index === previous}
+                      onFocus={(event) => pinForKeyboard(event, index)}
                       onAnimationEnd={(event) => {
                         // Wiped over: the view beneath can go.
                         if (event.target === event.currentTarget) setStep((now) => (now.active === index ? { active: index } : now));

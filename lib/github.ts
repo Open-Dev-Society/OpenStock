@@ -14,6 +14,3 @@ export const getRepoStats = cache(async () => {
         return null;
     }
 });
-
-export const formatCount = (n: number) =>
-    new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);

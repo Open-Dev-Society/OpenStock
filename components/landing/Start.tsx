@@ -22,7 +22,7 @@ export default function Start() {
   const only = count === 1 ? list[0] : undefined;
   return (
     <section ref={section} id="start" aria-label="Start your list" className="relative">
-      <SectionDivider index={7} total={7} label="Start" />
+      <SectionDivider index={8} total={8} label="Start" />
       <div data-wide className="relative overflow-clip">
         <Reveal kind="fade" className="absolute inset-y-0 left-0">
           <AsciiField columns={72} rows={80} fade="right" />

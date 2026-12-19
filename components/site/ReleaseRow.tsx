@@ -18,7 +18,7 @@ export function ReleaseRow({ labels = { new: "New", seeWhatsNew: "See what’s n
           <span className="os-mono shrink-0 text-[var(--accent)]">{labels.new}</span>
           <span dir="auto" className="min-w-0 flex-1 truncate rtl:text-right">
             <span className="font-medium">{LATEST_RELEASE.title}</span>
-            <span className="ms-3 text-[var(--muted)] max-[995px]:hidden">{LATEST_RELEASE.summary}</span>
+            <span className="mx-3 text-[var(--muted)] max-[995px]:hidden">{LATEST_RELEASE.summary}</span>
           </span>
           <span className="shrink-0 text-[var(--accent)] underline-offset-4 group-hover:underline">{labels.seeWhatsNew}</span>
         </Link>

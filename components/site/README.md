@@ -41,6 +41,7 @@ Breakpoints: 640, 768 (gutter and cell grow), 996 (twelve columns). Start every 
 | `SiteFooter` | Links, every Partner and Company sponsor with the open slots, the printed listings. |
 | `SiteRails` | Partners only, in the margins from 1400px. Put `data-wide` on a full-width band and they step aside for it. |
 | `frame` | `Mark` (the "+"; place it with `-left-1.5 -top-[7px]` and so on), `SectionDivider` (`index`, `total`, `label`), `SectionHeading` (`accent` = its last words), `AsciiField`. |
+| `Avatar` | A GitHub picture at a fixed size; the initial stands in if it fails. |
 | `page-head` | `PageHead`: every page after the landing opens with it (`title`, `accent`, `lead`, children = buttons). |
 | `reveal` | `Reveal` (`kind`: rise, fade, from-*, wipe-*, draw-*; `delay`), `useInView`, `useReducedMotion`. Never wrap the first screen: use the CSS class `os-rise`. |
 | `controls` | `Button` (`variant` primary or secondary, `size` small), `TextLink` (`tone`, `inline`), `Segmented`, `CopyButton`. |
@@ -70,5 +71,3 @@ Breakpoints: 640, 768 (gutter and cell grow), 996 (twelve columns). Start every 
 - Anything that opens gets its height from its content (`grid-template-rows: 0fr` to `1fr`), never a fixed pixel value.
 - No arrow glyphs, no emoji. One primary button per screen. Every sponsor spot has a real sponsor button.
 - Text in `--muted` or stronger only; anything dimmer fails AA. Motion must stop under `prefers-reduced-motion`.
-- `legacy/` is the previous kit on the new palette, only so unported pages build. Port a page, drop its legacy imports;
-  the folder goes with the last one. Don't use it in anything new.

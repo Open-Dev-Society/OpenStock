@@ -1,6 +1,7 @@
 // /changelog: a jump row of release dates, then a ledger with the date held beside each release (#release-<id>), then
 // everyone credited (#contributors). All of it comes from lib/changelog.ts.
 
+import { Avatar } from "@/components/site/Avatar";
 import { Button, TextLink } from "@/components/site/controls";
 import { Mark, SectionDivider, SectionHeading } from "@/components/site/frame";
 import { LINKS } from "@/components/site/links";
@@ -8,7 +9,6 @@ import { PageHead } from "@/components/site/page-head";
 import { Reveal } from "@/components/site/reveal";
 import { CONTRIBUTORS, MAINTAINER, RELEASES, type Credit } from "@/lib/changelog";
 import { GOOD_FIRST_ISSUES_URL } from "@/lib/constants";
-import { Avatar } from "./Avatar";
 import { CellGrid, CellLink } from "./cells";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;

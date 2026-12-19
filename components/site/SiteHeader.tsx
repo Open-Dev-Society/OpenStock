@@ -12,6 +12,7 @@ import { CloseIcon, GithubIcon, HeartIcon, MenuIcon, StarIcon } from "./icons";
 import { LINKS } from "./links";
 import { useSignedIn } from "./signed-in";
 import { YourListBar } from "./your-list";
+import { formatCount } from "@/lib/format-count";
 
 const ANCHORS = [
   { label: "Features", to: "/#features" },
@@ -21,13 +22,12 @@ const ANCHORS = [
   { label: "Help", to: LINKS.help },
 ] as const;
 
-/** The star count, rounded down: 22,557 reads 22.5k. */
 function Stars({ count }: { readonly count?: number }) {
   if (!count) return null;
   return (
     <span className="flex items-center gap-1 text-[length:var(--text-label)] leading-[var(--leading-label)] tabular-nums text-[var(--muted)]">
       <StarIcon filled className="size-3 text-[var(--accent)]" />
-      {count < 1000 ? count : `${Math.floor(count / 100) / 10}k`}
+      {formatCount(count)}
     </span>
   );
 }

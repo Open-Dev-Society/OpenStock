@@ -3,13 +3,14 @@
 
 import type { CSSProperties } from "react";
 
-/* eslint-disable @next/next/no-img-element -- an SVG mark and small GitHub avatars at fixed sizes */
+/* eslint-disable @next/next/no-img-element -- one small SVG mark */
+import { Avatar } from "@/components/site/Avatar";
 import { Button, TextLink } from "@/components/site/controls";
 import { Mark, SectionDivider, SectionHeading } from "@/components/site/frame";
 import { HeartIcon } from "@/components/site/icons";
 import { LINKS } from "@/components/site/links";
 import { Reveal } from "@/components/site/reveal";
-import { OpenSlotTile, SponsorTile, TIER_LABEL, openSlots, sponsorsOf } from "@/components/site/sponsor-bits";
+import { OpenSlotTile, SponsorTile, TierTag, openSlots, sponsorsOf } from "@/components/site/sponsor-bits";
 import { CONTRIBUTORS } from "@/lib/changelog";
 import { GOOD_FIRST_ISSUES_URL } from "@/lib/constants";
 import styles from "./community.module.css";
@@ -43,11 +44,9 @@ function Person({ handle, pulls, lead, column }: { readonly handle: string; read
               </span>
             ))}
           </span>
-          {/* Beside the handle on a phone, above it from 640px. The square stays if the picture doesn't load. */}
+          {/* Beside the handle on a phone, above it from 640px */}
           <span className="flex items-center gap-2.5 sm:flex-col sm:items-start">
-            <span className={`block shrink-0 overflow-hidden rounded-[6px] bg-[var(--surface)] ring-1 ring-[var(--line-strong)] ${lead ? "size-8 sm:size-14" : "size-7 sm:size-10"}`}>
-              <img src={`https://github.com/${handle}.png?size=${lead ? 112 : 80}`} alt="" width={lead ? 56 : 40} height={lead ? 56 : 40} loading="lazy" decoding="async" className="size-full object-cover" />
-            </span>
+            <Avatar login={handle} size={lead ? 56 : 40} className={lead ? "max-sm:!size-8" : "max-sm:!size-7"} />
             <span className="flex w-full min-w-0 flex-wrap items-baseline justify-between gap-x-4">
               <span className="os-mono min-w-0 [overflow-wrap:anywhere]">{handle}</span>
               {lead && <span className="os-mono text-[var(--muted)]">Maintainer, {pulls} merged</span>}
@@ -62,7 +61,7 @@ function Person({ handle, pulls, lead, column }: { readonly handle: string; read
 export default function Community() {
   return (
     <section id="community" aria-label="Community" className="os-section">
-      <SectionDivider index={5} total={7} label="Community" />
+      <SectionDivider index={6} total={8} label="Community" />
 
       <div className="os-container">
         <div className="os-head">
@@ -144,13 +143,13 @@ export default function Community() {
             {TIERS.flatMap((tier) => [
               ...sponsorsOf(tier).map((sponsor) => (
                 <li key={sponsor.slug} className={SPONSOR_CELL}>
-                  <p className="os-mono text-[var(--muted)]">{TIER_LABEL[tier]}</p>
+                  <TierTag tier={tier} />
                   <SponsorTile sponsor={sponsor} placement="landing" className="h-16 w-full px-2" />
                 </li>
               )),
               ...Array.from({ length: openSlots(tier) }, (_, index) => (
                 <li key={`${tier}-${index}`} className={SPONSOR_CELL}>
-                  <p className="os-mono text-[var(--muted)]">{TIER_LABEL[tier]}, open</p>
+                  <TierTag tier={tier} open />
                   <OpenSlotTile tier={tier} className="h-16 w-full" />
                 </li>
               )),

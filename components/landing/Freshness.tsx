@@ -55,7 +55,7 @@ export default function Freshness() {
 
   return (
     <section id="data" aria-label="Data and price" className="os-section">
-      <SectionDivider index={3} total={7} label="Data" />
+      <SectionDivider index={4} total={8} label="Data" />
 
       <div className="os-container os-head grid gap-6 min-[996px]:grid-cols-12 min-[996px]:items-end">
         <SectionHeading accent="a price?" className="min-[996px]:col-span-7">

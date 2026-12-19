@@ -86,7 +86,7 @@ export default function Market() {
 
   return (
     <section id="market" aria-label="Markets" className="os-section">
-      <SectionDivider index={1} total={7} label="Market" />
+      <SectionDivider index={1} total={8} label="Market" />
       <div data-wide className={`os-rule-b bg-[var(--paper)] ${styles.band}`}>
         <Reveal kind="from-right">
           <div ref={scroller} className={`${styles.scroller} ${styles.markets}`}>
