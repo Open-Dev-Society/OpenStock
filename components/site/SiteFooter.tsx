@@ -51,7 +51,7 @@ export default function SiteFooter() {
           </div>
           <nav aria-label="Footer" className="grid grid-cols-2 border-[var(--line)] max-[995px]:border-t sm:grid-cols-3 min-[996px]:col-span-5 min-[996px]:border-l">
             {COLUMNS.map((column, index) => (
-              <div key={column.name} className={`py-8 pl-[var(--cell)] pr-2 min-[996px]:py-14 ${index === 2 ? "max-sm:col-span-2 max-sm:border-t max-sm:border-[var(--line)]" : ""} ${index === 1 ? "max-sm:border-l max-sm:border-[var(--line)]" : ""}`}>
+              <div key={column.name} className={`py-8 ps-[var(--cell)] pe-2 min-[996px]:py-14 ${index === 2 ? "max-sm:col-span-2 max-sm:border-t max-sm:border-[var(--line)]" : ""} ${index === 1 ? "max-sm:border-l max-sm:border-[var(--line)]" : ""}`}>
                 <p id={`footer-${column.name}`} className="os-label text-[var(--muted)]">
                   {column.name}
                 </p>

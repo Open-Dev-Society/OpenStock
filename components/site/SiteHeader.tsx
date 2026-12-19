@@ -59,7 +59,7 @@ export default function SiteHeader({ stars }: { /** GitHub stars; without them t
           <Link href="/" aria-label="OpenStock home" className="flex h-11 shrink-0 items-center">
             <Image src="/assets/images/logo.png" alt="OpenStock" width={750} height={140} sizes="130px" priority className="h-5 w-auto sm:h-6" />
           </Link>
-          <ul className="ml-8 hidden items-center gap-7 min-[996px]:flex">
+          <ul className="ms-8 hidden items-center gap-7 min-[996px]:flex">
             {ANCHORS.map((each) => (
               <li key={each.to}>
                 <Link href={each.to} aria-current={here(each.to) ? "page" : undefined} className={`os-link os-label ${here(each.to) ? "" : "os-link--ink"}`}>
@@ -68,7 +68,7 @@ export default function SiteHeader({ stars }: { /** GitHub stars; without them t
               </li>
             ))}
           </ul>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             <a
               href={LINKS.github}
               rel="noopener"
@@ -93,7 +93,7 @@ export default function SiteHeader({ stars }: { /** GitHub stars; without them t
               aria-controls="site-menu"
               aria-label={open ? "Close the menu" : "Open the menu"}
               onClick={() => setOpen(!open)}
-              className="-mr-3 grid size-11 shrink-0 cursor-pointer place-items-center min-[996px]:hidden"
+              className="-me-3 grid size-11 shrink-0 cursor-pointer place-items-center min-[996px]:hidden"
             >
               {open ? <CloseIcon /> : <MenuIcon />}
             </button>

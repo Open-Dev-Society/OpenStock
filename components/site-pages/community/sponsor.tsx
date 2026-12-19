@@ -1,29 +1,26 @@
-import { Fragment } from "react";
-import { ArrowDown, Check, Minus } from "lucide-react";
-import Pair from "@/components/site/legacy/Pair";
-import RailSection from "@/components/site/legacy/RailSection";
-import { Accent, Board, Button, DotFigure, Heading, Kicker, Lede, LinkArrow, ProductCard, cx } from "@/components/site/legacy/primitives";
+// Sponsor: the goal as a ruler, who backs it now in ruled rows, the four tiers side by side, where the money goes and
+// where each tier shows up. Every fact comes from lib/sponsors.ts.
+/* eslint-disable @next/next/no-img-element -- small GitHub avatars at a fixed size */
+
+import { Button, TextLink } from "@/components/site/controls";
+import { Mark, SectionDivider, SectionHeading } from "@/components/site/frame";
+import { CheckIcon, HeartIcon } from "@/components/site/icons";
+import { LINKS } from "@/components/site/links";
+import { PageHead } from "@/components/site/page-head";
+import { Reveal } from "@/components/site/reveal";
+import { OpenSlotTile, SponsorMark, TIER_LABEL, openSlots, sponsorsOf } from "@/components/site/sponsor-bits";
 import SponsorLink from "@/components/sponsors/SponsorLink";
-import { OpenSlotTile, openSlots } from "@/components/site/sponsor-bits";
-import { Avatar, Head, MAILTO, SponsorLogo, tierName } from "@/components/site-pages/community/shared";
-import { DISCORD_URL, sponsorCheckoutUrl } from "@/lib/constants";
+import { sponsorCheckoutUrl } from "@/lib/constants";
 import { formatCount, type getRepoStats } from "@/lib/github";
 import {
-  ACTIVE_SPONSORS,
-  FUNDING_USES,
-  PREVIOUS_SPONSORS,
-  PREVIOUS_SUPPORTERS,
-  REGISTERED_USERS,
-  SPONSOR_GOAL,
-  SPONSOR_RECIPIENT,
-  SPONSOR_TIERS,
-  type SponsorTierId,
+  FUNDING_USES, PREVIOUS_SPONSORS, PREVIOUS_SUPPORTERS, REGISTERED_USERS, SPONSOR_CONTACT_EMAIL, SPONSOR_GOAL,
+  SPONSOR_RECIPIENT, SPONSOR_TIERS, type SponsorTierId,
 } from "@/lib/sponsors";
 
 type Repo = Awaited<ReturnType<typeof getRepoStats>>;
 
-// Where each tier shows up. Mirrors the perks in lib/sponsors.ts.
-const PLACEMENTS: { label: string; from: SponsorTierId }[] = [
+/** Where each tier shows up: the first tier that gets it. */
+const PLACEMENTS: ReadonlyArray<{ readonly label: string; readonly from: SponsorTierId }> = [
   { label: "Name in the README sponsor list", from: "backer" },
   { label: "Name and avatar on the sponsor wall", from: "supporter" },
   { label: "Logo in the footer of every public page", from: "company" },
@@ -31,385 +28,364 @@ const PLACEMENTS: { label: string; from: SponsorTierId }[] = [
   { label: "Logo on the landing page", from: "partner" },
   { label: "Sponsor slot in the app sidebar", from: "partner" },
 ];
-const TIER_ORDER: SponsorTierId[] = ["backer", "supporter", "company", "partner"];
 
-const FAQ = [
-  ["How do I pay?", "Through GitHub Sponsors, by card or PayPal. Pick a monthly amount or give once."],
-  ["Can I stop?", "Yes, any time from your GitHub Sponsors settings."],
-  ["Can we sponsor as a company?", "Yes. Sponsor from your organisation’s GitHub account, then send us your logo and link. For invoices or a custom deal, talk with us."],
+/** People and companies who used to sponsor. */
+const PAST = [
+  ...PREVIOUS_SPONSORS.map(({ name, url, tier, period }) => ({ name, url, avatar: undefined, label: [`Past ${tier ? TIER_LABEL[tier].toLowerCase() : "sponsor"}`, period].filter(Boolean).join(" · ") })),
+  ...PREVIOUS_SUPPORTERS.map(({ name, login }) => ({ name, url: `https://github.com/${login}`, avatar: `https://github.com/${login}.png?size=64`, label: "Past supporter" })),
 ];
 
-export function SponsorHero({ repo }: { repo: Repo }) {
-  const goalPercent = Math.min(100, (SPONSOR_GOAL.current / SPONSOR_GOAL.target) * 100);
-  const stats = repo
-    ? [
-        ["Users", REGISTERED_USERS.replace(",000", "K")],
-        ["Stars", formatCount(repo.stars)],
-        ["Forks", formatCount(repo.forks)],
-      ]
-    : [];
+const FAQ = [
+  { ask: "How do I pay?", answer: "Through GitHub Sponsors, by card or PayPal. Pick a monthly amount or give once." },
+  { ask: "Can I stop?", answer: "Yes, any time from your GitHub Sponsors settings." },
+  { ask: "Can we sponsor as a company?", answer: "Yes. Sponsor from your organisation’s GitHub account, then send us your logo and link. For invoices or a custom deal, talk with us." },
+];
+
+/** Cells that share 1px lines: the line colour shows through 1px gaps. */
+const BOARD = "mx-px grid gap-px bg-[var(--line)]";
+const CELL = "min-w-0 bg-[var(--paper)]";
+const ROW = "os-row-hover group grid -outline-offset-2! active:bg-[var(--tint-strong)] min-[768px]:grid-cols-12";
+const LOGO = "os-cell flex min-h-20 items-center min-[768px]:col-span-3 min-[768px]:justify-center min-[768px]:border-r min-[768px]:border-[var(--line)]";
+
+function Goal({ repo }: { readonly repo: Repo }) {
+  const { current, target, label } = SPONSOR_GOAL;
+  const goal = `${target.toLocaleString("en-US")} ${label}`;
   return (
-    <RailSection line={false} className="pb-[var(--sec-bottom)] pt-[40px] md:pt-[56px]">
-      <div className="ok-wrap">
-        <Pair
-          split={[660, 539]}
-          fill="right"
-          left={
-            <div className="flex h-full flex-col">
-              <Kicker live>Open for sponsors</Kicker>
-              <Heading as="h1" size="h1" className="mt-[16px]">
-                Back free <Accent>market data.</Accent>
-              </Heading>
-              <Lede className="mt-[24px] max-w-[500px]">
-                OpenStock is an open-source market terminal used by {REGISTERED_USERS} registered people
-                {repo ? `, with ${formatCount(repo.stars)} stars on GitHub` : ""}. Sponsors keep it free and independent for everyone who can’t pay for a terminal.
-              </Lede>
-              <div className="mt-[32px] flex flex-wrap gap-[16px] lg:mt-auto lg:pt-[32px]">
-                <Button href="#tiers" variant="accent" arrow={false}>
-                  See tiers <ArrowDown aria-hidden />
-                </Button>
-                <Button href={MAILTO} variant="outline">
-                  Talk with us
-                </Button>
-              </div>
-            </div>
-          }
-          right={
-            <div className="flex h-full flex-col justify-center">
-              <ProductCard cardClassName="flex flex-col gap-[16px] p-[20px]">
-                <div className="flex items-baseline justify-between gap-[12px]">
-                  <p className="ok-axis">Goal</p>
-                  <p className="ok-meta ok-num">
-                    {SPONSOR_GOAL.current} of {SPONSOR_GOAL.target.toLocaleString("en-US")}
-                  </p>
-                </div>
-                <p className="ok-ui-title">
-                  {SPONSOR_GOAL.target.toLocaleString("en-US")} {SPONSOR_GOAL.label}
-                </p>
-                <div
-                  className="h-[10px] overflow-hidden rounded-full bg-[var(--tab-track)]"
-                  role="progressbar"
-                  aria-label="Monthly sponsors"
-                  aria-valuenow={SPONSOR_GOAL.current}
-                  aria-valuemin={0}
-                  aria-valuemax={SPONSOR_GOAL.target}
-                >
-                  <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `max(${goalPercent}%, 6px)` }} />
-                </div>
-                {stats.length > 0 && (
-                  <dl className="grid grid-cols-3 gap-[8px]">
-                    {stats.map(([label, value]) => (
-                      <div key={label} className="rounded-[12px] bg-[var(--tab-track)] px-[12px] py-[12px]">
-                        <dt className="ok-axis">{label}</dt>
-                        <dd className="ok-num mt-[4px] text-[22px] font-semibold leading-[28px] tracking-[-0.02em] text-[var(--ink)] sm:text-[26px] sm:leading-[32px]">
-                          {value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
+    <div className="os-container os-rule-b grid min-[996px]:grid-cols-12">
+      <div className="os-cell flex flex-col justify-center gap-1 py-6 min-[996px]:col-span-4">
+        <p className="os-h1">{REGISTERED_USERS}</p>
+        <p className="os-desc">
+          <b>registered users</b>
+          {repo ? `, ${formatCount(repo.stars)} GitHub stars and ${formatCount(repo.forks)} forks` : ""}
+        </p>
+      </div>
+      <div className="os-cell flex flex-col justify-center gap-4 py-6 max-[995px]:border-t max-[995px]:border-[var(--line)] min-[996px]:col-span-8 min-[996px]:border-l min-[996px]:border-[var(--line)]">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <p className="text-base font-medium">Goal: {goal}</p>
+          <p className="os-mono text-[var(--muted)]">
+            <span className="text-[var(--accent)]">{current}</span> of {target.toLocaleString("en-US")}
+          </p>
+        </div>
+        <div role="progressbar" aria-label={goal} aria-valuemin={0} aria-valuenow={current} aria-valuemax={target} className="relative h-6 border border-[var(--line-strong)]">
+          <Reveal kind="draw-x" className="absolute inset-y-0 left-0 bg-[var(--accent)]" style={{ width: `max(${Math.min(100, (current / target) * 100)}%, 6px)` }} />
+          <span aria-hidden="true" className="absolute inset-0 bg-[repeating-linear-gradient(90deg,transparent_0_calc(10%-1px),var(--line)_calc(10%-1px)_10%)]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Backers() {
+  return (
+    <section id="sponsors" className="os-section scroll-mt-[var(--nav-h)]">
+      <SectionDivider index={1} total={5} label="Backed by" />
+      <div className="os-container">
+        <div className="os-head">
+          <SectionHeading accent="keeping it free." className="max-w-[760px] pb-2">
+            The people and companies
+          </SectionHeading>
+        </div>
+      </div>
+      <ul className="os-container os-rule-t">
+        {(["partner", "company", "supporter", "backer"] as const).flatMap((tier) => [
+          ...sponsorsOf(tier).map((sponsor) => (
+            <li key={sponsor.slug} className="os-rule-b">
+              <SponsorLink sponsor={sponsor} placement="sponsor-page" className={ROW}>
+                <span className={LOGO}>
+                  {sponsor.logo === sponsor.banner ? (
+                    // a white badge sits on a tile of its own white
+                    <span className="flex h-14 w-44 items-center justify-center rounded-[var(--radius-control)] bg-white">
+                      <SponsorMark sponsor={sponsor} size="badge" />
+                    </span>
+                  ) : (
+                    <SponsorMark sponsor={sponsor} />
+                  )}
+                </span>
+                <span className="os-desc px-[var(--cell)] py-3 min-[768px]:col-span-6 min-[768px]:self-center min-[768px]:py-6">{sponsor.blurb}</span>
+                <span className="flex flex-wrap items-baseline gap-x-3 px-[var(--cell)] pb-5 min-[768px]:col-span-3 min-[768px]:flex-col min-[768px]:items-end min-[768px]:justify-center min-[768px]:py-6">
+                  <span className="os-mono text-[var(--accent)]">{TIER_LABEL[tier]}</span>
+                  <span className="os-label text-[var(--muted)] group-hover:text-[var(--ink)]">Visit {sponsor.name}</span>
+                </span>
+              </SponsorLink>
+            </li>
+          )),
+          ...Array.from({ length: tier === "partner" || tier === "company" ? openSlots(tier) : 0 }, (_, index) => (
+            <li key={`${tier}-${index}`} className="os-rule-b p-3">
+              <OpenSlotTile tier={tier} named className="min-h-20" />
+            </li>
+          )),
+        ])}
+      </ul>
+      <div className="os-container os-rule-b">
+        <h3 className="px-[var(--cell)] pb-4 pt-10 text-base font-medium">Previously backed by</h3>
+      </div>
+      <div className="os-container os-rule-b">
+        <ul className={`${BOARD} grid-cols-2 min-[640px]:grid-cols-3 min-[996px]:grid-cols-6`}>
+          {PAST.map((backer) => (
+            <li key={backer.name} className={CELL}>
+              <a href={backer.url} target="_blank" rel="noreferrer" className="os-row-hover flex size-full min-h-32 flex-col justify-between gap-3 p-4 -outline-offset-2! active:bg-[var(--tint-strong)]">
+                {backer.avatar === undefined ? (
+                  <span aria-hidden="true" className="h-8" />
+                ) : (
+                  <img src={backer.avatar} alt="" width={32} height={32} loading="lazy" decoding="async" className="size-8 rounded-[var(--radius-pill)] grayscale" />
                 )}
-              </ProductCard>
-            </div>
-          }
-        />
+                <span className="flex flex-col">
+                  <span className="text-base font-medium">{backer.name}</span>
+                  <span className="os-label text-[var(--muted)]">{backer.label}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-    </RailSection>
+    </section>
   );
 }
 
-// Current sponsors first and large, then everyone who used to back us, quieter. One surface, equal cards.
-export function BackedBy() {
+function Tiers() {
   return (
-    <RailSection id="sponsors" className="ok-section scroll-mt-[96px]">
-      <div className="ok-wrap">
-        <Head id="backed-h" kicker="Backed by" title={<>The people and companies <Accent>keeping it free</Accent></>} />
-
-        {ACTIVE_SPONSORS.length > 0 && (
-          <ul className="relative z-[2] grid gap-[12px] sm:grid-cols-2 lg:grid-cols-3" aria-labelledby="backed-h">
-            {ACTIVE_SPONSORS.map((sponsor, i) => (
-              <Fragment key={sponsor.slug}>
-              <li className="min-w-0">
-                <SponsorLink
-                  sponsor={sponsor}
-                  placement="sponsor-page"
-                  className="group flex h-full flex-col overflow-hidden rounded-[var(--r-card)] border border-[var(--hairline-strong)] bg-[var(--bg)] transition-colors duration-150 hover:border-[var(--accent)]"
-                >
-                  <span className="flex h-[112px] items-center justify-center border-b border-[var(--hairline)] px-[20px]">
-                    <SponsorLogo sponsor={sponsor} />
-                  </span>
-                  <span className="flex flex-1 flex-col gap-[14px] p-[20px]">
-                    <span className="ok-chip !text-[var(--muted)]">{tierName(sponsor.tier)}</span>
-                    {sponsor.blurb && <span className="ok-body">{sponsor.blurb}</span>}
-                    <span className="ok-ui mt-auto inline-flex items-center gap-[6px] text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]">
-                      Visit {sponsor.name} <LinkArrow external />
-                    </span>
-                  </span>
-                </SponsorLink>
-              </li>
-              {/* the Partner tier's open slots right after the last Partner */}
-              {sponsor.tier === "partner" && ACTIVE_SPONSORS[i + 1]?.tier !== "partner" &&
-                Array.from({ length: openSlots("partner") }, (_, k) => (
-                  <li key={`open-partner-${k}`} className="min-w-0">
-                    <OpenSlotTile tier="partner" named className="h-full min-h-[240px] !rounded-[var(--r-card)]" />
-                  </li>
-                ))}
-              </Fragment>
-            ))}
-            {/* Company has no slot limit: open Company cards fill the last row of three */}
-            {Array.from({ length: (3 - ((ACTIVE_SPONSORS.length + openSlots("partner")) % 3)) % 3 }, (_, k) => (
-              <li key={`open-company-${k}`} className="min-w-0 max-lg:hidden">
-                <OpenSlotTile tier="company" named className="h-full min-h-[240px] !rounded-[var(--r-card)]" />
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {(PREVIOUS_SPONSORS.length > 0 || PREVIOUS_SUPPORTERS.length > 0) && (
-          <div className="relative z-[2] mt-[40px]">
-            <p className="ok-chip !text-[var(--muted)]">Previously backed by</p>
-            <ul className="mt-[16px] grid gap-[12px] sm:grid-cols-2 lg:grid-cols-3">
-              {PREVIOUS_SPONSORS.map((sponsor) => (
-                <li key={sponsor.slug} className="min-w-0">
-                  <a href={sponsor.url} target="_blank" rel="noreferrer" className="flex h-[64px] items-center justify-between gap-[12px] rounded-[12px] border border-[var(--hairline)] px-[16px] transition-colors hover:border-[var(--hairline-strong)]">
-                    <SponsorLogo sponsor={sponsor} size="sm" past />
-                    <span className="ok-meta ok-num shrink-0">
-                      Past {tierName(sponsor.tier).toLowerCase()}
-                      {sponsor.period ? ` · ${sponsor.period}` : ""}
-                    </span>
-                  </a>
-                </li>
-              ))}
-              {PREVIOUS_SUPPORTERS.map(({ name, login }) => (
-                <li key={login} className="min-w-0">
-                  <a href={`https://github.com/${login}`} target="_blank" rel="noreferrer" className="flex h-[64px] items-center justify-between gap-[12px] rounded-[12px] border border-[var(--hairline)] px-[16px] transition-colors hover:border-[var(--hairline-strong)]">
-                    <span className="flex min-w-0 items-center gap-[10px]">
-                      <Avatar login={login} />
-                      <span className="ok-ui truncate !text-[var(--body)]">{name}</span>
-                    </span>
-                    <span className="ok-meta shrink-0">Past supporter</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+    <section id="tiers" className="os-section scroll-mt-[var(--nav-h)]">
+      <SectionDivider index={2} total={5} label="Tiers" />
+      <div className="os-container">
+        <div className="os-head flex flex-col gap-4">
+          <SectionHeading accent="tier." className="pb-2">
+            Pick a
+          </SectionHeading>
+          <Reveal as="p" delay={90} className="os-read">
+            <b>Monthly, through GitHub Sponsors.</b> Each button opens checkout with the amount already selected.
+          </Reveal>
+        </div>
       </div>
-    </RailSection>
-  );
-}
-
-export function Tiers() {
-  return (
-    <RailSection id="tiers" className="ok-section scroll-mt-[96px]">
-      <div className="ok-wrap">
-        <Head id="tiers-h" kicker="Monthly" title={<>Pick a <Accent>tier.</Accent></>} />
-
-        <Board cols={4} aria-labelledby="tiers-h">
+      <div className="os-container os-rule-t os-rule-b">
+        <Mark className="-left-1.5 -top-[7px]" />
+        <Mark className="-right-1.5 -top-[7px]" />
+        <ul className={`${BOARD} min-[640px]:grid-cols-2 min-[996px]:grid-cols-4`}>
           {SPONSOR_TIERS.map((tier) => {
-            const filled = ACTIVE_SPONSORS.filter((s) => s.tier === tier.id).length;
-            const taken = tier.slots ? filled >= tier.slots : false;
+            const open = openSlots(tier.id);
+            const taken = open === 0;
             return (
-              <article key={tier.id} className={cx("flex flex-col gap-[20px] p-[24px]", tier.featured && "fill")} aria-labelledby={`tier-${tier.id}`}>
-                <div className="flex flex-col items-start gap-[10px]">
-                  <h3 id={`tier-${tier.id}`} className="ok-title scroll-mt-[120px]">
-                    {tier.name}
-                  </h3>
-                  {/* a row every tier keeps, tagged or not, so the prices line up */}
-                  <div className="flex flex-wrap items-center gap-[8px] max-sm:empty:hidden sm:min-h-[22px]">
-                    {tier.featured && <span className="ok-pill">Best for teams</span>}
-                    {tier.slots && (
-                      <span className={cx("ok-pill", taken && "!bg-[var(--tab-track)] !text-[var(--muted)]")}>{taken ? "All taken" : `${tier.slots - filled} of ${tier.slots} open`}</span>
-                    )}
+              <li key={tier.id} id={`tier-${tier.id}`} className={`${CELL} flex scroll-mt-[calc(var(--nav-h)+16px)] flex-col`}>
+                <div className={`flex flex-1 flex-col gap-5 p-[var(--cell)] ${tier.featured ? "bg-[var(--tint)]" : ""}`}>
+                  <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
+                    <h3 className="os-h4">{tier.name}</h3>
+                    {tier.featured && <span className="os-chip">For teams</span>}
+                    {tier.slots !== undefined && <span className="os-chip">{taken ? "All taken" : `${open} of ${tier.slots} open`}</span>}
                   </div>
+                  <p>
+                    <span className="os-h2 tabular-nums">${tier.monthly}</span> <span className="os-mono text-[var(--muted)]">/month</span>
+                  </p>
+                  <p className="os-desc">{tier.blurb}</p>
+                  <ul className="flex flex-col gap-3 border-t border-[var(--line)] pt-5">
+                    {tier.perks.map((perk) => (
+                      <li key={perk} className="flex gap-2 text-base leading-6">
+                        <CheckIcon className="mt-1 size-4 shrink-0 text-[var(--accent)]" />
+                        {perk}
+                      </li>
+                    ))}
+                  </ul>
+                  <Button href={taken ? LINKS.sponsorEmail : sponsorCheckoutUrl(tier.monthly)} className="mt-auto w-full">
+                    {taken ? "Join the waitlist" : `Sponsor $${tier.monthly}/month`}
+                  </Button>
                 </div>
-                <div className="flex items-end gap-[8px]">
-                  <DotFigure>${tier.monthly}</DotFigure>
-                  <span className="ok-meta pb-[6px]">/month</span>
-                </div>
-                <p className="ok-body">{tier.blurb}</p>
-                <ul className="flex flex-col gap-[10px]">
-                  {tier.perks.map((perk) => (
-                    <li key={perk} className="ok-ui flex gap-[10px]">
-                      <Check className="mt-[3px] size-[16px] flex-none text-[var(--accent)]" aria-hidden />
-                      <span>{perk}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button
-                  href={taken ? MAILTO : sponsorCheckoutUrl(tier.monthly)}
-                  variant="accent"
-                  className="mt-auto w-full"
-                >
-                  {taken ? "Join the waitlist" : `Sponsor $${tier.monthly}/month`}
-                </Button>
-              </article>
+              </li>
             );
           })}
-        </Board>
-
-        <Pair
-          className="mt-[24px]"
-          split={[600, 599]}
-          fill="right"
-          left={
-            <div className="flex h-full flex-col">
-              <h3 className="ok-title">Give once</h3>
-              <p className="ok-body mt-[12px] max-w-[420px]">Any amount, one time, through GitHub Sponsors.</p>
-              <div className="mt-[24px] lg:mt-auto lg:pt-[24px]">
-                <Button href={sponsorCheckoutUrl(undefined, "one-time")} variant="accent">
-                  Give once
-                </Button>
-              </div>
-            </div>
-          }
-          right={
-            <div className="flex h-full flex-col">
-              <h3 className="ok-title">Something else in mind?</h3>
-              <p className="ok-body mt-[12px] max-w-[420px]">Data or infrastructure credits, a custom placement or a partnership.</p>
-              <div className="mt-[24px] flex flex-wrap gap-[16px] lg:mt-auto lg:pt-[24px]">
-                <Button href={MAILTO} variant="accent">
-                  Talk with us
-                </Button>
-                <Button href={DISCORD_URL} variant="outline">
-                  Discord
-                </Button>
-              </div>
-            </div>
-          }
-        />
+        </ul>
       </div>
-    </RailSection>
+      <div className="os-container os-rule-b grid min-[996px]:grid-cols-2">
+        <div className="os-cell flex flex-col items-start gap-4 py-6">
+          <Reveal as="p" className="os-desc">
+            <b>Give once.</b> Any amount, one time, through GitHub Sponsors.
+          </Reveal>
+          <Button href={sponsorCheckoutUrl(undefined, "one-time")} variant="secondary" className="mt-auto">
+            Give once
+          </Button>
+        </div>
+        <div className="os-cell flex flex-col items-start gap-4 py-6 max-[995px]:border-t max-[995px]:border-[var(--line)] min-[996px]:border-l min-[996px]:border-[var(--line)]">
+          <Reveal as="p" delay={90} className="os-desc">
+            <b>Something else in mind?</b> Data or infrastructure credits, a custom placement or a partnership.
+          </Reveal>
+          <div className="mt-auto flex flex-wrap gap-2">
+            <Button href={LINKS.sponsorEmail} variant="secondary">
+              Talk with us
+            </Button>
+            <Button href={LINKS.discord} variant="secondary">
+              Discord
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
-export function Transparency() {
-  const fundingTotal = FUNDING_USES.reduce((sum, use) => sum + (use.monthly ?? 0), 0);
+function Money() {
   return (
-    <RailSection className="ok-section" aria-labelledby="money-h">
-      <div className="ok-wrap">
-        <Head
-          id="money-h"
-          kicker="Transparency"
-          title={<>Where your <Accent>money goes</Accent></>}
-          className="!max-w-[820px]"
-          lede={
-            <>
-              Sponsorships are paid through GitHub Sponsors to {SPONSOR_RECIPIENT.name} (
-              <a href={`https://github.com/${SPONSOR_RECIPIENT.handle}`} target="_blank" rel="noreferrer" className="ok-link">
+    <section className="os-section">
+      <SectionDivider index={3} total={5} label="Transparency" />
+      <div className="os-container grid min-[996px]:grid-cols-12">
+        <div className="min-[996px]:col-span-5">
+          <div className="flex flex-col gap-5 px-[var(--cell)] py-10 min-[996px]:sticky min-[996px]:top-[var(--nav-h)]">
+            <SectionHeading accent="goes." className="pb-2">
+              Where your money
+            </SectionHeading>
+            <Reveal as="p" delay={90} className="os-read">
+              <b>Sponsorships are paid through GitHub Sponsors</b> to {SPONSOR_RECIPIENT.name} (
+              <TextLink href={`https://github.com/${SPONSOR_RECIPIENT.handle}`} inline>
                 @{SPONSOR_RECIPIENT.handle}
-              </a>
-              ), {SPONSOR_RECIPIENT.role}, and pay for keeping OpenStock free:
-            </>
-          }
-        />
-
-        <Pair
-          split={[700, 499]}
-          fill="right"
-          left={
-            <ol className="flex flex-col" aria-label="Where sponsorships go">
-              {FUNDING_USES.map((use, i) => (
-                <li
-                  key={use.label}
-                  className={cx("grid gap-x-[16px] gap-y-[4px] py-[16px] sm:grid-cols-[36px_140px_minmax(0,1fr)_auto] sm:items-baseline", i > 0 ? "border-t border-[var(--hairline-strong)]" : "pt-0")}
-                >
-                  <span className="ok-num font-[family-name:var(--font-mono)] text-[13px] leading-[24px] text-[var(--muted)]" aria-hidden>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="ok-ui-title !text-[17px] !leading-[24px]">{use.label}</span>
-                  <span className="ok-body">{use.detail}</span>
-                  {fundingTotal > 0 && (
-                    <span className="ok-ui ok-num sm:text-right">{use.monthly ? `$${use.monthly}/mo · ${Math.round((use.monthly / fundingTotal) * 100)}%` : <Minus className="size-[16px] text-[var(--muted)] sm:ml-auto" aria-label="No fixed cost" />}</span>
-                  )}
-                </li>
-              ))}
-            </ol>
-          }
-          right={
-            <div className="flex h-full flex-col gap-[24px]">
-              <div>
-                <h3 className="ok-title">OpenStock Cloud will pay for hosting</h3>
-                <p className="ok-body mt-[12px]">
-                  Cloud ($5 a month, coming soon) adds live quotes and price alerts. Its subscribers will cover the servers, database and market data the hosted app needs, so the free site stays online without depending on donations.
-                </p>
-              </div>
-              <div className="border-t border-[var(--hairline-strong)] pt-[24px]">
-                <h3 className="ok-title">Sponsors keep the community moving</h3>
-                <p className="ok-body mt-[12px]">
-                  Sponsorships pay for the time behind OpenStock: reviewing community pull requests, fixing bugs and shipping features at the pace {REGISTERED_USERS} people expect, with the core free for everyone.
-                </p>
-              </div>
-            </div>
-          }
-        />
-        {fundingTotal > 0 && (
-          <p className="ok-lead ok-num mt-[24px]">
-            {FUNDING_USES.every((use) => use.monthly) ? "Running OpenStock costs about " : "Known costs so far: "}
-            <b className="font-normal text-[var(--accent)]">${fundingTotal} a month</b>.
-          </p>
-        )}
+              </TextLink>
+              ), {SPONSOR_RECIPIENT.role}, and pay for keeping OpenStock free.
+            </Reveal>
+          </div>
+        </div>
+        <ol className="max-[995px]:border-t max-[995px]:border-[var(--line)] min-[996px]:col-span-7 min-[996px]:border-l min-[996px]:border-[var(--line)]">
+          {FUNDING_USES.map((use, index) => (
+            <li key={use.label} className={`os-cell grid grid-cols-[40px_1fr] gap-x-2 py-6 ${index > 0 ? "os-rule-t" : ""}`}>
+              <span className="os-mono pt-1 text-[var(--accent)]">{String(index + 1).padStart(2, "0")}</span>
+              <span>
+                <h3 className="os-h4">{use.label}</h3>
+                <p className={`mt-1 os-desc`}>{use.detail}</p>
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
-    </RailSection>
+      <div className="os-container os-rule-t os-rule-b grid min-[996px]:grid-cols-2">
+        <div className="os-cell py-8">
+          <Reveal>
+            <h3 className="os-h4">OpenStock Cloud will pay for hosting</h3>
+            <p className={`mt-3 os-desc`}>
+              Cloud ($5 a month, coming soon) adds live quotes and price alerts. Its subscribers will cover the servers, database and market data the hosted app needs, so the free site stays online without depending on donations.
+            </p>
+          </Reveal>
+        </div>
+        <div className="os-cell py-8 max-[995px]:border-t max-[995px]:border-[var(--line)] min-[996px]:border-l min-[996px]:border-[var(--line)]">
+          <Reveal delay={90}>
+            <h3 className="os-h4">Sponsors keep the community moving</h3>
+            <p className={`mt-3 os-desc`}>
+              Sponsorships pay for the time behind OpenStock: reviewing community pull requests, fixing bugs and shipping features at the pace {REGISTERED_USERS} people expect, with the core free for everyone.
+            </p>
+          </Reveal>
+        </div>
+      </div>
+    </section>
   );
 }
 
-export function Placements() {
+function Placements() {
   return (
-    <RailSection className="ok-section" aria-labelledby="placements-h">
-      <div className="ok-wrap">
-        <Head id="placements-h" kicker="Placements" title={<>Where your <Accent>name shows up</Accent></>} />
-        <div className="relative z-[2] overflow-x-auto rounded-[var(--r-card)] border border-[var(--hairline-strong)] bg-[var(--bg)]" tabIndex={0} role="region" aria-label="Placements by tier">
-          <table className="w-full min-w-[620px] border-collapse">
+    <section className="os-section">
+      <SectionDivider index={4} total={5} label="Placements" />
+      <div className="os-container">
+        <div className="os-head">
+          <SectionHeading accent="shows up." className="pb-2">
+            Where your name
+          </SectionHeading>
+        </div>
+      </div>
+      <div className="os-container os-rule-t os-rule-b">
+        {/* On a phone the table scrolls inside this box, and the page stays put. */}
+        <div role="region" aria-label="Placements by tier" tabIndex={0} className="relative overflow-x-auto -outline-offset-2!">
+          <table className="w-full min-w-[560px] border-collapse text-base">
             <thead>
-              <tr className="border-b border-[var(--hairline-strong)]">
-                <th scope="col" className="ok-chip px-[20px] py-[14px] text-start !text-[var(--muted)]">
+              <tr>
+                <th scope="col" className="px-[var(--cell)] py-4 text-left font-medium">
                   Placement
                 </th>
-                {TIER_ORDER.map((id) => (
-                  <th key={id} scope="col" className="px-[20px] py-[14px] text-center text-[14px] font-semibold leading-[20px] text-[var(--ink)]">
-                    {tierName(id)}
+                {SPONSOR_TIERS.map((tier) => (
+                  <th key={tier.id} scope="col" className="w-[13%] border-l border-[var(--line)] px-3 py-4 text-center font-medium">
+                    {tier.name}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {PLACEMENTS.map(({ label, from }) => (
-                <tr key={label} className="border-t border-[var(--hairline)] first:border-t-0">
-                  <th scope="row" className="ok-ui min-w-[210px] px-[20px] py-[14px] text-start font-normal">
+                <tr key={label} className="os-row-hover border-t border-[var(--line)]">
+                  <th scope="row" className="px-[var(--cell)] py-4 text-left font-normal">
                     {label}
                   </th>
-                  {TIER_ORDER.map((id) => (
-                    <td key={id} className="px-[20px] py-[14px] text-center">
-                      {TIER_ORDER.indexOf(id) >= TIER_ORDER.indexOf(from) ? (
-                        <Check className="mx-auto size-[18px] text-[var(--accent)]" strokeWidth={2.5} aria-label="Included" />
-                      ) : (
-                        <Minus className="mx-auto size-[18px] text-[var(--hairline-strong)]" aria-label="Not included" />
-                      )}
-                    </td>
-                  ))}
+                  {SPONSOR_TIERS.map((tier, index) => {
+                    const included = index >= SPONSOR_TIERS.findIndex((each) => each.id === from);
+                    return (
+                      <td key={tier.id} className="border-l border-[var(--line)] px-3 py-4 text-center">
+                        {included ? <CheckIcon className="mx-auto size-4 text-[var(--accent)]" /> : <span aria-hidden="true" className="mx-auto block h-px w-3 bg-[var(--line-strong)]" />}
+                        <span className="sr-only">{included ? "Included" : "Not included"}</span>
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
-    </RailSection>
+    </section>
   );
 }
 
-export function SponsorFaq() {
+function Contact() {
   return (
-    <RailSection className="ok-section" aria-label="Questions">
-      <div className="ok-wrap">
-        <Board cols={3}>
-          {FAQ.map(([q, a]) => (
-            <div key={q} className="p-[24px]">
-              <h3 className="ok-title">{q}</h3>
-              <p className="ok-body mt-[12px]">{a}</p>
-            </div>
-          ))}
-        </Board>
+    <section className="os-section">
+      <SectionDivider index={5} total={5} label="Contact" />
+      <div className="os-container">
+        <div className="os-head">
+          <SectionHeading accent="us." className="pb-2">
+            How to reach
+          </SectionHeading>
+        </div>
       </div>
-    </RailSection>
+      <div className="os-container os-rule-t os-rule-b">
+        <ul className={`${BOARD} min-[996px]:grid-cols-3`}>
+          {FAQ.map((faq, index) => (
+            <li key={faq.ask} className={`${CELL} p-[var(--cell)]`}>
+              <Reveal delay={index * 80}>
+                <h3 className="os-h4">{faq.ask}</h3>
+                <p className={`mt-3 os-desc`}>{faq.answer}</p>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="os-container os-cell os-rule-b flex flex-col items-start gap-6 py-8 min-[768px]:flex-row min-[768px]:items-center min-[768px]:justify-between">
+        <Reveal as="p" className="os-read min-w-0">
+          <b>Write to us.</b>{" "}
+          <TextLink href={LINKS.sponsorEmail} inline className="[overflow-wrap:anywhere]">
+            {SPONSOR_CONTACT_EMAIL}
+          </TextLink>
+        </Reveal>
+        <Button href={LINKS.sponsorEmail}>Talk with us</Button>
+      </div>
+    </section>
+  );
+}
+
+export default function SponsorPage({ repo }: { readonly repo: Repo }) {
+  return (
+    <>
+      <PageHead
+        title="Back free"
+        accent="market data."
+        lead={
+          <>
+            <b>OpenStock is an open-source market terminal.</b> Sponsors keep it free and independent for everyone who can’t pay for a terminal.
+          </>
+        }
+      >
+        <Button href="#tiers">
+          <HeartIcon />
+          Become a sponsor
+        </Button>
+        <Button href={LINKS.sponsorEmail} variant="secondary">
+          Talk with us
+        </Button>
+      </PageHead>
+      <Goal repo={repo} />
+      <Backers />
+      <Tiers />
+      <Money />
+      <Placements />
+      <Contact />
+    </>
   );
 }

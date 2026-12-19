@@ -61,7 +61,7 @@ export default function SiteRails() {
             <li className="os-mono text-center text-[var(--muted)]">Partner</li>
             {partners.map((each) => (
               <li key={each.slug}>
-                <SponsorTile sponsor={each} placement="landing" className="h-16 w-full px-2" />
+                <SponsorTile sponsor={each} placement="rail" className="h-16 w-full px-2" />
               </li>
             ))}
             {Array.from({ length: open }, (_, i) => (

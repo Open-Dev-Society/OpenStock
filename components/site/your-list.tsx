@@ -152,7 +152,7 @@ export function YourListBar() {
           ref={(element) => {
             bar = element;
           }}
-          className="os-container flex h-[var(--bar-h)] items-center gap-3 pl-[var(--cell)]"
+          className="os-container flex h-[var(--bar-h)] items-center gap-3 ps-[var(--cell)]"
         >
           <span className="os-label shrink-0 font-medium">Your list</span>
           <ul className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]">

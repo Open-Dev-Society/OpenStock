@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { NextRequest } from 'next/server';
 import { describe, expect, it, afterEach } from 'vitest';
 import { config, middleware } from '@/middleware';
@@ -195,6 +195,25 @@ describe('public pages do not call Finnhub', () => {
             const source = readFileSync(file, 'utf8').toLowerCase();
             expect(source, file).not.toContain('finnhub');
             expect(source, file).not.toContain('yahoo');
+        }
+    });
+
+    // Their copy may name a provider ("add your Finnhub keys"), so these are checked for its code and for typed-in quotes.
+    it('keeps quotes out of the landing, sponsor and about pages', () => {
+        const files = [
+            ...readdirSync('components/landing').filter((name) => /\.tsx?$/.test(name)).map((name) => `components/landing/${name}`),
+            'app/(marketing)/page.tsx',
+            'app/(marketing)/sponsor/page.tsx',
+            'app/(marketing)/about/page.tsx',
+            'components/site-pages/community/sponsor.tsx',
+            'components/site/your-list.tsx',
+            'components/site/star-list.ts',
+            'lib/market-hours.ts',
+        ];
+        for (const file of files) {
+            const source = readFileSync(file, 'utf8');
+            expect(source, file).not.toMatch(/from ["'][^"']*(finnhub|yahoo|quote|lib\/actions)[^"']*["']/i);
+            expect(source, file).not.toMatch(/\$\d[\d,]*\.\d{2}|["'>][+-]\d+\.\d+%/);
         }
     });
 });

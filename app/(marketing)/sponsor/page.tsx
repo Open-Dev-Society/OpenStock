@@ -1,4 +1,4 @@
-import { BackedBy, Placements, SponsorFaq, SponsorHero, Tiers, Transparency } from "@/components/site-pages/community/sponsor";
+import Sponsor from "@/components/site-pages/community/sponsor";
 import { getRepoStats } from "@/lib/github";
 
 export const metadata = {
@@ -7,15 +7,5 @@ export const metadata = {
 };
 
 export default async function SponsorPage() {
-    const repo = await getRepoStats();
-    return (
-        <>
-            <SponsorHero repo={repo} />
-            <BackedBy />
-            <Tiers />
-            <Transparency />
-            <Placements />
-            <SponsorFaq />
-        </>
-    );
+    return <Sponsor repo={await getRepoStats()} />;
 }

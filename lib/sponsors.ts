@@ -112,7 +112,7 @@ export const FUNDING_USES: { label: string; detail: string; monthly?: number }[]
 ];
 
 // Where a sponsor link was shown. Counted per click (and per view for the popup) so each sponsor gets a report.
-export const SPONSOR_PLACEMENTS = ['popup', 'sidebar', 'landing', 'footer', 'sponsor-page', 'love', 'readme'] as const;
+export const SPONSOR_PLACEMENTS = ['popup', 'sidebar', 'landing', 'rail', 'footer', 'sponsor-page', 'love', 'readme'] as const;
 export type SponsorPlacement = (typeof SPONSOR_PLACEMENTS)[number];
 
 // Every outbound sponsor link goes through /go/<slug>, which counts the click and redirects to the sponsor's referral URL.

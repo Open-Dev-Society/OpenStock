@@ -72,6 +72,17 @@
   line-height: var(--leading-body);
   font-weight: 400;
 }
+/* Arabic: its own face, and by name. next/font ends --font-inter in an Arial stand-in that has Arabic letters, so it
+   would win. Arabic letters join, so no tracking. */
+[dir="rtl"] .os-site, .os-site [dir="rtl"] {
+  --font-body: "IBM Plex Sans Arabic", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  font-family: var(--font-body);
+  letter-spacing: 0;
+}
+[dir="rtl"] .os-site :is(.os-h1, .os-h2, .os-h3, .os-h4, .os-read, .os-desc, .os-label) { letter-spacing: 0; }
+/* TradingView's pages are light-scheme ones drawn transparent. Inside a dark scheme the browser paints them opaque white. */
+.os-site iframe { color-scheme: light; }
 @media (min-width: 768px) {
   .os-site {
     --gutter: 32px;
@@ -158,6 +169,8 @@
   width: min(100% - var(--gutter), var(--container));
   margin-inline: auto;
 }
+/* A section opens with its own line: after a ruled block the two fall on one another */
+.os-rule-b + .os-section { margin-top: -1px; }
 .os-section {
   position: relative;
   padding-bottom: var(--space-section-phone);
@@ -229,6 +242,7 @@
   color: var(--muted);
   text-wrap: pretty;
 }
+@media (max-width: 639px) { .os-read { font-size: 18px; line-height: 28px; } }
 .os-read b, .os-desc b { font-weight: 500; color: var(--ink); }
 /* The same at 16/24, for descriptions inside lists, cards and rows */
 .os-desc {

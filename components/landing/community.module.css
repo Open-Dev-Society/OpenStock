@@ -1,0 +1,39 @@
+/* The manifesto: one view timeline for the paragraph, each word darkening to full ink in its own slice of it. */
+.manifesto {
+  view-timeline: --manifesto block;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .word {
+      animation: word-ink linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover var(--from) cover var(--to);
+    }
+  }
+}
+@keyframes word-ink {
+  from { color: color-mix(in srgb, var(--ink) 52%, transparent); }
+  to { color: var(--ink); }
+}
+
+/* One plus per merged pull request: they land one after another, and turn when their cell is pointed at. */
+.plus {
+  display: block;
+  color: var(--accent);
+  transition: rotate var(--dur-long) var(--ease-spring) calc(var(--n) * 8ms);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-in] .plus {
+    animation: plus-land 500ms var(--ease-spring) calc(var(--delay, 0ms) + var(--n) * 16ms) both;
+  }
+  .person:focus-visible .plus { rotate: 90deg; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .person:hover .plus { rotate: 90deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plus { transition: none; }
+}
+@keyframes plus-land {
+  from { scale: 0; }
+}
