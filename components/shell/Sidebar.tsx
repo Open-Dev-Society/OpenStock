@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { BookOpen, Code2, Heart, Info, LayoutDashboard, LifeBuoy, LogOut, Search, Star } from "lucide-react";
 import { openSearch } from "@/components/SearchCommand";
 import CompanyLogo from "@/components/stocks/CompanyLogo";
+import { RESOURCES, openSupport } from "@/components/shell/AppFooter";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { signOut } from "@/lib/actions/auth.actions";
 import { cn } from "@/lib/utils";
@@ -19,12 +20,7 @@ type SidebarProps = {
     watchlist: { symbol: string; company: string }[];
 };
 
-const RESOURCES = [
-    { href: '/help', label: 'help', icon: LifeBuoy },
-    { href: '/api-docs', label: 'apiDocs', icon: Code2 },
-    { href: '/about', label: 'about', icon: Info },
-    { href: '/terms', label: 'terms', icon: BookOpen },
-] as const;
+const RESOURCE_ICONS = { help: LifeBuoy, apiDocs: Code2, about: Info, terms: BookOpen };
 
 const Sidebar = ({ user, watchlist }: SidebarProps) => {
     const t = useTranslations('Sidebar');
@@ -62,7 +58,7 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
 
             <div className="side-rule" />
 
-            <div className="flex min-h-[92px] flex-col gap-1">
+            <div className="side-watching flex flex-col gap-1">
                 <p className="side-label shrink-0">{t('watching')}</p>
                 {watchlist.length === 0 ? (
                     <p className="px-2.5 text-[12.5px] text-faint">{t('watchingEmpty')}</p>
@@ -87,26 +83,20 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
 
             <div className="side-rule mt-auto" />
 
-            <div className="flex flex-col gap-0.5">
-                {RESOURCES.map(({ href, label, icon: Icon }) => (
-                    <Link key={href} href={href} className={cn('side-item h-7', pathname === href && 'is-active')}>
-                        <Icon /> {t(`resources.${label}`)}
-                    </Link>
-                ))}
-                <button
-                    type="button"
-                    onClick={() => window.dispatchEvent(new CustomEvent('open-donate-popup'))}
-                    className="side-item h-7 text-start"
-                >
-                    <Heart /> {t('support')}
-                </button>
+            {/* Desktop has these in the footer line; the phone's drawer keeps them */}
+            <div className="flex flex-none flex-col gap-0.5 lg:hidden">
+                {RESOURCES.map(({ href, label }) => {
+                    const Icon = RESOURCE_ICONS[label];
+                    return <Link key={href} href={href} className="side-item h-7"><Icon /> {t(`resources.${label}`)}</Link>;
+                })}
+                <button type="button" onClick={openSupport} className="side-item h-7 text-start"><Heart /> {t('support')}</button>
                 <LanguageSwitcher className="h-7" />
             </div>
+            <div className="side-rule lg:hidden" />
 
-            <div className="side-rule" />
-
-            <section aria-label={t('partners')} className="flex flex-col gap-1">
+            <section aria-label={t('partners')} className="flex flex-none flex-col gap-1">
                 <p className="side-label">{t('partners')}</p>
+                <div className="side-partners">
                 {partners.map((sponsor) => (
                     <SponsorLink
                         key={sponsor.name}
@@ -122,9 +112,10 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
                 {openSlots > 0 && (
                     // OpenSlotTile is the public site's; give it the site's hairline and accent in the app
                     <div className="[--accent:var(--brand)] [--hairline-strong:oklch(1_0_0/0.14)]">
-                        <OpenSlotTile tier="partner" label={t('yourLogoHere')} className="h-[52px] !gap-0.5 !rounded-[9px] [&_span]:!text-[12px]" />
+                        <OpenSlotTile tier="partner" label={t('yourLogoHere')} className="h-[52px] !gap-0.5 !rounded-[6px] [&_span]:!text-[12px]" />
                     </div>
                 )}
+                </div>
                 <Link href="/sponsor#tiers" className="btn btn-primary mt-1 h-8 w-full text-[13px]" title={t('sponsorPitch')}>
                     {openSlots > 0 ? t('becomePartner') : t('sponsor')}
                 </Link>

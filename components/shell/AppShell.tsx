@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Sidebar from "@/components/shell/Sidebar";
 import TabBar from "@/components/shell/TabBar";
+import AppFooter from "@/components/shell/AppFooter";
 import SearchCommand from "@/components/SearchCommand";
 import { cn } from "@/lib/utils";
 import UpdateBanner from "@/components/UpdateBanner";
@@ -51,8 +52,10 @@ const AppShell = ({ user, watchlist, initialStocks, children }: AppShellProps) =
                         <div className="workspace-inner">
                             <UpdateBanner labels={{ new: t('new'), seeWhatsNew: t('seeWhatsNew'), fullChangelog: t('fullChangelog') }} />
                             {children}
+                            <AppFooter className="lg:hidden" />
                         </div>
                     </main>
+                    <AppFooter className="max-lg:hidden" />
                 </div>
             </div>
 

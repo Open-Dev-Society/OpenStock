@@ -140,6 +140,11 @@
     :root:has(.shell) .side-item.is-active::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; bottom: 8px; width: 2px; background: var(--brand); } /* the design's accent tick */
     :root:has(.shell) .side-item:focus-visible { outline: 2px solid var(--brand-line); outline-offset: 1px; }
 
+    /* The list scrolls on its own and always shows four stocks; on short windows partners go two to a row */
+    :root:has(.shell) .side-watching { flex: 0 1 auto; min-height: 130px; }
+    :root:has(.shell) .side-partners { display: grid; gap: 4px; }
+    @media (max-height: 820px) { :root:has(.shell) .side-partners { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
     /* Search: a recessed field, so the emerald is left for the one thing to press */
     :root:has(.shell) .side-cta {
         height: 36px;
@@ -155,6 +160,33 @@
     :root:has(.shell) .side-cta:focus-visible { outline: 2px solid var(--brand-line); outline-offset: 1px; }
     :root:has(.shell) .side-sponsor { border-radius: 6px; background: var(--card); box-shadow: var(--raise); transition: background-color 150ms var(--ui-ease); }
     :root:has(.shell) .side-sponsor:hover { background: var(--hover); }
+
+    /* ============ Footer line: the site's links under the workspace; at the end of the page on phones ============ */
+
+    :root:has(.shell) .app { grid-template-rows: auto minmax(0, 1fr) auto; }
+    :root:has(.shell) .app-footer {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        min-height: 36px;
+        padding-inline: 22px;
+        font-size: 12.5px;
+        color: var(--muted);
+        white-space: nowrap;
+    }
+    :root:has(.shell) .app-footer > * { border-radius: 4px; transition: color 150ms var(--ui-ease); }
+    :root:has(.shell) .app-footer > *:hover { color: var(--text); }
+    :root:has(.shell) .app-footer > *:focus-visible { outline: 2px solid var(--brand-line); outline-offset: 3px; }
+    :root:has(.shell) .app-footer > :last-child { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+    :root:has(.shell) .app-footer svg { width: 14px; height: 14px; }
+    @media (min-width: 1024px) {
+        :root:has(.shell) .shell-container { padding-bottom: 0; }
+        :root:has(.shell) .workspace { border-end-start-radius: 0; border-end-end-radius: 0; } /* its bottom hairline is the footer's */
+    }
+    @media (max-width: 1023px) {
+        :root:has(.shell) .workspace-inner .app-footer { flex-wrap: wrap; gap: 4px 16px; margin: auto -12px 0; padding: 12px 14px 0; border-top: 1px solid var(--ring-soft); }
+        :root:has(.shell) .app-footer > * { min-height: 32px; display: inline-flex; align-items: center; }
+    }
 
     /* ============ Tab bar ============ */
 
