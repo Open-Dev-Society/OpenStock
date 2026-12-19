@@ -2,32 +2,33 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, ArrowUpRight, CandlestickChart, ChevronDown } from 'lucide-react';
 import en from '@/messages/en.json';
 import JsonLd from '@/components/seo/JsonLd';
 import TradingViewWidget from '@/components/TradingViewWidget';
-import RailSection from '@/components/site/legacy/RailSection';
-import { Heading } from '@/components/site/legacy/primitives';
-import { Closing, Crumbs } from '@/components/site-pages/stocks/parts';
-import TraderChart from '@/components/site-pages/stocks/TraderChart';
-import TraderActions from '@/components/site-pages/stocks/TraderActions';
-import { COMPANY_FINANCIALS_WIDGET_CONFIG, COMPANY_PROFILE_WIDGET_CONFIG, symbolInfoConfig, TECHNICAL_ANALYSIS_WIDGET_CONFIG } from '@/lib/constants';
+import { Button, TextLink } from '@/components/site/controls';
+import { Mark, SectionDivider, SectionHeading } from '@/components/site/frame';
+import { LINKS } from '@/components/site/links';
+import { AlertButton, WatchRow } from '@/components/site-pages/stocks/StockActions';
+import StockChart, { Financials } from '@/components/site-pages/stocks/StockChart';
+import '@/components/site-pages/stocks/stock-pages.css';
+import CompanyLogo from '@/components/stocks/CompanyLogo';
+import { COMPANY_PROFILE_WIDGET_CONFIG, symbolInfoConfig, TECHNICAL_ANALYSIS_WIDGET_CONFIG } from '@/lib/constants';
 import { companyBrowseUrl, formatFilingDate, getEdgarCompany, type EdgarFiling } from '@/lib/seo/edgar';
 import { GUIDES } from '@/lib/seo/comparisons';
 import { siteUrl } from '@/lib/seo/site';
-import { adjacentTickers, findTicker, relatedTickers, sectorAnchor, tickerIntro, tickerPath, type UsTicker } from '@/lib/seo/tickers';
+import { adjacentTickers, findTicker, indexLabel, relatedTickers, sectorAnchor, tickerIntro, tickerPath, type UsTicker } from '@/lib/seo/tickers';
 import { formatSymbolForTradingView, isChartEmbeddable, isInternationalSymbol, qualifyTradingViewSymbol, tradingViewSymbolUrl } from '@/lib/utils';
 
 const WIDGET = 'https://s3.tradingview.com/external-embedding/embed-widget-';
 
-// Public stock page as a trader's view: the chart first and big with its timeframe switch, the key numbers beside it,
-// watch and alert one click from the price, then technicals, news and the company lower down, and the SEO copy last.
+// Public stock page as a trader's view: the price, the facts and a big chart on the first screen, then technicals and
+// news, the company, its filings, and the copy and links last.
 // The signed-in stock page (/stocks/[symbol]) is a different route and is unchanged.
 // Licence-safe by design (#136): every number here is a TradingView widget drawn in the browser, or SEC EDGAR. Quote
 // provider data stays inside the signed-in app and is never republished on these public, crawlable, cached pages.
 // ISR, rendered on first visit and kept a day: a crawl of all 518 pages is one render (and one EDGAR call) per
 // company per day instead of a function call per hit. No session read, so the page is the same for everyone; the
-// actions ask for the session only when used.
+// actions (StockActions) ask for the session only when used.
 // US-list tickers are the indexed pages. A listing on another exchange TradingView knows (PKN.WA, 2222.SR) gets the
 // same view, noindex.
 export const revalidate = 86400;
@@ -96,180 +97,188 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
     // The technical-analysis and quote widgets refuse bare US tickers: NASDAQ:AAPL, as the app's stock page passes it
     const qualified = qualifyTradingViewSymbol(tvSymbol, ticker?.exchange ? ticker.exchange.toUpperCase() : null);
 
+    const facts: { name: string; value: ReactNode }[] = [
+        { name: 'Exchange', value: exchange || 'Not listed' },
+        ...(ticker ? [
+            { name: 'Sector', value: <TextLink href={`/s#${sectorAnchor(ticker.sector)}`} tone="ink">{ticker.sector}</TextLink> },
+            { name: 'Industry', value: ticker.subIndustry },
+            { name: 'Index', value: ticker.indexes.map(indexLabel).join(', ') },
+            { name: 'Annual report', value: <FilingLink filing={edgar?.annual} short /> },
+            { name: 'Quarterly report', value: <FilingLink filing={edgar?.quarterly} short /> },
+        ] : [{ name: 'Ticker', value: symbol }]),
+    ];
+    const total = ticker ? 5 : 3;
+
     return (
-        <article className="st">
+        <article>
             <JsonLd data={structuredData({ ticker, symbol, name, origin, url, title, description: intro })} />
 
-            {/* ---------- chart and key numbers ---------- */}
-            <RailSection line={false} className="pt-[24px] pb-[var(--sec-bottom)] md:pt-[32px]" aria-labelledby="name-h">
-                <div className="ok-wrap">
-                    <Crumbs
-                        items={ticker
-                            ? [
-                                { label: 'OpenStock', href: '/' },
-                                { label: 'US stocks', href: '/s' },
-                                { label: ticker.sector, href: `/s#${sectorAnchor(ticker.sector)}` },
-                                { label: ticker.symbol },
-                            ]
-                            : [{ label: 'OpenStock', href: '/' }, { label: 'Stocks', href: '/s' }, { label: symbol }]}
-                    />
-                    <div className="st-id">
-                        <div className="min-w-0">
-                            <h1 id="name-h" className="ok-h2 st-name">{name}</h1>
-                            <p className="st-label mt-[4px]">{[ticker ? symbol : null, exchange, ticker?.sector].filter(Boolean).join(' · ')}</p>
-                        </div>
-                        {/* Alerts run on US tickers only (the symbols the alert job prices) */}
-                        <TraderActions symbol={symbol} company={name} messages={ticker ? { CreateAlertModal: en.CreateAlertModal } : undefined} />
+            <div className="os-container flex flex-col gap-3 px-[var(--cell)] pb-4 pt-3">
+                <nav aria-label="Breadcrumb">
+                    <ol className="os-mono flex flex-wrap items-center gap-x-2 text-[var(--muted)]">
+                        <li><TextLink href={LINKS.stocks} tone="ink">{ticker ? 'US stocks' : 'Stocks'}</TextLink></li>
+                        {ticker && <><li aria-hidden="true">/</li><li><TextLink href={`/s#${sectorAnchor(ticker.sector)}`} tone="ink">{ticker.sector}</TextLink></li></>}
+                        <li aria-hidden="true">/</li>
+                        <li aria-current="page">{symbol}</li>
+                    </ol>
+                </nav>
+                <div className="flex items-center justify-between gap-4">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <CompanyLogo ticker={symbol} name={name} size={44} />
+                        <h1 className="os-h3 min-w-0 [overflow-wrap:anywhere]">
+                            {ticker ? <>{name} <span className="os-accent">{symbol}</span></> : <span className="os-accent">{symbol}</span>}
+                        </h1>
                     </div>
-
-                    <div className="st-hero">
-                        {/* The key numbers: price, change, extended hours, earnings date, EPS, market cap, dividend yield, P/E.
-                            TradingView's widget wraps its row on narrow screens; stocks.css gives it the height for that. */}
-                        <div className="st-hero-quote">
-                            <TradingViewWidget scriptUrl={`${WIDGET}symbol-info.js`} config={symbolInfoConfig(qualified)} height={SYMBOL_INFO_HEIGHT} />
-                        </div>
-                        <div className="st-hero-chart">
-                            {embeddable ? <TraderChart tvSymbol={tvSymbol} tvHref={tvHref} /> : <ChartElsewhere tvSymbol={tvSymbol} tvHref={tvHref} />}
-                        </div>
-                    </div>
+                    {/* Alerts run on US tickers only (the symbols the alert job prices) */}
+                    {ticker && <AlertButton symbol={symbol} messages={{ CreateAlertModal: en.CreateAlertModal }} />}
                 </div>
-            </RailSection>
+            </div>
 
-            {/* ---------- technicals and news ---------- */}
-            <RailSection className="ok-section">
-                <div className="ok-wrap st-grid">
-                    <Block id="tech-h" title="Technicals" aside={<TvCredit href={tvHref} label="Rating by TradingView" />}>
-                        <TradingViewWidget scriptUrl={`${WIDGET}technical-analysis.js`} config={TECHNICAL_ANALYSIS_WIDGET_CONFIG(qualified)} height={440} />
-                    </Block>
-                    <Block id="news-h" title="News" aside={<TvCredit href={tvHref} label="Headlines by TradingView" />}>
-                        <TradingViewWidget
-                            scriptUrl={`${WIDGET}timeline.js`}
-                            config={{ feedMode: 'symbol', symbol: qualified, colorTheme: 'dark', isTransparent: true, displayMode: 'regular', locale: 'en' }}
-                            height={440}
-                        />
-                    </Block>
+            <section aria-label="Price and chart" className="os-container os-rule-t os-rule-b grid min-[996px]:grid-cols-12">
+                <Mark className="-left-1.5 -top-[7px]" />
+                <Mark className="-right-1.5 -top-[7px]" />
+                <Mark className="-bottom-[7px] -left-1.5" />
+                <Mark className="-bottom-[7px] -right-1.5" />
+                <div className="flex min-w-0 flex-col max-[995px]:order-3 max-[995px]:border-t max-[995px]:border-[var(--line)] min-[996px]:col-span-4">
+                    <dl className="flex flex-1 flex-col">
+                        {facts.map((fact) => (
+                            <div key={fact.name} className="flex min-h-12 flex-1 items-center justify-between gap-4 border-b border-[var(--line)] px-[var(--cell)] py-2">
+                                <dt className="os-label shrink-0 text-[var(--muted)]">{fact.name}</dt>
+                                <dd className="text-right text-[15px] leading-5">{fact.value}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                    <div className="flex min-h-14 items-center gap-1 px-1 min-[768px]:px-3"><WatchRow symbol={symbol} name={name} /></div>
                 </div>
-            </RailSection>
-
-            {/* ---------- the company ---------- */}
-            <RailSection className="ok-section">
-                <div className="ok-wrap st-grid">
-                    {/* TradingView refuses some exchanges' candles in embeds, never their profile or financials */}
-                    <Block id="company-h" title="Company" className="st-span" aside={<TvCredit href={tvHref} label={`${symbol} profile and financials by TradingView`} />}>
-                        <div className="st-split">
-                            <TradingViewWidget scriptUrl={`${WIDGET}symbol-profile.js`} config={COMPANY_PROFILE_WIDGET_CONFIG(tvSymbol)} height={440} />
-                            <TradingViewWidget scriptUrl={`${WIDGET}financials.js`} config={COMPANY_FINANCIALS_WIDGET_CONFIG(tvSymbol)} height={464} />
-                        </div>
-                    </Block>
-                    {ticker && <Filings ticker={ticker} edgar={edgar} />}
+                <div className="min-w-0 min-[996px]:col-span-8 min-[996px]:border-l min-[996px]:border-[var(--line)]">
+                    {embeddable ? <StockChart tvSymbol={tvSymbol} tvHref={tvHref} /> : <ChartElsewhere tvSymbol={tvSymbol} tvHref={tvHref} />}
                 </div>
-            </RailSection>
+                {/* Price, change, extended hours, next earnings, EPS, market cap, dividend yield and P/E, by TradingView */}
+                <div className="sk-tv sk-figures min-w-0 border-t border-[var(--line)] max-[995px]:order-2 min-[996px]:col-span-12">
+                    <TradingViewWidget scriptUrl={`${WIDGET}symbol-info.js`} config={symbolInfoConfig(qualified)} />
+                </div>
+            </section>
 
-            <About ticker={ticker} symbol={symbol} intro={intro} />
+            <Section index={1} total={total} label="Technicals and news" title="What the market" accent="is saying">
+                <Pair
+                    left={<TradingViewWidget scriptUrl={`${WIDGET}technical-analysis.js`} config={TECHNICAL_ANALYSIS_WIDGET_CONFIG(qualified)} height={440} />}
+                    right={<TradingViewWidget
+                        scriptUrl={`${WIDGET}timeline.js`}
+                        config={{ feedMode: 'symbol', symbol: qualified, colorTheme: 'dark', isTransparent: true, displayMode: 'regular', locale: 'en' }}
+                        height={440}
+                    />}
+                />
+            </Section>
 
-            <Closing
-                title={<>Track {symbol} <span className="ok-accent">free</span> on OpenStock</>}
-                body="Save it to a watchlist, keep the chart open in a tab, and read the filings from one place. OpenStock is not a broker, and nothing here is investment advice."
-                href="/sign-up"
-                label={`Track ${symbol} free`}
-                figure="$0"
-                meta="to start, and to keep using. Charts, watchlists and these pages are free."
-            />
+            {/* TradingView refuses some exchanges' candles in embeds, never their profile or financials */}
+            <Section index={2} total={total} label="Company" title="What it does," accent="what it earns">
+                <Pair
+                    left={<TradingViewWidget scriptUrl={`${WIDGET}symbol-profile.js`} config={COMPANY_PROFILE_WIDGET_CONFIG(tvSymbol)} height={464} />}
+                    right={<Financials tvSymbol={tvSymbol} />}
+                />
+            </Section>
+
+            {ticker && (
+                <Section index={3} total={total} label="Filings" title="What it has" accent="filed">
+                    <Filings ticker={ticker} edgar={edgar} />
+                </Section>
+            )}
+
+            <Section index={ticker ? 4 : 3} total={total} label="About" title="About" accent={symbol}>
+                <About ticker={ticker} symbol={symbol} intro={intro} />
+            </Section>
+
+            {ticker && (
+                <Section index={5} total={total} label="Companies" title="More in" accent={ticker.sector}>
+                    <Companies ticker={ticker} />
+                </Section>
+            )}
         </article>
     );
 }
 
-const SYMBOL_INFO_HEIGHT = 180;
-
 // Exchanges TradingView doesn't license for embedded charts (Tadawul, Tokyo, Hong Kong, London, ...): say so and link out
 function ChartElsewhere({ tvSymbol, tvHref }: { tvSymbol: string; tvHref: string }) {
     return (
-        <div className="st-chart flex min-h-[420px] flex-col items-center justify-center gap-[12px] px-[24px] py-[48px] text-center">
-            <CandlestickChart aria-hidden className="size-[28px] text-[var(--muted)]" />
-            <p className="ok-ui-title text-[var(--ink)]">Chart not available here</p>
-            <p className="st-empty max-w-[420px]">
-                TradingView doesn&apos;t license {exchangeOf(tvSymbol) || 'this exchange'}&apos;s charts for other sites. The technicals, news and company profile on this page still work.
+        <div className="os-cell flex h-full min-h-[320px] flex-col items-start justify-center gap-6">
+            <p className="os-read max-w-[560px]">
+                <b>The chart can&apos;t be shown here.</b> TradingView doesn&apos;t license {exchangeOf(tvSymbol) || 'this exchange'}&apos;s charts for other sites. The technicals, news and company profile below still work.
             </p>
-            <a href={tvHref} target="_blank" rel="noopener nofollow" className="st-a">
-                Open chart on TradingView <ArrowUpRight aria-hidden className="size-[14px]" />
-            </a>
+            <Button href={tvHref}>Open the chart on TradingView</Button>
         </div>
     );
 }
 
-/** A quiet block: a small heading over a hairline, then its content. */
-function Block({ id, title, aside, className = '', children }: { id: string; title: string; aside?: ReactNode; className?: string; children: ReactNode }) {
+/** A numbered section: the divider, its heading, then cells between two ruled lines. */
+function Section({ index, total, label, title, accent, children }: { index: number; total: number; label: string; title: string; accent: string; children: ReactNode }) {
     return (
-        <section className={`st-block ${className}`} aria-labelledby={id}>
-            <header className="st-block-head">
-                <h2 id={id} className="ok-title">{title}</h2>
-                {aside}
-            </header>
-            {children}
+        <section className={`os-section ${index === 1 ? 'pt-8' : ''}`}>
+            <SectionDivider index={index} total={total} label={label} />
+            <div className="os-container os-cell !pb-4 !pt-6 min-[996px]:!pb-6 min-[996px]:!pt-8"><SectionHeading accent={accent} className="pb-2">{title}</SectionHeading></div>
+            <div className="os-container os-rule-t os-rule-b">
+                <Mark className="-left-1.5 -top-[7px]" />
+                <Mark className="-right-1.5 -top-[7px]" />
+                <Mark className="-bottom-[7px] -left-1.5" />
+                <Mark className="-bottom-[7px] -right-1.5" />
+                {children}
+            </div>
         </section>
     );
 }
 
-function TvCredit({ href, label }: { href: string; label: string }) {
+/** Two TradingView widgets side by side, the wide one on the right. */
+function Pair({ left, right }: { left: ReactNode; right: ReactNode }) {
     return (
-        <a href={href} target="_blank" rel="noopener nofollow" className="st-a !text-[12px] !text-[var(--muted)]">
-            {label} <ArrowUpRight aria-hidden className="size-[12px]" />
-        </a>
-    );
-}
-
-function FilingCell({ label, filing }: { label: string; filing: EdgarFiling | null }) {
-    return (
-        <div className="st-stat">
-            <dt className="st-label">{label}</dt>
-            <dd>
-                {filing ? (
-                    <a href={filing.url} target="_blank" rel="noopener noreferrer" className="st-a !inline !text-[15px]">
-                        <span className="st-num">{filing.form}</span> filed {formatFilingDate(filing.filed)} <ArrowUpRight aria-hidden className="inline size-[14px] align-[-2px]" />
-                    </a>
-                ) : (
-                    <span className="st-dim">Not in the recent EDGAR index</span>
-                )}
-            </dd>
+        <div className="sk-tv grid min-[996px]:grid-cols-12">
+            <div className="min-w-0 min-[996px]:col-span-5">{left}</div>
+            <div className="min-w-0 max-[995px]:border-t max-[995px]:border-[var(--line)] min-[996px]:col-span-7 min-[996px]:border-l min-[996px]:border-[var(--line)]">{right}</div>
         </div>
     );
 }
 
+const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+function FilingLink({ filing, short = false }: { filing: EdgarFiling | null | undefined; short?: boolean }) {
+    if (!filing) return <span className="text-[var(--muted)]">Not found on EDGAR</span>;
+    return <TextLink href={filing.url} tone="ink">{filing.form}, {short ? shortDate(filing.filed) : formatFilingDate(filing.filed)}</TextLink>;
+}
+
 function Filings({ ticker, edgar }: { ticker: UsTicker; edgar: Awaited<ReturnType<typeof getEdgarCompany>> }) {
     const filingsUrl = edgar?.filingsUrl ?? (ticker.cik ? companyBrowseUrl(ticker.cik) : 'https://www.sec.gov/edgar/search/');
+    const facts = edgar ? [
+        { name: 'Latest annual report', value: <FilingLink filing={edgar.annual} /> },
+        { name: 'Latest quarterly report', value: <FilingLink filing={edgar.quarterly} /> },
+        { name: 'Fiscal year ends', value: edgar.fiscalYearEnd || 'Not listed' },
+        { name: 'Incorporated in', value: edgar.stateOfIncorporation || 'Not listed' },
+        { name: 'Industry code (SIC)', value: [edgar.sic, edgar.sicDescription].filter(Boolean).join(', ') || 'Not listed' },
+        { name: 'SEC company number (CIK)', value: ticker.cik },
+    ] : [];
     return (
-        <Block
-            id="filings-h"
-            title="SEC filings"
-            className="st-span"
-            aside={<a href={filingsUrl} target="_blank" rel="noopener noreferrer" className="st-a">{ticker.name} on EDGAR <ArrowUpRight aria-hidden className="size-[14px]" /></a>}
-        >
-            <p className="st-sub mt-[12px]">
-                Industry code, fiscal year and filing dates come from the SEC’s EDGAR submissions feed for CIK {ticker.cik}.
-                The annual report is a Form 10-K, or a 20-F or 40-F for a foreign issuer. The quarterly report is a Form 10-Q when the company files one.
-            </p>
+        <>
             {edgar ? (
-                <dl className="st-stats st-stats-row">
-                    <FilingCell label="Latest annual report" filing={edgar.annual} />
-                    <FilingCell label="Latest quarterly report" filing={edgar.quarterly} />
-                    <div className="st-stat"><dt className="st-label">SIC</dt><dd>{[edgar.sic, edgar.sicDescription].filter(Boolean).join(' · ') || 'Not listed'}</dd></div>
-                    <div className="st-stat"><dt className="st-label">Fiscal year ends</dt><dd>{edgar.fiscalYearEnd || 'Not listed'}</dd></div>
-                    <div className="st-stat"><dt className="st-label">Incorporated</dt><dd>{edgar.stateOfIncorporation || 'Not listed'}</dd></div>
+                <dl className="mx-px grid grid-cols-2 gap-px bg-[var(--line)] min-[996px]:grid-cols-3">
+                    {facts.map((fact) => (
+                        <div key={fact.name} className="os-cell flex flex-col justify-between gap-3 bg-[var(--paper)] min-[768px]:min-h-28">
+                            <dt className="os-label text-[var(--muted)]">{fact.name}</dt>
+                            <dd className="text-[16px] leading-6 tracking-[-0.012em] [overflow-wrap:anywhere] min-[768px]:text-[18px] min-[768px]:leading-[26px]">{fact.value}</dd>
+                        </div>
+                    ))}
                 </dl>
             ) : (
-                <p className="st-empty">
-                    EDGAR did not respond for this company just now. The chart above is unaffected.{' '}
-                    <a href={filingsUrl} target="_blank" rel="noopener noreferrer" className="st-a">Open {ticker.symbol} on EDGAR</a>.
-                </p>
+                <p className="os-read os-cell"><b>EDGAR did not answer just now.</b> The chart above is unaffected, and the filings are one step away on sec.gov.</p>
             )}
-        </Block>
+            <div className="os-cell flex flex-col items-start gap-4 border-t border-[var(--line)] min-[768px]:flex-row min-[768px]:items-center min-[768px]:justify-between">
+                <p className="os-desc max-w-[680px]">
+                    From the SEC’s EDGAR submissions feed for CIK {ticker.cik}. The annual report is a Form 10-K, or a 20-F or 40-F for a foreign issuer. The quarterly report is a Form 10-Q when the company files one.
+                </p>
+                <Button href={filingsUrl} variant="secondary">All filings on EDGAR</Button>
+            </div>
+        </>
     );
 }
 
-// The page's copy and links, below the data
+// The page's copy and questions, below the data
 function About({ ticker, symbol, intro }: { ticker: UsTicker | undefined; symbol: string; intro: string }) {
-    const peers = ticker ? relatedTickers(ticker) : [];
-    const { prev, next } = ticker ? adjacentTickers(ticker) : { prev: undefined, next: undefined };
     const faq = [
         {
             q: 'Does this page show a live price?',
@@ -283,58 +292,51 @@ function About({ ticker, symbol, intro }: { ticker: UsTicker | undefined; symbol
             : []),
     ];
     return (
-        <RailSection className="ok-section" aria-labelledby="about-h">
-            <div className="ok-wrap grid gap-[40px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-[48px]">
-                <div className="min-w-0">
-                    <Heading id="about-h">About {symbol}</Heading>
-                    <p className="st-prose !mt-[20px]">{intro}</p>
-
-                    <h3 className="ok-title mt-[40px]">Questions about tracking {symbol}</h3>
-                    <div className="st-faq mt-[8px]">
-                        {faq.map((item) => (
-                            <details key={item.q}>
-                                <summary>{item.q}<ChevronDown aria-hidden /></summary>
-                                <p className="st-prose">{item.a}</p>
-                            </details>
-                        ))}
-                    </div>
-                </div>
-
-                <div className="min-w-0">
-                    {ticker && (
-                        <nav aria-labelledby="peers-h">
-                            <h3 id="peers-h" className="ok-title">More in {ticker.sector}</h3>
-                            <ul className="st-peers">
-                                {peers.map((peer) => (
-                                    <li key={peer.symbol}>
-                                        <Link href={tickerPath(peer.symbol)} className="st-peer">
-                                            <span className="st-num">{peer.symbol}</span>
-                                            <span className="st-dim">{peer.name}</span>
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                            <p className="st-links">
-                                {prev && <Link href={tickerPath(prev.symbol)} className="st-a"><ArrowLeft aria-hidden className="size-[14px]" /> Previous: {prev.symbol}</Link>}
-                                {next && <Link href={tickerPath(next.symbol)} className="st-a">Next: {next.symbol} <ArrowRight aria-hidden className="size-[14px]" /></Link>}
-                                <Link href="/s" className="st-a">All US stocks</Link>
-                            </p>
-                        </nav>
-                    )}
-
-                    <nav aria-labelledby="guides-h" className={ticker ? 'mt-[32px]' : ''}>
-                        <h3 id="guides-h" className="ok-title">Guides</h3>
-                        <ul className="mt-[6px]">
-                            {GUIDES.slice(0, 4).map((guide) => (
-                                <li key={guide.slug}>
-                                    <Link href={`/compare/${guide.slug}`} className="st-a min-h-[40px]">{guide.title}</Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </nav>
-                </div>
+        <div className="grid min-[996px]:grid-cols-12">
+            <div className="os-cell min-[996px]:col-span-5">
+                <p className="os-desc">{intro}</p>
+                <h3 className="os-label mt-8">Guides</h3>
+                <ul className="mt-2">
+                    {GUIDES.slice(0, 4).map((guide) => (
+                        <li key={guide.slug} className="py-2"><TextLink href={`/compare/${guide.slug}`}>{guide.title}</TextLink></li>
+                    ))}
+                </ul>
             </div>
-        </RailSection>
+            <dl className="max-[995px]:border-t max-[995px]:border-[var(--line)] min-[996px]:col-span-7 min-[996px]:border-l min-[996px]:border-[var(--line)]">
+                {faq.map((item, index) => (
+                    <div key={item.q} className={`os-cell ${index === 0 ? '' : 'border-t border-[var(--line)]'}`}>
+                        <dt className="text-[18px] font-medium leading-[26px] tracking-[-0.012em]">{item.q}</dt>
+                        <dd className="os-desc mt-2">{item.a}</dd>
+                    </div>
+                ))}
+            </dl>
+        </div>
+    );
+}
+
+function Companies({ ticker }: { ticker: UsTicker }) {
+    const { prev, next } = adjacentTickers(ticker);
+    return (
+        <nav aria-label={`Companies in ${ticker.sector}`}>
+            <ul className="mx-px grid grid-cols-2 gap-px bg-[var(--line)] min-[996px]:grid-cols-4">
+                {relatedTickers(ticker).map((peer) => (
+                    <li key={peer.symbol} className="bg-[var(--paper)]">
+                        <Link href={tickerPath(peer.symbol)} prefetch={false} className="os-row-hover flex h-full min-h-20 items-center gap-3 p-4 focus-visible:-outline-offset-2">
+                            <CompanyLogo ticker={peer.symbol} name={peer.name} size={32} />
+                            <span className="min-w-0">
+                                <span className="block text-[15px] font-medium leading-5">{peer.name}</span>
+                                <span className="os-mono text-[var(--muted)]">{peer.symbol}</span>
+                            </span>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+            <p className="os-cell flex flex-wrap gap-x-6 gap-y-3 border-t border-[var(--line)]">
+                {prev && <TextLink href={tickerPath(prev.symbol)}>Previous: {prev.symbol}</TextLink>}
+                {next && <TextLink href={tickerPath(next.symbol)}>Next: {next.symbol}</TextLink>}
+                <TextLink href={LINKS.stocks}>All US stocks</TextLink>
+            </p>
+        </nav>
     );
 }
 

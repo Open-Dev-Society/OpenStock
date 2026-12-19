@@ -188,8 +188,8 @@ describe('public pages do not call Finnhub', () => {
             'components/site-pages/stocks/Finder.tsx',
             'components/site-pages/stocks/find.ts',
             'components/site-pages/stocks/stock-pages.css',
-            'components/site-pages/stocks/TraderActions.tsx',
-            'components/site-pages/stocks/TraderChart.tsx',
+            'components/site-pages/stocks/StockActions.tsx',
+            'components/site-pages/stocks/StockChart.tsx',
         ];
         for (const file of files) {
             const source = readFileSync(file, 'utf8').toLowerCase();
