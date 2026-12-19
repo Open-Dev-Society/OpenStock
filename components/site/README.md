@@ -36,7 +36,8 @@ Breakpoints: 640, 768 (gutter and cell grow), 996 (twelve columns). Start every 
 | File | What |
 | --- | --- |
 | `SiteRoot` | The wrapper: `.os-site .os-page`, the faces, the stylesheet, the rails. |
-| `SiteHeader` | The fixed 64px navigation and the Your list bar. `stars` is the raw count. |
+| `SiteHeader` | The sticky 64px navigation and the Your list bar. `stars` is the raw count. |
+| `ReleaseRow` | The latest entry of `lib/changelog.ts`, 40px, above the header. It scrolls away; the header sticks, so `--nav-h` stays 64px. |
 | `SiteFooter` | Links, every Partner and Company sponsor with the open slots, the printed listings. |
 | `SiteRails` | Partners only, in the margins from 1400px. Put `data-wide` on a full-width band and they step aside for it. |
 | `frame` | `Mark` (the "+"; place it with `-left-1.5 -top-[7px]` and so on), `SectionDivider` (`index`, `total`, `label`), `SectionHeading` (`accent` = its last words), `AsciiField`. |

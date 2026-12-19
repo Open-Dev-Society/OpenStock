@@ -1,6 +1,7 @@
 "use client";
 
-// The navigation: a 64px row between the rails. It also mounts the Your list bar, once for the whole page.
+// The navigation: a 64px row between the rails that sticks to the top. It also mounts the Your list bar, once for the
+// whole page. ReleaseRow sits above it and scrolls away.
 
 import Image from "next/image";
 import Link from "next/link";
@@ -52,8 +53,8 @@ export default function SiteHeader({ stars }: { /** GitHub stars; without them t
 
   const row = "os-h4 flex min-h-14 items-center gap-3 px-[var(--cell)]";
   return (
-    <div className="h-[var(--nav-h)]">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-[var(--line)] bg-[var(--paper)]">
+    <>
+      <header className="sticky top-0 z-50 h-[var(--nav-h)] border-b border-[var(--line)] bg-[var(--paper)]">
         <nav aria-label="Main" className="os-container flex h-[calc(var(--nav-h)-1px)] items-center gap-4 border-x border-[var(--line)] px-[var(--cell)]">
           <Link href="/" aria-label="OpenStock home" className="flex h-11 shrink-0 items-center">
             <Image src="/assets/images/logo.png" alt="OpenStock" width={750} height={140} sizes="130px" priority className="h-5 w-auto sm:h-6" />
@@ -98,7 +99,7 @@ export default function SiteHeader({ stars }: { /** GitHub stars; without them t
             </button>
           </div>
         </nav>
-        <div id="site-menu" hidden={!open} className="max-h-[calc(100dvh-var(--nav-h))] overflow-y-auto border-t border-[var(--line)] min-[996px]:hidden">
+        <div id="site-menu" hidden={!open} className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--nav-h))] overflow-y-auto border-y border-[var(--line)] bg-[var(--paper)] min-[996px]:hidden">
           <ul className="os-container border-x border-[var(--line)]">
             {ANCHORS.map((each, index) => (
               <li key={each.to} className={index === 0 ? "" : "border-t border-[var(--line)]"}>
@@ -117,6 +118,6 @@ export default function SiteHeader({ stars }: { /** GitHub stars; without them t
         </div>
       </header>
       <YourListBar />
-    </div>
+    </>
   );
 }

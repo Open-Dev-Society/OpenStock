@@ -1,4 +1,5 @@
 import SiteRoot from "@/components/site/SiteRoot";
+import { ReleaseRow } from "@/components/site/ReleaseRow";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteRails from "@/components/site/SiteRails";
@@ -12,6 +13,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
 
     return (
         <SiteRoot>
+            <ReleaseRow />
             <SiteHeader stars={repo?.stars} />
             <SiteRails />
             <main>{children}</main>
