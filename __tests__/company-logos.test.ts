@@ -1,0 +1,39 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import manifest from '@/data/company-logos.json';
+import { US_TICKERS } from '@/lib/seo/tickers';
+
+const logos: Record<string, { file: string; source: string; plate: string }> = manifest;
+const dir = 'public/logos';
+
+describe('company logos', () => {
+    it('has the twelve on the landing page', () => {
+        for (const ticker of ['KO', 'DIS', 'WMT', 'INTC', 'AAPL', 'MSFT', 'AMZN', 'NVDA', 'NFLX', 'GOOGL', 'TSLA', 'META']) {
+            expect(logos[ticker], ticker).toBeDefined();
+        }
+    });
+
+    it('lists only known tickers, each with a file, a source and a plate', () => {
+        const known = new Set(US_TICKERS.map((t) => t.symbol));
+        const files = new Set(readdirSync(dir));
+        for (const [ticker, logo] of Object.entries(logos)) {
+            expect(known.has(ticker), ticker).toBe(true);
+            expect(files.has(logo.file), `${ticker} ${logo.file}`).toBe(true);
+            expect(logo.source).toMatch(/^https?:\/\//);
+            expect(['light', 'dark']).toContain(logo.plate);
+        }
+    });
+
+    it('keeps every file listed, small and free of active content', () => {
+        const used = new Set(Object.values(logos).map((l) => l.file));
+        for (const file of readdirSync(dir)) {
+            expect(used.has(file), file).toBe(true);
+            expect(statSync(`${dir}/${file}`).size, file).toBeLessThanOrEqual(30 * 1024);
+            expect(file).toMatch(/\.(svg|webp)$/);
+            if (file.endsWith('.svg')) {
+                const svg = readFileSync(`${dir}/${file}`, 'utf8');
+                expect(svg, file).not.toMatch(/<script|<foreignObject|<style|\son\w+=|javascript:|href="(?!#)|url\((?!#)/i);
+            }
+        }
+    });
+});

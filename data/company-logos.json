@@ -1,0 +1,67 @@
+{
+ "AAPL": {
+  "file": "AAPL.svg",
+  "source": "https://cdn.jsdelivr.net/npm/simple-icons@15/icons/apple.svg",
+  "plate": "light"
+ },
+ "AMZN": {
+  "file": "AMZN.svg",
+  "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Amazon_icon.svg",
+  "plate": "light"
+ },
+ "DIS": {
+  "file": "DIS.svg",
+  "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Disney_wordmark.svg",
+  "plate": "light"
+ },
+ "GOOG": {
+  "file": "GOOGL.svg",
+  "source": "https://svgl.app/library/google.svg",
+  "plate": "dark"
+ },
+ "GOOGL": {
+  "file": "GOOGL.svg",
+  "source": "https://svgl.app/library/google.svg",
+  "plate": "dark"
+ },
+ "INTC": {
+  "file": "INTC.svg",
+  "source": "https://cdn.jsdelivr.net/npm/simple-icons@15/icons/intel.svg",
+  "plate": "dark"
+ },
+ "KO": {
+  "file": "KO.svg",
+  "source": "https://cdn.jsdelivr.net/npm/simple-icons@15/icons/cocacola.svg",
+  "plate": "dark"
+ },
+ "META": {
+  "file": "META.svg",
+  "source": "https://svgl.app/library/meta.svg",
+  "plate": "dark"
+ },
+ "MSFT": {
+  "file": "MSFT.svg",
+  "source": "https://svgl.app/library/microsoft.svg",
+  "plate": "dark"
+ },
+ "NFLX": {
+  "file": "NFLX.svg",
+  "source": "https://cdn.jsdelivr.net/npm/simple-icons@15/icons/netflix.svg",
+  "plate": "dark"
+ },
+ "NVDA": {
+  "file": "NVDA.svg",
+  "source": "https://cdn.jsdelivr.net/npm/simple-icons@15/icons/nvidia.svg",
+  "plate": "dark"
+ },
+ "TSLA": {
+  "file": "TSLA.svg",
+  "source": "https://cdn.jsdelivr.net/npm/simple-icons@15/icons/tesla.svg",
+  "plate": "dark"
+ },
+ "WMT": {
+  "file": "WMT.svg",
+  "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Walmart_spark_(2025).svg",
+  "plate": "dark"
+ }
+}
