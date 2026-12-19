@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { CommandDialog, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
-import { ArrowUpRight, Loader2, Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import { searchStocks } from "@/lib/actions/finnhub.actions";
 import { addSymbolToList } from "@/lib/actions/watchlist-lists.actions";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
+import CompanyLogo from "@/components/stocks/CompanyLogo";
 
 const OPEN_SEARCH_EVENT = 'open-search';
 
@@ -40,6 +41,9 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
     const [searchTerm, setSearchTerm] = useState("")
     const [loading, setLoading] = useState(false)
     const [stocks, setStocks] = useState<StockWithWatchlistStatus[]>(initialStocks);
+    // cmdk keeps pointing at a row from the previous results, so each new set starts on its first: type, then Enter
+    const [highlighted, setHighlighted] = useState('');
+    useEffect(() => setHighlighted(stocks?.[0]?.symbol ?? ''), [stocks]);
     // Set only when a named list asked for the palette, so the default behaviour is untouched.
     const [listTarget, setListTarget] = useState<ListTarget | null>(null);
     const [adding, setAdding] = useState<string | null>(null);
@@ -133,6 +137,8 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
             description={t('dialogDescription')}
             className="search-dialog"
             shouldFilter={false}
+            value={highlighted}
+            onValueChange={setHighlighted}
         >
             <div className="search-field">
                 <CommandInput
@@ -181,10 +187,10 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
                                     }}
                                     className="flex h-full min-w-0 flex-1 items-center gap-3"
                                 >
-                                    <span className="mono w-20 shrink-0 text-[13px] font-semibold text-brand-ink truncate">{stock.symbol.replace('BINANCE:', '')}</span>
+                                    <CompanyLogo ticker={stock.symbol} name={stock.name} size={24} />
+                                    <span className="mono w-20 shrink-0 text-[13px] text-brand-ink truncate">{stock.symbol.replace('BINANCE:', '')}</span>
                                     <span className="search-item-name flex-1">{stock.name}</span>
                                     <span className="hidden sm:block text-xs text-faint truncate max-w-40">{[stock.exchange, stock.type].filter(Boolean).join(' · ')}</span>
-                                    <ArrowUpRight className="size-4 text-faint opacity-0 transition-opacity group-hover:opacity-100 group-data-[selected=true]:opacity-100" />
                                 </Link>
                                 {listTarget && (
                                     <button
