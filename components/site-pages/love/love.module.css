@@ -1,0 +1,109 @@
+/* The wall of love's cards and their endless drift. A track holds its cards twice and moves by exactly one set, as a
+   share of its own size, so the loop has no seam whatever the cards measure. Only transforms move. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 180px;
+  overflow: hidden;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface) 55%, var(--paper));
+  color: var(--ink);
+  text-align: start;
+  transition: border-color var(--dur-short), background-color var(--dur-short);
+}
+.card:active { background: var(--surface); }
+.words {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.011em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines, 9);
+  overflow: hidden;
+}
+
+/* The moving stage */
+.stage { overflow: clip; }
+.track {
+  position: relative; /* cards measure themselves against it */
+  display: flex;
+  will-change: transform;
+  animation: up var(--dur) linear var(--start, 0ms) infinite;
+}
+.track[data-reverse] { animation-direction: reverse; }
+.set { display: flex; flex: none; gap: 16px; }
+
+.wall {
+  display: grid;
+  gap: 16px;
+  height: clamp(480px, 90svh, 1000px);
+  padding-inline: var(--cell);
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+}
+.wall .track { flex-direction: column; align-self: start; min-width: 0; }
+.wall .set { flex-direction: column; padding-bottom: 16px; }
+.wall .track:nth-child(n + 2) { display: none; }
+@media (min-width: 640px) {
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wall .track:nth-child(2) { display: flex; }
+}
+@media (min-width: 996px) {
+  .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wall .track:nth-child(n) { display: flex; }
+}
+
+.rows {
+  display: grid;
+  gap: 16px;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.rows .track { animation-name: along; width: max-content; }
+.rows .set { align-items: stretch; padding-inline-end: 16px; }
+.rows .item { display: flex; flex: none; width: 300px; }
+.rows .item > .card { width: 100%; }
+@media (min-width: 768px) {
+  .rows .item { width: 360px; }
+}
+
+@keyframes up { to { transform: translateY(-50%); } }
+@keyframes along { to { transform: translateX(-50%); } }
+@keyframes along-rtl { to { transform: translateX(50%); } }
+[dir="rtl"] .rows .track { animation-name: along-rtl; }
+
+.drift[data-paused] .track, .drift[data-away] .track, .stage:focus-within .track { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) {
+  .stage:hover .track { animation-play-state: paused; }
+  .card:hover { border-color: var(--accent); background: color-mix(in srgb, var(--surface) 80%, var(--paper)); }
+}
+
+/* Less motion, or no JavaScript to pause it with: everything once, standing still */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .wall, .rows { height: auto; mask-image: none; padding-inline: var(--cell); }
+  .wall .track, .wall .track:nth-child(n), .rows .track { display: flex; width: auto; animation: none; will-change: auto; }
+  .track .copy, .track .extra, .toggle { display: none; }
+  .wall .set { padding-bottom: 0; }
+  .rows .track, .rows .set:not(.copy) { display: contents; }
+  .rows { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .rows .item { width: auto; }
+  .card { transition: none; }
+  .clamp { display: block; }
+}
+
+/* The list under it: one kind at a time */
+.list[data-show="post"] > li:not([data-group="post"]),
+.list[data-show="article"] > li:not([data-group="article"]),
+.list[data-show="video"] > li:not([data-group="video"]) { display: none; }
+
+/* The last sponsor tile takes whatever its row has left */
+.open { grid-column: span var(--s2); }
+@media (min-width: 640px) { .open { grid-column: span var(--s3); } }
+@media (min-width: 768px) { .open { grid-column: span var(--s4); } }
+@media (min-width: 996px) { .open { grid-column: span var(--s6); } }
