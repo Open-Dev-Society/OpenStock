@@ -14,7 +14,9 @@ import {
 } from "@/lib/constants";
 import { getStockSentimentInsights } from '@/lib/actions/adanos.actions';
 import { getAlphaiTickerNews } from '@/lib/actions/alphai.actions';
-import { getTradingViewExchange } from '@/lib/actions/finnhub.actions';
+import { CompanyFacts, MoreInSector, TopStories } from '@/components/stocks/StockSections';
+import { findTicker } from '@/lib/seo/tickers';
+import { getCompanyProfile, getTradingViewExchange } from '@/lib/actions/finnhub.actions';
 import { formatSymbolForTradingView, isChartEmbeddable, qualifyTradingViewSymbol, tradingViewSymbolUrl } from '@/lib/utils';
 import type { Locale } from '@/i18n/config';
 
@@ -66,11 +68,34 @@ function TechnicalsPanel({ tvSymbol, locale, loading }: { tvSymbol: string; loca
     );
 }
 
+async function Headlines({ symbol, tvSymbol }: { symbol: string; tvSymbol: string }) {
+    const qualified = qualifyTradingViewSymbol(tvSymbol, await getTradingViewExchange(symbol));
+    return qualified.includes(':') ? <TopStories tvSymbol={qualified} height={TECHNICALS_HEIGHT} /> : null;
+}
+
+// Coins and funds file no statements: TradingView would show a page of dashes. Finnhub gives funds an empty profile.
+async function Financials({ symbol, tvSymbol, locale }: { symbol: string; tvSymbol: string; locale: Locale }) {
+    if (symbol.startsWith('BINANCE:')) return null;
+    const profile = await getCompanyProfile(symbol);
+    if (profile && !profile.name) return null;
+    return (
+        <Panel bodyClassName="tv-fade fin-tv">
+            <TradingViewWidget
+                scriptUrl={`${scriptUrl}financials.js`}
+                // compact: one column of figures under section tabs, so labels stay whole at any width
+                config={{ ...COMPANY_FINANCIALS_WIDGET_CONFIG(tvSymbol, locale), displayMode: 'compact' }}
+                height={472}
+            />
+        </Panel>
+    );
+}
+
 // Charts come straight from TradingView (live, no quota); only the header waits on Finnhub, and it streams.
 export default async function StockDetails({ params }: StockDetailsPageProps) {
     const { symbol: rawSymbol } = await params;
     const symbol = decodeURIComponent(rawSymbol).toUpperCase();
     const tvSymbol = formatSymbolForTradingView(symbol);
+    const hasFacts = !!findTicker(symbol)?.cik;
     const [t, locale] = await Promise.all([getTranslations('StockPage'), getLocale()]);
 
     return (
@@ -79,56 +104,62 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
                 <StockHeader symbol={symbol} />
             </Suspense>
 
-            {/* Price strip, then the chart at full width, then the reading: technicals, scored news, sentiment, profile, financials */}
-            {isChartEmbeddable(tvSymbol) ? (
-                <StockChart tvSymbol={tvSymbol} scriptUrl={`${scriptUrl}advanced-chart.js`} />
-            ) : (
-                // TradingView refuses this exchange's chart in embeds; say so instead of showing its error
-                <Panel title={t('chartTitle')} sub={t('chartUnavailableSub')}>
-                    <div className="empty-state py-14">
-                        <span className="empty-icon"><CandlestickChart className="size-5" /></span>
-                        <h3>{t('chartUnavailableTitle')}</h3>
-                        <p className="max-w-80 text-[13px]">
-                            {t('chartUnavailableBody', { exchange: tvSymbol.split(':')[0] })}
-                        </p>
-                        <a href={tradingViewSymbolUrl(tvSymbol)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-2">
-                            {t('openOnTradingView')}
-                        </a>
-                    </div>
-                </Panel>
-            )}
-
-            <div className="grid items-start gap-4 lg:grid-cols-2">
-                <div className="flex min-w-0 flex-col gap-4">
-                    <Suspense fallback={<TechnicalsPanel tvSymbol={tvSymbol} locale={locale} loading />}>
-                        <Technicals symbol={symbol} tvSymbol={tvSymbol} locale={locale} />
-                    </Suspense>
-                    <Suspense fallback={null}>
-                        <Sentiment symbol={symbol} />
-                    </Suspense>
-                </div>
-                <div className="flex min-w-0 flex-col gap-4">
-                    <Suspense fallback={null}>
-                        <AlphaiNews symbol={symbol} />
-                    </Suspense>
-                    <Panel bodyClassName="tv-fade">
-                        <TradingViewWidget
-                            scriptUrl={`${scriptUrl}symbol-profile.js`}
-                            config={COMPANY_PROFILE_WIDGET_CONFIG(tvSymbol, locale)}
-                            height={TECHNICALS_HEIGHT}
-                        />
+            {/* The chart with the company's facts beside it, then the reading: technicals, headlines, profile, sentiment, figures */}
+            <div className={hasFacts ? 'grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)]' : 'contents'}>
+                {isChartEmbeddable(tvSymbol) ? (
+                    <StockChart tvSymbol={tvSymbol} scriptUrl={`${scriptUrl}advanced-chart.js`} />
+                ) : (
+                    // TradingView refuses this exchange's chart in embeds; say so instead of showing its error
+                    <Panel title={t('chartTitle')} sub={t('chartUnavailableSub')}>
+                        <div className="empty-state py-14">
+                            <span className="empty-icon"><CandlestickChart className="size-5" /></span>
+                            <h3>{t('chartUnavailableTitle')}</h3>
+                            <p className="max-w-80 text-[13px]">
+                                {t('chartUnavailableBody', { exchange: tvSymbol.split(':')[0] })}
+                            </p>
+                            <a href={tradingViewSymbolUrl(tvSymbol)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-2">
+                                {t('openOnTradingView')}
+                            </a>
+                        </div>
                     </Panel>
-                </div>
+                )}
+                {hasFacts && (
+                    <Suspense fallback={<Panel className="flex flex-col xl:order-first" bodyClassName="flex-1"><div className="skeleton m-4 h-[calc(100%-32px)] min-h-60" /></Panel>}>
+                        <CompanyFacts symbol={symbol} className="xl:order-first" />
+                    </Suspense>
+                )}
             </div>
 
-            <Panel bodyClassName="tv-fade fin-tv">
-                <TradingViewWidget
-                    scriptUrl={`${scriptUrl}financials.js`}
-                    // compact: one column of figures under section tabs, so labels stay whole at any width
-                    config={{ ...COMPANY_FINANCIALS_WIDGET_CONFIG(tvSymbol, locale), displayMode: 'compact' }}
-                    height={472}
-                />
-            </Panel>
+            <div className="flex flex-wrap gap-4 *:min-w-0 *:flex-[1_1_340px]">
+                <Suspense fallback={<TechnicalsPanel tvSymbol={tvSymbol} locale={locale} loading />}>
+                    <Technicals symbol={symbol} tvSymbol={tvSymbol} locale={locale} />
+                </Suspense>
+                <Panel bodyClassName="tv-fade">
+                    <TradingViewWidget
+                        scriptUrl={`${scriptUrl}symbol-profile.js`}
+                        config={COMPANY_PROFILE_WIDGET_CONFIG(tvSymbol, locale)}
+                        height={TECHNICALS_HEIGHT}
+                    />
+                </Panel>
+                <Suspense fallback={null}>
+                    <Headlines symbol={symbol} tvSymbol={tvSymbol} />
+                </Suspense>
+            </div>
+
+            <div className="flex flex-wrap items-start gap-4 empty:hidden *:min-w-0 *:flex-[1_1_440px]">
+                <Suspense fallback={null}>
+                    <Sentiment symbol={symbol} />
+                </Suspense>
+                <Suspense fallback={null}>
+                    <AlphaiNews symbol={symbol} />
+                </Suspense>
+            </div>
+
+            <Suspense fallback={null}>
+                <Financials symbol={symbol} tvSymbol={tvSymbol} locale={locale} />
+            </Suspense>
+
+            <MoreInSector symbol={symbol} />
         </>
     );
 }

@@ -1,12 +1,13 @@
-import { Bell, CalendarClock, Gauge, Landmark, MoveVertical, Percent } from "lucide-react";
+import { Bell, CalendarClock, CalendarDays, Coins, Gauge, Landmark, MoveVertical, Percent, Scale } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import WatchlistButton from "@/components/WatchlistButton";
 import CreateAlertModal from "@/components/watchlist/CreateAlertModal";
 import StockLivePrice from "@/components/stocks/StockLivePrice";
 import { isStockInWatchlist } from "@/lib/actions/watchlist.actions";
-import { getCompanyProfile, getLiveQuotes, getStockMetrics } from "@/lib/actions/finnhub.actions";
-import { formatNumber, formatPrice, formatSymbolForTradingView, isChartEmbeddable } from "@/lib/utils";
+import { getCompanyProfile, getLiveQuotes, getNextEarningsDate, getStockMetrics } from "@/lib/actions/finnhub.actions";
+import { cn, formatNumber, formatPrice, formatSymbolForTradingView, isChartEmbeddable } from "@/lib/utils";
 import { hasFinnhubCompanyData, hasFinnhubQuotes } from "@/lib/markets";
+import { stockRatios } from "@/lib/stock-metrics";
 import { symbolInfoConfig } from "@/lib/constants";
 import TradingViewWidget from "@/components/TradingViewWidget";
 import ChangePill from "@/components/ChangePill";
@@ -66,17 +67,21 @@ async function TradingViewHeader({ symbol }: { symbol: string }) {
 export default async function StockHeader({ symbol }: { symbol: string }) {
     if (!hasFinnhubQuotes(symbol)) return <TradingViewHeader symbol={symbol} />;
 
-    const [isInWatchlist, quotes, profile, dividendYield, t] = await Promise.all([
+    const [isInWatchlist, quotes, profile, metric, earnings, t, locale] = await Promise.all([
         isStockInWatchlist(symbol),
         getLiveQuotes([symbol]),
         getCompanyProfile(symbol),
-        // Outside the US we can't tell "no dividend" from "no data", so that cell is left out rather than a misleading dash
-        hasFinnhubCompanyData(symbol) ? getStockMetrics(symbol) : Promise.resolve(undefined),
+        getStockMetrics(symbol),
+        getNextEarningsDate(symbol),
         getTranslations('StockHeader'),
+        getLocale(),
     ]);
     const quote = quotes[symbol];
 
-    const currency = profile?.currency || 'USD';
+    const currency = 'USD'; // Finnhub quotes US listings in dollars; profile.currency is the one the company reports in
+    const ratios = stockRatios(metric ?? undefined, quote?.c, profile?.currency);
+    // Crypto and funds (an empty profile) have no company figures: those tiles are left out, not filled with dashes
+    const isCompany = hasFinnhubCompanyData(symbol) && (!profile || !!profile.name);
     const company = profile?.name || symbol;
     const money = (value?: number) => (value ? formatPrice(value, currency) : '—');
 
@@ -84,8 +89,13 @@ export default async function StockHeader({ symbol }: { symbol: string }) {
         { label: t('open'), icon: CalendarClock, value: money(quote?.o) },
         { label: t('dayRange'), icon: MoveVertical, value: quote?.l && quote?.h ? `${money(quote.l)} – ${money(quote.h)}` : '—' },
         { label: t('prevClose'), icon: Gauge, value: money(quote?.pc) },
-        { label: t('marketCap'), icon: Landmark, value: profile?.marketCapitalization ? `${formatNumber(profile.marketCapitalization)} ${currency}` : '—' },
-        ...(dividendYield !== undefined ? [{ label: t('dividendYield'), icon: Percent, value: dividendYield !== null ? `${dividendYield.toFixed(2)}%` : '—' }] : []),
+        ...(isCompany ? [
+            { label: t('marketCap'), icon: Landmark, value: profile?.marketCapitalization ? `${formatNumber(profile.marketCapitalization)} ${profile.currency || 'USD'}` : '—' },
+            { label: t('eps'), icon: Coins, value: ratios.eps !== null ? formatPrice(ratios.eps, currency) : '—' },
+            { label: t('pe'), icon: Scale, value: ratios.pe !== null ? ratios.pe.toFixed(1) : '—' },
+            { label: t('dividendYield'), icon: Percent, value: ratios.dividendYield !== null ? `${ratios.dividendYield.toFixed(2)}%` : '—' },
+            { label: t('nextEarnings'), icon: CalendarDays, value: earnings ? new Date(`${earnings}T00:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—' },
+        ] : []),
     ];
 
     return (
@@ -115,7 +125,7 @@ export default async function StockHeader({ symbol }: { symbol: string }) {
                 </div>
             </div>
 
-            <dl className="stat-grid mt-1">
+            <dl className={cn('stat-grid mt-1', isCompany && 'is-company')}>
                 {stats.map(({ label, icon: Icon, value }) => (
                     <div key={label} className="bento-tile">
                         <dt className="bento-head"><span className="bento-ico"><Icon /></span>{label}</dt>
@@ -138,8 +148,8 @@ export function StockHeaderSkeleton() {
                 </span>
                 <span className="skeleton ms-auto h-8 w-40" />
             </div>
-            <div className="stat-grid mt-1">
-                {[0, 1, 2, 3, 4].map((i) => (
+            <div className="stat-grid is-company mt-1">
+                {Array.from({ length: 8 }, (_, i) => (
                     <div key={i} className="bento-tile h-[84px]"><span className="skeleton h-4 w-24" /><span className="skeleton h-4 w-20" /></div>
                 ))}
             </div>

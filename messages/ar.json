@@ -475,8 +475,10 @@
     "profileSub": "ماذا تفعل الشركة"
   },
   "StockSections": {
-    "filingsTitle": "إفصاحات SEC",
-    "filingsSub": "من قاعدة بيانات EDGAR التابعة لهيئة SEC",
+    "factsTitle": "الشركة وإفصاحات SEC",
+    "sector": "القطاع",
+    "industry": "الصناعة",
+    "index": "المؤشر",
     "allFilings": "كل الإفصاحات",
     "annual": "آخر تقرير سنوي",
     "quarterly": "آخر تقرير ربع سنوي",
@@ -501,7 +503,10 @@
     "prevClose": "الإغلاق السابق",
     "prevCloseHint": "الجلسة السابقة",
     "marketCap": "القيمة السوقية",
-    "dividendYield": "عائد التوزيعات"
+    "dividendYield": "عائد التوزيعات",
+    "eps": "ربحية السهم، 12 شهرًا",
+    "pe": "مضاعف الربحية",
+    "nextEarnings": "الأرباح القادمة، تقديريًا"
   },
   "StockChart": {
     "title": "الشارت",

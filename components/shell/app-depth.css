@@ -364,7 +364,10 @@
         grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
         gap: 4px;
     }
+    @media (min-width: 640px) { :root:has(.shell) .stat-grid.is-company { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (min-width: 1760px) { :root:has(.shell) .stat-grid.is-company { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
     :root:has(.shell) .stat-grid .bento-tile { grid-column: auto; gap: 10px; padding: 12px 14px; }
+    :root:has(.shell) [dir='rtl'] .stat-grid dd, :root[dir='rtl']:has(.shell) .stat-grid dd { text-align: right; }
     :root:has(.shell) .stat-grid dd { font-size: 15px; font-weight: 450; color: var(--text); overflow-wrap: anywhere; }
 
     /* ============ Tables and rows ============ */

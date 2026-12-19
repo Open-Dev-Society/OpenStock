@@ -1,6 +1,7 @@
 'use server';
 
 import { findTicker } from '@/lib/seo/tickers';
+import type { FinnhubMetric } from '@/lib/stock-metrics';
 import { getDateRange, validateArticle, formatArticle, tradingViewExchangeForMic } from '@/lib/utils';
 import { POPULAR_STOCKS } from '@/lib/constants';
 import { cache } from 'react';
@@ -43,11 +44,7 @@ type FinnhubQuote = {
     t?: number;  // unix time of the last trade
 };
 
-type FinnhubStockMetrics = {
-    metric?: {
-        dividendYieldIndicatedAnnual?: number | null;
-    };
-};
+type FinnhubStockMetrics = { metric?: FinnhubMetric };
 
 type FinnhubCompanyProfile = {
     currency?: string;
@@ -253,22 +250,27 @@ export async function getTradingViewExchange(symbol: string): Promise<string | n
     return usListings?.exchanges.get(symbol.toUpperCase()) ?? findTicker(symbol)?.exchange.toUpperCase() ?? null;
 }
 
-export async function getStockMetrics(symbol: string): Promise<number | null> {
+export async function getStockMetrics(symbol: string): Promise<FinnhubMetric | null> {
     if (!hasFinnhubCompanyData(symbol)) return null;
-    if (FINNHUB_KEYS.length === 0) {
-        console.error('FINNHUB API key is not configured');
-        return null;
-    }
-
     try {
         const url = `${FINNHUB_BASE_URL}/stock/metric?symbol=${encodeURIComponent(symbol)}&metric=all`;
-        const data = await fetchJSON<FinnhubStockMetrics>(url, 3600);
-        const dividendYield = data?.metric?.dividendYieldIndicatedAnnual;
-        return typeof dividendYield === 'number' && Number.isFinite(dividendYield)
-            ? dividendYield
-            : null;
+        return (await fetchJSON<FinnhubStockMetrics>(url, 3600))?.metric ?? null;
     } catch (error) {
         logFailure('stock metrics', symbol, error);
+        return null;
+    }
+}
+
+// The next report's date (YYYY-MM-DD), an estimate until the company confirms it. Null when none is scheduled in four months.
+export async function getNextEarningsDate(symbol: string): Promise<string | null> {
+    if (!hasFinnhubCompanyData(symbol)) return null;
+    const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    try {
+        const url = `${FINNHUB_BASE_URL}/calendar/earnings?symbol=${encodeURIComponent(symbol)}&from=${day(0)}&to=${day(120)}`;
+        const { earningsCalendar } = await fetchJSON<{ earningsCalendar?: { date?: string }[] }>(url, 86400);
+        return (earningsCalendar ?? []).flatMap(({ date }) => date ?? []).sort()[0] ?? null;
+    } catch (error) {
+        logFailure('earnings date', symbol, error);
         return null;
     }
 }
@@ -293,7 +295,7 @@ export async function getWatchlistData(symbols: string[]) {
             price: quote?.c || 0,
             change: quote?.d || 0,
             changePercent: quote?.dp || 0,
-            currency: profile?.currency || 'USD',
+            currency: 'USD', // what Finnhub quotes US listings in; profile.currency is the one the company reports in
             name: profile?.name || sym,
             logo: profile?.logo,
             marketCap: profile?.marketCapitalization,

@@ -475,8 +475,10 @@
     "profileSub": "Czym zajmuje się firma"
   },
   "StockSections": {
-    "filingsTitle": "Raporty SEC",
-    "filingsSub": "Z bazy EDGAR amerykańskiej komisji SEC",
+    "factsTitle": "Spółka i raporty SEC",
+    "sector": "Sektor",
+    "industry": "Branża",
+    "index": "Indeks",
     "allFilings": "Wszystkie raporty",
     "annual": "Ostatni raport roczny",
     "quarterly": "Ostatni raport kwartalny",
@@ -501,7 +503,10 @@
     "prevClose": "Poprz. zamknięcie",
     "prevCloseHint": "Ostatnia sesja",
     "marketCap": "Kapitalizacja rynkowa",
-    "dividendYield": "Stopa dywidendy"
+    "dividendYield": "Stopa dywidendy",
+    "eps": "Zysk na akcję, 12 mies.",
+    "pe": "C/Z",
+    "nextEarnings": "Następne wyniki, szac."
   },
   "StockChart": {
     "title": "Wykres",

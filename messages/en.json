@@ -475,8 +475,10 @@
     "profileSub": "What the company does"
   },
   "StockSections": {
-    "filingsTitle": "SEC filings",
-    "filingsSub": "From the SEC’s EDGAR database",
+    "factsTitle": "Company and SEC filings",
+    "sector": "Sector",
+    "industry": "Industry",
+    "index": "Index",
     "allFilings": "All filings",
     "annual": "Latest annual report",
     "quarterly": "Latest quarterly report",
@@ -501,7 +503,10 @@
     "prevClose": "Prev close",
     "prevCloseHint": "Last session",
     "marketCap": "Market cap",
-    "dividendYield": "Dividend yield"
+    "dividendYield": "Dividend yield",
+    "eps": "EPS, 12 months",
+    "pe": "P/E",
+    "nextEarnings": "Next earnings, est."
   },
   "StockChart": {
     "title": "Chart",

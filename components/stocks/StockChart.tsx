@@ -33,8 +33,9 @@ const FRAMES = [
     { id: '5Y', interval: 'W', range: '60M' },
 ] as const;
 type FrameId = (typeof FRAMES)[number]['id'];
-// Exchanges TradingView serves end of day only in embeds: intraday ranges show "Only D, W, M intervals"
-const EOD_EXCHANGES = new Set(['GPW']);
+// Exchanges TradingView serves end of day only in embeds: ranges under a year use hourly bars, whatever interval is
+// asked for, and show "Only D, W, M intervals". Each checked on a live embed on 2026-12-20.
+const EOD_EXCHANGES = new Set(['GPW', 'BSE', 'XETR', 'FWB', 'MIL', 'SIX', 'VIE', 'PSECZ', 'IDX', 'SSE', 'SZSE']);
 const STYLES = [{ id: 1, labelKey: 'candles', Icon: CandlestickChart }, { id: 2, labelKey: 'line', Icon: LineChart }] as const;
 type StyleId = (typeof STYLES)[number]['id'];
 
