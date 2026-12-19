@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import JsonLd from '@/components/seo/JsonLd';
 import { Button, TextLink } from '@/components/site/controls';
 import { Mark, SectionDivider } from '@/components/site/frame';
@@ -7,13 +6,14 @@ import { LINKS } from '@/components/site/links';
 import { PageHead } from '@/components/site/page-head';
 import { searchText } from '@/components/site-pages/stocks/find';
 import { Finder, RowStar } from '@/components/site-pages/stocks/Finder';
+import { StockLink } from '@/components/site-pages/stocks/Preview';
 import '@/components/site-pages/stocks/stock-pages.css';
 import CompanyLogo from '@/components/stocks/CompanyLogo';
 import { siteUrl } from '@/lib/seo/site';
-import { indexLabel, sectorAnchor, tickerPath, tickersBySector, US_TICKERS, type UsTicker } from '@/lib/seo/tickers';
+import { indexLabel, sectorAnchor, tickersBySector, US_TICKERS, type UsTicker } from '@/lib/seo/tickers';
 
-const title = 'US stock charts and SEC filings | OpenStock';
-const description = `Public pages for ${US_TICKERS.length} S&P 500 and Nasdaq-100 companies: a TradingView chart and links to recent SEC EDGAR filings. No account required.`;
+const title = 'US stocks: every S&P 500 and Nasdaq-100 company | OpenStock';
+const description = `Find any of ${US_TICKERS.length} S&P 500 and Nasdaq-100 companies by name, ticker, industry or sector. Each page has the basics; a free account opens the chart, news, financials and filings.`;
 
 export function generateMetadata(): Metadata {
     const url = `${siteUrl()}/s`;
@@ -33,8 +33,7 @@ function Row({ ticker }: { ticker: UsTicker }) {
                 <div className="sk-co" data-fly>
                     <CompanyLogo ticker={ticker.symbol} name={ticker.name} size={32} />
                     <div className="min-w-0">
-                        {/* No prefetch: 518 links in view as you scroll would each fetch a page */}
-                        <Link href={tickerPath(ticker.symbol)} prefetch={false}>{ticker.name}</Link>
+                        <StockLink symbol={ticker.symbol}>{ticker.name}</StockLink>
                         <span className="sk-under os-mono block text-[var(--muted)]">{ticker.symbol} · {ticker.exchange}</span>
                     </div>
                 </div>
@@ -57,7 +56,7 @@ export default function StockDirectoryPage() {
             <PageHead
                 title="Find a"
                 accent="company."
-                lead={<><b>Every S&amp;P 500 and <span className="whitespace-nowrap">Nasdaq-100</span> company has a page.</b> A TradingView chart and the latest SEC filings. No account required.</>}
+                lead={<><b>Every S&amp;P 500 and <span className="whitespace-nowrap">Nasdaq-100</span> company is here.</b> Open one for the basics. A free account opens its chart, news and filings.</>}
             />
 
             <section className="os-section -mt-px">

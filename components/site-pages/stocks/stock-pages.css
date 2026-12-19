@@ -1,5 +1,4 @@
-/* The public stock pages (/s and /s/[ticker]) on the site kit: the long company table, and TradingView's widgets fitted
-   to the kit's square cells. Only what utilities can't say, or what 518 rows would repeat. */
+/* The company tables on /s: only what utilities can't say, or what 518 rows would repeat. */
 
 /* ---------- the company tables, one per sector ---------- */
 .sk-table {
@@ -67,29 +66,4 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sk-row, .sk-co a { transition: none; }
-}
-
-/* ---------- TradingView's widgets, square and on the page's own ground ---------- */
-.sk-tv .tv-frame { border-radius: 0; background: transparent; }
-/* Their pages declare no colour scheme. Under the site's dark one the browser would put a white sheet behind them. */
-.sk-tv iframe { color-scheme: light; }
-.sk-chart .tv-frame { border-radius: 0; background: var(--surface); }
-.sk-chart .tv-frame:not(.fixed) { height: 400px !important; }
-.sk-chart > .fixed { z-index: 60; }
-@media (hover: none) {
-  .sk-chart .icon-btn { opacity: 1; } /* nothing to hover with: the full-screen button stays */
-}
-/* the strip of key figures wraps its row on narrow screens: the height for that */
-.sk-figures .tv-frame { height: 290px !important; }
-@media (min-width: 640px) {
-  .sk-figures .tv-frame { height: 236px !important; }
-}
-@media (min-width: 1024px) {
-  .sk-figures .tv-frame { height: 216px !important; } /* room for a name on two lines */
-  .sk-chart .tv-frame:not(.fixed) { height: 460px !important; }
-}
-/* six ranges on one phone row */
-@media (max-width: 639px) {
-  .sk-ranges { display: flex; width: 100%; flex-wrap: nowrap; }
-  .sk-ranges > button { flex: 1; min-height: 44px; padding-inline: 0; }
 }

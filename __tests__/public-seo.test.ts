@@ -187,8 +187,7 @@ describe('public pages do not call Finnhub', () => {
             'components/site-pages/stocks/Finder.tsx',
             'components/site-pages/stocks/find.ts',
             'components/site-pages/stocks/stock-pages.css',
-            'components/site-pages/stocks/StockActions.tsx',
-            'components/site-pages/stocks/StockChart.tsx',
+            'components/site-pages/stocks/Preview.tsx',
         ];
         for (const file of files) {
             const source = readFileSync(file, 'utf8').toLowerCase();
@@ -214,5 +213,23 @@ describe('public pages do not call Finnhub', () => {
             expect(source, file).not.toMatch(/from ["'][^"']*(finnhub|yahoo|quote|lib\/actions)[^"']*["']/i);
             expect(source, file).not.toMatch(/\$\d[\d,]*\.\d{2}|["'>][+-]\d+\.\d+%/);
         }
+    });
+});
+
+describe('the public stock page is a preview', () => {
+    it('loads no TradingView widget and opens the full page through sign-in', () => {
+        const page = readFileSync('app/(marketing)/s/[ticker]/page.tsx', 'utf8');
+        const preview = readFileSync('components/site-pages/stocks/Preview.tsx', 'utf8');
+        for (const source of [page, preview]) {
+            expect(source).not.toContain('TradingViewWidget');
+            expect(source).not.toContain('tradingview.com');
+        }
+        expect(preview).toContain('/sign-in${next}');
+    });
+
+    it('promises only what the page shows', () => {
+        const intro = tickerIntro(findTicker('AAPL')!);
+        expect(intro).not.toMatch(/this page shows|no account/i);
+        expect(intro).toContain('open with a free account');
     });
 });

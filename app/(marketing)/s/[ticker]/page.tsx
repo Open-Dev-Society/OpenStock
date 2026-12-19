@@ -1,36 +1,26 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import en from '@/messages/en.json';
 import JsonLd from '@/components/seo/JsonLd';
-import TradingViewWidget from '@/components/TradingViewWidget';
-import { Button, TextLink } from '@/components/site/controls';
+import { TextLink } from '@/components/site/controls';
 import { Mark, SectionDivider, SectionHeading } from '@/components/site/frame';
 import { LINKS } from '@/components/site/links';
-import { AlertButton, WatchRow } from '@/components/site-pages/stocks/StockActions';
-import StockChart, { Financials } from '@/components/site-pages/stocks/StockChart';
-import '@/components/site-pages/stocks/stock-pages.css';
+import { Locked, StarRow, StockLink } from '@/components/site-pages/stocks/Preview';
 import CompanyLogo from '@/components/stocks/CompanyLogo';
-import { COMPANY_PROFILE_WIDGET_CONFIG, symbolInfoConfig, TECHNICAL_ANALYSIS_WIDGET_CONFIG } from '@/lib/constants';
-import { companyBrowseUrl, formatFilingDate, getEdgarCompany, type EdgarFiling } from '@/lib/seo/edgar';
+import { alertsEnabled } from '@/lib/market-data';
+import { companyBrowseUrl, getEdgarCompany } from '@/lib/seo/edgar';
 import { GUIDES } from '@/lib/seo/comparisons';
 import { siteUrl } from '@/lib/seo/site';
 import { adjacentTickers, findTicker, indexLabel, relatedTickers, sectorAnchor, tickerIntro, tickerPath, type UsTicker } from '@/lib/seo/tickers';
-import { formatSymbolForTradingView, isChartEmbeddable, isInternationalSymbol, qualifyTradingViewSymbol, tradingViewSymbolUrl } from '@/lib/utils';
+import { formatSymbolForTradingView, isInternationalSymbol } from '@/lib/utils';
 
-const WIDGET = 'https://s3.tradingview.com/external-embedding/embed-widget-';
-
-// Public stock page as a trader's view: the price, the facts and a big chart on the first screen, then technicals and
-// news, the company, its filings, and the copy and links last.
-// The signed-in stock page (/stocks/[symbol]) is a different route and is unchanged.
-// Licence-safe by design (#136): every number here is a TradingView widget drawn in the browser, or SEC EDGAR. Quote
-// provider data stays inside the signed-in app and is never republished on these public, crawlable, cached pages.
+// Public stock page: a preview. It prints who the company is and when it last reported (SEC EDGAR); the chart, price,
+// technicals, news, financials and filings are on the signed-in page (/stocks/[symbol]), and nothing of them is loaded
+// or printed here, for people and search engines alike. Never print a quote provider's figures on this page (#136).
 // ISR, rendered on first visit and kept a day: a crawl of all 518 pages is one render (and one EDGAR call) per
-// company per day instead of a function call per hit. No session read, so the page is the same for everyone; the
-// actions (StockActions) ask for the session only when used.
+// company per day instead of a function call per hit. No session read, so the page is the same for everyone.
 // US-list tickers are the indexed pages. A listing on another exchange TradingView knows (PKN.WA, 2222.SR) gets the
-// same view, noindex.
+// same preview, noindex.
 export const revalidate = 86400;
 
 // Empty list: nothing is built ahead (the build can't reach EDGAR), each page is cached on its first visit.
@@ -55,8 +45,20 @@ function subject(raw: string) {
 const exchangeOf = (tvSymbol: string) => (tvSymbol.includes(':') ? tvSymbol.split(':')[0] : '');
 
 function listingIntro(symbol: string, tvSymbol: string) {
-    return `${symbol} is listed on ${exchangeOf(tvSymbol) || 'an exchange outside the US'}. This page shows TradingView's chart, quote, technicals, news and financials for ${symbol}. OpenStock does not print a quote of its own here.`;
+    return `${symbol} is listed on ${exchangeOf(tvSymbol) || 'an exchange outside the US'}. Its chart, technicals, news and financials open with a free OpenStock account. This page does not include a price quote.`;
 }
+
+const pageTitle = (ticker: UsTicker | undefined, symbol: string) =>
+    ticker ? `${ticker.name} (${ticker.symbol}) stock: sector, index and latest SEC reports` : `${symbol} stock`;
+
+// What the signed-in page holds. Email alerts depend on the deployment, so the line says which.
+const INSIDE = [
+    { name: 'Chart and indicators', what: 'One day to five years, eight indicators' },
+    { name: 'Price and key figures', what: 'Market cap, P/E, EPS, dividend yield' },
+    { name: 'Technicals', what: 'Oscillators and moving averages' },
+    { name: 'News', what: 'Recent headlines' },
+    { name: 'Financials', what: 'Income, margins and cash flow' },
+];
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
     const { ticker: raw } = await params;
@@ -64,7 +66,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     if (!found) return { title: 'Stock not found | OpenStock', robots: { index: false, follow: false } };
     const { ticker, symbol } = found;
 
-    const title = ticker ? `${ticker.name} (${ticker.symbol}) stock chart and SEC filings | OpenStock` : `${symbol} stock chart | OpenStock`;
+    const title = `${pageTitle(ticker, symbol)} | OpenStock`;
     const description = ticker ? tickerIntro(ticker) : listingIntro(symbol, formatSymbolForTradingView(symbol));
     const url = `${siteUrl()}${tickerPath(symbol)}`;
     return {
@@ -88,26 +90,26 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
     const origin = siteUrl();
     const url = `${origin}${tickerPath(symbol)}`;
     const tvSymbol = formatSymbolForTradingView(symbol);
-    const tvHref = tradingViewSymbolUrl(tvSymbol);
-    const embeddable = isChartEmbeddable(tvSymbol);
     const name = ticker?.name ?? symbol;
-    const title = ticker ? `${ticker.name} (${ticker.symbol}) stock chart and SEC filings` : `${symbol} stock chart`;
+    const title = pageTitle(ticker, symbol);
     const intro = ticker ? tickerIntro(ticker) : listingIntro(symbol, tvSymbol);
     const exchange = ticker?.exchange || exchangeOf(tvSymbol);
-    // The technical-analysis and quote widgets refuse bare US tickers: NASDAQ:AAPL, as the app's stock page passes it
-    const qualified = qualifyTradingViewSymbol(tvSymbol, ticker?.exchange ? ticker.exchange.toUpperCase() : null);
-
+    const inside = ticker ? [
+        ...INSIDE,
+        { name: 'SEC filings', what: 'The latest reports, one click away' },
+        { name: 'Price alerts', what: alertsEnabled ? 'By email, at your price or a moving average' : 'By email, when you self-host' },
+    ] : INSIDE;
     const facts: { name: string; value: ReactNode }[] = [
         { name: 'Exchange', value: exchange || 'Not listed' },
         ...(ticker ? [
             { name: 'Sector', value: <TextLink href={`/s#${sectorAnchor(ticker.sector)}`} tone="ink">{ticker.sector}</TextLink> },
             { name: 'Industry', value: ticker.subIndustry },
             { name: 'Index', value: ticker.indexes.map(indexLabel).join(', ') },
-            { name: 'Annual report', value: <FilingLink filing={edgar?.annual} short /> },
-            { name: 'Quarterly report', value: <FilingLink filing={edgar?.quarterly} short /> },
+            { name: 'Latest annual report', value: edgar?.annual ? `${edgar.annual.form}, ${shortDate(edgar.annual.filed)}` : 'Not listed' },
+            { name: 'Latest quarterly report', value: edgar?.quarterly ? `${edgar.quarterly.form}, ${shortDate(edgar.quarterly.filed)}` : 'Not listed' },
         ] : [{ name: 'Ticker', value: symbol }]),
     ];
-    const total = ticker ? 5 : 3;
+    const total = ticker ? 2 : 1;
 
     return (
         <article>
@@ -122,24 +124,20 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
                         <li aria-current="page">{symbol}</li>
                     </ol>
                 </nav>
-                <div className="flex items-center justify-between gap-4">
-                    <div className="flex min-w-0 items-center gap-3">
-                        <CompanyLogo ticker={symbol} name={name} size={44} />
-                        <h1 className="os-h3 min-w-0 [overflow-wrap:anywhere]">
-                            {ticker ? <>{name} <span className="os-accent">{symbol}</span></> : <span className="os-accent">{symbol}</span>}
-                        </h1>
-                    </div>
-                    {/* Alerts run on US tickers only (the symbols the alert job prices) */}
-                    {ticker && <AlertButton symbol={symbol} messages={{ CreateAlertModal: en.CreateAlertModal }} />}
+                <div className="flex min-w-0 items-center gap-3">
+                    <CompanyLogo ticker={symbol} name={name} size={44} />
+                    <h1 className="os-h3 min-w-0 [overflow-wrap:anywhere]">
+                        {ticker ? <>{name} <span className="os-accent">{symbol}</span></> : <span className="os-accent">{symbol}</span>}
+                    </h1>
                 </div>
             </div>
 
-            <section aria-label="Price and chart" className="os-container os-rule-t os-rule-b grid min-[996px]:grid-cols-12">
+            <section aria-label="Company facts and the full page" className="os-container os-rule-t os-rule-b grid min-[996px]:grid-cols-12">
                 <Mark className="-left-1.5 -top-[7px]" />
                 <Mark className="-right-1.5 -top-[7px]" />
                 <Mark className="-bottom-[7px] -left-1.5" />
                 <Mark className="-bottom-[7px] -right-1.5" />
-                <div className="flex min-w-0 flex-col max-[995px]:order-3 max-[995px]:border-t max-[995px]:border-[var(--line)] min-[996px]:col-span-4">
+                <div className="flex min-w-0 flex-col min-[996px]:col-span-4">
                     <dl className="flex flex-1 flex-col">
                         {facts.map((fact) => (
                             <div key={fact.name} className="flex min-h-12 flex-1 items-center justify-between gap-4 border-b border-[var(--line)] px-[var(--cell)] py-2">
@@ -148,64 +146,23 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
                             </div>
                         ))}
                     </dl>
-                    <div className="flex min-h-14 items-center gap-1 px-1 min-[768px]:px-3"><WatchRow symbol={symbol} name={name} /></div>
+                    <StarRow symbol={symbol} name={name} />
                 </div>
-                <div className="min-w-0 min-[996px]:col-span-8 min-[996px]:border-l min-[996px]:border-[var(--line)]">
-                    {embeddable ? <StockChart tvSymbol={tvSymbol} tvHref={tvHref} /> : <ChartElsewhere tvSymbol={tvSymbol} tvHref={tvHref} />}
-                </div>
-                {/* Price, change, extended hours, next earnings, EPS, market cap, dividend yield and P/E, by TradingView */}
-                <div className="sk-tv sk-figures min-w-0 border-t border-[var(--line)] max-[995px]:order-2 min-[996px]:col-span-12">
-                    <TradingViewWidget scriptUrl={`${WIDGET}symbol-info.js`} config={symbolInfoConfig(qualified)} />
+                <div className="min-w-0 max-[995px]:border-t max-[995px]:border-[var(--line)] min-[996px]:col-span-8 min-[996px]:border-l min-[996px]:border-[var(--line)]">
+                    <Locked symbol={symbol} inside={inside} />
                 </div>
             </section>
 
-            <Section index={1} total={total} label="Technicals and news" title="What the market" accent="is saying">
-                <Pair
-                    left={<TradingViewWidget scriptUrl={`${WIDGET}technical-analysis.js`} config={TECHNICAL_ANALYSIS_WIDGET_CONFIG(qualified)} height={440} />}
-                    right={<TradingViewWidget
-                        scriptUrl={`${WIDGET}timeline.js`}
-                        config={{ feedMode: 'symbol', symbol: qualified, colorTheme: 'dark', isTransparent: true, displayMode: 'regular', locale: 'en' }}
-                        height={440}
-                    />}
-                />
-            </Section>
-
-            {/* TradingView refuses some exchanges' candles in embeds, never their profile or financials */}
-            <Section index={2} total={total} label="Company" title="What it does," accent="what it earns">
-                <Pair
-                    left={<TradingViewWidget scriptUrl={`${WIDGET}symbol-profile.js`} config={COMPANY_PROFILE_WIDGET_CONFIG(tvSymbol)} height={464} />}
-                    right={<Financials tvSymbol={tvSymbol} />}
-                />
-            </Section>
-
-            {ticker && (
-                <Section index={3} total={total} label="Filings" title="What it has" accent="filed">
-                    <Filings ticker={ticker} edgar={edgar} />
-                </Section>
-            )}
-
-            <Section index={ticker ? 4 : 3} total={total} label="About" title="About" accent={symbol}>
+            <Section index={1} total={total} label="About" title="About" accent={symbol}>
                 <About ticker={ticker} symbol={symbol} intro={intro} />
             </Section>
 
             {ticker && (
-                <Section index={5} total={total} label="Companies" title="More in" accent={ticker.sector}>
+                <Section index={2} total={total} label="Companies" title="More in" accent={ticker.sector}>
                     <Companies ticker={ticker} />
                 </Section>
             )}
         </article>
-    );
-}
-
-// Exchanges TradingView doesn't license for embedded charts (Tadawul, Tokyo, Hong Kong, London, ...): say so and link out
-function ChartElsewhere({ tvSymbol, tvHref }: { tvSymbol: string; tvHref: string }) {
-    return (
-        <div className="os-cell flex h-full min-h-[320px] flex-col items-start justify-center gap-6">
-            <p className="os-read max-w-[560px]">
-                <b>The chart can&apos;t be shown here.</b> TradingView doesn&apos;t license {exchangeOf(tvSymbol) || 'this exchange'}&apos;s charts for other sites. The technicals, news and company profile below still work.
-            </p>
-            <Button href={tvHref}>Open the chart on TradingView</Button>
-        </div>
     );
 }
 
@@ -226,68 +183,19 @@ function Section({ index, total, label, title, accent, children }: { index: numb
     );
 }
 
-/** Two TradingView widgets side by side, the wide one on the right. */
-function Pair({ left, right }: { left: ReactNode; right: ReactNode }) {
-    return (
-        <div className="sk-tv grid min-[996px]:grid-cols-12">
-            <div className="min-w-0 min-[996px]:col-span-5">{left}</div>
-            <div className="min-w-0 max-[995px]:border-t max-[995px]:border-[var(--line)] min-[996px]:col-span-7 min-[996px]:border-l min-[996px]:border-[var(--line)]">{right}</div>
-        </div>
-    );
-}
-
 const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-function FilingLink({ filing, short = false }: { filing: EdgarFiling | null | undefined; short?: boolean }) {
-    if (!filing) return <span className="text-[var(--muted)]">Not found on EDGAR</span>;
-    return <TextLink href={filing.url} tone="ink">{filing.form}, {short ? shortDate(filing.filed) : formatFilingDate(filing.filed)}</TextLink>;
-}
-
-function Filings({ ticker, edgar }: { ticker: UsTicker; edgar: Awaited<ReturnType<typeof getEdgarCompany>> }) {
-    const filingsUrl = edgar?.filingsUrl ?? (ticker.cik ? companyBrowseUrl(ticker.cik) : 'https://www.sec.gov/edgar/search/');
-    const facts = edgar ? [
-        { name: 'Latest annual report', value: <FilingLink filing={edgar.annual} /> },
-        { name: 'Latest quarterly report', value: <FilingLink filing={edgar.quarterly} /> },
-        { name: 'Fiscal year ends', value: edgar.fiscalYearEnd || 'Not listed' },
-        { name: 'Incorporated in', value: edgar.stateOfIncorporation || 'Not listed' },
-        { name: 'Industry code (SIC)', value: [edgar.sic, edgar.sicDescription].filter(Boolean).join(', ') || 'Not listed' },
-        { name: 'SEC company number (CIK)', value: ticker.cik },
-    ] : [];
-    return (
-        <>
-            {edgar ? (
-                <dl className="mx-px grid grid-cols-2 gap-px bg-[var(--line)] min-[996px]:grid-cols-3">
-                    {facts.map((fact) => (
-                        <div key={fact.name} className="os-cell flex flex-col justify-between gap-3 bg-[var(--paper)] min-[768px]:min-h-28">
-                            <dt className="os-label text-[var(--muted)]">{fact.name}</dt>
-                            <dd className="text-[16px] leading-6 tracking-[-0.012em] [overflow-wrap:anywhere] min-[768px]:text-[18px] min-[768px]:leading-[26px]">{fact.value}</dd>
-                        </div>
-                    ))}
-                </dl>
-            ) : (
-                <p className="os-read os-cell"><b>EDGAR did not answer just now.</b> The chart above is unaffected, and the filings are one step away on sec.gov.</p>
-            )}
-            <div className="os-cell flex flex-col items-start gap-4 border-t border-[var(--line)] min-[768px]:flex-row min-[768px]:items-center min-[768px]:justify-between">
-                <p className="os-desc max-w-[680px]">
-                    From the SEC’s EDGAR submissions feed for CIK {ticker.cik}. The annual report is a Form 10-K, or a 20-F or 40-F for a foreign issuer. The quarterly report is a Form 10-Q when the company files one.
-                </p>
-                <Button href={filingsUrl} variant="secondary">All filings on EDGAR</Button>
-            </div>
-        </>
-    );
-}
-
-// The page's copy and questions, below the data
+// The page's copy and questions
 function About({ ticker, symbol, intro }: { ticker: UsTicker | undefined; symbol: string; intro: string }) {
     const faq = [
         {
-            q: 'Does this page show a live price?',
-            a: `The numbers you see in the chart and the quote are rendered by TradingView’s widgets in your browser. OpenStock does not print a quote of its own on this page. A free account adds ${symbol} to a watchlist; email alerts, when that deployment has them, run inside the app.`,
+            q: `Where is the ${symbol} chart and price?`,
+            a: `On its full page, inside the app. Sign in, or create a free account, and it opens there with the technicals, news and financials. This public page does not print a quote.`,
         },
         ...(ticker
             ? [{
-                q: 'Where do the filing dates come from?',
-                a: `From the SEC’s EDGAR submissions feed for CIK ${ticker.cik || 'this company'}. The link opens the filing on sec.gov. OpenStock is not affiliated with the SEC.`,
+                q: 'Where do the report dates come from?',
+                a: `From the SEC’s EDGAR submissions feed for CIK ${ticker.cik || 'this company'}. The annual report is a Form 10-K, or a 20-F or 40-F for a foreign issuer. OpenStock is not affiliated with the SEC.`,
             }]
             : []),
     ];
@@ -321,13 +229,13 @@ function Companies({ ticker }: { ticker: UsTicker }) {
             <ul className="mx-px grid grid-cols-2 gap-px bg-[var(--line)] min-[996px]:grid-cols-4">
                 {relatedTickers(ticker).map((peer) => (
                     <li key={peer.symbol} className="bg-[var(--paper)]">
-                        <Link href={tickerPath(peer.symbol)} prefetch={false} className="os-row-hover flex h-full min-h-20 items-center gap-3 p-4 focus-visible:-outline-offset-2">
+                        <StockLink symbol={peer.symbol} className="os-row-hover flex h-full min-h-20 items-center gap-3 p-4 focus-visible:-outline-offset-2">
                             <CompanyLogo ticker={peer.symbol} name={peer.name} size={32} />
                             <span className="min-w-0">
                                 <span className="block text-[15px] font-medium leading-5">{peer.name}</span>
                                 <span className="os-mono text-[var(--muted)]">{peer.symbol}</span>
                             </span>
-                        </Link>
+                        </StockLink>
                     </li>
                 ))}
             </ul>

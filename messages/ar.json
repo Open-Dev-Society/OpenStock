@@ -462,6 +462,20 @@
     "profileTitle": "الملف الشخصي",
     "profileSub": "ماذا تفعل الشركة"
   },
+  "StockSections": {
+    "filingsTitle": "إفصاحات SEC",
+    "filingsSub": "من قاعدة بيانات EDGAR التابعة لهيئة SEC",
+    "allFilings": "كل الإفصاحات",
+    "annual": "آخر تقرير سنوي",
+    "quarterly": "آخر تقرير ربع سنوي",
+    "fiscalYear": "نهاية السنة المالية",
+    "incorporated": "بلد أو ولاية التأسيس",
+    "industryCode": "رمز القطاع (SIC)",
+    "cik": "رقم الشركة لدى SEC (CIK)",
+    "none": "غير مدرج",
+    "edgarDown": "لا يستجيب EDGAR الآن. يفتح زر «كل الإفصاحات» الملفات على sec.gov.",
+    "moreTitle": "المزيد في هذا القطاع"
+  },
   "StockHeader": {
     "quoteViaYahoo": "سعر متأخر عبر Yahoo Finance",
     "quoteViaTradingView": "السعر عبر TradingView",

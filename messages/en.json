@@ -462,6 +462,20 @@
     "profileTitle": "Profile",
     "profileSub": "What the company does"
   },
+  "StockSections": {
+    "filingsTitle": "SEC filings",
+    "filingsSub": "From the SEC’s EDGAR database",
+    "allFilings": "All filings",
+    "annual": "Latest annual report",
+    "quarterly": "Latest quarterly report",
+    "fiscalYear": "Fiscal year ends",
+    "incorporated": "Incorporated in",
+    "industryCode": "Industry code (SIC)",
+    "cik": "SEC company number (CIK)",
+    "none": "Not listed",
+    "edgarDown": "EDGAR did not answer just now. All filings opens them on sec.gov.",
+    "moreTitle": "More in this sector"
+  },
   "StockHeader": {
     "quoteViaYahoo": "delayed quote via Yahoo Finance",
     "quoteViaTradingView": "quote via TradingView",

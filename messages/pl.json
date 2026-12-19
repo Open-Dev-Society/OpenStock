@@ -462,6 +462,20 @@
     "profileTitle": "Profil",
     "profileSub": "Czym zajmuje się firma"
   },
+  "StockSections": {
+    "filingsTitle": "Raporty SEC",
+    "filingsSub": "Z bazy EDGAR amerykańskiej komisji SEC",
+    "allFilings": "Wszystkie raporty",
+    "annual": "Ostatni raport roczny",
+    "quarterly": "Ostatni raport kwartalny",
+    "fiscalYear": "Koniec roku obrotowego",
+    "incorporated": "Miejsce rejestracji",
+    "industryCode": "Kod branży (SIC)",
+    "cik": "Numer spółki w SEC (CIK)",
+    "none": "Brak danych",
+    "edgarDown": "EDGAR chwilowo nie odpowiada. Przycisk „Wszystkie raporty” otworzy je na sec.gov.",
+    "moreTitle": "Więcej z tego sektora"
+  },
   "StockHeader": {
     "quoteViaYahoo": "opóźnione notowania z serwisu Yahoo Finance",
     "quoteViaTradingView": "notowania z TradingView",
