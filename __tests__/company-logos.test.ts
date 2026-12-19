@@ -1,9 +1,11 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import manifest from '@/data/company-logos.json';
+import sources from '@/data/company-logo-sources.json';
 import { US_TICKERS } from '@/lib/seo/tickers';
 
-const logos: Record<string, { file: string; source: string; plate: string }> = manifest;
+const logos: Record<string, { file: string; plate: string }> = manifest;
+const urls: Record<string, string> = sources;
 const dir = 'public/logos';
 
 describe('company logos', () => {
@@ -19,9 +21,14 @@ describe('company logos', () => {
         for (const [ticker, logo] of Object.entries(logos)) {
             expect(known.has(ticker), ticker).toBe(true);
             expect(files.has(logo.file), `${ticker} ${logo.file}`).toBe(true);
-            expect(logo.source).toMatch(/^https?:\/\//);
+            expect(urls[ticker], ticker).toMatch(/^https?:\/\//);
             expect(['light', 'dark']).toContain(logo.plate);
         }
+    });
+
+    it('keeps the whole set near 2 MB', () => {
+        const total = readdirSync(dir).reduce((sum, file) => sum + statSync(`${dir}/${file}`).size, 0);
+        expect(total).toBeLessThanOrEqual(2 * 1024 * 1024);
     });
 
     it('keeps every file listed, small and free of active content', () => {

@@ -1,7 +1,7 @@
 import logos from '@/data/company-logos.json';
 import { cn } from '@/lib/utils';
 
-type Logo = { file: string; source: string; plate: string };
+type Logo = { file: string; plate: string };
 
 const LOGOS: Record<string, Logo | undefined> = logos;
 

@@ -1,15 +1,18 @@
-// Builds public/logos and data/company-logos.json, so logos are served from our own domain.
+// Builds public/logos, data/company-logos.json (ticker -> file and plate, imported by CompanyLogo)
+// and data/company-logo-sources.json (ticker -> source URL), so logos are served from our own domain.
 //
 //   node scripts/company-logos.mjs              every ticker in data/us-tickers.json
 //   node scripts/company-logos.mjs KO AAPL      only these, merged into the manifest
 //
-// The twelve in MARKS are vector marks. Every other company is matched in Wikidata (SEC CIK, else
-// exchange and ticker), and the icon its own website publishes is re-encoded to a 128px WebP.
+// The marks in MARKS come first. Every other company takes the first of these that gives a square
+// enough mark: Simple Icons or svgl under its exact name, its own website's icon, and Wikidata's
+// small logo, logo or GitHub organisation avatar. Companies are matched by SEC CIK, else exchange
+// and ticker, else exact name. Everything but MARKS is re-encoded to a 128px WebP.
 // No keys and no logo services. A site that refuses is skipped. Downloads are cached in
-// node_modules/.cache/company-logos, so a rerun does not ask the sites again.
+// node_modules/.cache/company-logos, so a rerun does not ask again.
 // After a run, look at the logos; put a wrong one in REJECT.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
@@ -19,6 +22,7 @@ const MANIFEST = root('data/company-logos.json');
 const CACHE = root('node_modules/.cache/company-logos');
 const UA = 'logo-fetcher/1.0';
 const MAX_BYTES = 30 * 1024;
+const SOURCES = root('data/company-logo-sources.json');
 
 const simple = (slug, color) => ({ url: `https://cdn.jsdelivr.net/npm/simple-icons@15/icons/${slug}.svg`, color }); // CC0
 const svgl = (slug) => ({ url: `https://svgl.app/library/${slug}.svg` });
@@ -29,8 +33,9 @@ const MARKS = {
     AMZN: commons('Amazon_icon.svg'),
     DIS: commons('Disney_wordmark.svg'),
     GOOGL: svgl('google'),
-    INTC: simple('intel', '#0071C5'),
-    KO: simple('cocacola', '#F40009'),
+    // Thin wordmarks: white on a tile of the brand colour, so they hold up at 24px.
+    INTC: { ...simple('intel'), tile: '#0071C5' },
+    KO: { ...simple('cocacola'), tile: '#F40009' },
     META: svgl('meta'),
     MSFT: svgl('microsoft'),
     NFLX: simple('netflix', '#E50914'),
@@ -39,17 +44,41 @@ const MARKS = {
     WMT: commons('Walmart_spark_(2025).svg'),
 };
 
-// Looked at and not certainly the company's own mark: these use the initial instead.
-const REJECT = new Set([
-    'COO', 'ROL', 'XYZ', // the icon could not be told to be the company's mark
-    'DOC', // an exchange listing badge
-    'DPZ', // the site redirects to a franchisee
-    'QCOM', // the React framework's default icon
-    'INTU', // a generic information icon
-    'IEX', 'LHX', 'USB', // blurry
-]);
+// Looked at and not certainly the company's current mark. A part of a source URL; the next source is tried.
+const REJECT = [
+    'coopercos.com', 'rollins.com/_assets', 'block.xyz', 'locations.ajg.com', 'allstate.ca', // could not be told to be the mark
+    'Superstores', 'Edwards%20Lifesciences', 'Apache%20Corporation', 'intuit.com/apple-touch', // old or not the mark
+    'github.com/square', 'icons/americanexpress', // a subsidiary's mark; unreadable
+    'icons/stryker', // the mutation testing tool, not the medical company
+    'icons/unitedairlines', // navy on near-black: invisible
+    'veeva.com', 'Intuitive%20Surgical', 'NextEra%20Energy%20logo', // blurry or unreadable
+    'DOC_NYSE', // an exchange listing badge
+    'dominos.co.in', // the site redirects to a franchisee
+    'Intuit_FavIcon', // a generic information icon
+    'qualcomm.com', // the React framework's default icon
+    'website-files.com/6', 'l3harris.com/themes', 'usbank.com/apple-touch', // blurry
+];
+
+// Wider than 3.2:1, but looked at and still readable in a 24px box.
+const READABLE = new Set(('AMD AME AMGN ANET AOS APH ASML BG CB CBRE CDNS CVS DD DECK DPZ EVRG EXPD FAST FDS FE GWW IT KEY '
+    + 'KHC MCK MET MPWR NDAQ ON OTIS PCAR PEG PH RMD SNA SNPS SPGI STT TER TFC TMUS TXT VRSK VRT XOM').split(' '));
+
+// Library names that differ from the index's.
+const ALIAS = {
+    AMD: 'AMD', CSCO: 'Cisco', MA: 'Mastercard', MCD: "McDonald's", HD: 'The Home Depot', GS: 'Goldman Sachs',
+};
 
 // ---------- network ----------
+
+// Wikimedia and GitHub are asked one at a time, a second apart.
+let queueTail = Promise.resolve();
+function paced(url) {
+    if (!/(^|\.)(wikimedia\.org|wikipedia\.org|github\.com|githubusercontent\.com)$/.test(new URL(url).hostname)) return null;
+    const turn = queueTail;
+    let release;
+    queueTail = new Promise((resolve) => { release = () => setTimeout(resolve, 1000); });
+    return turn.then(() => release);
+}
 
 async function get(url) {
     const key = `${CACHE}/${createHash('sha1').update(url).digest('hex')}`;
@@ -59,8 +88,15 @@ async function get(url) {
     }
     let meta = { ok: false, url, status: 0 };
     let body;
+    const release = await paced(url);
     try {
-        const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: '*/*' }, signal: AbortSignal.timeout(15000) });
+        const ask = () => fetch(url, { headers: { 'User-Agent': UA, Accept: '*/*' }, signal: AbortSignal.timeout(15000) });
+        let res = await ask();
+        // Told to slow down: wait as asked, once.
+        if (res.status === 429 && release) {
+            await new Promise((resolve) => setTimeout(resolve, Math.min(120, Number(res.headers.get('retry-after')) || 30) * 1000));
+            res = await ask();
+        }
         meta = { ok: res.ok, url: res.url, status: res.status };
         if (res.ok) {
             body = Buffer.from(await res.arrayBuffer());
@@ -68,9 +104,12 @@ async function get(url) {
         }
     } catch {
         meta.ok = false;
+    } finally {
+        release?.();
     }
     if (meta.ok) writeFileSync(key, body);
-    writeFileSync(`${key}.json`, JSON.stringify(meta));
+    // "Slow down" is not an answer, so a rerun asks again.
+    if (meta.status !== 429) writeFileSync(`${key}.json`, JSON.stringify(meta));
     return { ...meta, body };
 }
 
@@ -84,39 +123,107 @@ async function sparql(query) {
     return (await res.json()).results.bindings.map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v.value])));
 }
 
-// Best website per company: the item with the most sitelinks, then an https .com with a short path.
-function pickSite(rows) {
-    const score = (r) => Number(r.links) * 100 + (r.site.startsWith('https:') ? 20 : 0)
-        + (new URL(r.site).hostname.endsWith('.com') ? 30 : 0) - r.site.length / 10;
-    return rows.sort((a, b) => score(b) - score(a) || a.site.localeCompare(b.site))[0]?.site;
-}
+const normal = (name) => name.toLowerCase()
+    .replace(/\([^)]*\)/g, '')
+    .replace(/\b(the|inc|corporation|corp|company|co|plc|ltd|limited|holdings?|incorporated|class [abc])\b/g, '')
+    .replace(/&\s*$/, '')
+    .replace(/[^a-z0-9&]+/g, '');
 
 const firstWord = (name) => name.toLowerCase().replace(/^the\s+/, '').split(/[\s,.'’&-]+/)[0];
 
-async function websites(companies) {
-    const byCik = await sparql(`SELECT ?cik ?site ?links WHERE {
-        VALUES ?cik { ${companies.map((c) => `"${c.cik.padStart(10, '0')}"`).join(' ')} }
-        ?item wdt:P5531 ?cik; wdt:P856 ?site; wikibase:sitelinks ?links. }`);
-    const sites = new Map();
-    for (const c of companies) {
-        const site = pickSite(byCik.filter((r) => r.cik === c.cik.padStart(10, '0')));
-        if (site) sites.set(c.cik, site);
-    }
-    const rest = companies.filter((c) => !sites.has(c.cik));
-    if (rest.length) {
-        // NYSE and Nasdaq listings that have not ended. The name must agree too: tickers get reused.
-        const byTicker = await sparql(`SELECT ?ticker ?site ?links ?label WHERE {
-            VALUES ?ticker { ${rest.flatMap((c) => c.symbols.map((s) => `"${s}"`)).join(' ')} }
-            VALUES ?exchange { wd:Q13677 wd:Q82059 }
-            ?item p:P414 ?listing. ?listing ps:P414 ?exchange; pq:P249 ?ticker.
-            FILTER NOT EXISTS { ?listing pq:P582 ?ended }
-            ?item wdt:P856 ?site; wikibase:sitelinks ?links; rdfs:label ?label. FILTER(LANG(?label) = "en") }`);
-        for (const c of rest) {
-            const site = pickSite(byTicker.filter((r) => c.symbols.includes(r.ticker) && firstWord(r.label) === firstWord(c.name)));
-            if (site) sites.set(c.cik, site);
+const quoted = (values) => values.map((v) => JSON.stringify(v)).join(' ');
+
+// The Wikidata item of each company: by SEC CIK, else exchange and ticker, else exact name.
+// Of several, the one with the most sitelinks.
+async function wikidataItems(companies) {
+    const items = new Map();
+    const take = (rows, matches) => {
+        for (const c of companies) {
+            if (items.has(c.cik)) continue;
+            const best = rows.filter((r) => matches(c, r)).sort((a, b) => Number(b.links) - Number(a.links) || a.item.localeCompare(b.item))[0];
+            if (best) items.set(c.cik, best.item.split('/').pop());
         }
+    };
+    const rest = () => companies.filter((c) => !items.has(c.cik));
+
+    take(await sparql(`SELECT ?item ?cik ?links WHERE {
+        VALUES ?cik { ${companies.map((c) => `"${c.cik.padStart(10, '0')}"`).join(' ')} }
+        ?item wdt:P5531 ?cik; wikibase:sitelinks ?links. }`), (c, r) => r.cik === c.cik.padStart(10, '0'));
+
+    // NYSE and Nasdaq listings that have not ended. The name must agree too: tickers get reused.
+    take(await sparql(`SELECT ?item ?ticker ?links ?label WHERE {
+        VALUES ?ticker { ${quoted(rest().flatMap((c) => c.symbols))} }
+        VALUES ?exchange { wd:Q13677 wd:Q82059 }
+        ?item p:P414 ?listing. ?listing ps:P414 ?exchange; pq:P249 ?ticker.
+        FILTER NOT EXISTS { ?listing pq:P582 ?ended }
+        ?item wikibase:sitelinks ?links; rdfs:label ?label. FILTER(LANG(?label) = "en") }`),
+    (c, r) => c.symbols.includes(r.ticker) && firstWord(r.label) === firstWord(c.name));
+
+    // A listed company whose English name or alias is exactly this one.
+    const names = (c) => [c.name, `${c.name} Inc.`, `${c.name}, Inc.`, c.name.replace(/\s*\([^)]*\)/, ''), c.name.replace(/,? (Inc\.?|Corporation|Company|plc|Ltd\.?)$/, '')];
+    if (rest().length) {
+        take(await sparql(`SELECT ?item ?name ?links WHERE {
+            VALUES ?name { ${[...new Set(rest().flatMap(names))].map((n) => `${JSON.stringify(n)}@en`).join(' ')} }
+            ?item rdfs:label|skos:altLabel ?name; wdt:P414 []; wikibase:sitelinks ?links. }`),
+        (c, r) => names(c).includes(r.name));
     }
-    return sites;
+    return items;
+}
+
+// Current values only: not deprecated, not ended; preferred first, then the newest.
+async function wikidataClaims(ids) {
+    const rows = await sparql(`SELECT ?item ?prop ?value ?rank ?start WHERE {
+        VALUES ?item { ${ids.map((id) => `wd:${id}`).join(' ')} }
+        VALUES (?prop ?ps) { (p:P856 ps:P856) (p:P8972 ps:P8972) (p:P154 ps:P154) (p:P2037 ps:P2037) }
+        ?item ?prop ?s. ?s ?ps ?value; wikibase:rank ?rank.
+        FILTER(?rank != wikibase:DeprecatedRank)
+        FILTER NOT EXISTS { ?s pq:P582 ?ended }
+        OPTIONAL { ?s pq:P580 ?start } }`);
+    const preferred = (r) => (r.rank.endsWith('PreferredRank') ? 1 : 0);
+    rows.sort((a, b) => preferred(b) - preferred(a) || (b.start ?? '').localeCompare(a.start ?? '') || a.value.localeCompare(b.value));
+    const claims = new Map();
+    const labels = await sparql(`SELECT ?item ?label WHERE {
+        VALUES ?item { ${ids.map((id) => `wd:${id}`).join(' ')} }
+        ?item rdfs:label ?label. FILTER(LANG(?label) = "en") }`);
+    // A preferred website replaces the others (the rest are regional or old).
+    const starred = new Set(rows.filter((r) => preferred(r) && r.prop.endsWith('P856')).map((r) => r.item));
+    for (const r of rows) {
+        if (r.prop.endsWith('P856') && starred.has(r.item) && !preferred(r)) continue;
+        const id = r.item.split('/').pop();
+        const entry = claims.get(id) ?? { P856: [], P8972: [], P154: [], P2037: [] };
+        entry[r.prop.split('/').pop()].push(r.value);
+        claims.set(id, entry);
+    }
+    for (const r of labels) {
+        const entry = claims.get(r.item.split('/').pop());
+        if (entry) entry.label = r.label;
+    }
+    return claims;
+}
+
+// An https .com with a short path.
+function pickSite(sites) {
+    const score = (site) => (site.startsWith('https:') ? 20 : 0) + (new URL(site).hostname.endsWith('.com') ? 30 : 0) - site.length / 10;
+    return [...sites].sort((a, b) => score(b) - score(a) || a.localeCompare(b))[0];
+}
+
+// Simple Icons and svgl entries, by normalised name.
+async function libraries() {
+    const json = async (url) => JSON.parse((await get(url)).body.toString());
+    const found = new Map();
+    const add = (title, candidate) => {
+        const key = normal(title);
+        if (key) found.set(key, [...(found.get(key) ?? []), candidate]);
+    };
+    for (const icon of await json('https://api.svgl.app')) {
+        const route = typeof icon.route === 'string' ? icon.route : icon.route.dark; // the variant for dark grounds
+        add(icon.title, { url: route });
+    }
+    for (const icon of await json('https://cdn.jsdelivr.net/npm/simple-icons@15/data/simple-icons.json')) {
+        const slug = icon.slug ?? icon.title.toLowerCase().replace(/\+/g, 'plus').replace(/\./g, 'dot').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+        add(icon.title, { ...simple(slug), color: `#${icon.hex}` });
+    }
+    return found;
 }
 
 // Icons the page declares, best first.
@@ -134,6 +241,15 @@ function iconLinks(html, base) {
         const svg = url.pathname.endsWith('.svg');
         const score = rel.includes('apple') ? 2000 + (size || 180) : svg ? 1500 : size;
         found.push({ url: url.href, score });
+    }
+    const tile = html.match(/<meta\b[^>]*name=["']msapplication-TileImage["'][^>]*>/i)?.[0].match(/content=["']([^"']+)/i)?.[1];
+    if (tile) {
+        try {
+            const url = new URL(tile, base);
+            if (/^https?:$/.test(url.protocol)) found.push({ url: url.href, score: 144 });
+        } catch {
+            // not a URL
+        }
     }
     return found.sort((a, b) => b.score - a.score).map((f) => f.url);
 }
@@ -156,16 +272,28 @@ async function manifestIcons(html, base) {
     }
 }
 
-// favicon.ico: take the largest entry, only if it is stored as PNG.
-function pngFromIco(buf) {
-    if (buf.length < 6 || buf.readUInt32LE(0) !== 0x00010000) return buf;
+// favicon.ico: the largest entry, stored as PNG or as a 32-bit bitmap.
+async function fromIco(buf) {
+    if (buf.length < 22 || buf.readUInt32LE(0) !== 0x00010000) return buf;
     let best;
     for (let i = 0; i < buf.readUInt16LE(4) && 22 + i * 16 <= buf.length; i++) {
         const e = 6 + i * 16;
-        const entry = { w: buf[e] || 256, size: buf.readUInt32LE(e + 8), at: buf.readUInt32LE(e + 12) };
-        if (!best || entry.w > best.w) best = entry;
+        const entry = { w: buf[e] || 256, bits: buf.readUInt16LE(e + 6), size: buf.readUInt32LE(e + 8), at: buf.readUInt32LE(e + 12) };
+        if (!best || entry.w > best.w || (entry.w === best.w && entry.bits > best.bits)) best = entry;
     }
-    return best ? buf.subarray(best.at, best.at + best.size) : buf;
+    const data = buf.subarray(best?.at, best?.at + best?.size);
+    if (data.length < 40 || data.readUInt32LE(0) !== 40) return data; // PNG
+    const width = data.readInt32LE(4);
+    const height = data.readInt32LE(8) / 2; // the second half is the 1-bit mask
+    if (data.readUInt16LE(14) !== 32 || width < 1 || width > 256 || height !== width || data.length < 40 + width * height * 4) return data;
+    const rgba = Buffer.alloc(width * height * 4);
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const from = 40 + ((height - 1 - y) * width + x) * 4; // bottom-up BGRA
+            rgba.set([data[from + 2], data[from + 1], data[from], data[from + 3]], (y * width + x) * 4);
+        }
+    }
+    return sharp(rgba, { raw: { width, height, channels: 4 } }).png().toBuffer();
 }
 
 // ---------- images ----------
@@ -221,81 +349,135 @@ function sanitizeSvg(source) {
 }
 
 // A vector mark, centred with padding in a 128 square.
-async function vector(source, color) {
+async function vector(source, color, tile) {
     const clean = sanitizeSvg(source);
     const [, head, body] = clean.match(/^<svg([^>]*)>([\s\S]*)<\/svg>$/) ?? [];
     const viewBox = head?.match(/viewBox="([^"]*)"/i)?.[1];
     if (!viewBox) throw new Error('SVG without a viewBox');
     const paint = color ? ` fill="${color}"` : head.match(/\sfill="[^"]*"/)?.[0] ?? '';
-    const wrap = (pad) => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128"><svg x="${pad}" y="${pad}" width="${128 - pad * 2}" height="${128 - pad * 2}" viewBox="${viewBox}"${paint}>${body}</svg></svg>`;
+    const ground = tile ? `<rect width="128" height="128" fill="${tile}"/>` : '';
+    const wrap = (pad) => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128">${ground}<svg x="${pad}" y="${pad}" width="${128 - pad * 2}" height="${128 - pad * 2}" viewBox="${viewBox}"${paint}>${body}</svg></svg>`;
     const { plate } = await inspect(Buffer.from(wrap(10)));
-    return { ext: 'svg', data: Buffer.from(wrap(plate === 'light' ? 16 : 10)), plate };
+    return { ext: 'svg', data: Buffer.from(wrap(tile ? 6 : plate === 'light' ? 16 : 10)), plate };
 }
 
-// A downloaded icon, decoded and written again as WebP. Null when too small or blank.
-async function raster(buf) {
+// A downloaded icon, decoded and written again as WebP. Null when too small, too wide or blank.
+// `wide` marks a wordmark: kept only when nothing squarer turns up.
+async function raster(buf, color, maxAspect = 3.2) {
     const isSvg = /<svg[\s>]/i.test(buf.subarray(0, 2000).toString());
     // Rendering to pixels is what makes an SVG safe: librsvg runs no script and loads nothing from a buffer.
-    const input = isSvg ? buf : pngFromIco(buf);
+    const input = isSvg ? (color ? Buffer.from(buf.toString().replace('<svg', `<svg fill="${color}"`)) : buf) : await fromIco(buf);
     const { width, height } = await sharp(input).metadata();
-    if (!isSvg && Math.min(width, height) < 64) return null;
-    if (Math.max(width, height) > Math.min(width, height) * 4) return null;
-    const density = isSvg ? Math.min(2400, Math.max(72, (72 * 256) / Math.max(width, height))) : 72;
-    let mark = await sharp(input, { density, limitInputPixels: 4096 * 4096 }).ensureAlpha().png().toBuffer();
+    if (!isSvg && Math.min(width, height) < 48 && Math.max(width, height) < 96) return null;
+    const density = isSvg ? Math.min(2400, Math.max(72, (72 * 512) / Math.max(width, height))) : 72;
+    let mark = await sharp(input, { density, limitInputPixels: 4096 * 4096 }).resize(512, 512, { fit: 'inside', withoutEnlargement: true }).ensureAlpha().png().toBuffer();
     const corners = async (png) => {
         const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
         return [0, info.width - 1, (info.height - 1) * info.width, info.height * info.width - 1].map((p) => data.subarray(p * 4, p * 4 + 4));
     };
-    const tile = (await corners(mark)).every((c) => c[3] > 250);
+    let found = await corners(mark);
+    // A wordmark on white margins is trimmed like any other; a square tile stays whole.
+    const meta = await sharp(mark).metadata();
+    const square = Math.max(meta.width, meta.height) <= Math.min(meta.width, meta.height) * 1.15;
+    const opaque = found.every((c) => c[3] > 250);
+    const white = opaque && found.every((c) => c[0] > 245 && c[1] > 245 && c[2] > 245);
+    if (opaque && !square) mark = await sharp(mark).trim({ threshold: 12 }).png().toBuffer();
+    else if (!opaque) mark = await sharp(mark).trim({ background: '#0000', threshold: 8 }).png().toBuffer();
+    const trimmed = await sharp(mark).metadata();
+    const aspect = trimmed.width / trimmed.height;
+    if (aspect > maxAspect || aspect < 1 / 3.2) return null;
+
     let image;
     let plate = 'dark';
-    if (tile) {
-        const [r, g, b] = (await corners(mark))[0];
+    if (opaque && square) {
+        const [r, g, b] = found[0];
         image = sharp(mark).resize(128, 128, { fit: 'contain', background: { r, g, b, alpha: 1 } });
     } else {
-        mark = await sharp(mark).trim({ background: '#0000', threshold: 8 }).png().toBuffer();
-        ({ plate } = await inspect(mark));
-        const size = plate === 'light' ? 96 : 108;
+        if (opaque) found = await corners(mark);
+        const background = white ? '#fff' : opaque ? { r: found[0][0], g: found[0][1], b: found[0][2], alpha: 1 } : '#0000';
+        ({ plate } = opaque ? { plate: 'dark' } : await inspect(mark));
+        // A wordmark fills the width of its plate.
+        const size = aspect > 1.6 ? 116 : plate === 'light' ? 96 : 108;
         const pad = (128 - size) / 2;
-        mark = await sharp(mark).resize(size, size, { fit: 'contain', background: '#0000' }).png().toBuffer();
-        image = sharp(mark).extend({ top: pad, bottom: pad, left: pad, right: pad, background: '#0000' });
+        mark = await sharp(mark).resize(size, size, { fit: 'contain', background }).png().toBuffer();
+        image = sharp(mark).extend({ top: pad, bottom: pad, left: pad, right: pad, background });
     }
     const png = await image.png().toBuffer();
     // Blank: nothing visible, or one flat colour.
     const stats = await sharp(png).stats();
-    if ((await inspect(png)).seen < 200 || (tile && stats.channels.slice(0, 3).every((c) => c.stdev < 2))) return null;
-    for (const quality of [92, 80, 60]) {
-        const data = await sharp(png).webp({ quality, alphaQuality: 100 }).toBuffer();
-        if (data.length <= MAX_BYTES) return { ext: 'webp', data, plate };
+    if ((await inspect(png)).seen < 200 || stats.channels.every((c) => c.stdev < 2)) return null;
+    for (const quality of [82, 65, 45]) {
+        const data = await sharp(png).webp({ quality, alphaQuality: 90, effort: 6 }).toBuffer();
+        if (data.length <= MAX_BYTES) return { ext: 'webp', data, plate, wide: aspect > 1.6, small: !isSvg && Math.max(width, height) < 96 };
     }
     return null;
 }
 
-async function siteIcon(site) {
-    const page = await get(site);
-    if (!page.ok) return null; // refused or down: leave it, use the initial
+const rejected = (url) => REJECT.some((part) => url.includes(part));
+
+async function fetched(url, color, maxAspect) {
+    if (rejected(url)) return null;
+    const res = await get(url);
+    if (!res.ok || rejected(res.url)) return null;
+    try {
+        const logo = await raster(res.body, color, maxAspect);
+        return logo && { ...logo, source: url };
+    } catch {
+        return null; // not an image we can decode
+    }
+}
+
+async function siteIcons(sites) {
+    const first = pickSite(sites);
+    const domain = (url) => new URL(url).hostname.split('.').slice(-2).join('.');
+    let page = await get(first);
+    // A refusal is respected: only a site that is down or gone moves on to another domain.
+    if (!page.ok && ![401, 403, 429].includes(page.status)) {
+        const other = pickSite(sites.filter((site) => domain(site) !== domain(first)));
+        if (other) page = await get(other);
+    }
+    if (!page.ok || rejected(page.url)) return [];
     const html = page.body.toString();
     const declared = [...iconLinks(html, page.url), ...(await manifestIcons(html, page.url))];
     const urls = new Set([...declared, new URL('/apple-touch-icon.png', page.url).href, new URL('/favicon.ico', page.url).href]);
-    for (const url of [...urls].slice(0, 10)) {
-        const res = await get(url);
-        if (!res.ok) continue;
-        try {
-            const logo = await raster(res.body);
-            if (logo) return { ...logo, source: url };
-        } catch {
-            // Not an image we can decode.
+    return [...urls].slice(0, 10);
+}
+
+const commonsFile = (value) => `${value.replace(/^http:/, 'https:')}?width=500`;
+
+// Candidates in order of trust; the first large squarish one wins, else a small icon, else a wordmark.
+async function findLogo(c, library, claims) {
+    let wordmark = null;
+    let small = null;
+    const groups = [
+        // Under the company's name, or the name Wikidata knows it by (Advanced Micro Devices is AMD).
+        () => library.get(normal(ALIAS[c.symbols[0]] ?? c.name)) ?? library.get(normal(claims?.label ?? '')) ?? [],
+        // The best-looking website first, then one more on another domain (some are regional or dead).
+        async () => (claims?.P856.length ? (await siteIcons(claims.P856)).map((url) => ({ url })) : []),
+        () => [...(claims?.P8972 ?? []), ...(claims?.P154 ?? [])].slice(0, 4).map((v) => ({ url: commonsFile(v) })),
+        () => (claims?.P2037 ?? []).slice(0, 2).map((org) => ({ url: `https://github.com/${encodeURIComponent(org)}.png?size=200` })),
+    ];
+    for (const group of groups) {
+        for (const { url, color } of await group()) {
+            const logo = await fetched(url, color, READABLE.has(c.symbols[0]) ? 9 : 3.2);
+            if (!logo) continue;
+            if (logo.wide) wordmark ??= logo;
+            else if (logo.small) small ??= logo;
+            else return logo;
         }
     }
-    return null;
+    return small ?? wordmark;
 }
 
 // ---------- run ----------
 
+const readJson = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {});
+const writeSorted = (file, value) => writeFileSync(file, `{\n${Object.keys(value).sort().map((k) => ` ${JSON.stringify(k)}: ${JSON.stringify(value[k])}`).join(',\n')}\n}\n`);
+
 async function main(only) {
     mkdirSync(OUT, { recursive: true });
     mkdirSync(CACHE, { recursive: true });
-    const { tickers } = JSON.parse(readFileSync(root('data/us-tickers.json'), 'utf8'));
+    const { tickers } = readJson(root('data/us-tickers.json'));
     // Share classes of one company (GOOGL and GOOG) share a file.
     const companies = new Map();
     for (const t of tickers) {
@@ -306,33 +488,39 @@ async function main(only) {
     let todo = [...companies.values()];
     if (only.length) todo = todo.filter((c) => c.symbols.some((s) => only.includes(s)));
 
-    const manifest = only.length && existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : {};
+    const manifest = only.length ? readJson(MANIFEST) : {};
+    const sources = only.length ? readJson(SOURCES) : {};
     const save = (c, logo) => {
         const main = c.symbols.find((s) => MARKS[s]) ?? c.symbols[0];
         const file = `${main}.${logo.ext}`;
         writeFileSync(`${OUT}/${file}`, logo.data);
-        for (const s of c.symbols) manifest[s] = { file, source: logo.source, plate: logo.plate };
+        for (const s of c.symbols) {
+            manifest[s] = { file, plate: logo.plate };
+            sources[s] = logo.source;
+        }
     };
-    for (const c of todo) for (const s of c.symbols) delete manifest[s];
+    for (const c of todo) for (const s of c.symbols) { delete manifest[s]; delete sources[s]; }
 
     const rest = [];
     for (const c of todo) {
         const mark = c.symbols.map((s) => MARKS[s]).find(Boolean);
-        if (!mark) { if (!c.symbols.some((s) => REJECT.has(s))) rest.push(c); continue; }
+        if (!mark) { rest.push(c); continue; }
         const res = await get(mark.url);
         if (!res.ok) throw new Error(`${mark.url} returned ${res.status}`);
-        save(c, { ...(await vector(res.body.toString(), mark.color)), source: mark.url });
+        save(c, { ...(await vector(res.body.toString(), mark.tile ? '#fff' : mark.color, mark.tile)), source: mark.url });
     }
 
     if (rest.length) {
-        const sites = await websites(rest);
-        console.log(`${sites.size} of ${rest.length} companies have a website in Wikidata`);
-        const queue = rest.filter((c) => sites.has(c.cik));
+        const library = await libraries();
+        const items = await wikidataItems(rest);
+        const claims = await wikidataClaims([...new Set(items.values())]);
+        console.log(`${items.size} of ${rest.length} companies matched in Wikidata`);
+        const queue = [...rest];
         let done = 0;
         await Promise.all(Array.from({ length: 4 }, async () => {
             for (let c = queue.shift(); c; c = queue.shift()) {
                 try {
-                    const logo = await siteIcon(sites.get(c.cik));
+                    const logo = await findLogo(c, library, claims.get(items.get(c.cik)));
                     if (logo) save(c, logo);
                 } catch (error) {
                     console.log(`${c.symbols[0]}: ${error.message}`);
@@ -342,12 +530,14 @@ async function main(only) {
         }));
     }
 
-    const sorted = Object.fromEntries(Object.keys(manifest).sort().map((k) => [k, manifest[k]]));
-    writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 1)}\n`);
+    writeSorted(MANIFEST, manifest);
+    writeSorted(SOURCES, sources);
     // Files of rejected or vanished companies are not left behind.
-    const used = new Set(Object.values(sorted).map((e) => e.file));
+    const used = new Set(Object.values(manifest).map((e) => e.file));
     for (const file of readdirSync(OUT)) if (!used.has(file)) rmSync(`${OUT}/${file}`);
-    console.log(`${Object.keys(sorted).length} of ${tickers.length} tickers have a logo`);
+    const bytes = [...used].reduce((sum, file) => sum + statSync(`${OUT}/${file}`).size, 0);
+    console.log(`${Object.keys(manifest).length} of ${tickers.length} tickers have a logo, ${Math.round(bytes / 1024)} KB`);
+    console.log(`missing: ${tickers.filter((t) => !manifest[t.symbol]).map((t) => t.symbol).join(' ')}`);
 }
 
 await main(process.argv.slice(2));
