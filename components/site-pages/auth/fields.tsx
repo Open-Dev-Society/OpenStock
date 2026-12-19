@@ -5,6 +5,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { useController, type Control, type FieldError, type FieldValues, type FormState, type Path, type RegisterOptions, type UseFormRegister } from 'react-hook-form';
+import PasswordInput from '@/components/forms/PasswordInput';
 import { Button, TextLink } from '@/components/site/controls';
 import { CheckIcon, GithubIcon } from '@/components/site/icons';
 import { signInWithSocial } from '@/lib/actions/auth.actions';
@@ -31,12 +32,13 @@ export function Field<T extends FieldValues>({ name, label, placeholder, type = 
 }) {
     const { onBlur, ...field } = register(name, validation);
     const errorId = `${name}-error`;
+    const Input = type === 'password' ? PasswordInput : 'input';
     return (
         <div className="os-field content-start">
             <label htmlFor={name}>{label}</label>
-            <input
+            <Input
                 id={name}
-                type={type}
+                type={type === 'password' ? undefined : type}
                 placeholder={placeholder}
                 autoComplete={autoComplete}
                 maxLength={maxLength}
