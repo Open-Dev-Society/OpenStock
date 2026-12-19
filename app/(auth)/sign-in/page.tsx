@@ -8,8 +8,9 @@ import { nextTicker, safeNext } from '@/lib/next-path';
 import { MAX_LISTS, MAX_LIST_SYMBOLS } from '@/lib/watchlist-lists';
 
 // The form on the left of one ruled block; what needs an account and what doesn't on the right.
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
-    const next = safeNext((await searchParams).next);
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; error?: string | string[] }> }) {
+    const { next: wanted, error } = await searchParams;
+    const next = safeNext(wanted);
     await leaveIfSignedIn(next);
     const ticker = nextTicker(next);
     const t = await getTranslations('SignIn');
@@ -23,7 +24,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
                     <Mark className="-bottom-[7px] -right-1.5" />
                     <div className="os-rise os-cell !py-6 [--delay:140ms] min-[996px]:col-span-7 min-[996px]:!py-8">
                         <div className="max-w-[440px]">
-                            <SignInForm next={next} />
+                            {/* Better Auth passes on the provider's own code; both send this one when the person says no */}
+                            <SignInForm next={next} cancelled={error === 'access_denied'} />
                         </div>
                     </div>
 

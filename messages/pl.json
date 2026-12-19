@@ -192,7 +192,8 @@
     "signInFailed": "Nie udało się zalogować",
     "connectionError": "Sprawdź połączenie i spróbuj jeszcze raz.",
     "redirecting": "Przekierowywanie…",
-    "or": "lub"
+    "or": "lub",
+    "cancelled": "Logowanie zostało anulowane. Spróbuj ponownie lub użyj adresu e-mail."
   },
   "CountrySelect": {
     "placeholder": "Wybierz kraj…",

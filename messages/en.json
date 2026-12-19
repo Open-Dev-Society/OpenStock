@@ -192,7 +192,8 @@
     "signInFailed": "Sign in failed",
     "connectionError": "Check your connection and try again.",
     "redirecting": "Redirecting",
-    "or": "or"
+    "or": "or",
+    "cancelled": "Sign-in was cancelled. Try again or use your email."
   },
   "CountrySelect": {
     "placeholder": "Select your country...",
