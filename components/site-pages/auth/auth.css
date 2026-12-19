@@ -39,15 +39,8 @@
   }
 }
 
-/* Arabic: its own face first. By name, because --font-inter and --font-arabic both end in an Arial stand-in, which has
-   Arabic and Latin letters and would win. Its letters join, and its marks need the room. */
-.os-site [dir="rtl"] {
-  --font-body: "IBM Plex Sans Arabic", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-body);
-  font-family: var(--font-body);
-}
+/* Arabic: an address still reads left to right, and the heading's marks need the room (the kit sets the face) */
 .os-site [dir="rtl"] input[type="email"] { direction: ltr; text-align: right; }
-.os-site [dir="rtl"] :is(.os-h1, .os-h4, .os-desc) { letter-spacing: 0; }
 .os-site [dir="rtl"] .os-h1 { line-height: 1.3; }
 
 @media (prefers-reduced-motion: reduce) {
