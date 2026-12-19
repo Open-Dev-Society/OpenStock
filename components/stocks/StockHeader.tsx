@@ -7,6 +7,7 @@ import { isStockInWatchlist } from "@/lib/actions/watchlist.actions";
 import { getCompanyProfile, getLiveQuotes, getNextEarningsDate, getStockMetrics } from "@/lib/actions/finnhub.actions";
 import { cn, formatNumber, formatPrice, formatSymbolForTradingView, isChartEmbeddable } from "@/lib/utils";
 import { hasFinnhubCompanyData, hasFinnhubQuotes } from "@/lib/markets";
+import { findTicker } from "@/lib/seo/tickers";
 import { stockRatios } from "@/lib/stock-metrics";
 import { symbolInfoConfig } from "@/lib/constants";
 import TradingViewWidget from "@/components/TradingViewWidget";
@@ -82,7 +83,7 @@ export default async function StockHeader({ symbol }: { symbol: string }) {
     const ratios = stockRatios(metric ?? undefined, quote?.c, profile?.currency);
     // Crypto and funds (an empty profile) have no company figures: those tiles are left out, not filled with dashes
     const isCompany = hasFinnhubCompanyData(symbol) && (!profile || !!profile.name);
-    const company = profile?.name || symbol;
+    const company = profile?.name || findTicker(symbol)?.name || symbol;
     const money = (value?: number) => (value ? formatPrice(value, currency) : '—');
 
     const stats = [

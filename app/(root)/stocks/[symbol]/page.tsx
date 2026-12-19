@@ -68,6 +68,7 @@ function TechnicalsPanel({ tvSymbol, locale, loading }: { tvSymbol: string; loca
     );
 }
 
+// TradingView has headlines for the large US companies and for coins; elsewhere the box only says "No data here yet"
 async function Headlines({ symbol, tvSymbol }: { symbol: string; tvSymbol: string }) {
     const qualified = qualifyTradingViewSymbol(tvSymbol, await getTradingViewExchange(symbol));
     return qualified.includes(':') ? <TopStories tvSymbol={qualified} height={TECHNICALS_HEIGHT} /> : null;
@@ -141,9 +142,11 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
                         height={TECHNICALS_HEIGHT}
                     />
                 </Panel>
-                <Suspense fallback={null}>
-                    <Headlines symbol={symbol} tvSymbol={tvSymbol} />
-                </Suspense>
+                {(hasFacts || symbol.startsWith('BINANCE:')) && (
+                    <Suspense fallback={null}>
+                        <Headlines symbol={symbol} tvSymbol={tvSymbol} />
+                    </Suspense>
+                )}
             </div>
 
             <div className="flex flex-wrap items-start gap-4 empty:hidden *:min-w-0 *:flex-[1_1_440px]">
