@@ -49,7 +49,7 @@ export function GuideClosing() {
       <Mark className="-bottom-[7px] -right-1.5" />
       <div className="flex flex-col items-start gap-6 px-[var(--cell)] py-8 min-[996px]:py-10">
         <Reveal as="p" className="os-read">
-          <b>Use OpenStock free.</b> Charts, a watchlist and the US filing pages are free. OpenStock is not a broker and this is not investment advice.
+          <b>Use OpenStock free.</b> A free account opens the charts, the filings of large US companies and a watchlist. OpenStock is not a broker and this is not investment advice.
         </Reveal>
         <Button href={LINKS.signUp}>Create a free account</Button>
       </div>

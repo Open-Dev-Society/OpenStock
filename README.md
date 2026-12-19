@@ -137,7 +137,7 @@
 - Fits phones and tablets from 320px wide.
 
 **Public pages**
-- A TradingView chart and the latest SEC filings for every S&P 500 and Nasdaq-100 company at `/s/<ticker>`, and plain comparison guides at `/compare`, with no account needed.
+- An open directory of every S&P 500 and Nasdaq-100 company at `/s`, a short preview of each at `/s/<ticker>`, and plain comparison guides at `/compare`. The full company page (chart, price, technicals, news, financials and SEC filings) needs a free account.
 
 **Community**
 - A [changelog](https://openstock.opendevsociety.org/changelog) that credits everyone who contributed, a [Wall of love](https://openstock.opendevsociety.org/love), and an update banner in the app.

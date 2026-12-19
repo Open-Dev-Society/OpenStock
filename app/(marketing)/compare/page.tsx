@@ -8,7 +8,7 @@ import { GUIDES } from '@/lib/seo/comparisons';
 import { siteUrl } from '@/lib/seo/site';
 
 const title = 'Guides | OpenStock';
-const description = 'What OpenStock is and is not: an open-source stock tracker with TradingView charts, a watchlist, email alerts, and self-hosting. Honest comparisons, no account required.';
+const description = 'What OpenStock is and is not: an open-source stock tracker with TradingView charts, a watchlist, email alerts, and self-hosting. Honest comparisons, free to read.';
 
 export function generateMetadata(): Metadata {
     const url = `${siteUrl()}/compare`;
@@ -27,7 +27,7 @@ export default function GuideIndexPage() {
             <PageHead
                 title="What OpenStock is"
                 accent="for."
-                lead={<><b>Short, factual pages for the questions people actually ask.</b> Charts on this site are TradingView widgets. The signed-in app is free to try.</>}
+                lead={<><b>Short, factual pages for the questions people actually ask.</b> Charts are TradingView widgets, and a free account opens them.</>}
             >
                 <Button href={LINKS.getStarted}>Get started free</Button>
                 <Button href={LINKS.stocks} variant="secondary">Browse US stocks</Button>

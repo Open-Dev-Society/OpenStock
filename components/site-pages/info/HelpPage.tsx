@@ -19,7 +19,7 @@ const PLACES = [
 const FAQS: { question: string; answer: ReactNode }[] = [
   {
     question: "Is OpenStock really free?",
-    answer: "Yes. We run on sponsors and community contributions. Charts, watchlists and research stay free. OpenStock Cloud, coming soon, adds live quotes and email price alerts for $5 a month. Self-hosting includes both.",
+    answer: "Yes. We run on sponsors and community contributions. Charts, watchlists and research stay free with an account; without one, a company page is a short preview. OpenStock Cloud, coming soon, adds live quotes and email price alerts for $5 a month. Self-hosting includes both.",
   },
   {
     question: "How do I add a stock to my watchlist?",
