@@ -8,9 +8,10 @@ export type CountedPlacement = SponsorPlacement | 'unknown';
 export const findActiveSponsor = (slug: unknown): Sponsor | undefined =>
     typeof slug === 'string' ? ACTIVE_SPONSORS.find((sponsor) => sponsor.slug === slug) : undefined;
 
+export const isPlacement = (value: unknown): value is SponsorPlacement => SPONSOR_PLACEMENTS.includes(value as SponsorPlacement);
+
 // A placement we don't know is still a real click, filed under 'unknown' rather than dropped
-export const placementOf = (value: unknown): CountedPlacement =>
-    SPONSOR_PLACEMENTS.includes(value as SponsorPlacement) ? (value as SponsorPlacement) : 'unknown';
+export const placementOf = (value: unknown): CountedPlacement => (isPlacement(value) ? value : 'unknown');
 
 // Crawlers, link unfurlers (Slack, Discord, WhatsApp, Telegram…), uptime checks and scripts. A missing user agent
 // counts as a bot too: every browser sends one. ponytail: a name list, so a disguised bot still counts.
@@ -20,3 +21,19 @@ export const isBot = (userAgent: string | null | undefined): boolean => !userAge
 
 // The counters are bucketed by UTC day, so a monthly report lines up the same wherever it's run
 export const utcDay = (date: Date = new Date()): string => date.toISOString().slice(0, 10);
+
+// A view counts at most once per sponsor and placement per visitor per UTC day. The browser keeps today's
+// seen list under one localStorage key; markViewed returns the value to store when this view is new today,
+// or null when it was already counted (a list from an earlier day is thrown away).
+export const VIEWS_STORAGE_KEY = 'openstock-sponsor-views';
+
+export function markViewed(stored: string | null, slug: string, placement: SponsorPlacement, day: string = utcDay()): string | null {
+    let seen: string[] = [];
+    try {
+        const parsed = JSON.parse(stored ?? 'null');
+        if (parsed?.day === day && Array.isArray(parsed.seen)) seen = parsed.seen;
+    } catch { /* unreadable: start today's list afresh */ }
+    const id = `${slug}:${placement}`;
+    if (seen.includes(id)) return null;
+    return JSON.stringify({ day, seen: [...seen, id] });
+}

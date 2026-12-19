@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowUpRight, Check, Copy, Heart } from 'lucide-react';
 import { ACTIVE_SPONSORS, sponsorHref, type Sponsor } from '@/lib/sponsors';
 import { nextSponsorIndex } from '@/lib/sponsor-rotation';
+import { countSponsorView } from '@/components/sponsors/sponsor-views';
 
 const DONATE_POPUP_KEY = 'opendevsociety-donate-popup-dismissed';
 const SPONSOR_TURN_KEY = 'opendevsociety-sponsor-popup-turn';
@@ -34,7 +35,7 @@ export default function DonatePopup() {
     const [copied, setCopied] = useState(false);
     const isOpen = useRef(false);
 
-    // One sponsor per showing, in turn; each showing counts as one view for that sponsor.
+    // One sponsor per showing, in turn; a showing counts as a view for that sponsor (once a day, like every placement).
     const show = useCallback(() => {
         if (isOpen.current || ACTIVE_SPONSORS.length === 0) return;
         isOpen.current = true;
@@ -45,10 +46,7 @@ export default function DonatePopup() {
         setCopied(false);
         setSponsor(next);
         setOpen(true);
-        // Fire and forget: a failed or blocked beacon must never get in the way of the dialog
-        try {
-            navigator.sendBeacon?.('/api/sponsor-view', JSON.stringify({ slug: next.slug, placement: 'popup' }));
-        } catch { /* views are best effort */ }
+        countSponsorView(next.slug, 'popup');
     }, []);
 
     useEffect(() => {
