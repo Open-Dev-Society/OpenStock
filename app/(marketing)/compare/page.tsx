@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import PageTop from '@/components/site/legacy/PageTop';
-import RailSection from '@/components/site/legacy/RailSection';
-import { Accent, LinkArrow } from '@/components/site/legacy/primitives';
-import '@/components/site-pages/stocks/stocks.css';
+import { Button } from '@/components/site/controls';
+import { LINKS } from '@/components/site/links';
+import { PageHead } from '@/components/site/page-head';
+import { CellGrid } from '@/components/site-pages/info/cells';
+import { GuideCell, GuideClosing } from '@/components/site-pages/info/guides';
 import { GUIDES } from '@/lib/seo/comparisons';
 import { siteUrl } from '@/lib/seo/site';
 
@@ -24,26 +24,27 @@ export function generateMetadata(): Metadata {
 export default function GuideIndexPage() {
     return (
         <>
-            <PageTop
-                kicker="Guides"
-                title={<>What OpenStock <Accent>is for.</Accent></>}
-                lede="Short, factual pages for the questions people actually ask. Charts on this site are TradingView widgets. The signed-in app is free to try."
-            />
+            <PageHead
+                title="What OpenStock is"
+                accent="for."
+                lead={<><b>Short, factual pages for the questions people actually ask.</b> Charts on this site are TradingView widgets. The signed-in app is free to try.</>}
+            >
+                <Button href={LINKS.getStarted}>Get started free</Button>
+                <Button href={LINKS.stocks} variant="secondary">Browse US stocks</Button>
+            </PageHead>
 
-            <RailSection className="ok-section" aria-label="All guides">
-                <ul className="ok-wrap grid gap-[24px] md:grid-cols-2">
-                    {GUIDES.map((guide) => (
-                        <li key={guide.slug} className="st-card ok-panel flex flex-col gap-[12px]">
-                            <p className="ok-chip !text-[var(--accent)]">{guide.kicker}</p>
-                            <h2 className="ok-title">
-                                <Link href={`/compare/${guide.slug}`} className="st-stretch">{guide.title}</Link>
-                            </h2>
-                            <p className="ok-body">{guide.description}</p>
-                            <p className="ok-chip st-go mt-auto pt-[8px] !text-[var(--ink)]" aria-hidden="true">Read the guide <LinkArrow /></p>
-                        </li>
-                    ))}
-                </ul>
-            </RailSection>
+            <CellGrid label="All guides" flush columns="min-[640px]:grid-cols-2 min-[996px]:grid-cols-3" className="mb-[var(--space-section-phone)] min-[996px]:mb-[var(--space-section)]">
+                {GUIDES.map((guide) => (
+                    <li key={guide.slug}>
+                        <GuideCell guide={guide}>
+                            <h2 className="os-h4 underline-offset-4 group-hover:underline group-focus-visible:underline">{guide.title}</h2>
+                            <span className="os-desc">{guide.description}</span>
+                        </GuideCell>
+                    </li>
+                ))}
+            </CellGrid>
+
+            <GuideClosing />
         </>
     );
 }

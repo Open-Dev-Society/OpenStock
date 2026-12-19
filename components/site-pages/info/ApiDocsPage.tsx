@@ -1,16 +1,21 @@
-import Pair from "@/components/site/legacy/Pair";
-import RailSection from "@/components/site/legacy/RailSection";
-import { Accent, Board, Button, Heading, LinkArrow, ProductCard } from "@/components/site/legacy/primitives";
-import { ANCHOR, HeroText, PROSE, RULE, SectionHead, WithToc, ext } from "@/components/site-pages/info/parts";
-import Toc from "@/components/site-pages/info/Toc";
-import { REPO_URL } from "@/lib/constants";
-import { LATEST_RELEASE } from "@/lib/changelog";
+// /api-docs: the two data modes with what each market gets (#market-data), the email path step by step (#ai), the four
+// jobs as a timetable (#jobs) and the services as linked cells (#stack).
 
-// /api-docs: how OpenStock works. Market data (#market-data), AI (#ai), background jobs (#jobs) and the stack (#stack).
+import { Button } from "@/components/site/controls";
+import { Mark, SectionDivider, SectionHeading } from "@/components/site/frame";
+import { LINKS } from "@/components/site/links";
+import { PageHead } from "@/components/site/page-head";
+import { Reveal } from "@/components/site/reveal";
+import { LATEST_RELEASE } from "@/lib/changelog";
+import { CellGrid, CellLink } from "./cells";
 
 const DATA_MODES = [
   { name: "Cached", cadence: "Hourly", body: "Default for the public site. Quotes are fetched once an hour and shared by every user, so cost grows with symbols, not people." },
-  { name: "Realtime", cadence: "Every 15 seconds", body: "For OpenStock Cloud and self-hosting. Set NEXT_PUBLIC_OPENSTOCK_DATA_MODE=realtime and on-screen prices refresh live and email price alerts turn on." },
+  {
+    name: "Realtime",
+    cadence: "Every 15 seconds",
+    body: <>For OpenStock Cloud and self-hosting. Set <code className="os-code text-[var(--ink)]">NEXT_PUBLIC_OPENSTOCK_DATA_MODE=realtime</code> and on-screen prices refresh live and email price alerts turn on.</>,
+  },
 ];
 
 const COVERAGE = [
@@ -42,170 +47,117 @@ const STACK = [
   ["Kit", "Newsletter broadcasts for the weekly digest.", "https://kit.com"],
 ];
 
-const TOC = [
-  { id: "market-data", label: "Market data" },
-  { id: "ai", label: "AI" },
-  { id: "jobs", label: "Background jobs" },
-  { id: "stack", label: "Stack" },
-];
-
-const ENV = "NEXT_PUBLIC_OPENSTOCK_DATA_MODE=realtime";
-
-// The env var is one long word: set it as code and let it break instead of widening the page on phones
-const ModeBody = ({ text }: { text: string }) => {
-  const [before, after] = text.split(ENV);
-  return after === undefined ? <>{text}</> : (
-    <>
-      {before}
-      <code className="rounded-[4px] bg-[var(--raised)] px-[4px] py-px font-[family-name:var(--font-mono)] text-[13px] text-[var(--ink)] [overflow-wrap:anywhere]">{ENV}</code>
-      {after}
-    </>
-  );
-};
-
-function Mode({ name, cadence, body }: { name: string; cadence: string; body: string }) {
-  return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-[12px]">
-        <Heading as="h3" size="title">{name}</Heading>
-        <span className="ok-pill !text-[12px]">{cadence}</span>
-      </div>
-      <p className={`${PROSE} mt-[16px]`}>
-        <ModeBody text={body} />
-      </p>
-    </>
-  );
-}
-
 export default function ApiDocsPage() {
-  const version = `v${LATEST_RELEASE.id.replaceAll("-", ".")}`;
   return (
     <>
-      <RailSection line={false} className="ok-section" aria-label="Architecture">
-        <div className="ok-wrap">
-          <Pair
-            split={[680, 519]}
-            fill="right"
-            left={
-              <HeroText
-                kicker="Architecture"
-                title={<>How OpenStock <Accent>works.</Accent></>}
-                lede="A transparent look at the event-driven, multi-provider system behind your market data and emails."
-              />
-            }
-            right={
-              <dl className="flex h-full flex-col justify-center">
-                <dt className="ok-chip">Current release</dt>
-                <dd className="ok-figure ok-num mt-[8px] !text-[36px] !leading-[42px] sm:!text-[44px] sm:!leading-[50px]">{version}</dd>
-                <dt className="ok-chip mt-[28px]">AI</dt>
-                <dd className="mt-[8px]"><span className="ok-pill !text-[13px]">Gemini with MiniMax fallback</span></dd>
-                <dt className="ok-chip mt-[20px]">License</dt>
-                <dd className="mt-[8px]"><span className="ok-pill !text-[13px]">Open source · AGPL-3.0</span></dd>
-              </dl>
-            }
-          />
+      <PageHead title="How OpenStock" accent="works." lead={<b>A transparent look at the event-driven, multi-provider system behind your market data and emails.</b>}>
+        <Button href={LINKS.github}>Read the code</Button>
+        <ul className="flex w-full flex-wrap gap-2 pt-2">
+          <li className="os-chip">v{LATEST_RELEASE.id.replaceAll("-", ".")}</li>
+          <li className="os-chip">Gemini with MiniMax fallback</li>
+          <li className="os-chip">Open source · AGPL-3.0</li>
+        </ul>
+      </PageHead>
+
+      <section id="market-data" className="os-section">
+        <SectionDivider index={1} total={4} label="Market data" />
+        <div className="os-container os-head flex flex-col gap-5">
+          <SectionHeading accent="one cache." className="pb-2">Two data modes,</SectionHeading>
+          <Reveal as="p" className="os-read max-w-[700px]">
+            <b>Charts always stream from TradingView.</b> Everything we price ourselves goes through a shared cache with timeouts, so a slow provider never stalls a page.
+          </Reveal>
         </div>
-      </RailSection>
-
-      <RailSection className="ok-section" aria-label="How it works">
-        <div className="ok-wrap">
-          <WithToc toc={<Toc items={TOC} />}>
-            <div className="flex flex-col gap-[64px] md:gap-[96px]">
-              <section id="market-data" className={ANCHOR} aria-labelledby="market-data-h">
-                <SectionHead
-                  id="market-data-h"
-                  kicker="Market data"
-                  title={<>Two data modes, <Accent>one cache</Accent></>}
-                  lede="Charts always stream from TradingView. Everything we price ourselves goes through a shared cache with timeouts, so a slow provider never stalls a page."
-                />
-                <Pair className="mt-[32px]" split={[600, 599]} fill="right" left={<Mode {...DATA_MODES[0]} />} right={<Mode {...DATA_MODES[1]} />} />
-                <ProductCard className="relative z-[2] mt-[24px]" cardClassName="px-[16px] pb-[12px] pt-[16px] sm:px-[20px]">
-                  <table className="w-full border-collapse text-left">
-                    <caption className="ok-ui-title pb-[12px] text-left !text-[18px]">Coverage by market</caption>
-                    <thead>
-                      <tr className="ok-axis">
-                        <th scope="col" className="pb-[8px] font-normal">Market</th>
-                        <th scope="col" className="w-[22%] pb-[8px] pe-[12px] font-normal">Charts</th>
-                        <th scope="col" className="w-[30%] pb-[8px] font-normal">Our quotes and alerts</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {COVERAGE.map(([market, charts, quotes]) => (
-                        <tr key={market} className="ok-ui shadow-[inset_0_1px_0_0_var(--hairline)]">
-                          <th scope="row" className="py-[12px] pe-[12px] font-normal text-[var(--ink)]">{market}</th>
-                          <td className="py-[12px] pe-[12px] text-[var(--muted)]">{charts}</td>
-                          <td className="py-[12px]">
-                            {quotes === "Yes" ? <span className="ok-pill">Yes</span> : <span className="ok-meta ps-[9px]">No</span>}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </ProductCard>
-                <Button href={`${REPO_URL}/blob/main/MARKET_SUPPORT.md`} variant="outline" className="mt-[24px]">
-                  Full market support notes
-                </Button>
-              </section>
-
-              <section id="ai" className={ANCHOR} aria-labelledby="ai-h">
-                <div className="grid items-start gap-[32px] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                  <SectionHead
-                    id="ai-h"
-                    kicker="AI"
-                    title={<>Emails that don’t go down with a <Accent>provider</Accent></>}
-                    lede="Welcome emails and news summaries are written by Gemini 2.5 Flash-Lite. If it fails, the request is retried on MiniMax (MiniMax-M3.1-Flash by default), or on Siray when that is the only fallback key set. Set MINIMAX_MODEL to MiniMax-M3 or keep your configured model override."
-                  />
-                  <ProductCard className="relative z-[2]" cardClassName="p-[8px]">
-                    <ol>
-                      {FLOW.map((step, i) => (
-                        <li key={step} className="po-row flex items-center gap-[12px] px-[12px] py-[12px]">
-                          <span
-                            className={`grid size-[32px] flex-none place-items-center rounded-full ok-num font-[family-name:var(--font-text)] text-[14px] font-semibold ${i === FLOW.length - 1 ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "bg-[var(--tint-1)] text-[var(--accent)]"}`}
-                            aria-hidden="true"
-                          >
-                            {i + 1}
-                          </span>
-                          <span className="ok-ui !text-[15px]">{step}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </ProductCard>
-                </div>
-              </section>
-
-              <section id="jobs" className={ANCHOR} aria-labelledby="jobs-h">
-                <SectionHead id="jobs-h" kicker="Background jobs" title={<>Four jobs keep things <Accent>moving</Accent></>} />
-                <Board cols={2} className="mt-[32px]">
-                  {JOBS.map(({ title, trigger, body }) => (
-                    <div key={title} className="flex flex-col p-[24px]">
-                      <p className="font-[family-name:var(--font-mono)] text-[13px] leading-[18px] text-[var(--accent)]">{trigger}</p>
-                      <Heading as="h3" size="title" className="mt-[12px]">{title}</Heading>
-                      <p className={`${PROSE} mt-[12px]`}>{body}</p>
-                    </div>
-                  ))}
-                </Board>
-              </section>
-
-              <section id="stack" className={ANCHOR} aria-labelledby="stack-h">
-                <SectionHead id="stack-h" kicker="Stack" title={<>Built on services you can <Accent>inspect</Accent></>} />
-                <ul className={`mt-[32px] border-t ${RULE}`}>
-                  {STACK.map(([name, body, url]) => (
-                    <li key={name} className={`border-b ${RULE}`}>
-                      <a href={url} {...ext} className="group flex flex-col gap-[4px] py-[16px] sm:flex-row sm:items-baseline sm:gap-[24px]">
-                        <span className="flex w-[176px] flex-none items-center gap-[6px] font-[family-name:var(--font-text)] text-[17px] font-semibold leading-[24px] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
-                          {name}
-                          <LinkArrow external className="text-[15px] text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]" />
-                        </span>
-                        <span className={PROSE}>{body}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+        <div className="os-container os-rule-t grid min-[768px]:grid-cols-2">
+          {DATA_MODES.map(({ name, cadence, body }, index) => (
+            <div key={name} className="flex min-w-0 flex-col gap-4 border-[var(--line)] p-[var(--cell)] max-[767px]:[&+div]:border-t min-[768px]:gap-6 min-[768px]:[&+div]:border-l">
+              <h3 className="os-h4">{name}</h3>
+              <Reveal delay={index * 80} className="flex flex-col gap-3">
+                <p className="os-h3 os-accent">{cadence}</p>
+                {/* The env var name is one long word; let it break instead of widening the page on phones */}
+                <p className="os-desc max-w-[480px] [overflow-wrap:anywhere]">{body}</p>
+              </Reveal>
             </div>
-          </WithToc>
+          ))}
         </div>
-      </RailSection>
+        <div className="os-container os-rule-t">
+          <table className="w-full border-collapse text-left">
+            <caption className="sr-only">What each market gets</caption>
+            <thead>
+              <tr className="os-mono align-bottom text-[var(--muted)]">
+                <th scope="col" className="w-[42%] px-[var(--cell)] py-4 font-normal min-[768px]:w-1/2">Market</th>
+                <th scope="col" className="px-2 py-4 font-normal min-[768px]:px-3">Charts</th>
+                <th scope="col" className="px-[var(--cell)] py-4 font-normal">Our quotes and alerts</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COVERAGE.map(([market, charts, quotes]) => (
+                <tr key={market} className="os-rule-t os-row-hover">
+                  <th scope="row" className="px-[var(--cell)] py-4 font-medium">{market}</th>
+                  <td className="px-2 py-4 text-[var(--muted)] min-[768px]:px-3">{charts}</td>
+                  <td className={`px-[var(--cell)] py-4 ${quotes === "Yes" ? "font-medium text-[var(--accent)]" : "text-[var(--muted)]"}`}>{quotes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="os-container os-cell os-rule-t os-rule-b">
+          <Button href={`${LINKS.github}/blob/main/MARKET_SUPPORT.md`} variant="secondary">Full market support notes</Button>
+        </div>
+      </section>
+
+      <section id="ai" className="os-section">
+        <SectionDivider index={2} total={4} label="AI" />
+        <div className="os-container os-head flex flex-col gap-5">
+          <SectionHeading accent="with a provider." className="pb-2 min-[996px]:w-3/4">Emails that don’t go down</SectionHeading>
+          <Reveal as="p" className="os-read max-w-[760px] [overflow-wrap:anywhere]">
+            <b>Welcome emails and news summaries are written by Gemini 2.5 Flash-Lite.</b> If it fails, the request is retried on MiniMax (MiniMax-M3.1-Flash by default), or on Siray when that is the only fallback key set. Set MINIMAX_MODEL to MiniMax-M3 or keep your configured model override.
+          </Reveal>
+        </div>
+        <ol className="os-container os-rule-t os-rule-b grid min-[996px]:grid-cols-5">
+          {FLOW.map((step, index) => (
+            <li key={step} className="relative flex items-baseline gap-4 border-[var(--line)] p-[var(--cell)] max-[995px]:[&+li]:border-t min-[996px]:flex-col min-[996px]:gap-10 min-[996px]:[&+li]:border-l">
+              {index > 0 && <Mark className="-left-[7px] -top-[7px] max-[995px]:hidden" />}
+              <span className="os-mono text-[var(--accent)]">{index + 1}</span>
+              <Reveal as="span" kind="from-left" delay={index * 90} className="font-medium">{step}</Reveal>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="jobs" className="os-section">
+        <SectionDivider index={3} total={4} label="Background jobs" />
+        <div className="os-container os-head">
+          <SectionHeading accent="things moving." className="pb-2">Four jobs keep</SectionHeading>
+        </div>
+        <ul className="os-container os-rule-t">
+          {JOBS.map(({ title, trigger, body }) => (
+            <li key={title} className="os-rule-b os-row-hover grid min-[768px]:grid-cols-[3fr_3fr_6fr] min-[768px]:[&>*+*]:border-l min-[768px]:[&>*+*]:border-[var(--line)] min-[768px]:[&>*]:py-6">
+              <p className="os-mono px-[var(--cell)] pt-5 !leading-8 text-[var(--accent)]">{trigger}</p>
+              <h3 className="os-h4 px-[var(--cell)]">{title}</h3>
+              <div className="px-[var(--cell)] pb-5 pt-2">
+                <Reveal as="p" className="os-desc min-[768px]:pt-1">{body}</Reveal>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="stack" className="os-section">
+        <SectionDivider index={4} total={4} label="Stack" />
+        <div className="os-container os-head">
+          <SectionHeading accent="you can inspect." className="pb-2">Built on services</SectionHeading>
+        </div>
+        <CellGrid columns="min-[640px]:grid-cols-2 min-[996px]:grid-cols-3">
+          {STACK.map(([name, body, url]) => (
+            <li key={name}>
+              <CellLink href={url}>
+                <span className="os-h4 underline-offset-4 group-hover:underline group-focus-visible:underline">{name}</span>
+                <span className="os-desc">{body}</span>
+              </CellLink>
+            </li>
+          ))}
+        </CellGrid>
+      </section>
     </>
   );
 }

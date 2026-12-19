@@ -1,15 +1,21 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import JsonLd from '@/components/seo/JsonLd';
-import RailSection from '@/components/site/legacy/RailSection';
-import { Button, Heading, Kicker, Lede, LinkArrow, Panel } from '@/components/site/legacy/primitives';
-import { Closing, Crumbs, Faq } from '@/components/site-pages/stocks/parts';
+import { Button, TextLink } from '@/components/site/controls';
+import { Mark, SectionDivider, SectionHeading } from '@/components/site/frame';
+import { PlusIcon } from '@/components/site/icons';
+import { LINKS } from '@/components/site/links';
+import { Reveal } from '@/components/site/reveal';
+import { CellGrid } from '@/components/site-pages/info/cells';
+import { GuideCell, GuideClosing, GuideTitle } from '@/components/site-pages/info/guides';
 import { findGuide, GUIDES } from '@/lib/seo/comparisons';
 import { siteUrl } from '@/lib/seo/site';
-import { findTicker, tickerPath } from '@/lib/seo/tickers';
 
-const EXAMPLES = ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'JPM', 'XOM'];
+// Where a guide points in words to something with an address.
+const READ_ON: Record<string, { label: string; href: string }> = {
+    'free-tradingview-alternative': { label: 'Read the source on GitHub', href: LINKS.github },
+    'self-hosted-stock-tracker': { label: 'Open the Self-hosting section of the README', href: `${LINKS.github}#self-hosting` },
+};
 
 type Params = { slug: string };
 
@@ -43,7 +49,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
 
     const origin = siteUrl();
     const url = `${origin}/compare/${guide.slug}`;
-    const examples = EXAMPLES.map((symbol) => findTicker(symbol)).filter((ticker) => ticker !== undefined);
+    const more = READ_ON[guide.slug];
     const others = GUIDES.filter((other) => other.slug !== guide.slug);
 
     return (
@@ -78,106 +84,91 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
                 ],
             }} />
 
-            <RailSection line={false} className="pt-[24px] pb-[var(--sec-bottom)] md:pt-[32px]">
-                <div className="ok-wrap">
-                    <Crumbs items={[{ label: 'OpenStock', href: '/' }, { label: 'Guides', href: '/compare' }, { label: guide.title }]} />
-                    <div className="mt-[24px] grid gap-[24px] lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-                        <div>
-                            <Kicker className="mb-[12px] !text-[var(--accent)]">{guide.kicker}</Kicker>
-                            <Heading as="h1" size="h1" className="max-w-[720px] [overflow-wrap:anywhere]">{guide.title}</Heading>
-                            <Lede className="mt-[20px] max-w-[620px]">{guide.lede}</Lede>
-                            <div className="mt-[28px] flex flex-wrap gap-[12px]">
-                                <Button href="/sign-in" variant="accent">Get started free</Button>
-                                <Button href="/s" variant="outline">Browse US stocks</Button>
-                            </div>
-                        </div>
-                        <Panel fill className="!p-[20px]">
-                            <nav aria-label="On this page">
-                                <p className="ok-chip">On this page</p>
-                                <ol className="mt-[8px]">
-                                    {[...guide.sections.map((section, i) => ({ href: `#${sectionId(i)}`, label: section.heading })), { href: '#questions-h', label: 'Questions' }].map((item) => (
-                                        <li key={item.href} className="border-t border-[var(--hairline)] first:border-t-0">
-                                            <a href={item.href} className="st-co !mx-0 !justify-start !px-0">
-                                                <span className="ok-ui">{item.label}</span>
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ol>
-                            </nav>
-                        </Panel>
+            <nav aria-label="Breadcrumb" className="os-container os-rule-b">
+                <ol className="os-mono flex flex-wrap gap-x-2 px-[var(--cell)] py-3 text-[var(--muted)]">
+                    <li><TextLink href="/" tone="ink">OpenStock</TextLink></li>
+                    <li className="before:mr-2 before:content-['/']"><TextLink href={LINKS.guides} tone="ink">Guides</TextLink></li>
+                    <li aria-current="page" className="max-[767px]:sr-only before:mr-2 before:content-['/']">{guide.title}</li>
+                </ol>
+            </nav>
+
+            <div className="os-container os-rule-b grid min-[996px]:grid-cols-2">
+                <Mark className="-bottom-[7px] -left-1.5" />
+                <Mark className="-bottom-[7px] -right-1.5" />
+                <h1 className="os-h1 os-rise px-[var(--cell)] pb-4 pt-8 [overflow-wrap:anywhere] min-[996px]:self-center min-[996px]:py-14"><GuideTitle guide={guide} /></h1>
+                <div className="os-rise flex flex-col justify-center gap-6 px-[var(--cell)] pb-8 [--delay:90ms] min-[996px]:border-l min-[996px]:border-[var(--line)] min-[996px]:py-14">
+                    <p className="os-read">{guide.lede}</p>
+                    <div className="flex flex-wrap gap-2">
+                        <Button href={LINKS.getStarted}>Get started free</Button>
+                        <Button href={LINKS.stocks} variant="secondary">Browse US stocks</Button>
                     </div>
                 </div>
-            </RailSection>
+            </div>
 
-            <RailSection className="ok-section" aria-label={guide.title}>
-                <div className="ok-wrap">
+            <nav aria-label="On this page" className="os-container">
+                <ul className="flex flex-wrap gap-2 p-[var(--cell)]">
+                    {[...guide.sections.map((section, i) => ({ href: `#${sectionId(i)}`, label: section.heading })), { href: '#questions', label: 'Questions' }].map((item) => (
+                        <li key={item.href}>
+                            <a href={item.href} className="os-chip !min-h-10 transition-[background-color,scale] duration-[var(--dur-short)] hover:bg-[var(--tint-strong)] active:scale-95 motion-reduce:transition-none">{item.label}</a>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+
+            <section className="os-section" aria-label={guide.title}>
+                <SectionDivider index={1} total={3} label={guide.kicker} />
+                <div className="os-container">
                     {guide.sections.map((section, i) => (
-                        <section
-                            key={section.heading}
-                            id={sectionId(i)}
-                            aria-labelledby={`${sectionId(i)}-h`}
-                            className={`grid scroll-mt-[96px] gap-[16px] py-[32px] md:py-[40px] lg:grid-cols-[430fr_670fr] lg:gap-[24px] ${i ? 'border-t border-[var(--hairline-strong)]' : '!pt-0'}`}
-                        >
-                            <div>
-                                <h2 id={`${sectionId(i)}-h`} className="ok-title max-w-[400px]">{section.heading}</h2>
-                            </div>
-                            <div className="flex max-w-[680px] flex-col gap-[16px]">
+                        <section key={section.heading} id={sectionId(i)} aria-labelledby={`${sectionId(i)}-h`} className="os-rule-b grid min-[996px]:grid-cols-12">
+                            <h2 id={`${sectionId(i)}-h`} className="os-h4 px-[var(--cell)] pt-6 min-[996px]:col-span-4 min-[996px]:py-8">{section.heading}</h2>
+                            <Reveal className="flex flex-col gap-4 px-[var(--cell)] pb-6 pt-3 min-[996px]:col-span-8 min-[996px]:border-l min-[996px]:border-[var(--line)] min-[996px]:py-8">
                                 {section.paragraphs.map((paragraph) => (
                                     // Env var names are one long word; let them break instead of widening the page on phones
-                                    <p key={paragraph} className="ok-body !text-[17px] !leading-[26px] [overflow-wrap:anywhere]">{paragraph}</p>
+                                    <p key={paragraph} className="os-desc max-w-[640px] !leading-7 [overflow-wrap:anywhere]">{paragraph}</p>
                                 ))}
-                            </div>
+                            </Reveal>
                         </section>
                     ))}
                 </div>
-            </RailSection>
+            </section>
 
-            <Faq id="questions-h" title="Questions" items={guide.faqs.map((faq) => ({ q: faq.question, a: faq.answer }))} />
-
-            {examples.length > 0 && (
-                <RailSection className="ok-section" aria-labelledby="lookup-h">
-                    <div className="ok-wrap">
-                        <Heading id="lookup-h">Look up a company</Heading>
-                        <ul className="st-cells mt-[32px] grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-                            {examples.map((ticker) => (
-                                <li key={ticker.symbol}>
-                                    <Link href={tickerPath(ticker.symbol)} className="st-cell">
-                                        <span className="st-sym !text-[var(--accent)]">{ticker.symbol}</span>
-                                        <span className="ok-ui">{ticker.name}</span>
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
+            <section id="questions" className="os-section" aria-labelledby="questions-h">
+                <SectionDivider index={2} total={3} label="Questions" />
+                <div className="os-container os-rule-b grid min-[996px]:grid-cols-12">
+                    <div className="flex flex-col items-start gap-3 px-[var(--cell)] py-6 min-[996px]:col-span-4">
+                        <h2 id="questions-h" className="os-h4">Questions</h2>
+                        {more && <TextLink href={more.href} className="os-label">{more.label}</TextLink>}
+                        <TextLink href={LINKS.guides} tone="ink" className="os-label">All guides</TextLink>
                     </div>
-                </RailSection>
-            )}
-
-            <RailSection className="ok-section" aria-labelledby="others-h">
-                <div className="ok-wrap">
-                    <Heading id="others-h" size="title">Other guides</Heading>
-                    <ul className="mt-[12px] border-t border-[var(--hairline-strong)]">
-                        {others.map((other) => (
-                            <li key={other.slug} className="border-b border-[var(--hairline-strong)]">
-                                <Link href={`/compare/${other.slug}`} className="st-row-link group flex min-h-[56px] items-center justify-between gap-[16px] py-[12px]">
-                                    <span className="text-[17px] font-semibold leading-[24px] text-[var(--ink)] transition-colors duration-150 group-hover:text-[var(--accent)]">
-                                        {other.title}
-                                    </span>
-                                    <span className="ok-chip st-go shrink-0 group-hover:!text-[var(--accent)]" aria-hidden="true">{other.kicker} <LinkArrow /></span>
-                                </Link>
-                            </li>
+                    <div className="min-w-0 border-[var(--line)] max-[995px]:border-t min-[996px]:col-span-8 min-[996px]:border-l">
+                        {guide.faqs.map((faq) => (
+                            <details key={faq.question} className="group border-[var(--line)] [&+details]:border-t">
+                                <summary className="os-row-hover flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-[var(--cell)] py-4 font-medium !-outline-offset-2 active:bg-[var(--tint-strong)] [&::-webkit-details-marker]:hidden">
+                                    {faq.question}
+                                    <PlusIcon className="size-4 shrink-0 text-[var(--accent)] transition-[rotate] duration-[var(--dur-base)] group-open:rotate-45 motion-reduce:transition-none" />
+                                </summary>
+                                <p className="os-desc max-w-[688px] px-[var(--cell)] pb-6 !leading-7 [overflow-wrap:anywhere]">{faq.answer}</p>
+                            </details>
                         ))}
-                    </ul>
+                    </div>
                 </div>
-            </RailSection>
+            </section>
 
-            <Closing
-                title={<>Use OpenStock <span className="ok-accent">free</span></>}
-                body="Charts, a watchlist and the US filing pages are free. OpenStock is not a broker and this is not investment advice."
-                href="/sign-up"
-                label="Create a free account"
-                figure="$0"
-                meta="to start, and to keep using. Sign up with an email."
-            />
+            <section className="os-section">
+                <SectionDivider index={3} total={3} label="Guides" />
+                <div className="os-container os-head"><SectionHeading accent="guides." className="pb-2">Other</SectionHeading></div>
+                <CellGrid columns="min-[768px]:grid-cols-6">
+                    {others.map((other, i) => (
+                        <li key={other.slug} className={i < 3 ? 'min-[768px]:col-span-2' : 'min-[768px]:col-span-3'}>
+                            <GuideCell guide={other}>
+                                <h3 className="os-h4 underline-offset-4 group-hover:underline group-focus-visible:underline">{other.title}</h3>
+                            </GuideCell>
+                        </li>
+                    ))}
+                </CellGrid>
+            </section>
+
+            <GuideClosing />
         </>
     );
 }

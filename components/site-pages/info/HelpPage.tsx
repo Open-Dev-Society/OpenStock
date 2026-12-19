@@ -1,14 +1,22 @@
-import { ArrowDown, Mail } from "lucide-react";
-import Pair from "@/components/site/legacy/Pair";
-import RailSection from "@/components/site/legacy/RailSection";
-import { Accent, Button, Heading, Kicker, Lede } from "@/components/site/legacy/primitives";
-import { ANCHOR, CARD, HeroText, PROSE, RULE, Plus } from "@/components/site-pages/info/parts";
-import OpenOnHash from "@/components/site-pages/info/OpenOnHash";
-import { DISCORD_URL, REPO_URL } from "@/lib/constants";
+// /help: three places to go as whole-cell links, every question (#faq, each #faq-<n>) with its answer in the open, then
+// the email address.
 
-// /help: three ways in, the FAQ (#faq, each answer #faq-<n>, opened when linked) and the email fallback.
+import type { ReactNode } from "react";
+import { Button, TextLink } from "@/components/site/controls";
+import { Mark, SectionDivider, SectionHeading } from "@/components/site/frame";
+import { LINKS } from "@/components/site/links";
+import { PageHead } from "@/components/site/page-head";
+import { Reveal } from "@/components/site/reveal";
+import { GOOD_FIRST_ISSUES_URL } from "@/lib/constants";
+import { CellLink } from "./cells";
 
-const FAQS = [
+const PLACES = [
+  { title: "How it works", body: "Data sources, background jobs and the AI behind the emails.", link: "Read the architecture", href: LINKS.architecture },
+  { title: "Community chat", body: "Get answers from other users and the maintainers.", link: "Join Discord", href: LINKS.discord },
+  { title: "Report a bug", body: "Found something broken? Tell us on GitHub.", link: "Open an issue", href: `${LINKS.github}/issues` },
+];
+
+const FAQS: { question: string; answer: ReactNode }[] = [
   {
     question: "Is OpenStock really free?",
     answer: "Yes. We run on sponsors and community contributions. Charts, watchlists and research stay free. OpenStock Cloud, coming soon, adds live quotes and email price alerts for $5 a month. Self-hosting includes both.",
@@ -35,106 +43,83 @@ const FAQS = [
   },
   {
     question: "My alert hasn’t fired.",
-    answer: "Price alerts are part of OpenStock Cloud (or a self-hosted instance in realtime mode). There they are checked every five minutes and emailed to your account address when the price crosses your target, or the 20, 50, 100 or 200-day moving average you picked. Check the alert’s status on the watchlist page.",
+    answer: (
+      <>
+        Price alerts are part of OpenStock Cloud (or a self-hosted instance in realtime mode). There they are checked every five minutes and emailed to your account address when the price crosses your target, or the 20, 50, 100 or 200-day moving average you picked. Check the alert’s status on the{" "}
+        <TextLink href={LINKS.watchlist} inline>watchlist page</TextLink>.
+      </>
+    ),
   },
   {
     question: "Can I contribute code or designs?",
-    answer: "Absolutely. Issues labelled “good first issue” are a good start. We welcome designers, developers and writers alike.",
+    answer: (
+      <>
+        Absolutely. Issues labelled <TextLink href={GOOD_FIRST_ISSUES_URL} inline>“good first issue”</TextLink> are a good start. We welcome designers, developers and writers alike.
+      </>
+    ),
   },
 ];
-
-const ROUTES = [
-  { title: "How it works", body: "Data sources, background jobs and the AI behind the emails.", cta: "Read the architecture", href: "/api-docs" },
-  { title: "Community chat", body: "Get answers from other users and the maintainers.", cta: "Join Discord", href: DISCORD_URL },
-  { title: "Report a bug", body: "Found something broken? Tell us on GitHub.", cta: "Open an issue", href: `${REPO_URL}/issues` },
-];
-
-const EMAIL = "mailto:opendevsociety@gmail.com";
-const faqId = (i: number) => `faq-${i + 1}`;
 
 export default function HelpPage() {
   return (
     <>
-      <OpenOnHash />
+      <PageHead title="How can we" accent="help?" lead={<><b>Community-powered support for everyone.</b> No paywalls, just help.</>}>
+        <Button href={LINKS.discord}>Join Discord</Button>
+        <Button href={LINKS.email} variant="secondary">Email us</Button>
+      </PageHead>
 
-      <RailSection line={false} className="ok-section" aria-label="Help">
-        <div className="ok-wrap">
-          <Pair
-            split={[620, 579]}
-            fill="right"
-            left={
-              <HeroText kicker="Help" title={<>How can we <Accent>help?</Accent></>} lede="Community-powered support for everyone.">
-                <Button href="#faq" variant="accent" arrow={false}>
-                  Read the FAQ <ArrowDown aria-hidden="true" />
-                </Button>
-                <Button href={EMAIL} variant="outline" arrow={false} icon={<Mail aria-hidden="true" />}>
-                  Email support
-                </Button>
-              </HeroText>
-            }
-            right={
-              <div>
-                <h2 className="ok-chip">Three ways in</h2>
-                <ul className="mt-[12px]">
-                  {ROUTES.map((r) => (
-                    <li key={r.title} className={`flex flex-col gap-[12px] border-t ${RULE} py-[20px] last:pb-0 xl:flex-row xl:items-center xl:justify-between xl:gap-[24px]`}>
-                      <div className="min-w-0">
-                        <Heading as="h3" size="title">{r.title}</Heading>
-                        <p className="ok-meta mt-[6px] max-w-[34ch]">{r.body}</p>
-                      </div>
-                      <Button href={r.href} variant="outline" className="shrink-0 self-start xl:self-auto">{r.cta}</Button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            }
-          />
+      <section className="os-section">
+        <SectionDivider index={1} total={3} label="Where to go" />
+        <div className="os-container os-head">
+          <SectionHeading accent="start." className="pb-2">Three places to</SectionHeading>
         </div>
-      </RailSection>
+        <ul className="os-container os-rule-t os-rule-b grid min-[768px]:grid-cols-3">
+          {PLACES.map(({ title, body, link, href }, index) => (
+            <li key={title} className="border-[var(--line)] max-[767px]:[&+li]:border-t min-[768px]:[&+li]:border-l">
+              <CellLink href={href} className="justify-between !gap-8">
+                <Reveal as="span" delay={index * 70} className="flex flex-col gap-2">
+                  <span className="os-h4">{title}</span>
+                  <span className="os-desc">{body}</span>
+                </Reveal>
+                <span className="font-medium text-[var(--accent)] underline-offset-4 group-hover:underline group-focus-visible:underline">{link}</span>
+              </CellLink>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      <RailSection id="faq" className={`ok-section ${ANCHOR}`} aria-labelledby="faq-h">
-        <div className="ok-wrap">
-          <div className="grid gap-[40px] lg:grid-cols-[430fr_670fr] lg:gap-[24px]">
-            <div className="lg:sticky lg:top-[96px] lg:self-start">
-              <Kicker>FAQ</Kicker>
-              <Heading id="faq-h" className="mt-[12px]">
-                Common <Accent>questions</Accent>
-              </Heading>
-            </div>
-            <ul className="flex flex-col gap-[12px]">
-              {FAQS.map((f, i) => (
-                <li key={f.question}>
-                  <details id={faqId(i)} className={`ok-faq ${ANCHOR} relative z-[2] overflow-hidden ${CARD} bg-[var(--bg)] open:bg-[var(--panel-fill)]`}>
-                    <summary className="flex min-h-[56px] items-center justify-between gap-[16px] px-[20px] py-[16px] transition-colors hover:bg-[var(--panel-fill)] sm:px-[24px]">
-                      <h3 className="font-[family-name:var(--font-text)] text-[17px] font-semibold leading-[24px] text-[var(--ink)]">{f.question}</h3>
-                      <Plus className="size-[20px]" />
-                    </summary>
-                    <p className={`${PROSE} px-[20px] pb-[20px] sm:px-[24px]`}>{f.answer}</p>
-                  </details>
-                </li>
-              ))}
-            </ul>
+      <section id="faq" className="os-section">
+        <SectionDivider index={2} total={3} label="FAQ" />
+        <div className="os-container os-head">
+          <SectionHeading accent="questions." className="pb-2">Common</SectionHeading>
+        </div>
+        <ul className="os-container os-rule-t">
+          {FAQS.map(({ question, answer }, index) => (
+            <li key={question} id={`faq-${index + 1}`} className="os-rule-b relative grid min-[768px]:grid-cols-[5fr_7fr]">
+              <Mark className="-bottom-[7px] -left-1.5" />
+              <Mark className="-bottom-[7px] -right-1.5" />
+              <h3 className="os-h4 px-[var(--cell)] pt-6 min-[768px]:pb-6">{question}</h3>
+              <Reveal className="px-[var(--cell)] pb-6 pt-2 min-[768px]:border-l min-[768px]:border-[var(--line)] min-[768px]:pt-7">
+                <p className="os-desc max-w-[600px]">{answer}</p>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="os-section">
+        <SectionDivider index={3} total={3} label="Email" />
+        <div className="os-container os-rule-b flex flex-col items-start gap-6 px-[var(--cell)] py-10 min-[768px]:flex-row min-[768px]:items-center min-[768px]:justify-between min-[996px]:py-14">
+          <div className="flex flex-col gap-3">
+            <SectionHeading accent="stuck?" className="pb-2">Still</SectionHeading>
+            <Reveal as="p" className="os-read"><b>Our team and community answer emails,</b> for free.</Reveal>
+          </div>
+          <div className="flex flex-col items-start gap-3 min-[768px]:items-end">
+            <Button href={LINKS.email}>Email support</Button>
+            <p className="os-mono text-[var(--muted)] [overflow-wrap:anywhere]">{LINKS.email.replace("mailto:", "")}</p>
           </div>
         </div>
-      </RailSection>
-
-      <RailSection className="ok-section" aria-labelledby="stuck-h">
-        <div className="ok-wrap">
-          <div className="ok-panel ok-panel-fill">
-            <div className="relative flex flex-col items-start justify-between gap-[24px] md:flex-row md:items-end">
-              <div>
-                <Heading id="stuck-h">
-                  Still <Accent>stuck?</Accent>
-                </Heading>
-                <Lede className="mt-[16px]">Our team and community answer emails, for free.</Lede>
-              </div>
-              <Button href={EMAIL} variant="accent" arrow={false} icon={<Mail aria-hidden="true" />}>
-                Email support
-              </Button>
-            </div>
-          </div>
-        </div>
-      </RailSection>
+      </section>
     </>
   );
 }
