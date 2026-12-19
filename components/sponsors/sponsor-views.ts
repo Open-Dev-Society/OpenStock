@@ -19,7 +19,9 @@ let pending: View[] = [];
 let flushTimer: ReturnType<typeof setTimeout> | undefined;
 
 function flush() {
+    clearTimeout(flushTimer);
     flushTimer = undefined;
+    if (pending.length === 0) return;
     const views = pending;
     pending = [];
     // Fire and forget: a failed or blocked beacon must never get in anyone's way
@@ -29,8 +31,12 @@ function flush() {
 }
 
 // Counts one view now, unless this sponsor and placement were already counted today. Used directly by the popup,
-// which is on screen as soon as it opens.
+// which is on screen as soon as it opens. In a background tab the view waits until someone looks.
 export function countSponsorView(slug: string, placement: SponsorPlacement) {
+    if (document.visibilityState !== "visible") {
+        document.addEventListener("visibilitychange", () => countSponsorView(slug, placement), { once: true });
+        return;
+    }
     const id = `${utcDay()}:${slug}:${placement}`;
     if (countedThisPage.has(id)) return;
     countedThisPage.add(id);
@@ -43,6 +49,8 @@ export function countSponsorView(slug: string, placement: SponsorPlacement) {
 
     pending.push({ slug, placement });
     flushTimer ??= setTimeout(flush, BATCH_MS);
+    // Leaving the page hides it first: send what's queued rather than lose it with the timer
+    document.addEventListener("visibilitychange", flush, { once: true });
 }
 
 const targets = new Map<Element, Target>();
@@ -55,30 +63,29 @@ function stopTimer(target: Target) {
 
 function onIntersect(entries: IntersectionObserverEntry[]) {
     for (const entry of entries) {
-        const element = entry.target;
-        const target = targets.get(element);
+        const target = targets.get(entry.target);
         if (!target) continue;
-        if (!entry.isIntersecting || entry.intersectionRatio < 0.5) {
+        // A tab in the background lays out its links too; only count what someone could have seen
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.5 || document.visibilityState !== "visible") {
             stopTimer(target);
             continue;
         }
         target.timer ??= setTimeout(() => {
             target.timer = undefined;
-            // A tab opened in the background lays out its links too; only count what someone could have seen
-            if (document.visibilityState !== "visible") return;
             countSponsorView(target.slug, target.placement);
-            targets.delete(element);
-            observer?.unobserve(element);
         }, VISIBLE_MS);
     }
 }
 
-// Coming back to the tab: observing again makes the observer report every link's current state afresh
+// Leaving the tab restarts every link's second. Coming back, observing again makes the observer report each link's
+// current state afresh; links stay watched after counting, so a tab left open overnight counts on the new day.
 function onVisibilityChange() {
-    if (document.visibilityState !== "visible" || !observer) return;
-    for (const element of targets.keys()) {
-        observer.unobserve(element);
-        observer.observe(element);
+    const visible = document.visibilityState === "visible";
+    for (const [element, target] of targets) {
+        stopTimer(target);
+        if (!visible) continue;
+        observer?.unobserve(element);
+        observer?.observe(element);
     }
 }
 

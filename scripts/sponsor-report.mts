@@ -56,7 +56,7 @@ function parseDay(flag: string, value: string): number {
 // --from/--to as a half-open string range like monthRange's, so both feed the same $match
 function dayRange(fromArg: string, toArg: string | undefined): { label: string; from: string; to: string } {
     const from = parseDay('--from', fromArg);
-    const to = toArg ? parseDay('--to', toArg) : Date.parse(`${isoDay(Date.now())}T00:00:00Z`);
+    const to = toArg !== undefined ? parseDay('--to', toArg) : Date.parse(`${isoDay(Date.now())}T00:00:00Z`);
     if (to < from) throw new Error('--to is before --from');
     return { label: `${isoDay(from)} to ${isoDay(to)}`, from: isoDay(from), to: isoDay(to + DAY_MS) };
 }
@@ -69,9 +69,11 @@ async function main() {
         allowPositionals: true,
         options: { sponsor: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' } },
     });
-    if (values.to && !values.from) throw new Error('--to needs --from');
-    if (values.from && positionals[0]) throw new Error('Give either YYYY-MM or --from/--to, not both');
-    const { label, from, to } = values.from ? dayRange(values.from, values.to) : monthRange(positionals[0]);
+    // Compared with undefined, so an empty value (an unset shell variable) is refused instead of widening the report
+    if (values.sponsor === '') throw new Error('--sponsor needs a slug');
+    if (values.to !== undefined && values.from === undefined) throw new Error('--to needs --from');
+    if (values.from !== undefined && positionals[0]) throw new Error('Give either YYYY-MM or --from/--to, not both');
+    const { label, from, to } = values.from !== undefined ? dayRange(values.from, values.to) : monthRange(positionals[0]);
 
     const uri = process.env.MONGODB_URI;
     if (!uri) throw new Error('Set MONGODB_URI');
