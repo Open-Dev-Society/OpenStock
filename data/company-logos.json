@@ -4,15 +4,400 @@
   "source": "https://cdn.jsdelivr.net/npm/simple-icons@15/icons/apple.svg",
   "plate": "light"
  },
+ "ABT": {
+  "file": "ABT.webp",
+  "source": "https://www.abbott.com/etc.clientlibs/corp/abbott-core/clientlibs/favicons/clientlib-favicon-abbottcore/resources/apple-touch-icon-180x180.png",
+  "plate": "light"
+ },
+ "ACGL": {
+  "file": "ACGL.webp",
+  "source": "https://www.archgroup.com/wp-content/uploads/2020/11/cropped-Arch-site-icon-512-180x180.jpg",
+  "plate": "dark"
+ },
+ "ADBE": {
+  "file": "ADBE.webp",
+  "source": "https://www.adobe.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "ADP": {
+  "file": "ADP.webp",
+  "source": "https://www.adp.com/-/media/adp2022/ui/touch-icons/ios_adplogo_120x120_en.png?rev=6fcc44dc722142afbf9e810ac0f38755",
+  "plate": "dark"
+ },
+ "AEE": {
+  "file": "AEE.webp",
+  "source": "https://www.ameren.com/-/media/images/CorporateImages/PWA/ameren-icon-iphone-6-plus.png",
+  "plate": "dark"
+ },
+ "AFL": {
+  "file": "AFL.webp",
+  "source": "https://www.aflac.com/_Global-Assets/images/favicons/apple_touch_icon_precomposed.png",
+  "plate": "dark"
+ },
+ "ALAB": {
+  "file": "ALAB.webp",
+  "source": "https://cdn-ilbiebf.nitrocdn.com/zfxDwMjWOWPcIOKjYKAOufVUoYnIWMTB/assets/images/optimized/rev-ac2ffd7/www.asteralabs.com/wp-content/uploads/2024/09/cropped-favicon-new-180x180.png",
+  "plate": "dark"
+ },
+ "ALB": {
+  "file": "ALB.webp",
+  "source": "https://www.albemarle.com/themes/custom/alb/icons/favicon/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "ALLE": {
+  "file": "ALLE.webp",
+  "source": "https://www.allegion.com/content/dam/allegion-corporate/Allegion-Favicon.svg",
+  "plate": "dark"
+ },
+ "AMCR": {
+  "file": "AMCR.webp",
+  "source": "https://www.amcor.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
  "AMZN": {
   "file": "AMZN.svg",
   "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Amazon_icon.svg",
   "plate": "light"
  },
+ "AON": {
+  "file": "AON.webp",
+  "source": "https://www.aon.com/lib/icons/favicon.png",
+  "plate": "dark"
+ },
+ "APP": {
+  "file": "APP.webp",
+  "source": "https://www.applovin.com/icon.svg?088bdaa79f9e2de9",
+  "plate": "dark"
+ },
+ "APTV": {
+  "file": "APTV.webp",
+  "source": "https://www.aptiv.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "ARM": {
+  "file": "ARM.webp",
+  "source": "https://www.arm.com/shared/common/img/favicon/apple-touch-icon.png?v=1.0.9846.9972",
+  "plate": "dark"
+ },
+ "AVGO": {
+  "file": "AVGO.webp",
+  "source": "https://www.broadcom.com/favicon-96x96.png",
+  "plate": "dark"
+ },
+ "AVY": {
+  "file": "AVY.webp",
+  "source": "https://www.averydennison.com/etc.clientlibs/avery-responsive/clientlibs/avery-responsive/main/resources/img/favicon/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "AXON": {
+  "file": "AXON.webp",
+  "source": "https://www.axon.com/favicon/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "AXP": {
+  "file": "AXP.webp",
+  "source": "https://americanexpress.bank.in/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "BAC": {
+  "file": "BAC.webp",
+  "source": "https://www.bankofamerica.com/homepage/spa-assets/images/assets-images-global-favicon-apple-touch-icon-CSX889b28c.png",
+  "plate": "dark"
+ },
+ "BAX": {
+  "file": "BAX.webp",
+  "source": "https://www.baxter.com/themes/custom/cosmos/favicon/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "BDX": {
+  "file": "BDX.webp",
+  "source": "https://www.bd.com/content/dam/bd-assets/bd-com/en-us/logos/bd/BD_PWAs_icon.png",
+  "plate": "dark"
+ },
+ "BE": {
+  "file": "BE.webp",
+  "source": "https://www.bloomenergy.com/wp-content/uploads/be-abbrev-footer-dark.svg",
+  "plate": "light"
+ },
+ "BF.B": {
+  "file": "BF.B.webp",
+  "source": "https://www.brown-forman.com/themes/custom/bf/assets/favicon/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "BIIB": {
+  "file": "BIIB.webp",
+  "source": "https://www.biogen.com/content/dam/corporate/international/global/en-US/www/apple-touch-icon-180x180.png",
+  "plate": "dark"
+ },
+ "BKNG": {
+  "file": "BKNG.webp",
+  "source": "https://www.bookingholdings.com/wp-content/uploads/2018/02/cropped-b-favicon-180x180.png",
+  "plate": "light"
+ },
+ "BNY": {
+  "file": "BNY.webp",
+  "source": "https://www.bny.com/content/dam/bnymellon/web/favicons/favicon-152.png",
+  "plate": "dark"
+ },
+ "BSX": {
+  "file": "BSX.webp",
+  "source": "https://www.bostonscientific.com/etc.clientlibs/ewp/clientlibs/clientlib-corporate/resources/images/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "BXP": {
+  "file": "BXP.webp",
+  "source": "https://www.bxp.com/wp-content/uploads/2021/04/cropped-BXP_Favicon-180x180.png",
+  "plate": "dark"
+ },
+ "CBOE": {
+  "file": "CBOE.webp",
+  "source": "https://www.cboe.com/apple-icon.png",
+  "plate": "dark"
+ },
+ "CCI": {
+  "file": "CCI.webp",
+  "source": "https://www.crowncastle.com/images/favicons/apple-touch-icon-152x152.png",
+  "plate": "dark"
+ },
+ "CCL": {
+  "file": "CCL.webp",
+  "source": "https://www.carnivalcorp.com/wp-content/uploads/2026/05/cropped-carnival-corp-favicon-180x180.png",
+  "plate": "dark"
+ },
+ "CDW": {
+  "file": "CDW.webp",
+  "source": "https://www.cdw.com/assets/1.0/dist/images/cdw-logo-180x180-favicon.png",
+  "plate": "dark"
+ },
+ "CEG": {
+  "file": "CEG.webp",
+  "source": "https://www.constellation.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "CF": {
+  "file": "CF.webp",
+  "source": "https://www.cfindustries.com/globalassets/cf-industries/media/images/block-images/favicon-block-images/android-icon-192x192.png",
+  "plate": "dark"
+ },
+ "CHRW": {
+  "file": "CHRW.webp",
+  "source": "https://www.chrobinson.com/design/Images/ChRobinson/default/icons/android-chrome-144x144.png",
+  "plate": "dark"
+ },
+ "CL": {
+  "file": "CL.webp",
+  "source": "https://www.colgatepalmolive.co.in/content/dam/cp-sites-aem/corporate/corporate/favicon/dark/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "CLX": {
+  "file": "CLX.webp",
+  "source": "https://www.thecloroxcompany.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "CMG": {
+  "file": "CMG.webp",
+  "source": "https://www.chipotle.com/etc.clientlibs/cmgaemacs/clientlibs/clientlib-base/resources/apple-touch-icon-180x180.png",
+  "plate": "light"
+ },
+ "CNP": {
+  "file": "CNP.webp",
+  "source": "https://edge.sitecorecloud.io/centerpointd332-cnpdigital9938-prod15ff-c206/media/project/centerpoint/shared/favicon.svg?iar=0",
+  "plate": "dark"
+ },
+ "COF": {
+  "file": "COF.webp",
+  "source": "https://www.capitalone.com/assets/shell/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "COP": {
+  "file": "COP.webp",
+  "source": "https://www.conocophillips.com/favicons/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "COR": {
+  "file": "COR.webp",
+  "source": "https://www.cencora.com/-/media/assets/corporate/icons/icons/cencora_favicon.png",
+  "plate": "dark"
+ },
+ "COST": {
+  "file": "COST.webp",
+  "source": "https://www.costco.com/nextGBrowseAssets/favicon.ico",
+  "plate": "dark"
+ },
+ "CRH": {
+  "file": "CRH.webp",
+  "source": "https://www.crh.com/wp-content/uploads/2025/09/favicon.png?w=180",
+  "plate": "dark"
+ },
+ "CRWD": {
+  "file": "CRWD.webp",
+  "source": "https://www.crowdstrike.com/etc.clientlibs/crowdstrike/clientlibs/crowdstrike-common/resources/favicon.ico",
+  "plate": "dark"
+ },
+ "CTSH": {
+  "file": "CTSH.webp",
+  "source": "https://www.cognizant.com/content/dam/cognizant-dot-com/favicon/default-favicon/180x180.png",
+  "plate": "dark"
+ },
+ "DAL": {
+  "file": "DAL.webp",
+  "source": "https://de.delta.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "DDOG": {
+  "file": "DDOG.webp",
+  "source": "https://corp.dd-static.net/img/favicons/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "DELL": {
+  "file": "DELL.webp",
+  "source": "https://www.dell.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
  "DIS": {
   "file": "DIS.svg",
   "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Disney_wordmark.svg",
   "plate": "light"
+ },
+ "DOW": {
+  "file": "DOW.webp",
+  "source": "https://www.dow.com/content/dam/images/public-images/web/favicons/apple-touch-icon-180x180.png",
+  "plate": "dark"
+ },
+ "DRI": {
+  "file": "DRI.webp",
+  "source": "https://www.darden.com/wp-content/uploads/2026/08/darden-site-icon.png?quality=80&#038;w=180",
+  "plate": "dark"
+ },
+ "DTE": {
+  "file": "DTE.webp",
+  "source": "https://www.dteenergy.com/etc.clientlibs/dte-website/clientlibs/clientlib-site/resources/images/apple-touch-icon-192x192.png",
+  "plate": "dark"
+ },
+ "DVA": {
+  "file": "DVA.webp",
+  "source": "https://davita.com/wp-content/themes/davita-multisite-refresh/dist/images/apple-touch-icon-152x152.png",
+  "plate": "dark"
+ },
+ "DVN": {
+  "file": "DVN.webp",
+  "source": "https://www.devonenergy.com/favicons/apple-touch-icon-152x152.png?v=20261204-1",
+  "plate": "dark"
+ },
+ "DXCM": {
+  "file": "DXCM.webp",
+  "source": "https://dexcom.a.bigcontent.io/v1/static/apple-touch-icon",
+  "plate": "dark"
+ },
+ "ECL": {
+  "file": "ECL.webp",
+  "source": "https://www.ecolab.com/favicon/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "ED": {
+  "file": "ED.webp",
+  "source": "https://edge-c-dcxprod-web-enfbhbfkb2fghhey.a03.azurefd.net/-/media/images/coned/common/ce-apple-touch-icon.png?rev=cd163ba4d9cf4a9ab611a91f86dcfb3d",
+  "plate": "dark"
+ },
+ "EG": {
+  "file": "EG.webp",
+  "source": "https://www.everestglobal.com/images/favicon/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "ELV": {
+  "file": "ELV.webp",
+  "source": "https://www.elevancehealth.com/content/dam/elevance-health-non-index/logos/Elevance_Health_Avatar_1200x1200.png",
+  "plate": "light"
+ },
+ "EME": {
+  "file": "EME.webp",
+  "source": "https://emcorgroup.com/application/files/9616/8183/6859/fav2.ico",
+  "plate": "dark"
+ },
+ "EOG": {
+  "file": "EOG.webp",
+  "source": "https://www.eogresources.com/favicon.ico",
+  "plate": "light"
+ },
+ "EQT": {
+  "file": "EQT.webp",
+  "source": "https://cdn.prod.website-files.com/6751b0d7add5edb1f0141aef/6751c26411436aeeac615cbb_Webclip.png",
+  "plate": "dark"
+ },
+ "ERIE": {
+  "file": "ERIE.webp",
+  "source": "https://www.erieinsurance.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "ETR": {
+  "file": "ETR.webp",
+  "source": "https://www.entergy.com/wp-content/uploads/2024/06/FavIcon-180x180.png",
+  "plate": "dark"
+ },
+ "F": {
+  "file": "F.webp",
+  "source": "https://www.ford.com/acslibs/content/dam/na/ford/en_us/img/shared/shortcut-icon-180px.png",
+  "plate": "dark"
+ },
+ "FIS": {
+  "file": "FIS.webp",
+  "source": "https://www.fisglobal.com/Assets/fisglobal/images/apple-touch-icon-180x180.png",
+  "plate": "dark"
+ },
+ "FIX": {
+  "file": "FIX.webp",
+  "source": "https://comfortsystemsusa.com/wp-content/themes/BackBone/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "FLEX": {
+  "file": "FLEX.webp",
+  "source": "https://flex.com/wp-content/uploads/2023/03/logo.svg",
+  "plate": "dark"
+ },
+ "FOX": {
+  "file": "FOX.webp",
+  "source": "https://www.foxcorporation.com/wp-content/themes/foxcorporation/images/icon/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "FOXA": {
+  "file": "FOX.webp",
+  "source": "https://www.foxcorporation.com/wp-content/themes/foxcorporation/images/icon/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "FRT": {
+  "file": "FRT.webp",
+  "source": "https://www.federalrealty.com/wp-content/uploads/2024/06/cropped-FRT_Favicon-180x180.png?x98956",
+  "plate": "dark"
+ },
+ "FTNT": {
+  "file": "FTNT.webp",
+  "source": "https://www.fortinet.com/content/dam/fortinet/images/favicon/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "GD": {
+  "file": "GD.webp",
+  "source": "https://www.gd.com/apple-icon.png?apple-icon.0t7nx2deh6pnz.png",
+  "plate": "light"
+ },
+ "GEHC": {
+  "file": "GEHC.webp",
+  "source": "https://www.gehealthcare.com/etc.clientlibs/gehealthcare/clientlibs/clientlib-site/resources/favicons/favicon-512x512.png",
+  "plate": "dark"
+ },
+ "GEN": {
+  "file": "GEN.webp",
+  "source": "https://www.gendigital.com/assets/GenDigital/images/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "GILD": {
+  "file": "GILD.webp",
+  "source": "https://www.gilead.com/-/media/gileadcorpredesign/images/favicon_180.png",
+  "plate": "dark"
+ },
+ "GNRC": {
+  "file": "GNRC.webp",
+  "source": "https://www.generac.com/apple-touch-icon.png",
+  "plate": "dark"
  },
  "GOOG": {
   "file": "GOOGL.svg",
@@ -24,9 +409,109 @@
   "source": "https://svgl.app/library/google.svg",
   "plate": "dark"
  },
+ "GPC": {
+  "file": "GPC.webp",
+  "source": "https://www.genpt.com/images/GPC-Favicon.png",
+  "plate": "dark"
+ },
+ "GRMN": {
+  "file": "GRMN.webp",
+  "source": "https://share-assets.fe.garmin.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "HII": {
+  "file": "HII.webp",
+  "source": "https://www.hii.com/favicon.svg",
+  "plate": "light"
+ },
+ "HOOD": {
+  "file": "HOOD.webp",
+  "source": "https://robinhood.com/us/en/rh_favicon_152.png?v=2024",
+  "plate": "dark"
+ },
+ "HRL": {
+  "file": "HRL.webp",
+  "source": "https://www.hormel.com/wp-content/uploads/hormel-2.ico",
+  "plate": "dark"
+ },
+ "HSIC": {
+  "file": "HSIC.webp",
+  "source": "https://www.henryschein.com/App_Themes/Harmony/images/ico/apple-touch-icon-180x180.png",
+  "plate": "dark"
+ },
+ "HSY": {
+  "file": "HSY.webp",
+  "source": "https://www.thehersheycompany.com/etc.clientlibs/hershey/clientlibs/clientlib-site-revised/resources/apple-touch-icon-180x180.png",
+  "plate": "dark"
+ },
+ "HUBB": {
+  "file": "HUBB.webp",
+  "source": "https://www.hubbell.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "HUM": {
+  "file": "HUM.webp",
+  "source": "https://www.humana.com/assets/icons/apple-touch-icon-152x152-precomposed.png",
+  "plate": "dark"
+ },
+ "HWM": {
+  "file": "HWM.webp",
+  "source": "https://www.howmet.com/wp-content/uploads/sites/3/2023/05/fav-icon.png?w=145",
+  "plate": "light"
+ },
+ "IDXX": {
+  "file": "IDXX.webp",
+  "source": "https://www.idexx.com/static/favicon/idexxcom/apple-touch-icon.da9ef6b0be65.png",
+  "plate": "dark"
+ },
  "INTC": {
   "file": "INTC.svg",
   "source": "https://cdn.jsdelivr.net/npm/simple-icons@15/icons/intel.svg",
+  "plate": "dark"
+ },
+ "IQV": {
+  "file": "IQV.webp",
+  "source": "https://www.iqvia.com/Content/Shotgun/img/favicon/apple-icon-precomposed.png?v=4",
+  "plate": "light"
+ },
+ "ITW": {
+  "file": "ITW.webp",
+  "source": "https://www.itw.com/icons/apple-icon-180x180.png",
+  "plate": "light"
+ },
+ "JBHT": {
+  "file": "JBHT.webp",
+  "source": "https://www.jbhunt.com/etc.clientlibs/jbhunt/clientlibs/clientlib-site/resources/apple-touch-icon-180x180.png",
+  "plate": "dark"
+ },
+ "JBL": {
+  "file": "JBL.webp",
+  "source": "https://www.jabil.com/.resources/jabil-main/themes/jabil-one-26/src/img/favicon/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "JCI": {
+  "file": "JCI.webp",
+  "source": "https://www.johnsoncontrols.com/-/media/project/jci-global/johnson-controls/us-region/united-states-johnson-controls/favicon/jci-logo-128x128.png",
+  "plate": "dark"
+ },
+ "JPM": {
+  "file": "JPM.webp",
+  "source": "https://www.jpmorganchase.com/etc.clientlibs/cws/clientlibs/clientlib-base/resources/jpmc/images/jpmc-favicon-152.png",
+  "plate": "dark"
+ },
+ "KKR": {
+  "file": "KKR.webp",
+  "source": "https://www.kkr.com/etc.clientlibs/kkr/clientlibs/clientlib-site/resources/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "KLAC": {
+  "file": "KLAC.webp",
+  "source": "https://www.kla.com/wp-content/uploads/android-chrome-256x256-100x100.png",
+  "plate": "dark"
+ },
+ "KMI": {
+  "file": "KMI.webp",
+  "source": "https://www.kindermorgan.com/metadata/apple-touch-icon.png",
   "plate": "dark"
  },
  "KO": {
@@ -34,14 +519,114 @@
   "source": "https://cdn.jsdelivr.net/npm/simple-icons@15/icons/cocacola.svg",
   "plate": "dark"
  },
+ "KVUE": {
+  "file": "KVUE.webp",
+  "source": "https://www.kenvue.com/apple-touch-icon.png",
+  "plate": "light"
+ },
+ "LDOS": {
+  "file": "LDOS.webp",
+  "source": "https://www.leidos.com/themes/custom/lp/apple-touch-icon.png",
+  "plate": "light"
+ },
+ "LH": {
+  "file": "LH.webp",
+  "source": "https://www.labcorp.com/etc.clientlibs/labcorpfuturevisionaem/clientlibs/clientlib-sitebase/resources/images/favicon.ico",
+  "plate": "dark"
+ },
+ "LIN": {
+  "file": "LIN.webp",
+  "source": "https://assets.linde.com/-/media/shared/favicon/apple-touch-icon-64x64.png?r=9626e16d64",
+  "plate": "dark"
+ },
+ "LITE": {
+  "file": "LITE.webp",
+  "source": "https://www.lumentum.com/images/favicon/Favicon-192.png",
+  "plate": "dark"
+ },
+ "LMT": {
+  "file": "LMT.webp",
+  "source": "https://lockheedmartin.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "LYB": {
+  "file": "LYB.webp",
+  "source": "https://www.lyondellbasell.com/apple-touch-icon-180x180.png",
+  "plate": "dark"
+ },
+ "MAS": {
+  "file": "MAS.webp",
+  "source": "https://masco.com/wp-content/uploads/2019/11/apple-touch-icon-precomposed.png",
+  "plate": "dark"
+ },
+ "MDLZ": {
+  "file": "MDLZ.webp",
+  "source": "https://www.mondelezinternational.com/icons/icon-512x512.png?v=af2d837f687754a78d28edb596b45c6c",
+  "plate": "light"
+ },
+ "MDT": {
+  "file": "MDT.webp",
+  "source": "https://www.medtronic.com/content/dam/medtronic-wide/public/channel-configuration/favicons/apple-touch-icon.png",
+  "plate": "dark"
+ },
  "META": {
   "file": "META.svg",
   "source": "https://svgl.app/library/meta.svg",
   "plate": "dark"
  },
+ "MKC": {
+  "file": "MKC.webp",
+  "source": "https://www.mccormickcorporation.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "MO": {
+  "file": "MO.webp",
+  "source": "https://www.altria.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "MOS": {
+  "file": "MOS.webp",
+  "source": "https://mosaicco.com/images/favicons/favicon-196x196.png",
+  "plate": "dark"
+ },
+ "MRK": {
+  "file": "MRK.webp",
+  "source": "https://www.merck.com/wp-content/themes/cex-wpvip-mhh-mhh2-mcc-theme/images/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "MRNA": {
+  "file": "MRNA.webp",
+  "source": "https://www.modernatx.com/favicons/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "MRSH": {
+  "file": "MRSH.webp",
+  "source": "https://www.marsh.com/favicon.ico",
+  "plate": "dark"
+ },
+ "MSCI": {
+  "file": "MSCI.webp",
+  "source": "https://www.msci.com/_next/static/media/apple-touch-icon.18hr60y47ceyt.png",
+  "plate": "light"
+ },
  "MSFT": {
   "file": "MSFT.svg",
   "source": "https://svgl.app/library/microsoft.svg",
+  "plate": "dark"
+ },
+ "MTB": {
+  "file": "MTB.webp",
+  "source": "https://www.mtb.com/content/dam/mtb-web/mtb-icon-library/favicon.ico",
+  "plate": "dark"
+ },
+ "MU": {
+  "file": "MU.webp",
+  "source": "https://tw.micron.com/content/dam/micron/global/favicon/apple-icon-180x180.png",
+  "plate": "light"
+ },
+ "NBIS": {
+  "file": "NBIS.webp",
+  "source": "https://nebius.com/favicon/apple-touch-icon.png",
   "plate": "dark"
  },
  "NFLX": {
@@ -49,9 +634,219 @@
   "source": "https://cdn.jsdelivr.net/npm/simple-icons@15/icons/netflix.svg",
   "plate": "dark"
  },
+ "NKE": {
+  "file": "NKE.webp",
+  "source": "https://prod-assets.nike.in/NIKE/nes-nike-reloaded-svc/static/assets/images/nike-pwa-icon-512x512.png",
+  "plate": "light"
+ },
+ "NUE": {
+  "file": "NUE.webp",
+  "source": "https://nucor.com/wp-content/uploads/cropped-favicon-1-180x180.png",
+  "plate": "light"
+ },
  "NVDA": {
   "file": "NVDA.svg",
   "source": "https://cdn.jsdelivr.net/npm/simple-icons@15/icons/nvidia.svg",
+  "plate": "dark"
+ },
+ "NWS": {
+  "file": "NWS.webp",
+  "source": "https://newscorp.com/wp-content/uploads/2021/06/cropped-favicon-180x180.jpg",
+  "plate": "dark"
+ },
+ "NWSA": {
+  "file": "NWS.webp",
+  "source": "https://newscorp.com/wp-content/uploads/2021/06/cropped-favicon-180x180.jpg",
+  "plate": "dark"
+ },
+ "O": {
+  "file": "O.webp",
+  "source": "https://www.realtyincome.com/sites/realty-income/files/realty-income/favicon.png",
+  "plate": "dark"
+ },
+ "OKE": {
+  "file": "OKE.webp",
+  "source": "https://www.oneok.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "OMC": {
+  "file": "OMC.webp",
+  "source": "https://www.omc.com/wp-content/uploads/2025/12/cropped-OMNICOM-LOGO-03-1-180x180.png",
+  "plate": "light"
+ },
+ "OXY": {
+  "file": "OXY.webp",
+  "source": "https://cdn.craft.cloud/01a1b36f-4239-7301-a9c5-458293f2ecf9/builds/a37fe4a8-1cc3-475f-abc5-b64308ac591e/artifacts/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "PANW": {
+  "file": "PANW.webp",
+  "source": "https://www.paloaltonetworks.com/etc/clientlibs/pan/img/favicons2020/apple-touch-icon-180x180.png",
+  "plate": "dark"
+ },
+ "PAYX": {
+  "file": "PAYX.webp",
+  "source": "https://www.paychex.com/themes/custom/paychex2/favicon/paychex-favicon-192x192.png",
+  "plate": "light"
+ },
+ "PEP": {
+  "file": "PEP.webp",
+  "source": "https://www.pepsico.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "PFG": {
+  "file": "PFG.webp",
+  "source": "https://www.principal.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "PG": {
+  "file": "PG.webp",
+  "source": "https://us.pg.com/assets/favicons/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "PGR": {
+  "file": "PGR.webp",
+  "source": "https://www.progressive.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "PHM": {
+  "file": "PHM.webp",
+  "source": "https://www.pulte.com/-/media/favicons/pulte/apple-touch-icon-180x180.png",
+  "plate": "dark"
+ },
+ "PKG": {
+  "file": "PKG.webp",
+  "source": "https://www.packagingcorp.com/wp-content/uploads/2022/08/cropped-PCA-Fav-Icon-1-180x180.png",
+  "plate": "light"
+ },
+ "PM": {
+  "file": "PM.webp",
+  "source": "https://www.pmi.com/etc.clientlibs/pmicom/clientlibs/clientlib-site/resources/icons/apple-icon-512x512.png",
+  "plate": "light"
+ },
+ "PNC": {
+  "file": "PNC.webp",
+  "source": "https://www.pnc.com/etc.clientlibs/pnc-aem-base/clientlibs/clientlib-site/resources/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "PNR": {
+  "file": "PNR.webp",
+  "source": "https://www.pentair.com/content/dam/extranet/enterprise/images/logos/pentair-logo-color-180x180.png",
+  "plate": "light"
+ },
+ "PPG": {
+  "file": "PPG.webp",
+  "source": "https://assets-eu-01.kc-usercontent.com/cce44467-0106-013b-6c0b-26132a361492/445a8b54-75a8-45b7-9777-0ffab2bbf30c/favicon_ppg.svg",
+  "plate": "dark"
+ },
+ "PSA": {
+  "file": "PSA.webp",
+  "source": "https://images.publicstorage.com/Branding/svg/ps-favicon-150x150.svg",
+  "plate": "dark"
+ },
+ "PSX": {
+  "file": "PSX.webp",
+  "source": "https://www.phillips66.com/wp-content/uploads/sites/2/2022/08/cropped-icon-512.png?w=180",
+  "plate": "dark"
+ },
+ "Q": {
+  "file": "Q.webp",
+  "source": "https://www.qnityelectronics.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "RCL": {
+  "file": "RCL.webp",
+  "source": "https://www.royalcaribbeangroup.com/rcg-favicon.svg",
+  "plate": "light"
+ },
+ "ROST": {
+  "file": "ROST.webp",
+  "source": "https://www.rossstores.com/wp-content/uploads/2026/10/cropped-cropped-R_Logo_Ross_2026_MidnightHarbor-1-180x180.png",
+  "plate": "light"
+ },
+ "RTX": {
+  "file": "RTX.webp",
+  "source": "https://www.rtx.com/-/media/themes/raytheon-technologies/rtx-shared/rtx-theme/images/rtx-balck-favicon.png?rev=3da99ab1a2a54dca92c98a2ede690339&rid=e3e3f4840c2742cc9f36e2d33430c8cd",
+  "plate": "light"
+ },
+ "SBAC": {
+  "file": "SBAC.webp",
+  "source": "https://www.sbasite.com/wp-content/themes/sba-communications/assets/img/site-icon-512.png",
+  "plate": "dark"
+ },
+ "SBUX": {
+  "file": "SBUX.webp",
+  "source": "https://www.starbucks.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "SHOP": {
+  "file": "SHOP.webp",
+  "source": "https://shopify-assets.shopifycdn.com/b/shopify-brochure2-assets/c97c60ca19c64a8b5378d9f9e971f7bd.png",
+  "plate": "dark"
+ },
+ "SKYD": {
+  "file": "SKYD.webp",
+  "source": "https://www.skydance.com/sites/g/files/dxjhpe411/files/2026-10/favicon_180x180_apple_touch.png",
+  "plate": "light"
+ },
+ "SLB": {
+  "file": "SLB.webp",
+  "source": "https://www.slb.com/-/media/images/favicons/favicon-180x180.ashx",
+  "plate": "dark"
+ },
+ "SO": {
+  "file": "SO.webp",
+  "source": "https://www.southerncompany.com/etc.clientlibs/global/clientlibs/clientlib-site/resources/apple-touch-icon-180x180.png",
+  "plate": "dark"
+ },
+ "SOLV": {
+  "file": "SOLV.webp",
+  "source": "https://www.solventum.com/etc.clientlibs/healthcareweb/clientlibs/clientlib-site/resources/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "STLD": {
+  "file": "STLD.webp",
+  "source": "https://www.steeldynamics.com/wp-content/uploads/2021/06/cropped-favicon2-180x180.png",
+  "plate": "light"
+ },
+ "SW": {
+  "file": "SW.webp",
+  "source": "https://www.smurfitwestrock.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "SYK": {
+  "file": "SYK.webp",
+  "source": "https://www.stryker.com/content/dam/stryker/global/icons/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "TGT": {
+  "file": "TGT.webp",
+  "source": "https://assets.targetimg1.com/static/images/apple-touch-icon-precomposed.png",
+  "plate": "dark"
+ },
+ "TKO": {
+  "file": "TKO.webp",
+  "source": "https://tkogrp.com/wp-content/themes/tko-theme/dist/images/tko-browser-favicon.png",
+  "plate": "light"
+ },
+ "TPL": {
+  "file": "TPL.webp",
+  "source": "https://d1io3yog0oux5.cloudfront.net/_880be533ede84c67b53e641036282ef4/texaspacific/files/theme/images/favicons/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "TRI": {
+  "file": "TRI.webp",
+  "source": "https://www.thomsonreuters.com/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "TRMB": {
+  "file": "TRMB.webp",
+  "source": "https://www.trimble.com/favicons/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "TROW": {
+  "file": "TROW.webp",
+  "source": "https://www.troweprice.com/content/dam/public/enterprise/apple-touch-icon.png",
   "plate": "dark"
  },
  "TSLA": {
@@ -59,9 +854,109 @@
   "source": "https://cdn.jsdelivr.net/npm/simple-icons@15/icons/tesla.svg",
   "plate": "dark"
  },
+ "TSN": {
+  "file": "TSN.webp",
+  "source": "https://www.tyson.com/etc.clientlibs/tyson-retail/clientlibs/clientlib-site-tyson-retail/resources/images/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "TTWO": {
+  "file": "TTWO.webp",
+  "source": "https://images.ctfassets.net/wn7ipiv9ue5v/1DxCIrUbhWllnMBuMyCje5/546552d68f1324b54b89d733f40f2d8f/favicon.png",
+  "plate": "dark"
+ },
+ "TWLO": {
+  "file": "TWLO.webp",
+  "source": "https://www.authy.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
+  "plate": "dark"
+ },
+ "UDR": {
+  "file": "UDR.webp",
+  "source": "https://www.udr.com/images/icons/144.png",
+  "plate": "dark"
+ },
+ "ULTA": {
+  "file": "ULTA.webp",
+  "source": "https://www.ulta.com/favicon.ico",
+  "plate": "dark"
+ },
+ "UNP": {
+  "file": "UNP.webp",
+  "source": "https://www.up.com/etc.clientlibs/upcom/clientlibs/clientlib-site/resources/favicon/apple-icon-180x180.png",
+  "plate": "light"
+ },
+ "VICI": {
+  "file": "VICI.webp",
+  "source": "https://viciproperties.com/wp-content/uploads/2022/01/cropped-Vici-favicon-180x180.png",
+  "plate": "dark"
+ },
+ "VLTO": {
+  "file": "VLTO.webp",
+  "source": "https://www.veralto.com/wp-content/uploads/2023/07/cropped-veralto_favicon_300x300-180x180.png",
+  "plate": "dark"
+ },
+ "VST": {
+  "file": "VST.webp",
+  "source": "https://cdn-ilbfedf.nitrocdn.com/cCNHxjYMANxnjJnUBmcCqmSHlJrNjtdQ/assets/images/optimized/rev-0c0e8b9/vistracorp.com/wp-content/uploads/2016/10/cropped-cropped-site-icon-1-180x180.png",
+  "plate": "light"
+ },
+ "VTRS": {
+  "file": "VTRS.webp",
+  "source": "https://www.viatris.com/-/media/project/common/viatris/favicon_32x32.jpg",
+  "plate": "dark"
+ },
+ "WDC": {
+  "file": "WDC.webp",
+  "source": "https://www.westerndigital.com/content/dam/store/en-us/portal-assets/logos/wd-icon.ico",
+  "plate": "dark"
+ },
+ "WELL": {
+  "file": "WELL.webp",
+  "source": "https://welltower.com/wp-content/uploads/2024/08/Favicon.png",
+  "plate": "dark"
+ },
+ "WFC": {
+  "file": "WFC.webp",
+  "source": "https://www17.wellsfargomedia.com/assets/images/icons/apple-touch-icon_180x180.png",
+  "plate": "dark"
+ },
+ "WM": {
+  "file": "WM.webp",
+  "source": "https://www.wm.com/apple-touch-icon.png",
+  "plate": "light"
+ },
+ "WMB": {
+  "file": "WMB.webp",
+  "source": "https://www.williams.com/wp-content/uploads/sites/14/2019/11/williams_logo_favicon.jpg?w=108",
+  "plate": "dark"
+ },
  "WMT": {
   "file": "WMT.svg",
   "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Walmart_spark_(2025).svg",
+  "plate": "dark"
+ },
+ "WSM": {
+  "file": "WSM.webp",
+  "source": "https://www.williams-sonomainc.com/corpimgs/i/202641/0035/images/apple-icon-144x144.png",
+  "plate": "light"
+ },
+ "WY": {
+  "file": "WY.webp",
+  "source": "https://www.weyerhaeuser.com/application/files/4917/5440/8891/triangle-logo-icon.png",
+  "plate": "dark"
+ },
+ "WYNN": {
+  "file": "WYNN.webp",
+  "source": "https://cdn.wynnresorts.com/image/upload/v1746165894/Wynn%20Las%20Vegas/Fav%20Icon/apple-touch-icon.png",
+  "plate": "light"
+ },
+ "ZBRA": {
+  "file": "ZBRA.webp",
+  "source": "https://www.zebra.com/etc.clientlibs/zebra-web/clientlibs/clientlib-site/resources/images/favicons/192x192.png",
+  "plate": "dark"
+ },
+ "ZTS": {
+  "file": "ZTS.webp",
+  "source": "https://www.zoetis.com/global-assets/favicons/apple-touch-icon-152x152.png",
   "plate": "dark"
  }
 }

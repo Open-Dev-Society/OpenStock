@@ -40,7 +40,14 @@ const MARKS = {
 };
 
 // Looked at and not certainly the company's own mark: these use the initial instead.
-const REJECT = new Set([]);
+const REJECT = new Set([
+    'COO', 'ROL', 'XYZ', // the icon could not be told to be the company's mark
+    'DOC', // an exchange listing badge
+    'DPZ', // the site redirects to a franchisee
+    'QCOM', // the React framework's default icon
+    'INTU', // a generic information icon
+    'IEX', 'LHX', 'USB', // blurry
+]);
 
 // ---------- network ----------
 
@@ -131,6 +138,24 @@ function iconLinks(html, base) {
     return found.sort((a, b) => b.score - a.score).map((f) => f.url);
 }
 
+// Icons listed in the page's web app manifest, largest first.
+async function manifestIcons(html, base) {
+    const href = html.match(/<link\b[^>]*rel=["']?manifest\b[^>]*>/i)?.[0].match(/href=["']?([^"'\s>]+)/i)?.[1];
+    if (!href) return [];
+    try {
+        const res = await get(new URL(href, base).href);
+        if (!res.ok) return [];
+        return JSON.parse(res.body.toString()).icons
+            .filter((icon) => !/^(maskable|monochrome)$/.test(icon.purpose ?? ''))
+            .sort((a, b) => (parseInt(b.sizes, 10) || 0) - (parseInt(a.sizes, 10) || 0))
+            .map((icon) => new URL(icon.src, res.url))
+            .filter((url) => /^https?:$/.test(url.protocol))
+            .map((url) => url.href);
+    } catch {
+        return []; // not a manifest
+    }
+}
+
 // favicon.ico: take the largest entry, only if it is stored as PNG.
 function pngFromIco(buf) {
     if (buf.length < 6 || buf.readUInt32LE(0) !== 0x00010000) return buf;
@@ -163,7 +188,7 @@ async function inspect(input) {
     for (let i = 0; i < data.length; i += 4) {
         if (data[i + 3] < 128) continue;
         seen++;
-        if ((luminance(data[i], data[i + 1], data[i + 2]) + 0.05) / (GROUND + 0.05) < 2.2) faint++;
+        if ((luminance(data[i], data[i + 1], data[i + 2]) + 0.05) / (GROUND + 0.05) < 2.5) faint++;
     }
     const opaque = seen > 128 * 128 * 0.97;
     return { seen, opaque, plate: !opaque && faint / seen > 0.25 ? 'light' : 'dark' };
@@ -210,7 +235,8 @@ async function vector(source, color) {
 // A downloaded icon, decoded and written again as WebP. Null when too small or blank.
 async function raster(buf) {
     const isSvg = /<svg[\s>]/i.test(buf.subarray(0, 2000).toString());
-    const input = isSvg ? Buffer.from(sanitizeSvg(buf.toString())) : pngFromIco(buf);
+    // Rendering to pixels is what makes an SVG safe: librsvg runs no script and loads nothing from a buffer.
+    const input = isSvg ? buf : pngFromIco(buf);
     const { width, height } = await sharp(input).metadata();
     if (!isSvg && Math.min(width, height) < 64) return null;
     if (Math.max(width, height) > Math.min(width, height) * 4) return null;
@@ -248,9 +274,10 @@ async function raster(buf) {
 async function siteIcon(site) {
     const page = await get(site);
     if (!page.ok) return null; // refused or down: leave it, use the initial
-    const declared = iconLinks(page.body.toString(), page.url);
+    const html = page.body.toString();
+    const declared = [...iconLinks(html, page.url), ...(await manifestIcons(html, page.url))];
     const urls = new Set([...declared, new URL('/apple-touch-icon.png', page.url).href, new URL('/favicon.ico', page.url).href]);
-    for (const url of [...urls].slice(0, 6)) {
+    for (const url of [...urls].slice(0, 10)) {
         const res = await get(url);
         if (!res.ok) continue;
         try {
