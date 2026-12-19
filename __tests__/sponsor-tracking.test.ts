@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { findActiveSponsor, isBot, placementOf, utcDay } from '@/lib/sponsor-tracking';
+import { findActiveSponsor, isBot, markViewed, placementOf, utcDay } from '@/lib/sponsor-tracking';
 import { ACTIVE_SPONSORS, PREVIOUS_SPONSORS, SPONSOR_PLACEMENTS } from '@/lib/sponsors';
 
 // after() runs its callback once the response is sent; here it is collected so a test can run it or see it skipped
@@ -11,7 +11,11 @@ vi.mock('next/server', async (importOriginal) => ({
 }));
 
 const countSponsorEvent = vi.fn();
-vi.mock('@/lib/sponsor-stats', () => ({ countSponsorEvent: (...args: unknown[]) => countSponsorEvent(...args) }));
+const countSponsorEvents = vi.fn();
+vi.mock('@/lib/sponsor-stats', () => ({
+    countSponsorEvent: (...args: unknown[]) => countSponsorEvent(...args),
+    countSponsorEvents: (...args: unknown[]) => countSponsorEvents(...args),
+}));
 
 const updateOne = vi.fn();
 vi.mock('@/database/mongoose', () => ({ withDatabase: (work: (db: object) => unknown) => work({}) }));
@@ -98,27 +102,51 @@ describe('/go/<slug>', () => {
 describe('/api/sponsor-view', () => {
     beforeEach(() => {
         deferred.length = 0;
-        countSponsorEvent.mockReset();
+        countSponsorEvents.mockReset();
     });
     const view = (body: string, ua: string = CHROME) =>
         POST(new NextRequest('http://localhost/api/sponsor-view', { method: 'POST', body, headers: { 'user-agent': ua, 'content-type': 'text/plain' } }));
-
-    it('counts a popup view after answering 204', async () => {
-        const response = await view(JSON.stringify({ slug: 'ipstar', placement: 'popup' }));
-        expect(response.status).toBe(204);
+    const counted = async () => {
         await Promise.all(deferred.map((task) => task()));
-        expect(countSponsorEvent).toHaveBeenCalledWith('ipstar', 'popup', 'view');
+        return countSponsorEvents.mock.calls.flatMap(([events]) => events);
+    };
+
+    it('counts a view for every placement after answering 204', async () => {
+        for (const placement of SPONSOR_PLACEMENTS) {
+            const response = await view(JSON.stringify({ slug: 'ipstar', placement }));
+            expect(response.status, placement).toBe(204);
+            expect(response.headers.get('cache-control')).toBe('no-store');
+        }
+        expect(await counted()).toEqual(SPONSOR_PLACEMENTS.map((placement) => ({ sponsor: 'ipstar', placement, kind: 'view' })));
     });
 
-    it('refuses other placements, unknown sponsors and bad bodies', async () => {
+    it('counts a batch of views from one beacon in one write', async () => {
+        const other = ACTIVE_SPONSORS.find((s) => s.slug !== 'ipstar')!;
+        const views = [{ slug: 'ipstar', placement: 'footer' }, { slug: other.slug, placement: 'footer' }, { slug: 'ipstar', placement: 'landing' }];
+        expect((await view(JSON.stringify({ views }))).status).toBe(204);
+        await Promise.all(deferred.map((task) => task()));
+        expect(countSponsorEvents).toHaveBeenCalledTimes(1);
+        expect(countSponsorEvents.mock.calls[0][0]).toEqual(views.map(({ slug, placement }) => ({ sponsor: slug, placement, kind: 'view' })));
+    });
+
+    it('refuses unknown placements and sponsors, bad bodies and oversized batches', async () => {
+        const ok = { slug: 'ipstar', placement: 'footer' };
         for (const body of [
-            JSON.stringify({ slug: 'ipstar', placement: 'footer' }),
+            JSON.stringify({ slug: 'ipstar', placement: 'banner' }),
+            JSON.stringify({ slug: 'ipstar', placement: 'unknown' }),
+            JSON.stringify({ slug: 'ipstar' }),
             JSON.stringify({ slug: 'nobody', placement: 'popup' }),
+            JSON.stringify({ slug: PREVIOUS_SPONSORS[0].slug, placement: 'footer' }),
             JSON.stringify({ placement: 'popup' }),
+            JSON.stringify({ views: [ok, { slug: 'ipstar', placement: 'banner' }] }),
+            JSON.stringify({ views: [] }),
+            JSON.stringify({ views: [null] }),
+            JSON.stringify({ views: Array(ACTIVE_SPONSORS.length * SPONSOR_PLACEMENTS.length + 1).fill(ok) }),
+            'null',
             'not json',
             '',
         ]) {
-            expect((await view(body)).status, body).toBe(400);
+            expect((await view(body)).status, body.slice(0, 80)).toBe(400);
         }
         expect(deferred).toHaveLength(0);
     });
@@ -126,6 +154,40 @@ describe('/api/sponsor-view', () => {
     it('does not count a bot', async () => {
         expect((await view(JSON.stringify({ slug: 'ipstar', placement: 'popup' }), 'curl/8.4.0')).status).toBe(204);
         expect(deferred).toHaveLength(0);
+    });
+});
+
+describe('once a day per sponsor and placement', () => {
+    const DAY = '2026-12-18';
+
+    it('counts the first view of the day and remembers it', () => {
+        const stored = markViewed(null, 'ipstar', 'footer', DAY);
+        expect(stored).not.toBeNull();
+        expect(markViewed(stored, 'ipstar', 'footer', DAY)).toBeNull();
+    });
+
+    it('keeps sponsors and placements apart', () => {
+        let stored = markViewed(null, 'ipstar', 'footer', DAY)!;
+        stored = markViewed(stored, 'ipstar', 'landing', DAY)!;
+        expect(stored).not.toBeNull();
+        stored = markViewed(stored, 'orbit', 'footer', DAY)!;
+        expect(stored).not.toBeNull();
+        for (const [slug, placement] of [['ipstar', 'footer'], ['ipstar', 'landing'], ['orbit', 'footer']] as const) {
+            expect(markViewed(stored, slug, placement, DAY), `${slug} ${placement}`).toBeNull();
+        }
+    });
+
+    it('counts again on the next UTC day and drops the old list', () => {
+        const today = markViewed(null, 'ipstar', 'footer', DAY)!;
+        const tomorrow = markViewed(today, 'ipstar', 'footer', '2026-12-19');
+        expect(tomorrow).not.toBeNull();
+        expect(JSON.parse(tomorrow!)).toEqual({ day: '2026-12-19', seen: ['ipstar:footer'] });
+    });
+
+    it('starts afresh from unreadable storage', () => {
+        for (const junk of ['not json', '42', '{"day":"2026-12-18","seen":"ipstar:footer"}', '[]']) {
+            expect(markViewed(junk, 'ipstar', 'footer', DAY), junk).not.toBeNull();
+        }
     });
 });
 
@@ -152,6 +214,15 @@ describe('countSponsorEvent', () => {
         updateOne.mockImplementationOnce(async () => { throw Object.assign(new Error('dup'), { code: 11000 }); });
         await count('ipstar', 'footer', 'click');
         expect(updateOne).toHaveBeenCalledTimes(2);
+    });
+
+    it('writes a batch of views one counter each', async () => {
+        const { countSponsorEvents: countMany } = await vi.importActual<typeof import('@/lib/sponsor-stats')>('@/lib/sponsor-stats');
+        await countMany([{ sponsor: 'ipstar', placement: 'footer', kind: 'view' }, { sponsor: 'orbit', placement: 'landing', kind: 'view' }]);
+        expect(updateOne.mock.calls.map(([key]) => key)).toEqual([
+            { sponsor: 'ipstar', day: utcDay(), placement: 'footer', kind: 'view' },
+            { sponsor: 'orbit', day: utcDay(), placement: 'landing', kind: 'view' },
+        ]);
     });
 
     it('never throws: a lost count must not break anything', async () => {

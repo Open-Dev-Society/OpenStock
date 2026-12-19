@@ -115,7 +115,7 @@ export const FUNDING_USES: { label: string; detail: string; monthly?: number }[]
     { label: 'Maintenance', detail: 'Time to review community pull requests, fix bugs and ship features.' },
 ];
 
-// Where a sponsor link was shown. Counted per click (and per view for the popup) so each sponsor gets a report.
+// Where a sponsor link was shown. Views and clicks are counted for each, so every sponsor gets a report (scripts/sponsor-report.mts).
 export const SPONSOR_PLACEMENTS = ['popup', 'sidebar', 'landing', 'rail', 'footer', 'sponsor-page', 'love', 'readme'] as const;
 export type SponsorPlacement = (typeof SPONSOR_PLACEMENTS)[number];
 

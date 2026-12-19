@@ -3,11 +3,13 @@
 import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { sponsorHref, type Sponsor, type SponsorPlacement } from "@/lib/sponsors";
 import SponsorOffer from "@/components/sponsors/SponsorOffer";
+import { useSponsorView } from "@/components/sponsors/sponsor-views";
 import type { OfferText } from "@/components/sponsors/offer-labels";
 
 type Props = {
     sponsor: Sponsor;
-    // Where this link is shown: it rides along in the /go link, so each sponsor's clicks are counted per placement
+    // Where this link is shown: it rides along in the /go link and the view beacon, so each sponsor's views and
+    // clicks are counted per placement
     placement: SponsorPlacement;
     className?: string;
     style?: CSSProperties;
@@ -24,6 +26,8 @@ const isUnmodifiedLeftClick = (event: MouseEvent<HTMLAnchorElement>) =>
 export default function SponsorLink({ sponsor, placement, className, style, title, tabIndex, offerText, children }: Props) {
     const [open, setOpen] = useState(false);
     const hasPerk = !!sponsor.perk;
+    // Counts a view once the link has been half on screen for a second
+    const ref = useSponsorView<HTMLAnchorElement>(sponsor.slug, placement);
 
     const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
         if (!hasPerk || !isUnmodifiedLeftClick(event)) return;
@@ -34,6 +38,7 @@ export default function SponsorLink({ sponsor, placement, className, style, titl
     return (
         <>
             <a
+                ref={ref}
                 href={sponsorHref(sponsor, placement)}
                 target="_blank"
                 rel="noopener sponsored"

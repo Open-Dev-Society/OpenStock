@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ACTIVE_SPONSORS, type Sponsor } from '@/lib/sponsors';
 import { nextSponsorIndex, popupMayShow } from '@/lib/sponsor-rotation';
 import SponsorOffer from '@/components/sponsors/SponsorOffer';
+import { countSponsorView } from '@/components/sponsors/sponsor-views';
 import { useOfferText } from '@/components/sponsors/use-offer-text';
 
 const DONATE_POPUP_KEY = 'opendevsociety-donate-popup-dismissed';
@@ -31,7 +32,7 @@ export default function DonatePopup() {
     const [sponsor, setSponsor] = useState<Sponsor | null>(null);
     const isOpen = useRef(false);
 
-    // One sponsor per showing, in turn; each showing counts as one view for that sponsor.
+    // One sponsor per showing, in turn; a showing counts as a view for that sponsor (once a day, like every placement).
     const show = useCallback(() => {
         if (isOpen.current || ACTIVE_SPONSORS.length === 0) return;
         isOpen.current = true;
@@ -41,10 +42,7 @@ export default function DonatePopup() {
         write(DONATE_POPUP_KEY, Date.now().toString());
         setSponsor(next);
         setOpen(true);
-        // Fire and forget: a failed or blocked beacon must never get in the way of the dialog
-        try {
-            navigator.sendBeacon?.('/api/sponsor-view', JSON.stringify({ slug: next.slug, placement: 'popup' }));
-        } catch { /* views are best effort */ }
+        countSponsorView(next.slug, 'popup');
     }, []);
 
     // By itself at most once a day, and only once the page has settled and its visitor pauses
