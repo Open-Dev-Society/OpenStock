@@ -8,6 +8,7 @@ import { PageHead } from "@/components/site/page-head";
 import { Reveal } from "@/components/site/reveal";
 import { MAINTAINER, RELEASES, type Credit } from "@/lib/changelog";
 import { GOOD_FIRST_ISSUES_URL } from "@/lib/constants";
+import { Avatar } from "./Avatar";
 import { CellGrid, CellLink } from "./cells";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -115,10 +116,11 @@ export default function ChangelogPage() {
                           href={`https://github.com/${credit.login}`}
                           rel="noopener"
                           title={creditTitle(credit)}
-                          className={`flex min-h-10 flex-wrap items-center gap-x-2 rounded-[var(--radius-chip)] bg-[var(--surface)] px-3 py-1 ${PRESS}`}
+                          className={`flex min-h-10 items-center gap-2 rounded-[var(--radius-chip)] bg-[var(--surface)] p-1 pr-3 ${PRESS}`}
                         >
-                          <span className="os-label">{credit.login}</span>
-                          <span className="os-mono text-[var(--muted)]">{creditLabel(credit)}</span>
+                          <Avatar login={credit.login} size={32} />
+                          <span className="os-label min-w-0 [overflow-wrap:anywhere]">{credit.login}</span>
+                          <span className="os-mono shrink-0 text-[var(--muted)]">{creditLabel(credit)}</span>
                         </a>
                       </li>
                     ))}
@@ -141,10 +143,13 @@ export default function ChangelogPage() {
         <CellGrid columns="grid-cols-2 min-[768px]:grid-cols-3 min-[996px]:grid-cols-4">
             {PEOPLE.map((person) => (
               <li key={person.login}>
-                <CellLink href={`https://github.com/${person.login}`} title={creditTitle(person)} className="!gap-1">
-                  <span className="font-medium [overflow-wrap:anywhere]">{person.login}</span>
-                  <span className="os-mono text-[var(--muted)]">{creditLabel(person)}</span>
-                  {person.login === MAINTAINER && <span className="os-mono text-[var(--accent)]">Maintainer</span>}
+                <CellLink href={`https://github.com/${person.login}`} title={creditTitle(person)} className="min-[640px]:!flex-row min-[640px]:!gap-3">
+                  <Avatar login={person.login} size={40} />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="font-medium [overflow-wrap:anywhere]">{person.login}</span>
+                    <span className="os-mono text-[var(--muted)]">{creditLabel(person)}</span>
+                    {person.login === MAINTAINER && <span className="os-mono text-[var(--accent)]">Maintainer</span>}
+                  </span>
                 </CellLink>
               </li>
             ))}
