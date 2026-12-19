@@ -43,6 +43,17 @@ const MARKS = {
     TSLA: simple('tesla', '#CC0000'),
     WMT: commons('Walmart_spark_(2025).svg'),
     UAL: simple('unitedairlines', '#002244'), // the globe, on a light plate
+    // Coins, keyed as the app names them.
+    'BINANCE:BTCUSDT': simple('bitcoin', '#F7931A'),
+    'BINANCE:ETHUSDT': simple('ethereum', '#3C3C3D'),
+    'BINANCE:SOLUSDT': simple('solana', '#9945FF'),
+    'BINANCE:BNBUSDT': simple('bnbchain', '#F0B90B'),
+    'BINANCE:XRPUSDT': { url: 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/xrp.svg' }, // CC0; Simple Icons' is the ledger's
+    'BINANCE:ADAUSDT': simple('cardano', '#0133AD'),
+    'BINANCE:DOGEUSDT': simple('dogecoin', '#C2A633'),
+    'BINANCE:AVAXUSDT': { url: 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/avax.svg' }, // CC0
+    'BINANCE:LINKUSDT': simple('chainlink', '#375BD2'),
+    'BINANCE:DOTUSDT': simple('polkadot', '#E6007A'),
 };
 
 // Sources picked by hand for well-known companies the search below does not reach. Each was looked at.
@@ -55,12 +66,47 @@ const PICKS = {
     FCX: 'https://commons.wikimedia.org/wiki/Special:FilePath/Logo_Freeport_McMoRan.svg?width=500',
 };
 
+// Companies of the app's other markets, from lib/markets.ts: the name Wikidata knows each by, and its website.
+const ABROAD = {
+    'BSE:HDFCBANK': ['HDFC Bank', 'hdfcbank.com'], 'BSE:ICICIBANK': ['ICICI Bank', 'icicibank.com'], 'BSE:SBIN': ['State Bank of India', 'sbi.co.in'],
+    'BSE:KOTAKBANK': ['Kotak Mahindra Bank', 'kotak.com'], 'BSE:AXISBANK': ['Axis Bank', 'axisbank.com'], 'BSE:TCS': ['Tata Consultancy Services', 'tcs.com'],
+    'BSE:INFY': ['Infosys', 'infosys.com'], 'BSE:WIPRO': ['Wipro', 'wipro.com'], 'BSE:HCLTECH': ['HCLTech', 'hcltech.com'],
+    'BSE:TECHM': ['Tech Mahindra', 'techmahindra.com'], 'BSE:RELIANCE': ['Reliance Industries', 'ril.com'], 'BSE:LT': ['Larsen & Toubro', 'larsentoubro.com'],
+    'BSE:ONGC': ['Oil and Natural Gas Corporation', 'ongcindia.com'], 'BSE:NTPC': ['NTPC Limited', 'ntpc.co.in'], 'BSE:TATASTEEL': ['Tata Steel', 'tatasteel.com'],
+    'XETR:SIE': ['Siemens', 'siemens.com'], 'XETR:BAS': ['BASF', 'basf.com'], 'XETR:BMW': ['BMW', 'bmwgroup.com'],
+    'XETR:MBG': ['Mercedes-Benz Group', 'group.mercedes-benz.com'], 'XETR:VOW3': ['Volkswagen Group', 'volkswagen-group.com'], 'XETR:ALV': ['Allianz', 'allianz.com'],
+    'XETR:MUV2': ['Munich Re', 'munichre.com'], 'XETR:DBK': ['Deutsche Bank', 'db.com'], 'XETR:CBK': ['Commerzbank', 'commerzbank.com'],
+    'XETR:SAP': ['SAP', 'sap.com'], 'XETR:IFX': ['Infineon Technologies', 'infineon.com'], 'XETR:DTE': ['Deutsche Telekom', 'telekom.com'], 'XETR:ADS': ['Adidas', 'adidas-group.com'],
+    'TSX:RY': ['Royal Bank of Canada', 'rbc.com'], 'TSX:TD': ['Toronto-Dominion Bank', 'td.com'], 'TSX:BNS': ['Scotiabank', 'scotiabank.com'], 'TSX:BMO': ['Bank of Montreal', 'bmo.com'],
+    'TSX:ENB': ['Enbridge', 'enbridge.com'], 'TSX:CNQ': ['Canadian Natural Resources', 'cnrl.com'], 'TSX:SU': ['Suncor Energy', 'suncor.com'],
+    'TSX:SHOP': ['Shopify', 'shopify.com'], 'TSX:CNR': ['Canadian National Railway', 'cn.ca'], 'TSX:CP': ['Canadian Pacific Kansas City', 'cpkcr.com'],
+    'ASX:CBA': ['Commonwealth Bank', 'commbank.com.au'], 'ASX:NAB': ['National Australia Bank', 'nab.com.au'], 'ASX:WBC': ['Westpac', 'westpac.com.au'],
+    'ASX:ANZ': ['ANZ', 'anz.com.au'], 'ASX:MQG': ['Macquarie Group', 'macquarie.com'], 'ASX:BHP': ['BHP', 'bhp.com'], 'ASX:FMG': ['Fortescue', 'fortescue.com'],
+    'ASX:RIO': ['Rio Tinto', 'riotinto.com'], 'ASX:CSL': ['CSL Limited', 'csl.com'], 'ASX:WES': ['Wesfarmers', 'wesfarmers.com.au'], 'ASX:WOW': ['Woolworths Group', 'woolworthsgroup.com.au'],
+    'TADAWUL:1120': ['Al Rajhi Bank', 'alrajhibank.com.sa'], 'TADAWUL:1180': ['Saudi National Bank', 'alahli.com'], 'TADAWUL:1150': ['Alinma Bank', 'alinma.com'],
+    'TADAWUL:1010': ['Riyad Bank', 'riyadbank.com'], 'TADAWUL:1060': ['Saudi Awwal Bank', 'sab.com'], 'TADAWUL:2222': ['Saudi Aramco', 'aramco.com'],
+    'TADAWUL:2010': ['SABIC', 'sabic.com'], 'TADAWUL:2082': ['ACWA Power', 'acwapower.com'], 'TADAWUL:1111': ['Saudi Tadawul Group', 'tadawulgroup.sa'],
+    'TADAWUL:7010': ['Saudi Telecom Company', 'stc.com.sa'], 'TADAWUL:7020': ['Mobily', 'mobily.com.sa'], 'TADAWUL:7030': ['Zain KSA', 'sa.zain.com'],
+    'TADAWUL:2280': ['Almarai', 'almarai.com'], 'TADAWUL:4300': ['Dar Al Arkan', 'daralarkan.com'],
+    'GPW:PKO': ['PKO Bank Polski', 'pkobp.pl'], 'GPW:PEO': ['Bank Pekao', 'pekao.com.pl'], 'GPW:PZU': ['PZU', 'pzu.pl'], 'GPW:MBK': ['mBank', 'mbank.pl'],
+    'GPW:ALR': ['Alior Bank', 'aliorbank.pl'], 'GPW:PKN': ['Orlen', 'orlen.pl'], 'GPW:KGH': ['KGHM Polska Miedź', 'kghm.com'],
+    'GPW:PGE': ['PGE Polska Grupa Energetyczna', 'gkpge.pl'], 'GPW:TPE': ['Tauron Polska Energia', 'tauron.pl'], 'GPW:BDX': ['Budimex', 'budimex.pl'],
+    'GPW:DNP': ['Dino Polska', 'grupadino.pl'], 'GPW:LPP': ['LPP', 'lpp.com'], 'GPW:ALE': ['Allegro', 'allegro.eu'], 'GPW:CDR': ['CD Projekt', 'cdprojekt.com'], 'GPW:ZAB': ['Żabka', 'zabkagroup.com'],
+};
+
+// The app's symbols for a lib/markets.ts exchange and ticker.
+const APP_SUFFIXES = { BSE: ['BO', 'NS'], XETR: ['DE'], TSX: ['TO'], ASX: ['AX'], TADAWUL: ['SR'], GPW: ['WA'] };
+// The same company as a US listing above: one file.
+const SAME_AS = { 'SHOP.TO': 'SHOP' };
+
 // Looked at and not certainly the company's current mark. A part of a source URL; the next source is tried.
 const REJECT = [
     'coopercos.com', 'rollins.com/_assets', 'block.xyz', 'locations.ajg.com', 'allstate.ca', // could not be told to be the mark
     'Superstores', 'Edwards%20Lifesciences', 'Apache%20Corporation', 'intuit.com/apple-touch', // old or not the mark
     'github.com/square', 'icons/americanexpress', // a subsidiary's mark; unreadable
     'icons/stryker', // the mutation testing tool, not the medical company
+    'alrajhibank.com.sa/favicon', // a CMS's default icon
+    'nab-app-icon', 'nab.com.au/apple-touch', 'woolworthsgroup.com.au/etc', 'vw-mms.de', // a "www" badge; not certainly the mark
     'veeva.com', 'Intuitive%20Surgical', 'NextEra%20Energy%20logo', // blurry or unreadable
     'DOC_NYSE', // an exchange listing badge
     'dominos.co.in', // the site redirects to a franchisee
@@ -71,7 +117,8 @@ const REJECT = [
 
 // Wider than 3.2:1, but looked at and still readable in a 24px box.
 const READABLE = new Set(('AMD AME AMGN ANET AOS APH ASML BG CB CBRE CDNS CVS DD DECK DPZ EVRG EXPD FAST FDS FE GWW IT KEY '
-    + 'KHC MCK MET MPWR NDAQ ON OTIS PCAR PEG PH RMD SNA SNPS SPGI STT TER TFC TMUS TXT VRSK VRT XOM').split(' '));
+    + 'KHC MCK MET MPWR NDAQ ON OTIS PCAR PEG PH RMD SNA SNPS SPGI STT TER TFC TMUS TXT VRSK VRT XOM '
+    + '1010.SR 1120.SR 1180.SR ALV.DE PKN.WA RIO.AX').split(' '));
 
 // Library names that differ from the index's.
 const ALIAS = {
@@ -155,14 +202,15 @@ async function wikidataItems(companies) {
         }
     };
     const rest = () => companies.filter((c) => !items.has(c.cik));
+    const listed = companies.filter((c) => !c.site); // US listings, which have a CIK
 
     take(await sparql(`SELECT ?item ?cik ?links WHERE {
-        VALUES ?cik { ${companies.map((c) => `"${c.cik.padStart(10, '0')}"`).join(' ')} }
+        VALUES ?cik { ${listed.map((c) => `"${c.cik.padStart(10, '0')}"`).join(' ')} }
         ?item wdt:P5531 ?cik; wikibase:sitelinks ?links. }`), (c, r) => r.cik === c.cik.padStart(10, '0'));
 
     // NYSE and Nasdaq listings that have not ended. The name must agree too: tickers get reused.
     take(await sparql(`SELECT ?item ?ticker ?links ?label WHERE {
-        VALUES ?ticker { ${quoted(rest().flatMap((c) => c.symbols))} }
+        VALUES ?ticker { ${quoted(rest().filter((c) => !c.site).flatMap((c) => c.symbols))} }
         VALUES ?exchange { wd:Q13677 wd:Q82059 }
         ?item p:P414 ?listing. ?listing ps:P414 ?exchange; pq:P249 ?ticker.
         FILTER NOT EXISTS { ?listing pq:P582 ?ended }
@@ -465,7 +513,10 @@ async function findLogo(c, library, claims) {
         // Under the company's name, or the name Wikidata knows it by (Advanced Micro Devices is AMD).
         () => library.get(normal(ALIAS[c.symbols[0]] ?? c.name)) ?? library.get(normal(claims?.label ?? '')) ?? [],
         // The best-looking website first, then one more on another domain (some are regional or dead).
-        async () => (claims?.P856.length ? (await siteIcons(claims.P856)).map((url) => ({ url })) : []),
+        async () => {
+            const sites = c.site ? [c.site] : claims?.P856 ?? [];
+            return sites.length ? (await siteIcons(sites)).map((url) => ({ url })) : [];
+        },
         () => [...(claims?.P8972 ?? []), ...(claims?.P154 ?? [])].slice(0, 4).map((v) => ({ url: commonsFile(v) })),
         () => (claims?.P2037 ?? []).slice(0, 2).map((org) => ({ url: `https://github.com/${encodeURIComponent(org)}.png?size=200` })),
     ];
@@ -497,13 +548,19 @@ async function main(only) {
         c.symbols.push(t.symbol);
         companies.set(t.cik, c);
     }
+    for (const [listing, [name, domain]] of Object.entries(ABROAD)) {
+        const [exchange, ticker] = listing.split(':');
+        const symbols = APP_SUFFIXES[exchange].map((suffix) => `${ticker}.${suffix}`).filter((s) => !SAME_AS[s]);
+        if (symbols.length) companies.set(listing, { cik: listing, name, symbols, site: `https://www.${domain}/`.replace('www.group.', 'group.').replace('www.sa.', 'sa.') });
+    }
+    for (const symbol of Object.keys(MARKS).filter((k) => k.startsWith('BINANCE:'))) companies.set(symbol, { cik: symbol, name: symbol, symbols: [symbol] });
     let todo = [...companies.values()];
     if (only.length) todo = todo.filter((c) => c.symbols.some((s) => only.includes(s)));
 
     const manifest = only.length ? readJson(MANIFEST) : {};
     const sources = only.length ? readJson(SOURCES) : {};
     const save = (c, logo) => {
-        const main = c.symbols.find((s) => MARKS[s]) ?? c.symbols[0];
+        const main = (c.symbols.find((s) => MARKS[s]) ?? c.symbols[0]).replace(/^BINANCE:(\w+)USDT$/, 'COIN-$1');
         const file = `${main}.${logo.ext}`;
         writeFileSync(`${OUT}/${file}`, logo.data);
         for (const s of c.symbols) {
@@ -542,14 +599,21 @@ async function main(only) {
         }));
     }
 
+    for (const [symbol, as] of Object.entries(SAME_AS)) {
+        if (manifest[as]) [manifest[symbol], sources[symbol]] = [manifest[as], sources[as]];
+    }
     writeSorted(MANIFEST, manifest);
     writeSorted(SOURCES, sources);
     // Files of rejected or vanished companies are not left behind.
     const used = new Set(Object.values(manifest).map((e) => e.file));
     for (const file of readdirSync(OUT)) if (!used.has(file)) rmSync(`${OUT}/${file}`);
     const bytes = [...used].reduce((sum, file) => sum + statSync(`${OUT}/${file}`).size, 0);
-    console.log(`${Object.keys(manifest).length} of ${tickers.length} tickers have a logo, ${Math.round(bytes / 1024)} KB`);
+    const abroad = [...companies.values()].filter((c) => c.site);
+    const coins = [...companies.keys()].filter((k) => k.startsWith('BINANCE:'));
+    const us = tickers.filter((t) => manifest[t.symbol]).length;
+    console.log(`US ${us} of ${tickers.length}; other markets ${abroad.filter((c) => manifest[c.symbols[0]]).length + Object.keys(SAME_AS).filter((s) => manifest[s]).length} of ${Object.keys(ABROAD).length} companies; coins ${coins.filter((k) => manifest[k]).length} of ${coins.length}; ${Math.round(bytes / 1024)} KB`);
     console.log(`missing: ${tickers.filter((t) => !manifest[t.symbol]).map((t) => t.symbol).join(' ')}`);
+    console.log(`missing abroad: ${abroad.filter((c) => !manifest[c.symbols[0]]).map((c) => c.symbols[0]).join(' ')}`);
 }
 
 await main(process.argv.slice(2));

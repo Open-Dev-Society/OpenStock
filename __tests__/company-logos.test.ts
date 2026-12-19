@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import manifest from '@/data/company-logos.json';
 import sources from '@/data/company-logo-sources.json';
+import { MARKETS } from '@/lib/markets';
 import { US_TICKERS } from '@/lib/seo/tickers';
 
 const logos: Record<string, { file: string; plate: string }> = manifest;
@@ -16,7 +17,13 @@ describe('company logos', () => {
     });
 
     it('lists only known tickers, each with a file, a source and a plate', () => {
-        const known = new Set(US_TICKERS.map((t) => t.symbol));
+        // The app's own symbols: lib/markets.ts lists TradingView ones.
+        const suffixes: Record<string, string[]> = { BSE: ['BO', 'NS'], XETR: ['DE'], TSX: ['TO'], ASX: ['AX'], TADAWUL: ['SR'], GPW: ['WA'] };
+        const abroad = MARKETS.flatMap((m) => m.groups.flatMap((g) => g.symbols)).flatMap(([symbol]) => {
+            const [exchange, ticker] = symbol.split(':');
+            return exchange === 'BINANCE' ? [symbol] : (suffixes[exchange] ?? []).map((s) => `${ticker}.${s}`);
+        });
+        const known = new Set([...US_TICKERS.map((t) => t.symbol), ...abroad]);
         const files = new Set(readdirSync(dir));
         for (const [ticker, logo] of Object.entries(logos)) {
             expect(known.has(ticker), ticker).toBe(true);
