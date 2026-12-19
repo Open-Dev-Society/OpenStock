@@ -435,11 +435,19 @@
   },
   "DonatePopup": {
     "sponsored": "Sponsored",
-    "visit": "Visit {name}",
+    "partner": "Partner",
+    "company": "Company",
+    "supporter": "Supporter",
+    "backer": "Backer",
+    "close": "Close",
+    "off": "{percent}% off",
+    "withCode": "with code {code}.",
     "copy": "Copy",
     "copied": "Copied",
     "copyCode": "Copy code {code}",
-    "sponsorLine": "OpenStock stays free through sponsors.",
+    "copyAndVisit": "Copy code and visit {name}",
+    "visit": "Visit {name}",
+    "sponsorLine": "Sponsors keep OpenStock free.",
     "becomeSponsor": "Become a sponsor"
   },
   "OpenDevSocietyBranding": {

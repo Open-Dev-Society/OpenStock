@@ -6,18 +6,17 @@ import Link from "next/link";
 
 import { Mark, SectionDivider, SectionHeading } from "@/components/site/frame";
 import { LINKS } from "@/components/site/links";
-import { SponsorMark, TIER_LABEL } from "@/components/site/sponsor-bits";
+import { SponsorMark, TierTag } from "@/components/site/sponsor-bits";
 import SponsorLink from "@/components/sponsors/SponsorLink";
-import { ACTIVE_SPONSORS, PREVIOUS_SPONSORS, PREVIOUS_SUPPORTERS, SPONSOR_TIERS, type Sponsor } from "@/lib/sponsors";
+import { ACTIVE_SPONSORS, PREVIOUS_SPONSORS, PREVIOUS_SUPPORTERS, SPONSOR_TIERS } from "@/lib/sponsors";
 import styles from "./love.module.css";
 
 const CELL = "min-w-0 bg-[var(--paper)]";
 const TILE = "os-row-hover flex size-full min-h-36 flex-col justify-between gap-4 p-4 -outline-offset-2! active:bg-[var(--tint-strong)]";
 
-const tier = (sponsor: Sponsor) => (sponsor.tier ? TIER_LABEL[sponsor.tier] : "Sponsor");
 const PAST = [
-  ...PREVIOUS_SPONSORS.map((each) => ({ name: each.name, url: each.url, rel: "noopener sponsored", label: [`Past ${tier(each).toLowerCase()}`, each.period].filter(Boolean).join(", "), avatar: undefined })),
-  ...PREVIOUS_SUPPORTERS.map((each) => ({ name: each.name, url: `https://github.com/${each.login}`, rel: "noopener", label: "Past supporter", avatar: `https://github.com/${each.login}.png?size=64` })),
+  ...PREVIOUS_SPONSORS.map((each) => ({ name: each.name, url: each.url, rel: "noopener sponsored", tier: each.tier, period: each.period, avatar: undefined })),
+  ...PREVIOUS_SUPPORTERS.map((each) => ({ name: each.name, url: `https://github.com/${each.login}`, rel: "noopener", tier: "supporter" as const, period: undefined, avatar: `https://github.com/${each.login}.png?size=64` })),
 ];
 
 // Two, three, four or six to a row: the open slot takes what the last row has left, so there is never a gap.
@@ -48,7 +47,7 @@ export function BackersWall({ index, total }: { readonly index: number; readonly
                 <span className="flex h-10 items-center">
                   <SponsorMark sponsor={sponsor} size={sponsor.logo === sponsor.banner ? "badge" : "sm"} />
                 </span>
-                <span className="os-mono text-[var(--accent)]">{tier(sponsor)}</span>
+                <TierTag tier={sponsor.tier} />
               </SponsorLink>
             </li>
           ))}
@@ -59,7 +58,10 @@ export function BackersWall({ index, total }: { readonly index: number; readonly
                   {each.avatar && <img src={each.avatar} alt="" width={32} height={32} loading="lazy" decoding="async" className="size-8 shrink-0 rounded-[var(--radius-pill)]" />}
                   <span className="min-w-0 text-base font-medium leading-5">{each.name}</span>
                 </span>
-                <span className="os-mono text-[var(--muted)]">{each.label}</span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <TierTag tier={each.tier} past />
+                  {each.period && <span className="os-mono text-[var(--muted)]">{each.period}</span>}
+                </span>
               </a>
             </li>
           ))}

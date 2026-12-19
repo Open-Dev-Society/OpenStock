@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { nextSponsorIndex } from '@/lib/sponsor-rotation';
+import { nextSponsorIndex, popupMayShow } from '@/lib/sponsor-rotation';
 
 describe('nextSponsorIndex', () => {
     it('starts at the first sponsor with nothing stored', () => {
@@ -19,5 +19,18 @@ describe('nextSponsorIndex', () => {
 
     it('copes with no sponsors', () => {
         expect(nextSponsorIndex('2', 0)).toBe(0);
+    });
+});
+
+describe('popupMayShow', () => {
+    it('waits for the page to settle, then for a pause', () => {
+        expect(popupMayShow(7999, 0, 0, false)).toBe(false);
+        expect(popupMayShow(8000, 0, 0, false)).toBe(true);
+        expect(popupMayShow(9000, 0, 8000, false)).toBe(false);
+        expect(popupMayShow(9500, 0, 8000, false)).toBe(true);
+    });
+
+    it('never interrupts', () => {
+        expect(popupMayShow(60_000, 0, 0, true)).toBe(false);
     });
 });

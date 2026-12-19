@@ -435,11 +435,19 @@
   },
   "DonatePopup": {
     "sponsored": "Sponsorowane",
-    "visit": "Odwiedź {name}",
+    "partner": "Partner",
+    "company": "Firma",
+    "supporter": "Wspierający",
+    "backer": "Patron",
+    "close": "Zamknij",
+    "off": "{percent}% zniżki",
+    "withCode": "z kodem {code}.",
     "copy": "Kopiuj",
     "copied": "Skopiowano",
     "copyCode": "Skopiuj kod {code}",
-    "sponsorLine": "OpenStock jest darmowy dzięki sponsorom.",
+    "copyAndVisit": "Skopiuj kod i odwiedź {name}",
+    "visit": "Odwiedź {name}",
+    "sponsorLine": "Darmowy dzięki sponsorom.",
     "becomeSponsor": "Zostań sponsorem"
   },
   "OpenDevSocietyBranding": {

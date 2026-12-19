@@ -2,7 +2,8 @@
 
 import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { sponsorHref, type Sponsor, type SponsorPlacement } from "@/lib/sponsors";
-import SponsorPerkModal from "@/components/sponsors/SponsorPerkModal";
+import SponsorOffer from "@/components/sponsors/SponsorOffer";
+import type { OfferText } from "@/components/sponsors/offer-labels";
 
 type Props = {
     sponsor: Sponsor;
@@ -12,13 +13,15 @@ type Props = {
     style?: CSSProperties;
     title?: string;
     tabIndex?: number;
+    // The offer card's words, where the page is translated (useOfferText); English without it
+    offerText?: OfferText;
     children: ReactNode;
 };
 
 const isUnmodifiedLeftClick = (event: MouseEvent<HTMLAnchorElement>) =>
     event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
-export default function SponsorLink({ sponsor, placement, className, style, title, tabIndex, children }: Props) {
+export default function SponsorLink({ sponsor, placement, className, style, title, tabIndex, offerText, children }: Props) {
     const [open, setOpen] = useState(false);
     const hasPerk = !!sponsor.perk;
 
@@ -42,7 +45,7 @@ export default function SponsorLink({ sponsor, placement, className, style, titl
             >
                 {children}
             </a>
-            {hasPerk && <SponsorPerkModal sponsor={sponsor} placement={placement} open={open} onOpenChange={setOpen} />}
+            {hasPerk && <SponsorOffer sponsor={sponsor} placement={placement} open={open} onClose={() => setOpen(false)} text={offerText} />}
         </>
     );
 }

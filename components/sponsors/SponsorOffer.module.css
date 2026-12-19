@@ -1,0 +1,136 @@
+/* The sponsor's offer, over the page: a ruled sheet in the site's own grid. A bottom sheet on a phone, centred from
+   640px. Sizes are px: the app and the public site have different root font sizes. */
+
+.dim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--os-paper) 72%, transparent);
+}
+
+.sheet {
+  position: fixed;
+  z-index: 50;
+  inset: auto 0 0;
+  max-height: 100dvh;
+  overflow-y: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line-strong);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--paper);
+  text-align: start;
+  outline: none;
+}
+.sheet > * + * { border-top: 1px solid var(--line); }
+.sheet > .head { border-bottom: 1px solid var(--line); }
+.sheet > .head + * { border-top: 0; }
+.mark { display: none; }
+
+@media (min-width: 640px) {
+  .sheet {
+    inset: 0;
+    width: min(520px, 100% - 32px);
+    height: fit-content;
+    max-height: none;
+    overflow: visible; /* the marks stand on its edges */
+    margin: auto;
+    padding-bottom: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+  }
+  .mark { display: block; }
+}
+/* A window too short for it scrolls inside, without the marks */
+@media (min-width: 640px) and (max-height: 520px) {
+  .sheet { max-height: calc(100dvh - 32px); overflow-y: auto; }
+  .mark { display: none; }
+}
+
+/* Stays put, with its close button, where the sheet scrolls */
+.head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  height: 49px;
+  align-items: stretch;
+  border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+  background: var(--paper);
+}
+@media (min-width: 640px) and (min-height: 521px) {
+  .head { position: static; } /* nothing scrolls, and the marks stand over its rule */
+}
+.close {
+  display: grid;
+  flex: none;
+  width: 48px;
+  place-items: center;
+  border-inline-start: 1px solid var(--line);
+  border-start-end-radius: calc(var(--radius-card) - 1px);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--dur-short), background-color var(--dur-short);
+}
+
+.main { padding: 28px 20px; }
+[dir="rtl"] .main { text-align: right; } /* the sponsor's English lines too: one edge, with the logo */
+.headline {
+  padding-top: 24px;
+  font-size: 30px;
+  line-height: 34px;
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.headline:lang(ar) { letter-spacing: 0; line-height: 1.35; }
+
+.code {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  align-items: stretch;
+  background: var(--surface);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--dur-short);
+}
+.code > :first-child { display: flex; flex: 1; min-width: 0; align-items: center; padding-inline: 20px; font: 500 24px/32px var(--font-mono); letter-spacing: 0.04em; }
+.code > :last-child {
+  display: flex;
+  flex: none;
+  min-width: 128px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 16px;
+  border-inline-start: 1px solid var(--line);
+}
+.code:active { background: var(--tint-strong); }
+
+.act { padding: 20px; }
+.go { width: 100%; min-height: 52px; font-size: 15px; line-height: 20px; white-space: normal; text-align: center; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; }
+
+@media (min-width: 640px) {
+  .head > :first-child { padding-inline-start: 24px; }
+  .main { padding: 32px 24px; }
+  .headline { font-size: 32px; line-height: 36px; }
+  .code > :first-child { padding-inline: 24px; }
+  .act { padding: 24px; }
+  .foot { padding: 12px 24px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .close:hover { color: var(--ink); background: var(--control); }
+  .code:hover { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes leave { to { opacity: 0; } }
+.sheet[data-state="open"] { animation: rise 280ms var(--ease-out); }
+.dim[data-state="open"] { animation: fade 280ms ease-out; }
+.sheet[data-state="closed"], .dim[data-state="closed"] { animation: leave 140ms ease-in forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet[data-state], .dim[data-state] { animation: none; }
+}

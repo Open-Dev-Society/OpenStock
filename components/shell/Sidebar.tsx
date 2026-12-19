@@ -12,6 +12,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { signOut } from "@/lib/actions/auth.actions";
 import { cn } from "@/lib/utils";
 import { sidebarSponsors } from "@/lib/sponsors";
+import { useOfferText } from "@/components/sponsors/use-offer-text";
 import SponsorLink from "@/components/sponsors/SponsorLink";
 import { OpenSlotTile, TierTag, openSlots as openSlotsOf } from "@/components/site/sponsor-bits";
 
@@ -24,6 +25,7 @@ const RESOURCE_ICONS = { help: LifeBuoy, apiDocs: Code2, about: Info, terms: Boo
 
 const Sidebar = ({ user, watchlist }: SidebarProps) => {
     const t = useTranslations('Sidebar');
+    const offerText = useOfferText();
     const pathname = usePathname();
     const router = useRouter();
     const partners = sidebarSponsors();
@@ -103,6 +105,7 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
                         sponsor={sponsor}
                         placement="sidebar"
                         title={sponsor.name}
+                        offerText={offerText}
                         className="side-sponsor flex h-9 items-center gap-2 px-2.5"
                     >
                         {sponsor.logo && <img src={sponsor.logo} alt={sponsor.iconOnly ? '' : sponsor.name} className={cn('h-[18px] w-auto max-w-[128px] object-contain')} />}
