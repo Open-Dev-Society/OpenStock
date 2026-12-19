@@ -6,7 +6,7 @@ import { Mark, SectionDivider, SectionHeading } from "@/components/site/frame";
 import { LINKS } from "@/components/site/links";
 import { PageHead } from "@/components/site/page-head";
 import { Reveal } from "@/components/site/reveal";
-import { MAINTAINER, RELEASES, type Credit } from "@/lib/changelog";
+import { CONTRIBUTORS, MAINTAINER, RELEASES, type Credit } from "@/lib/changelog";
 import { GOOD_FIRST_ISSUES_URL } from "@/lib/constants";
 import { Avatar } from "./Avatar";
 import { CellGrid, CellLink } from "./cells";
@@ -16,22 +16,6 @@ const creditLabel = ({ prs = [], issues = [] }: Credit) =>
   [prs.length ? plural(prs.length, "PR") : "", issues.length ? plural(issues.length, "issue") : ""].filter(Boolean).join(" · ");
 const creditTitle = ({ prs = [], issues = [] }: Credit) =>
   [prs.length ? `Pull requests ${prs.map((n) => `#${n}`).join(" ")}` : "", issues.length ? `Issues ${issues.map((n) => `#${n}`).join(" ")}` : ""].filter(Boolean).join(" · ");
-
-// Everyone across every release, the maintainer first, then by pull requests and issues
-const PEOPLE = Object.values(
-  RELEASES.flatMap((release) => release.credits).reduce<Record<string, Required<Credit>>>((all, { login, prs = [], issues = [] }) => {
-    const person = (all[login] ??= { login, prs: [], issues: [] });
-    person.prs.push(...prs);
-    person.issues.push(...issues);
-    return all;
-  }, {}),
-).sort(
-  (a, b) =>
-    Number(b.login === MAINTAINER) - Number(a.login === MAINTAINER) ||
-    b.prs.length - a.prs.length ||
-    b.issues.length - a.issues.length ||
-    a.login.localeCompare(b.login),
-);
 
 const PRESS = "transition-[background-color,scale] duration-[var(--dur-short)] hover:bg-[var(--tint-strong)] active:scale-95 motion-reduce:transition-none";
 
@@ -63,7 +47,7 @@ export default function ChangelogPage() {
         lead={<><b>Every release since we started in September 2025, in plain words.</b> Changes link to their pull requests on GitHub.</>}
       >
         <Button href={LINKS.dashboard}>Open dashboard</Button>
-        <Button href="#contributors" variant="secondary">Meet the {PEOPLE.length} contributors</Button>
+        <Button href="#contributors" variant="secondary">Meet the {CONTRIBUTORS.length} contributors</Button>
       </PageHead>
 
       <section className="os-section">
@@ -135,13 +119,13 @@ export default function ChangelogPage() {
       <section id="contributors" className="os-section">
         <SectionDivider index={2} total={2} label="Contributors" />
         <div className="os-container os-head flex flex-col gap-5">
-          <SectionHeading accent={`${PEOPLE.length} people.`} className="pb-2">Built by</SectionHeading>
+          <SectionHeading accent={`${CONTRIBUTORS.length} people.`} className="pb-2">Built by</SectionHeading>
           <Reveal as="p" className="os-read max-w-[640px]">
             <b>Everyone whose pull request or issue shaped a release above.</b> Thank you: this is your work.
           </Reveal>
         </div>
         <CellGrid columns="grid-cols-2 min-[768px]:grid-cols-3 min-[996px]:grid-cols-4">
-            {PEOPLE.map((person) => (
+            {CONTRIBUTORS.map((person) => (
               <li key={person.login}>
                 <CellLink href={`https://github.com/${person.login}`} title={creditTitle(person)} className="min-[640px]:!flex-row min-[640px]:!gap-3">
                   <Avatar login={person.login} size={40} />

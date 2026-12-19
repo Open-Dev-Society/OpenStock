@@ -19,7 +19,9 @@ export function useInView<Element extends HTMLElement>(margin = "0px 0px -12% 0p
       },
       { rootMargin: margin },
     );
-    watch.observe(element);
+    // An observer sees an element as it is clipped. "wipe-up" starts as a strip along its own bottom edge, which can stay
+    // off screen while the rest of its box is in view, so its parent stands in for it.
+    watch.observe((element.dataset.kind === "wipe-up" && element.parentElement) || element);
     return () => watch.disconnect();
   }, [margin]);
   return [ref, seen];

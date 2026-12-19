@@ -3,14 +3,14 @@
 
 import type { CSSProperties } from "react";
 
-/* eslint-disable @next/next/no-img-element -- one small SVG mark */
+/* eslint-disable @next/next/no-img-element -- an SVG mark and small GitHub avatars at fixed sizes */
 import { Button, TextLink } from "@/components/site/controls";
 import { Mark, SectionDivider, SectionHeading } from "@/components/site/frame";
 import { HeartIcon } from "@/components/site/icons";
 import { LINKS } from "@/components/site/links";
 import { Reveal } from "@/components/site/reveal";
 import { OpenSlotTile, SponsorTile, TIER_LABEL, openSlots, sponsorsOf } from "@/components/site/sponsor-bits";
-import { Avatar, CONTRIBUTORS } from "@/components/site-pages/info/credits";
+import { CONTRIBUTORS } from "@/lib/changelog";
 import { GOOD_FIRST_ISSUES_URL } from "@/lib/constants";
 import styles from "./community.module.css";
 
@@ -45,8 +45,8 @@ function Person({ handle, pulls, lead, column }: { readonly handle: string; read
           </span>
           {/* Beside the handle on a phone, above it from 640px. The square stays if the picture doesn't load. */}
           <span className="flex items-center gap-2.5 sm:flex-col sm:items-start">
-            <span className={`block shrink-0 overflow-hidden rounded-[6px] bg-[var(--surface)] ring-1 ring-[var(--line-strong)] [&>img]:!size-full [&>img]:!rounded-none ${lead ? "size-8 sm:size-14" : "size-7 sm:size-10"}`}>
-              <Avatar login={handle} size={lead ? 56 : 40} />
+            <span className={`block shrink-0 overflow-hidden rounded-[6px] bg-[var(--surface)] ring-1 ring-[var(--line-strong)] ${lead ? "size-8 sm:size-14" : "size-7 sm:size-10"}`}>
+              <img src={`https://github.com/${handle}.png?size=${lead ? 112 : 80}`} alt="" width={lead ? 56 : 40} height={lead ? 56 : 40} loading="lazy" decoding="async" className="size-full object-cover" />
             </span>
             <span className="flex w-full min-w-0 flex-wrap items-baseline justify-between gap-x-4">
               <span className="os-mono min-w-0 [overflow-wrap:anywhere]">{handle}</span>
