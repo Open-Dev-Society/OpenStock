@@ -43,7 +43,7 @@ function Segmented<T extends string | number>({ label, value, options, onChange 
                     // One line at any width: a phone (320px) gets a slightly smaller size instead of a wrap
                     className={cn(
                         'min-h-9 whitespace-nowrap rounded-[4px] px-1 text-[12px] font-semibold transition-colors min-[400px]:text-[14px]',
-                        value === option.value ? 'bg-brand text-on-brand' : 'text-faint hover:text-foreground',
+                        value === option.value ? 'bg-brand-soft text-brand-ink shadow-[inset_0_0_0_1px_var(--brand-line)]' : 'text-faint hover:text-foreground',
                     )}
                 >
                     {option.label}
@@ -152,7 +152,7 @@ export default function CreateAlertModal({ symbol, currentPrice, currency = 'USD
                                         autoFocus
                                         value={targetPrice}
                                         onChange={(e) => setTargetPrice(e.target.value)}
-                                        className="num w-full bg-transparent text-lg font-semibold text-foreground outline-none"
+                                        className="num w-full bg-transparent text-lg [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none font-semibold text-foreground outline-none"
                                     />
                                 </span>
                                 <span className={cn('num text-[12.5px]', alreadyMet ? 'text-warn' : 'text-faint')}>
