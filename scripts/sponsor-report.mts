@@ -19,6 +19,7 @@ const PLACEMENT_LABELS: Record<string, string> = {
     footer: 'Site footer',
     'sponsor-page': 'Sponsor page',
     love: 'Wall of love',
+    rail: 'Side rails',
     readme: 'GitHub README',
     unknown: 'Other',
 };
@@ -94,7 +95,9 @@ async function main() {
         ? [values.sponsor]
         : [...new Set([...ACTIVE_SPONSORS.map((s) => s.slug), ...rows.map((r) => r._id.sponsor)])];
     if (values.sponsor && !names.has(values.sponsor)) console.error(`Note: "${values.sponsor}" is not in lib/sponsors.ts`);
-    const order = [...SPONSOR_PLACEMENTS, 'unknown'];
+    // Counters can name a placement this copy of lib/sponsors.ts doesn't have: list it rather than only add it to the total
+    const known: string[] = [...SPONSOR_PLACEMENTS, 'unknown'];
+    const order = [...new Set([...known, ...rows.map((r) => r._id.placement)])];
 
     const out: string[] = [`# OpenStock sponsor report, ${label}`, '', `Counted ${from} to ${isoDay(Date.parse(`${to}T00:00:00Z`) - DAY_MS)} (UTC). A view is a sponsor link at least half on screen for a second, once per visitor a day. Bots and link previews are not counted.`, ''];
     for (const slug of slugs) {
