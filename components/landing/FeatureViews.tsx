@@ -9,6 +9,7 @@ import { SearchIcon } from "@/components/site/icons";
 import { useSignedIn } from "@/components/site/signed-in";
 import { StarButton, useYourList } from "@/components/site/your-list";
 import CompanyLogo from "@/components/stocks/CompanyLogo";
+import { withNext } from "@/lib/next-path";
 import { COMPANIES, companyOf, stockPage, tvSymbol, type Company } from "./companies";
 import LiveChart, { type Range } from "./LiveChart";
 import { ViewBar } from "./ViewBar";
@@ -150,7 +151,7 @@ export function PagesView() {
     <div className="os-view flex h-full flex-col">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-[var(--cell)] py-3">
         <Segmented label="Company" value={symbol} onChange={setSymbol} className="!bg-[var(--paper)]" options={PAGE_OPTIONS} />
-        <Button href={signedIn ? `/stocks/${symbol}` : `/sign-in?next=/stocks/${symbol}`} variant="secondary" className="!bg-[var(--control)]">
+        <Button href={signedIn ? `/stocks/${symbol}` : withNext("/sign-in", `/stocks/${symbol}`)} variant="secondary" className="!bg-[var(--control)]">
           Open the {symbol} page
         </Button>
       </div>
