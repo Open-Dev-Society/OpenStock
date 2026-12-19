@@ -43,7 +43,6 @@ export default function PasswordInput({ className = '', ...input }: Omit<Compone
             <button
                 type="button"
                 aria-label={t(shown ? 'hide' : 'show')}
-                aria-pressed={shown}
                 onMouseDown={(event) => event.preventDefault()} // keeps the focus, and the phone's keyboard, in the field
                 onClick={toggle}
                 className="absolute inset-y-0 end-0 grid w-[44px] cursor-pointer place-items-center rounded-[var(--os-radius-control)] text-[var(--os-muted)] transition-colors duration-[var(--os-dur-short)] hover:text-[var(--os-ink)] focus-visible:text-[var(--os-ink)] focus-visible:outline-2 focus-visible:!-outline-offset-4 focus-visible:outline-[var(--os-accent)] motion-reduce:transition-none"
