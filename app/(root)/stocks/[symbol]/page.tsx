@@ -43,8 +43,10 @@ async function AlphaiNews({ symbol }: { symbol: string }) {
 
 // The technical-analysis widget refuses bare US tickers ("Permission denied"), so it gets NASDAQ:AAPL, AMEX:SPY, ...
 async function Technicals({ symbol, tvSymbol, locale }: { symbol: string; tvSymbol: string; locale: Locale }) {
-    const exchange = await getTradingViewExchange(symbol);
-    return <TechnicalsPanel tvSymbol={qualifyTradingViewSymbol(tvSymbol, exchange)} locale={locale} />;
+    const qualified = qualifyTradingViewSymbol(tvSymbol, await getTradingViewExchange(symbol));
+    // A bare US ticker gets TradingView's "Permission denied" ghost here: no box is better, and the next panel moves up
+    if (!qualified.includes(':')) return null;
+    return <TechnicalsPanel tvSymbol={qualified} locale={locale} />;
 }
 
 function TechnicalsPanel({ tvSymbol, locale, loading }: { tvSymbol: string; locale: Locale; loading?: boolean }) {

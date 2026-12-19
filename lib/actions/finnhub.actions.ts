@@ -1,5 +1,6 @@
 'use server';
 
+import { findTicker } from '@/lib/seo/tickers';
 import { getDateRange, validateArticle, formatArticle, tradingViewExchangeForMic } from '@/lib/utils';
 import { POPULAR_STOCKS } from '@/lib/constants';
 import { cache } from 'react';
@@ -236,16 +237,20 @@ function loadUsListings() {
     return usListingsLoad;
 }
 
-// TradingView exchange of a US listing (AAPL → NASDAQ, SPY → AMEX), or null when unknown or not a US listing
+// TradingView exchange of a US listing (AAPL → NASDAQ, SPY → AMEX), or null when unknown or not a US listing.
+// Finnhub's list knows every listing; when it can't be reached, our own file still knows the large companies.
 export async function getTradingViewExchange(symbol: string): Promise<string | null> {
-    if (!hasFinnhubCompanyData(symbol) || FINNHUB_KEYS.length === 0) return null;
-    try {
-        if (!usListings) await loadUsListings();
-        else if (usListings.freshUntil < Date.now()) loadUsListings().catch(() => { /* keep serving the stale map */ });
-    } catch (e) {
-        logFailure('US symbol list', symbol, e);
+    if (!hasFinnhubCompanyData(symbol)) return null;
+    if (FINNHUB_KEYS.length > 0 && (!usListings || usListings.freshUntil < Date.now())) {
+        const load = loadUsListings();
+        try {
+            if (usListings?.exchanges.size) load.catch(() => { /* keep serving the stale map */ });
+            else await load; // nothing to serve yet, or the last try failed
+        } catch (e) {
+            logFailure('US symbol list', symbol, e);
+        }
     }
-    return usListings?.exchanges.get(symbol.toUpperCase()) ?? null;
+    return usListings?.exchanges.get(symbol.toUpperCase()) ?? findTicker(symbol)?.exchange.toUpperCase() ?? null;
 }
 
 export async function getStockMetrics(symbol: string): Promise<number | null> {
