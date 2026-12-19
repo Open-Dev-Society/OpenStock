@@ -8,6 +8,7 @@ import { PRAISE } from "@/lib/praise";
 import { Drift } from "./Drift";
 import styles from "./love.module.css";
 import { Thumbnail, Track, Who, Words } from "./PraiseCard";
+import { FEW } from "./few";
 import { PraiseList } from "./PraiseList";
 import { ADD_PRAISE_URL, SHARE_URL } from "./share";
 
@@ -16,8 +17,8 @@ import { ADD_PRAISE_URL, SHARE_URL } from "./share";
 const SECONDS = [9, 11, 10, 12];
 const CARDS_PER_COLUMN = 7;
 
-const Row = ({ card }: { readonly card: PraiseCardData }) => (
-  <li data-group={card.group} className="os-rule-b">
+const Row = ({ card, early, earlyOfKind }: { readonly card: PraiseCardData; /** among the first few of all, or of its kind */ readonly early: boolean; readonly earlyOfKind: boolean }) => (
+  <li data-group={card.group} data-early={early ? "" : undefined} data-early-of-kind={earlyOfKind ? "" : undefined} className="os-rule-b">
     <a href={card.href} rel="noopener" className="os-row-hover grid -outline-offset-2! active:bg-[var(--tint-strong)] min-[768px]:grid-cols-12">
       <span className="block px-[var(--cell)] pt-5 min-[768px]:col-span-4 min-[768px]:pb-5">
         <Who card={card} />
@@ -32,7 +33,7 @@ const Row = ({ card }: { readonly card: PraiseCardData }) => (
 
 export async function PraiseWall({ index, total }: { readonly index: number; readonly total: number }) {
   const cards = await praiseCards(PRAISE);
-  const count = (group: PraiseCardData["group"]) => cards.filter((card) => card.group === group).length;
+  const kind = (group: PraiseCardData["group"]) => cards.filter((card) => card.group === group);
   return (
     <section className="os-section">
       <SectionDivider index={index} total={total} label="In their words" />
@@ -65,9 +66,9 @@ export async function PraiseWall({ index, total }: { readonly index: number; rea
       </div>
 
       <div id="all-praise">
-        <PraiseList counts={{ all: cards.length, post: count("post"), article: count("article"), video: count("video") }}>
-          {cards.map((card) => (
-            <Row key={card.key} card={card} />
+        <PraiseList counts={{ all: cards.length, post: kind("post").length, article: kind("article").length, video: kind("video").length }}>
+          {cards.map((card, i) => (
+            <Row key={card.key} card={card} early={i < FEW} earlyOfKind={kind(card.group).indexOf(card) < FEW} />
           ))}
         </PraiseList>
       </div>
