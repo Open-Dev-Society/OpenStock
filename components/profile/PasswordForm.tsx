@@ -8,17 +8,16 @@ import PasswordRequirements from "@/components/forms/PasswordRequirements";
 import { passwordValidation } from "@/lib/constants";
 import { changePassword } from "@/lib/actions/profile.actions";
 
-type PasswordInput = { currentPassword: string; newPassword: string };
+type PasswordValues = { currentPassword: string; newPassword: string };
 
 export default function PasswordForm() {
     const t = useTranslations('PasswordForm');
     const tPassword = useTranslations('Password');
-    const { register, handleSubmit, watch, reset, formState: { errors, isSubmitting } } = useForm<PasswordInput>({
+    const { register, handleSubmit, watch, reset, formState: { errors, isSubmitting } } = useForm<PasswordValues>({
         defaultValues: { currentPassword: '', newPassword: '' },
-        mode: 'onBlur',
     });
 
-    const onSubmit = async (values: PasswordInput) => {
+    const onSubmit = async (values: PasswordValues) => {
         const result = await changePassword(values);
         if (!result.success) {
             toast.error(t('notChanged'), { description: result.error });
@@ -35,6 +34,7 @@ export default function PasswordForm() {
                 label={t('currentLabel')}
                 placeholder={t('currentPlaceholder')}
                 type="password"
+                autoComplete="current-password"
                 register={register}
                 error={errors.currentPassword}
                 validation={{ required: t('currentRequired') }}
@@ -45,6 +45,7 @@ export default function PasswordForm() {
                     label={t('newLabel')}
                     placeholder={t('newPlaceholder')}
                     type="password"
+                    autoComplete="new-password"
                     register={register}
                     error={errors.newPassword}
                     validation={passwordValidation({ required: tPassword('required'), minLength: tPassword('minLength'), pattern: tPassword('pattern') })}
