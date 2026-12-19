@@ -1,49 +1,70 @@
 /*
- * The signed-in app's finish: the same shell, hatch shells and raised cards as app/globals.css, retuned to the public
- * site's true black + emerald. Every rule is scoped to `:root:has(.shell)`, which only matches while the app shell
- * (components/shell/AppShell) is on the page, so the public site and the auth pages never see any of it.
- * Portaled UI (menus, dialogs, ⌘K) reads the same tokens because they are set on :root.
+ * The signed-in app in the owner's OriginKit design: the public site's warm near-black paper, ink and one emerald
+ * (components/site/tokens.css), Inter with JetBrains Mono, hairlines with a "+" where they cross. The app keeps what a
+ * working tool needs and the owner asked for: density, hatched shells and raised cards.
+ * Every rule is scoped to `:root:has(.shell)`, which only matches while the app shell (components/shell/AppShell) is on
+ * the page, so the public site and the auth pages never see any of it. Portaled UI (menus, dialogs, ⌘K) reads the same
+ * tokens because they are set on :root.
  *
- * Surfaces, darkest to lightest: page/chrome #000 → workspace #0b0b0b → hatch shell #161616 (visible hatch) → raised card #1e1e1e → hover #262626.
- * Each step is a clear lightness jump, so a shell reads as a recessed tray and a card as a raised tile, as in the original app.
+ * Surfaces, darkest to lightest: paper #080705 (chrome, recessed fields) → workspace #100f0c → hatch shell #171612 →
+ * raised card #1f1e1a (the design's surface, and the ground of every TradingView widget) → hover #292823.
  */
 :root:has(.shell) {
-    --page:        #000;
-    --side:        #000;
-    --canvas:      #0b0b0b;
-    --frame:       #161616;
-    --card:        #1e1e1e;
-    --hover:       #262626;
-    --line:        #2a2a2a;
-    --line-strong: #363636;
-    --text:        oklch(0.96 0.003 95);
-    --muted:       oklch(0.75 0.006 95);
-    --faint:       oklch(0.64 0.006 95);
+    --page:        var(--os-paper);
+    --side:        var(--os-paper);
+    --canvas:      #100f0c;
+    --frame:       #171612;
+    --card:        var(--os-surface);
+    --hover:       #292823;
+    --raised:      #33322c; /* a control resting on a card */
+    --line:        #32312c;
+    --line-strong: #47463f;
+    --text:        var(--os-ink);
+    --muted:       #b8b6b0;
+    --faint:       #9d9b94; /* 5.9:1 on a card */
 
-    --hatch-line:  oklch(1 0 0 / 0.075);
-    --ring-soft:   oklch(1 0 0 / 0.06);
-    --highlight:   oklch(1 0 0 / 0.08);
-    --glow:        oklch(0.8 0.13 176 / 0.16);
-    --brand-line:  oklch(0.8 0.13 176 / 0.32);
-    --brand-soft:  oklch(0.26 0.045 176);
+    --brand:        var(--os-accent);
+    --brand-strong: #35c3a6;
+    --brand-ink:    var(--os-accent);
+    --brand-soft:   #21352d; /* accent 14% on a card */
+    --on-brand:     var(--os-paper);
+    --up:           var(--os-accent); /* one green: the same one the widgets' own charts draw with */
+    --up-soft:      var(--brand-soft);
+    --down:         #f4796f;
+    --down-soft:    #3d2723;
 
-    background: #000;
+    --hatch-line:  color-mix(in srgb, var(--os-ink) 8%, transparent);
+    --ring-soft:   color-mix(in srgb, var(--os-ink) 10%, transparent);
+    --highlight:   color-mix(in srgb, var(--os-ink) 10%, transparent);
+    --brand-line:  color-mix(in srgb, var(--os-accent) 42%, transparent);
+    --glow:        color-mix(in srgb, var(--os-accent) 14%, transparent);
+    --raise:       inset 0 1px 0 var(--highlight), inset 0 0 0 1px color-mix(in srgb, var(--os-ink) 6%, transparent), 0 1px 2px rgb(0 0 0 / 0.7), 0 5px 14px rgb(0 0 0 / 0.38);
+    --cross:       linear-gradient(var(--text), var(--text)) center / 100% 1px no-repeat, linear-gradient(var(--text), var(--text)) center / 1px 100% no-repeat;
+
+    --radius: 8px;
+
+    background: var(--os-paper);
     /* no color-scheme: dark here: Chrome would paint an opaque white canvas behind TradingView's light-scheme iframes */
 }
 
-/* Prices and every other figure (.num): IBM Plex Mono, tabular. Words stay in Plus Jakarta Sans, and so do tickers:
-   the app marks symbols with .mono, which here means "a code", set as tracked semibold sans rather than a typewriter face. */
+/* The design's faces, for everything in the app and its portals: the older names resolve to them, so utilities and
+   existing classes follow. siteFonts is on <body> (app/layout.tsx). Arabic glyphs come from Plex Sans Arabic. */
+:root:has(.shell) body {
+    --font-jakarta: var(--font-inter), var(--font-arabic);
+    --font-plex-mono: var(--font-jetbrains), var(--font-inter), var(--font-arabic);
+    font-family: var(--font-inter), var(--font-arabic), system-ui, sans-serif;
+    letter-spacing: -0.006em;
+}
+:root:has(.shell) :is(.font-bold, .font-semibold) { font-weight: 550; }
+
+/* Small figures, tickers and labels are mono; a panel's one big figure is Inter, as on the public site */
 :root:has(.shell) .num,
-:root:has(.shell) .bento-value,
+:root:has(.shell) .mono,
 :root:has(.shell) .data-table td.is-num {
     font-family: var(--font-plex-mono), ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
+    font-weight: 400;
     letter-spacing: -0.01em;
-}
-:root:has(.shell) .mono {
-    font-family: var(--font-jakarta), system-ui, sans-serif;
-    font-weight: 600;
-    letter-spacing: 0.02em;
 }
 
 @layer components {
@@ -52,61 +73,88 @@
     :root:has(.shell) .shell-container { padding-block: 8px; padding-inline: 0 8px; } /* the sidebar's side has no gap, in either direction */
     :root:has(.shell) .app {
         background: var(--side);
-        border-radius: 14px;
+        border-radius: 10px;
         box-shadow: none;
     }
     :root:has(.shell) .workspace {
         background: var(--canvas);
         box-shadow: inset 0 0 0 1px var(--ring-soft);
-        border-radius: 14px 14px 14px 14px;
+        border-radius: 10px;
     }
     :root:has(.shell) .workspace.is-first-tab { border-start-start-radius: 0; }
-    :root:has(.shell) .workspace-inner { gap: 16px; padding: 16px 20px 24px; }
+    :root:has(.shell) .workspace-inner { position: relative; min-height: 100%; gap: 16px; padding: 0 20px 24px; }
+    /* The public site's two rails, inside the workspace: the release row and the page head rule across them, with a "+" at each crossing */
+    :root:has(.shell) .workspace-inner::before {
+        content: "";
+        position: absolute;
+        inset: 0 9px;
+        border-inline: 1px solid var(--ring-soft);
+        pointer-events: none;
+    }
+    :root:has(.shell) .ruled { position: relative; margin-inline: -20px; padding-inline: 22px; border-bottom: 1px solid var(--ring-soft); }
+    :root:has(.shell) .ruled::before,
+    :root:has(.shell) .ruled::after { content: ""; position: absolute; bottom: -6px; z-index: 1; width: 11px; height: 11px; background: var(--cross); pointer-events: none; }
+    :root:has(.shell) .ruled::before { left: 4px; }
+    :root:has(.shell) .ruled::after { right: 4px; }
+    :root:has(.shell) .ruled + .page-head { margin-top: -16px; }
     @media (max-width: 1023px) {
         :root:has(.shell) .shell-container { padding: 0; }
         :root:has(.shell) .workspace { border-radius: 0; box-shadow: none; }
-        :root:has(.shell) .workspace-inner { padding: 12px 12px 20px; gap: 12px; }
+        :root:has(.shell) .workspace-inner { padding: 0 12px 20px; gap: 12px; }
+        :root:has(.shell) .workspace-inner::before { inset-inline: 5px; }
+        :root:has(.shell) .ruled { margin-inline: -12px; padding-inline: 14px; }
+        :root:has(.shell) .ruled::before { left: 0; }
+        :root:has(.shell) .ruled::after { right: 0; }
+        :root:has(.shell) .ruled + .page-head { margin-top: -12px; }
     }
 
     /* ============ Sidebar ============ */
 
-    :root:has(.shell) .sidebar { gap: 16px; padding: 16px 12px 12px; background: var(--page); }
+    :root:has(.shell) .sidebar { gap: 9px; padding: 14px 12px 12px; background: var(--page); }
+    /* A ruled line between the sidebar's groups, edge to edge */
+    :root:has(.shell) .side-rule { position: relative; flex: none; height: 1px; margin-inline: -12px; background: var(--ring-soft); }
     :root:has(.shell) .side-label {
         padding: 0 8px;
-        font-size: 10.5px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        color: oklch(0.64 0.004 95);
+        font-family: var(--font-plex-mono), ui-monospace, monospace;
+        font-size: 12px;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--faint);
     }
     :root:has(.shell) .side-item {
         position: relative;
         height: 32px;
         padding: 0 8px;
         gap: 10px;
-        border-radius: 8px;
+        border-radius: 6px;
         font-size: 13.5px;
-        font-weight: 500;
+        font-weight: 450;
         color: var(--muted);
     }
     :root:has(.shell) .side-item svg { width: 16px; height: 16px; color: var(--faint); transition: color 150ms var(--ui-ease); }
-    :root:has(.shell) .side-item:hover { background: oklch(1 0 0 / 0.045); color: var(--text); }
+    :root:has(.shell) .side-item:hover { background: color-mix(in srgb, var(--os-ink) 6%, transparent); color: var(--text); }
     :root:has(.shell) .side-item:hover svg { color: var(--muted); }
-    :root:has(.shell) .side-item.is-active {
-        background: linear-gradient(180deg, oklch(1 0 0 / 0.07), oklch(1 0 0 / 0.04));
-        color: var(--text);
-        box-shadow: inset 0 1px 0 var(--highlight), inset 0 0 0 1px oklch(1 0 0 / 0.05);
-    }
-    :root:has(.shell) .side-item.is-active svg { color: var(--brand); }
+    :root:has(.shell) .side-item.is-active { background: var(--card); color: var(--text); font-weight: 500; box-shadow: var(--raise); }
+    :root:has(.shell) .side-item.is-active > svg { color: var(--brand); }
+    :root:has(.shell) .side-item.is-active::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; bottom: 8px; width: 2px; background: var(--brand); } /* the design's accent tick */
     :root:has(.shell) .side-item:focus-visible { outline: 2px solid var(--brand-line); outline-offset: 1px; }
 
+    /* Search: a recessed field, so the emerald is left for the one thing to press */
     :root:has(.shell) .side-cta {
         height: 36px;
-        padding: 0 10px 0 12px;
-        border-radius: 10px;
+        padding: 0 8px 0 10px;
+        border-radius: 6px;
         font-size: 13.5px;
-        font-weight: 600;
-        box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.4), 0 0 0 1px oklch(0.8 0.13 176 / 0.5), 0 8px 24px var(--glow);
+        font-weight: 450;
+        color: var(--muted);
+        background: var(--canvas);
+        box-shadow: inset 0 0 0 1px var(--line), inset 0 2px 4px rgb(0 0 0 / 0.6);
     }
+    :root:has(.shell) .side-cta:hover { color: var(--text); background: var(--frame); box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 2px 4px rgb(0 0 0 / 0.5); }
+    :root:has(.shell) .side-cta:focus-visible { outline: 2px solid var(--brand-line); outline-offset: 1px; }
+    :root:has(.shell) .side-sponsor { border-radius: 6px; background: var(--card); box-shadow: var(--raise); transition: background-color 150ms var(--ui-ease); }
+    :root:has(.shell) .side-sponsor:hover { background: var(--hover); }
 
     /* ============ Tab bar ============ */
 
@@ -115,48 +163,51 @@
         height: 34px;
         min-width: 104px;
         font-size: 13px;
-        font-weight: 500;
-        color: oklch(1 0 0 / 0.5);
+        font-weight: 450;
+        color: var(--faint);
     }
-    :root:has(.shell) .tab.is-active { color: var(--text); font-weight: 600; }
+    :root:has(.shell) .tab.is-active { color: var(--text); font-weight: 500; }
     :root:has(.shell) .tab.is-active svg { color: var(--brand); }
     :root:has(.shell) .tab:hover:not(.is-active)::before { background: oklch(1 0 0 / 0.06); }
     :root:has(.shell) .tab-glider { height: 34px; }
     :root:has(.shell) .tab-glider-body {
         background: var(--canvas);
+        border-radius: 8px 8px 0 0;
         /* the tab's own hairline, continuing the workspace's ring up around it */
         box-shadow: inset 1px 1px 0 var(--ring-soft), inset -1px 0 0 var(--ring-soft);
     }
     :root:has(.shell) .tab-glider-curve { fill: var(--canvas); }
-    /* the active tab is a symbol: Plex Mono for the ticker is a figure, but symbols are words here */
-    :root:has(.shell) .tab .tab-label.mono { font-family: inherit; font-size: 13px; letter-spacing: 0.01em; }
 
-    :root:has(.shell) .chrome-btn { width: 28px; height: 28px; border-radius: 8px; color: oklch(1 0 0 / 0.5); }
+    :root:has(.shell) .chrome-btn { width: 28px; height: 28px; border-radius: 6px; color: var(--faint); }
 
     /* ============ Hatch shells and raised cards ============ */
 
     :root:has(.shell) .hatch {
         --shell-pad: 4px;
-        --inner-r: 12px;
+        --inner-r: 6px;
         background:
             repeating-linear-gradient(-45deg, var(--hatch-line) 0 1px, transparent 1px 5px),
             var(--frame);
-        box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 3px oklch(0 0 0 / 0.5), 0 14px 36px oklch(0 0 0 / 0.55);
+        box-shadow: inset 0 0 0 1px var(--ring-soft), inset 0 1px 3px rgb(0 0 0 / 0.5), 0 14px 36px rgb(0 0 0 / 0.5);
     }
     :root:has(.shell) .card {
-        border-radius: 12px;
+        border-radius: 6px;
         background: var(--card);
-        box-shadow: inset 0 1px 0 var(--highlight), inset 0 0 0 1px oklch(1 0 0 / 0.045), 0 1px 2px oklch(0 0 0 / 0.7), 0 4px 12px oklch(0 0 0 / 0.35);
+        box-shadow: var(--raise);
     }
 
     :root:has(.shell) .section-head { align-items: center; min-height: 40px; padding: 8px 10px 8px 12px; }
-    :root:has(.shell) .section-title { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
-    :root:has(.shell) .section-sub { margin-top: 0; font-size: 12px; color: var(--faint); }
+    :root:has(.shell) .section-title { position: relative; }
+    :root:has(.shell) .section-title::before { content: ""; position: absolute; inset-inline-start: -16px; top: 50%; width: 2px; height: 14px; margin-top: -7px; background: var(--brand); } /* the design's tick, on the shell's edge */
+    :root:has(.shell) .section-title { font-size: 14px; font-weight: 510; letter-spacing: -0.012em; }
+    :root:has(.shell) .section-sub { margin-top: 0; font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 12px; letter-spacing: -0.02em; color: var(--faint); }
 
-    :root:has(.shell) .page-head { padding: 4px 2px 0; align-items: center; }
-    :root:has(.shell) .page-title { font-size: 22px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.2; }
-    :root:has(.shell) .page-sub { margin-top: 2px; font-size: 13px; color: var(--faint); }
-    :root:has(.shell) .kicker { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; }
+    :root:has(.shell) .page-head { padding-block: 14px; align-items: center; }
+    :root:has(.shell) .page-title { font-size: 24px; font-weight: 510; letter-spacing: -0.022em; line-height: 1.2; }
+    :root:has(.shell) .accent { color: var(--brand); } /* the second half of a two-tone heading */
+    :root:has(.shell) .page-sub { margin-top: 3px; font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 12.5px; letter-spacing: -0.02em; color: var(--faint); }
+    :root:has(.shell) .page-head .page-sub::first-letter { text-transform: uppercase; }
+    :root:has(.shell) .kicker { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; }
 
     /* ============ Bento tiles ============ */
 
@@ -164,39 +215,40 @@
     :root:has(.shell) .bento-tile {
         gap: 14px;
         padding: 14px 16px 14px;
-        border-radius: 12px;
+        border-radius: 6px;
         background: var(--card);
-        box-shadow: inset 0 1px 0 var(--highlight), inset 0 0 0 1px oklch(1 0 0 / 0.045), 0 1px 2px oklch(0 0 0 / 0.7), 0 4px 12px oklch(0 0 0 / 0.35);
+        box-shadow: var(--raise);
         transition: background-color 150ms var(--ui-ease), box-shadow 150ms var(--ui-ease);
     }
-    :root:has(.shell) a.bento-tile:hover { background: var(--hover); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.1), inset 0 0 0 1px oklch(1 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.7), 0 6px 16px oklch(0 0 0 / 0.4); }
+    :root:has(.shell) a.bento-tile:hover { background: var(--hover); }
     :root:has(.shell) a.bento-tile:focus-visible { outline: 2px solid var(--brand-line); outline-offset: -2px; }
-    :root:has(.shell) .bento-head { gap: 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
-    :root:has(.shell) .bento-ico { width: 24px; height: 24px; background: oklch(1 0 0 / 0.05); color: var(--faint); }
+    :root:has(.shell) .bento-head { gap: 8px; font-size: 13px; font-weight: 450; color: var(--muted); }
+    :root:has(.shell) .bento-ico { width: 24px; height: 24px; border-radius: 6px; background: color-mix(in srgb, var(--os-ink) 7%, transparent); color: var(--muted); }
     :root:has(.shell) .bento-ico svg { width: 13px; height: 13px; }
-    :root:has(.shell) .bento-value { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
+    :root:has(.shell) .bento-value { font-size: 28px; font-weight: 510; letter-spacing: -0.022em; }
     :root:has(.shell) .bento-value small { font-size: 0.6em; font-weight: 500; letter-spacing: 0; color: var(--faint); margin-inline-end: 1px; }
     :root:has(.shell) .bento-foot { font-size: 12px; }
 
     /* ============ Pills, buttons ============ */
 
-    :root:has(.shell) .pill { height: 22px; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 500; gap: 2px; background: oklch(1 0 0 / 0.05); }
-    :root:has(.shell) .pill.is-up { background: oklch(0.70 0.164 150 / 0.12); color: var(--up); box-shadow: inset 0 0 0 1px oklch(0.70 0.164 150 / 0.16); }
-    :root:has(.shell) .pill.is-down { background: oklch(0.70 0.162 25 / 0.12); color: var(--down); box-shadow: inset 0 0 0 1px oklch(0.70 0.162 25 / 0.16); }
-    :root:has(.shell) .pill.is-brand { background: oklch(0.8 0.13 176 / 0.12); color: var(--brand-ink); box-shadow: inset 0 0 0 1px var(--brand-line); font-weight: 600; }
+    :root:has(.shell) .pill { height: 22px; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 450; gap: 2px; background: color-mix(in srgb, var(--os-ink) 8%, transparent); }
+    :root:has(.shell) .pill.is-up,
+    :root:has(.shell) .pill.is-brand { background: var(--os-tint); color: var(--brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--os-accent) 18%, transparent); }
+    :root:has(.shell) .pill.is-down { background: color-mix(in srgb, var(--down) 13%, transparent); color: var(--down); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--down) 18%, transparent); }
 
-    :root:has(.shell) .btn { height: 34px; padding: 0 12px; border-radius: 9px; font-size: 13.5px; font-weight: 600; }
-    :root:has(.shell) .btn-primary { box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.4), 0 0 0 1px oklch(0.8 0.13 176 / 0.5), 0 6px 20px var(--glow); }
-    :root:has(.shell) .btn-ghost { color: var(--muted); background: oklch(1 0 0 / 0.025); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.04), inset 0 0 0 1px var(--line-strong); }
-    :root:has(.shell) .btn-ghost:hover:not(:disabled) { background: var(--hover); }
-    :root:has(.shell) .btn-ghost.is-on { background: oklch(0.8 0.13 176 / 0.1); box-shadow: inset 0 0 0 1px var(--brand-line), 0 0 18px oklch(0.8 0.13 176 / 0.08); }
+    :root:has(.shell) .btn { height: 34px; padding: 0 12px; border-radius: 6px; font-size: 13.5px; font-weight: 500; }
+    :root:has(.shell) .btn-primary { color: var(--on-brand); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -6px 12px color-mix(in srgb, var(--os-paper) 16%, transparent), 0 6px 18px var(--glow); }
+    :root:has(.shell) .btn-primary:hover:not(:disabled) { background: var(--text); }
+    :root:has(.shell) .btn-ghost { color: var(--text); background: var(--hover); box-shadow: inset 0 1px 0 var(--highlight), inset 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.5); }
+    :root:has(.shell) .btn-ghost:hover:not(:disabled) { background: var(--raised); }
+    :root:has(.shell) .btn-ghost.is-on { color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand-line), 0 0 18px color-mix(in srgb, var(--os-accent) 8%, transparent); }
     :root:has(.shell) .btn:focus-visible,
     :root:has(.shell) .icon-btn:focus-visible,
     :root:has(.shell) .chrome-btn:focus-visible { outline: 2px solid var(--brand-line); outline-offset: 2px; }
-    :root:has(.shell) .icon-btn { width: 30px; height: 30px; border-radius: 8px; }
+    :root:has(.shell) .icon-btn { width: 30px; height: 30px; border-radius: 6px; }
     :root:has(.shell) .icon-btn svg { width: 15px; height: 15px; }
 
-    :root:has(.shell) .kbd { height: 18px; padding: 0 5px; border-radius: 5px; font-size: 10.5px; font-weight: 500; }
+    :root:has(.shell) .kbd { height: 20px; padding: 0 5px; border-radius: 4px; font-size: 11.5px; font-weight: 400; color: var(--faint); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
 
     /* ============ Chips (named lists): quiet outline, emerald only when selected ============ */
 
@@ -205,29 +257,32 @@
         align-items: center;
         gap: 6px;
         flex: none;
-        height: 30px;
+        height: 32px;
         padding: 0 12px;
-        border-radius: 999px;
+        border-radius: 6px;
         font-size: 13px;
-        font-weight: 500;
+        font-weight: 450;
         color: var(--muted);
-        box-shadow: inset 0 0 0 1px var(--line-strong);
+        background: var(--card);
+        box-shadow: var(--raise);
         transition: background-color 150ms var(--ui-ease), color 150ms var(--ui-ease), box-shadow 150ms var(--ui-ease);
     }
+    :root:has(.shell) .chip .num { line-height: 1; transform: translateY(1px); }
     :root:has(.shell) .chip svg { width: 14px; height: 14px; }
     :root:has(.shell) .chip:hover:not(:disabled) { background: var(--hover); color: var(--text); }
     :root:has(.shell) .chip:disabled { opacity: 0.45; }
     :root:has(.shell) .chip.is-active {
-        color: var(--brand-ink);
-        background: oklch(0.8 0.13 176 / 0.1);
-        box-shadow: inset 0 0 0 1px oklch(0.8 0.13 176 / 0.4), 0 0 16px oklch(0.8 0.13 176 / 0.1);
+        color: var(--brand);
+        background: var(--brand-soft);
+        box-shadow: inset 0 0 0 1px var(--brand-line), 0 0 16px color-mix(in srgb, var(--os-accent) 10%, transparent);
     }
-    :root:has(.shell) .chip.is-danger:hover:not(:disabled) { color: var(--down); box-shadow: inset 0 0 0 1px oklch(0.70 0.162 25 / 0.4); background: oklch(0.70 0.162 25 / 0.08); }
+    :root:has(.shell) .card .chip:not(.is-active) { background: var(--hover); } /* on a card, one step up again */
+    :root:has(.shell) .chip.is-danger:hover:not(:disabled) { color: var(--down); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--down) 45%, transparent); background: var(--down-soft); }
     :root:has(.shell) .chip-input {
-        height: 30px;
+        height: 32px;
         width: 168px;
         padding: 0 12px;
-        border-radius: 999px;
+        border-radius: 6px;
         font-size: 13px;
         background: var(--canvas);
         box-shadow: inset 0 0 0 1px var(--line-strong);
@@ -235,7 +290,7 @@
         transition: box-shadow 150ms var(--ui-ease);
     }
     :root:has(.shell) .chip-input::placeholder { color: var(--faint); }
-    :root:has(.shell) .chip-input:focus-visible { box-shadow: inset 0 0 0 1px oklch(0.8 0.13 176 / 0.55), 0 0 0 3px oklch(0.8 0.13 176 / 0.12); }
+    :root:has(.shell) .chip-input:focus-visible { box-shadow: inset 0 0 0 1px var(--brand-line), 0 0 0 3px var(--os-tint); }
 
     /* ============ Segmented control (chart timeframe, style) ============ */
 
@@ -245,9 +300,9 @@
         gap: 2px;
         height: 30px;
         padding: 2px;
-        border-radius: 9px;
-        background: oklch(1 0 0 / 0.03);
-        box-shadow: inset 0 0 0 1px var(--line);
+        border-radius: 6px;
+        background: var(--canvas);
+        box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 3px rgb(0 0 0 / 0.5);
     }
     :root:has(.shell) .seg button {
         display: inline-grid;
@@ -255,18 +310,17 @@
         min-width: 30px;
         height: 26px;
         padding: 0 7px;
-        border-radius: 7px;
+        border-radius: 4px;
         font-size: 12px;
-        font-weight: 500;
+        font-weight: 450;
         color: var(--faint);
         transition: background-color 150ms var(--ui-ease), color 150ms var(--ui-ease), box-shadow 150ms var(--ui-ease);
     }
     :root:has(.shell) .seg button svg { width: 15px; height: 15px; }
     :root:has(.shell) .seg button:hover:not(:disabled) { color: var(--text); }
     :root:has(.shell) .seg button[aria-pressed="true"] {
-        color: var(--text);
-        background: #303030;
-        box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.09), 0 1px 2px oklch(0 0 0 / 0.6);
+        color: var(--on-brand);
+        background: var(--brand);
     }
     :root:has(.shell) .seg button:focus-visible { outline: 2px solid var(--brand-line); outline-offset: 1px; }
 
@@ -278,7 +332,7 @@
         gap: 4px;
     }
     :root:has(.shell) .stat-grid .bento-tile { grid-column: auto; gap: 10px; padding: 12px 14px; }
-    :root:has(.shell) .stat-grid dd { font-size: 16px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+    :root:has(.shell) .stat-grid dd { font-size: 15px; font-weight: 450; color: var(--text); overflow-wrap: anywhere; }
 
     /* ============ Tables and rows ============ */
 
@@ -287,26 +341,30 @@
         padding: 0 12px;
         background: var(--card);
         border-bottom: 1px solid var(--line);
-        font-size: 10.5px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        color: oklch(0.66 0.004 95);
+        font-family: var(--font-plex-mono), ui-monospace, monospace;
+        font-size: 12px;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+        text-transform: none;
+        color: var(--faint);
     }
-    :root:has(.shell) .data-table td { height: 52px; padding: 0 12px; border-bottom: 1px solid oklch(1 0 0 / 0.04); }
+    :root:has(.shell) .data-table td { height: 52px; padding: 0 12px; border-bottom: 1px solid color-mix(in srgb, var(--os-ink) 7%, transparent); }
     :root:has(.shell) .data-table tbody tr:nth-child(odd) td { background: transparent; }
-    :root:has(.shell) .data-table tbody tr:hover td { background: oklch(1 0 0 / 0.03); }
-    :root:has(.shell) .row-list > * + * { border-top: 1px solid oklch(1 0 0 / 0.045); }
+    :root:has(.shell) .data-table tbody tr:hover td { background: color-mix(in srgb, var(--os-accent) 5%, transparent); }
+    :root:has(.shell) .row-list > * + * { border-top: 1px solid color-mix(in srgb, var(--os-ink) 7%, transparent); }
 
-    :root:has(.shell) .logo-well { width: 30px; height: 30px; font-size: 12px; box-shadow: 0 0 0 1px oklch(1 0 0 / 0.08); }
+    :root:has(.shell) .logo-well { width: 30px; height: 30px; border-radius: 6px; font-size: 12px; background: #f4f2ec; }
     :root:has(.shell) .logo-well.is-empty { background: var(--hover); color: var(--muted); }
 
-    :root:has(.shell) .empty-state .empty-icon { background: oklch(1 0 0 / 0.04); box-shadow: inset 0 0 0 1px var(--line); }
+    :root:has(.shell) .empty-state .empty-icon { border-radius: 8px; background: var(--hover); box-shadow: var(--raise); }
 
     /* ============ TradingView embeds: the raised card is the widget's ground, edge to edge ============ */
 
-    :root:has(.shell) .tv-frame { border-radius: 12px; background: var(--card); }
+    :root:has(.shell) .tv-frame { border-radius: 6px; background: var(--card); }
     :root:has(.shell) .card > .tv-frame { border-radius: inherit; }
     :root:has(.shell) .tradingview-widget-container iframe { display: block; }
+    /* TradingView paints its heatmaps and the chart's drawing toolbar black whatever the config says; "lighten" lets the card through */
+    :root:has(.shell) .tv-lighten iframe { mix-blend-mode: lighten; }
 
     /* A widget taller than its card scrolls inside TradingView's frame: fade the bottom edge so it reads as "more", not clipped */
     :root:has(.shell) .tv-fade { position: relative; overflow: hidden; }
@@ -315,7 +373,7 @@
         position: absolute;
         inset: auto 0 0 0;
         height: 56px;
-        border-radius: 0 0 12px 12px;
+        border-radius: 0 0 6px 6px;
         background: linear-gradient(to bottom, transparent, var(--card) 85%);
         pointer-events: none;
     }
@@ -325,6 +383,10 @@
         :root:has(.shell) .tab.is-pinned { min-width: 0; padding-inline: 12px; }
         :root:has(.shell) .tab.is-pinned .tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
         :root:has(.shell) .section-head { flex-wrap: wrap; }
+        :root:has(.shell) .stat-grid .bento-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+        :root:has(.shell) .stat-grid dd { font-size: 14px; }
+        :root:has(.shell) .data-table a > :first-child { width: 26px !important; height: 26px !important; line-height: 26px !important; } /* logo or initial */
+        :root:has(.shell) .data-table .icon-btn { width: 28px; }
         /* compact Financials is one ~380px card per section (swipe for the next): no empty tail under it */
         :root:has(.shell) .fin-tv .tv-frame { height: 420px !important; }
     }
@@ -332,8 +394,8 @@
     /* ============ Skeletons: the card's own surface, a slow sheen instead of a blink ============ */
 
     :root:has(.shell) .skeleton {
-        border-radius: 8px;
-        background: linear-gradient(90deg, oklch(1 0 0 / 0.04) 0%, oklch(1 0 0 / 0.08) 50%, oklch(1 0 0 / 0.04) 100%) 0 0 / 200% 100%;
+        border-radius: 6px;
+        background: linear-gradient(90deg, color-mix(in srgb, var(--os-ink) 5%, transparent) 0%, color-mix(in srgb, var(--os-ink) 10%, transparent) 50%, color-mix(in srgb, var(--os-ink) 5%, transparent) 100%) 0 0 / 200% 100%;
         animation: app-sheen 1.6s var(--ui-ease) infinite;
     }
 
@@ -342,16 +404,20 @@
     :root:has(.shell) [data-slot="dropdown-menu-content"],
     :root:has(.shell) [data-slot="popover-content"],
     :root:has(.shell) [data-slot="select-content"] {
-        background: #1c1c1c;
+        background: var(--hover);
         border-color: var(--line-strong);
         box-shadow: inset 0 1px 0 var(--highlight), 0 16px 40px oklch(0 0 0 / 0.7);
     }
     :root:has(.shell) [data-slot="dialog-content"] {
-        background: #181818;
+        background: var(--card);
         border-color: var(--line-strong);
-        box-shadow: inset 0 1px 0 var(--highlight), 0 0 0 4px var(--frame), 0 24px 64px oklch(0 0 0 / 0.75);
+        box-shadow: inset 0 1px 0 var(--highlight), 0 0 0 5px var(--frame), 0 0 0 6px var(--line), 0 24px 64px oklch(0 0 0 / 0.75);
     }
-    :root:has(.shell) [data-slot="dialog-overlay"] { background: oklch(0 0 0 / 0.7); backdrop-filter: blur(3px); }
+    :root:has(.shell) .search-dialog {
+        border-radius: 10px;
+        background: var(--card) !important;
+        box-shadow: inset 0 1px 0 var(--highlight), 0 0 0 5px var(--frame), 0 0 0 6px var(--line), 0 24px 64px rgb(0 0 0 / 0.75);
+    }
 }
 
 @keyframes app-sheen { from { background-position: 100% 0; } to { background-position: -100% 0; } }
@@ -361,7 +427,7 @@
 
 /* The country picker hard-codes Tailwind greys; in the app they become the popover surface (unlayered to beat utilities) */
 :root:has(.shell) [data-slot="popover-content"].bg-gray-800,
-:root:has(.shell) [data-slot="popover-content"] .bg-gray-800 { background-color: #1c1c1c; }
+:root:has(.shell) [data-slot="popover-content"] .bg-gray-800 { background-color: var(--hover); }
 :root:has(.shell) [data-slot="popover-content"].border-gray-600 { border-color: var(--line-strong); }
 
 /* Form fields: recessed into the raised card. Unlayered: the auth forms' classes are Tailwind utilities (bg-card). */
@@ -370,7 +436,7 @@
 :root:has(.shell) .select-trigger,
 :root:has(.shell) .country-select-trigger {
     height: 42px;
-    border-radius: 10px;
+    border-radius: 6px;
     background: var(--canvas);
     border-color: var(--line-strong);
     box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.5);
@@ -378,11 +444,26 @@
 }
 :root:has(.shell) .form-input:focus,
 :root:has(.shell) .country-select-trigger:focus-visible {
-    border-color: oklch(0.8 0.13 176 / 0.6) !important;
-    box-shadow: 0 0 0 3px oklch(0.8 0.13 176 / 0.12);
+    border-color: var(--brand) !important;
+    box-shadow: 0 0 0 3px var(--os-tint);
 }
-:root:has(.shell) .form-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; color: oklch(0.68 0.004 95); }
+:root:has(.shell) .form-label { font-size: 13px; font-weight: 450; letter-spacing: 0; text-transform: none; color: var(--muted); }
 
 /* Right to left: figures keep their own order ("-5.98", not "5.98-"), table cells included */
 html[dir="rtl"]:has(.shell) .data-table td.is-num,
 html[dir="rtl"]:has(.shell) .bento-value { unicode-bidi: plaintext; }
+html[dir="rtl"]:has(.shell) :is(.data-table, .row-list) .mono { text-align: right; } /* a ticker under its company's name */
+
+/* Arabic letters join: no tracking anywhere */
+html[lang="ar"]:has(.shell) :is(body, h1, h2, h3, p, span, a, button, th, label, dt) { letter-spacing: 0; }
+
+/* ⌘K: the kit's type in the palette (unlayered: the search-* classes are utilities) */
+:root:has(.shell) .search-count { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+:root:has(.shell) .search-field [data-slot="command-input-wrapper"] { border: 0; }
+:root:has(.shell) .search-item-link { border-radius: 6px; }
+:root:has(.shell) .search-item-name { font-weight: 450; }
+:root:has(.shell) [data-slot="dialog-content"] { border-radius: 10px; }
+:root:has(.shell) [data-slot="dialog-close"] { border-radius: 6px; }
+:root:has(.shell) .search-dialog [data-slot="dialog-close"] { top: 7px; }
+/* No blur behind dialogs: it tears over the chart's iframe (unlayered to beat the utility) */
+:root:has(.shell) [data-slot="dialog-overlay"] { background: rgb(8 7 5 / 0.8); backdrop-filter: none; }

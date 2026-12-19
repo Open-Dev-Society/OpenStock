@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, IBM_Plex_Mono, IBM_Plex_Sans_Arabic } from "next/fon
 import { Analytics } from "@vercel/analytics/next";
 import {Toaster} from "@/components/ui/sonner";
 import OntoLaunchCard from "@/components/OntoLaunchCard";
+import { siteFonts } from "@/components/site/fonts";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -38,7 +39,7 @@ export default function RootLayout({
     return (
         <html lang="en" className="dark" suppressHydrationWarning>
             <body
-                className={`${jakarta.variable} ${arabic.variable} ${plexMono.variable} font-sans antialiased`}
+                className={`${jakarta.variable} ${arabic.variable} ${plexMono.variable} ${siteFonts} font-sans antialiased`}
             >
                 {children}
                 <Toaster/>

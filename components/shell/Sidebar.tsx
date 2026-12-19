@@ -4,8 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowUpRight, BookOpen, Code2, Heart, Info, LayoutDashboard, LifeBuoy, LogOut, Search, Star } from "lucide-react";
+import { BookOpen, Code2, Heart, Info, LayoutDashboard, LifeBuoy, LogOut, Search, Star } from "lucide-react";
 import { openSearch } from "@/components/SearchCommand";
+import CompanyLogo from "@/components/stocks/CompanyLogo";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { signOut } from "@/lib/actions/auth.actions";
 import { cn } from "@/lib/utils";
@@ -44,9 +45,9 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
             </Link>
 
             <button type="button" onClick={openSearch} className="side-cta">
-                <Search className="size-4" strokeWidth={2.5} />
+                <Search className="size-4" />
                 <span className="flex-1 text-start">{t('searchStocks')}</span>
-                <kbd className="kbd bg-on-brand/12 text-on-brand/80">⌘K</kbd>
+                <kbd dir="ltr" className="kbd">⌘K</kbd>
             </button>
 
             <nav className="flex flex-col gap-0.5">
@@ -59,7 +60,9 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
                 </Link>
             </nav>
 
-            <div className="flex min-h-0 flex-col gap-1">
+            <div className="side-rule" />
+
+            <div className="flex min-h-[92px] flex-col gap-1">
                 <p className="side-label shrink-0">{t('watching')}</p>
                 {watchlist.length === 0 ? (
                     <p className="px-2.5 text-[12.5px] text-faint">{t('watchingEmpty')}</p>
@@ -72,7 +75,8 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
                                     title={company}
                                     className={cn('side-item h-7 gap-2', pathname === `/stocks/${symbol}` && 'is-active')}
                                 >
-                                    <span dir="ltr" className="w-[84px] shrink-0 truncate rtl:text-right text-[12.5px] font-semibold tracking-[0.01em] text-foreground">{symbol.replace('BINANCE:', '')}</span>
+                                    <CompanyLogo ticker={symbol} name={company} size={18} className="rounded-[4px]" />
+                                    <span dir="ltr" className="mono w-[82px] shrink-0 truncate text-[12.5px] text-foreground rtl:text-right">{symbol.replace('BINANCE:', '')}</span>
                                     {company !== symbol && <span dir="auto" className="truncate text-[12px] text-faint">{company}</span>}
                                 </Link>
                             </li>
@@ -81,7 +85,9 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
                 )}
             </div>
 
-            <div className="mt-auto flex flex-col gap-0.5">
+            <div className="side-rule mt-auto" />
+
+            <div className="flex flex-col gap-0.5">
                 {RESOURCES.map(({ href, label, icon: Icon }) => (
                     <Link key={href} href={href} className={cn('side-item h-7', pathname === href && 'is-active')}>
                         <Icon /> {t(`resources.${label}`)}
@@ -97,6 +103,8 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
                 <LanguageSwitcher className="h-7" />
             </div>
 
+            <div className="side-rule" />
+
             <section aria-label={t('partners')} className="flex flex-col gap-1">
                 <p className="side-label">{t('partners')}</p>
                 {partners.map((sponsor) => (
@@ -105,11 +113,10 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
                         sponsor={sponsor}
                         placement="sidebar"
                         title={sponsor.name}
-                        className="group flex h-9 items-center gap-2 rounded-[9px] bg-white/[0.025] px-2.5 shadow-[inset_0_1px_0_oklch(1_0_0/0.04),inset_0_0_0_1px_oklch(1_0_0/0.06)] transition-[background-color,box-shadow] duration-150 hover:bg-white/[0.05] hover:shadow-[inset_0_1px_0_oklch(1_0_0/0.06),inset_0_0_0_1px_oklch(0.8_0.13_176/0.3)]"
+                        className="side-sponsor flex h-9 items-center gap-2 px-2.5"
                     >
                         {sponsor.logo && <img src={sponsor.logo} alt={sponsor.iconOnly ? '' : sponsor.name} className={cn('h-[18px] w-auto max-w-[128px] object-contain')} />}
                         {(!sponsor.logo || sponsor.iconOnly) && <span className="truncate text-[13px] font-semibold text-foreground">{sponsor.name}</span>}
-                        <ArrowUpRight className="ms-auto size-3.5 text-faint opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
                     </SponsorLink>
                 ))}
                 {openSlots > 0 && (
@@ -126,9 +133,11 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
                 )}
             </section>
 
-            <div className="flex items-center gap-2 border-t border-line px-1 pt-3">
-                <Link href="/profile" className={cn('-m-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] p-1 transition-colors hover:bg-white/5', pathname === '/profile' && 'bg-white/5')}>
-                    <span className="grid size-8 flex-none place-items-center rounded-full bg-brand-soft text-[13px] font-bold text-brand-ink shadow-[inset_0_0_0_1px_oklch(0.8_0.13_176/0.3)]">
+            <div className="side-rule" />
+
+            <div className="flex items-center gap-2 px-1">
+                <Link href="/profile" className={cn('-m-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-[6px] p-1 transition-colors hover:bg-white/5', pathname === '/profile' && 'bg-white/5')}>
+                    <span className="grid size-8 flex-none place-items-center rounded-[6px] bg-brand-soft text-[13px] font-bold text-brand-ink shadow-[inset_0_0_0_1px_var(--brand-line)]">
                         {user.name?.[0]?.toUpperCase() ?? '?'}
                     </span>
                     <span className="min-w-0 flex-1">
