@@ -142,6 +142,7 @@
 
     /* The list scrolls on its own and always shows four stocks; on short windows partners go two to a row */
     :root:has(.shell) .side-watching { flex: 0 1 auto; min-height: 130px; }
+    :root:has(.shell) .sidebar > :not(.side-watching) { flex-shrink: 0; } /* only the list gives way */
     :root:has(.shell) .side-partners { display: grid; gap: 4px; }
     @media (max-height: 820px) { :root:has(.shell) .side-partners { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 

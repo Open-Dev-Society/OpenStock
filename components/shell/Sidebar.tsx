@@ -13,7 +13,7 @@ import { signOut } from "@/lib/actions/auth.actions";
 import { cn } from "@/lib/utils";
 import { sidebarSponsors } from "@/lib/sponsors";
 import SponsorLink from "@/components/sponsors/SponsorLink";
-import { OpenSlotTile, openSlots as openSlotsOf } from "@/components/site/sponsor-bits";
+import { OpenSlotTile, TierTag, openSlots as openSlotsOf } from "@/components/site/sponsor-bits";
 
 type SidebarProps = {
     user: User;
@@ -95,7 +95,7 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
             <div className="side-rule lg:hidden" />
 
             <section aria-label={t('partners')} className="flex flex-none flex-col gap-1">
-                <p className="side-label">{t('partners')}</p>
+                <p className="px-2 pb-0.5"><TierTag tier="partner">{t('partners')}</TierTag></p>
                 <div className="side-partners">
                 {partners.map((sponsor) => (
                     <SponsorLink
@@ -110,10 +110,7 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
                     </SponsorLink>
                 ))}
                 {openSlots > 0 && (
-                    // OpenSlotTile is the public site's; give it the site's hairline and accent in the app
-                    <div className="[--accent:var(--brand)] [--hairline-strong:oklch(1_0_0/0.14)]">
-                        <OpenSlotTile tier="partner" label={t('yourLogoHere')} className="h-[52px] !gap-0.5 !rounded-[6px] [&_span]:!text-[12px]" />
-                    </div>
+                    <OpenSlotTile tier="partner" label={t('yourLogoHere')} className="h-[52px] !gap-0.5 !rounded-[6px] [&_span]:!text-[12px]" />
                 )}
                 </div>
                 <Link href="/sponsor#tiers" className="btn btn-primary mt-1 h-8 w-full text-[13px]" title={t('sponsorPitch')}>

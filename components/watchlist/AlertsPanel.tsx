@@ -86,7 +86,7 @@ export default function AlertsPanel({ alerts }: { alerts: AlertRow[] }) {
                         <li key={alert._id} className="flex items-center gap-3 px-3.5 py-3">
                             <div className="min-w-0 flex-1">
                                 <p className="mono font-semibold text-foreground">{alert.symbol}</p>
-                                <p className="mt-0.5 truncate text-[12.5px] tabular-nums text-faint">
+                                <p className="mt-0.5 text-pretty text-[12.5px] tabular-nums text-faint">
                                     {alert.target === 'SMA'
                                         ? t(alert.condition === 'ABOVE' ? 'aboveSma' : 'belowSma', { period: alert.smaPeriod ?? 0, price: formatPrice(alert.targetPrice) })
                                         : t(alert.condition === 'ABOVE' ? 'above' : 'below', { price: formatPrice(alert.targetPrice) })}

@@ -392,7 +392,7 @@
     "support": "ادعم OpenStock",
     "sponsor": "راعي",
     "sponsorSlotsOpen": "أماكن الرعاة متاحة",
-    "sponsorSlotsLeft": "{count, plural, one {بقي مكان رعاية واحد} two {بقي مكانا رعاية} few {بقيت # أماكن رعاية} many {بقي # مكانًا للرعاية} other {بقي # مكان رعاية}}",
+    "sponsorSlotsLeft": "{count, plural, one {بقي مكان شريك واحد} two {بقي مكانان للشركاء} few {بقيت # أماكن للشركاء} many {بقي # مكانًا للشركاء} other {بقي # مكان للشركاء}}",
     "sponsorPitch": "اجعل شركتك أمام كل مستخدمي OpenStock.",
     "partners": "الشركاء",
     "becomePartner": "كن شريكًا",

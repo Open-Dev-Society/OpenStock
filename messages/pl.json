@@ -397,7 +397,7 @@
     "becomePartner": "Zostań partnerem",
     "yourLogoHere": "Twoje logo tutaj",
     "signOut": "Wyloguj się",
-    "sponsorSlotsLeft": "{count, plural, one {Zostało # miejsce dla sponsora} few {Zostały # miejsca dla sponsorów} many {Zostało # miejsc dla sponsorów} other {Zostało # miejsca dla sponsorów}}"
+    "sponsorSlotsLeft": "{count, plural, one {Zostało # miejsce dla partnera} few {Zostały # miejsca dla partnerów} many {Zostało # miejsc dla partnerów} other {Zostało # miejsca dla partnerów}}"
   },
   "TabBar": {
     "pages": {

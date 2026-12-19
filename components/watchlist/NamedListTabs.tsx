@@ -68,12 +68,12 @@ export default function NamedListTabs({
     return (
         <div className="flex flex-wrap items-center gap-1.5 p-2">
             <Link href="/watchlist" className={cn('chip', !activeId && 'is-active')} aria-current={!activeId ? 'page' : undefined}>
-                <Star /> {t('starred')} <span className="num text-[12px] opacity-70">{starredCount}</span>
+                <Star /> {t('starred')} <span className="num text-[12px] opacity-90">{starredCount}</span>
             </Link>
 
             {lists.map((list) => (
                 <Link key={list.id} href={`/watchlist?list=${list.id}`} className={cn('chip max-w-full', activeId === list.id && 'is-active')} aria-current={activeId === list.id ? 'page' : undefined}>
-                    <span dir="auto" className="truncate">{list.name}</span> <span className="num text-[12px] opacity-70">{list.count}</span>
+                    <span dir="auto" className="truncate">{list.name}</span> <span className="num text-[12px] opacity-90">{list.count}</span>
                 </Link>
             ))}
 
