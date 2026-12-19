@@ -42,6 +42,17 @@ const MARKS = {
     NVDA: simple('nvidia', '#76B900'),
     TSLA: simple('tesla', '#CC0000'),
     WMT: commons('Walmart_spark_(2025).svg'),
+    UAL: simple('unitedairlines', '#002244'), // the globe, on a light plate
+};
+
+// Sources picked by hand for well-known companies the search below does not reach. Each was looked at.
+const avatar = (org) => `https://github.com/${org}.png?size=200`; // the organisation's own avatar
+const PICKS = {
+    CI: avatar('cigna'), CRWV: avatar('coreweave'), DE: avatar('JohnDeere'), HPE: avatar('hpe'), INTU: avatar('intuit'),
+    JNJ: avatar('johnsonandjohnson'), MRVL: avatar('MarvellEmbeddedProcessors'), MS: avatar('morganstanley'),
+    NOW: avatar('ServiceNow'), STX: avatar('Seagate'), TMO: avatar('thermofisher'), VEEV: avatar('veeva'), XYZ: avatar('block'),
+    TT: 'https://www.tranetechnologies.com/content/dam/cs-corporate/images/logos/favicon.png',
+    FCX: 'https://commons.wikimedia.org/wiki/Special:FilePath/Logo_Freeport_McMoRan.svg?width=500',
 };
 
 // Looked at and not certainly the company's current mark. A part of a source URL; the next source is tried.
@@ -50,7 +61,6 @@ const REJECT = [
     'Superstores', 'Edwards%20Lifesciences', 'Apache%20Corporation', 'intuit.com/apple-touch', // old or not the mark
     'github.com/square', 'icons/americanexpress', // a subsidiary's mark; unreadable
     'icons/stryker', // the mutation testing tool, not the medical company
-    'icons/unitedairlines', // navy on near-black: invisible
     'veeva.com', 'Intuitive%20Surgical', 'NextEra%20Energy%20logo', // blurry or unreadable
     'DOC_NYSE', // an exchange listing badge
     'dominos.co.in', // the site redirects to a franchisee
@@ -447,6 +457,8 @@ const commonsFile = (value) => `${value.replace(/^http:/, 'https:')}?width=500`;
 
 // Candidates in order of trust; the first large squarish one wins, else a small icon, else a wordmark.
 async function findLogo(c, library, claims) {
+    const pick = PICKS[c.symbols[0]] && (await fetched(PICKS[c.symbols[0]], undefined, 9));
+    if (pick) return pick;
     let wordmark = null;
     let small = null;
     const groups = [
