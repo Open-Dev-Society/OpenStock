@@ -6,10 +6,10 @@ import { useTranslations } from 'next-intl';
 import { Button, TextLink } from '@/components/site/controls';
 import { signInWithEmail } from '@/lib/actions/auth.actions';
 import { withNext } from '@/lib/next-path';
-import { EMAIL_PATTERN, Failure, Field, SocialButtons, Submit } from './fields';
+import { EMAIL_PATTERN, Failure, Field, SocialButtons, Submit, type SocialProblem } from './fields';
 
 /** `next`: where to go afterwards, checked on the server by safeNext. */
-export default function SignInForm({ next, cancelled }: { next: string | null; cancelled: boolean }) {
+export default function SignInForm({ next, problem }: { next: string | null; problem?: SocialProblem }) {
     const t = useTranslations('SignIn');
     const tFields = useTranslations('AuthFields');
     const tPassword = useTranslations('Password');
@@ -32,7 +32,7 @@ export default function SignInForm({ next, cancelled }: { next: string | null; c
 
     return (
         <div className="grid gap-4">
-            <SocialButtons next={next} cancelled={cancelled} />
+            <SocialButtons next={next} problem={problem} />
             {/* method: a submit before the page runs must never put a password in the address bar */}
             <form method="post" noValidate onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
                 <Field

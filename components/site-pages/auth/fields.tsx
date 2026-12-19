@@ -177,20 +177,22 @@ const PROVIDERS = [
     { id: 'github', label: 'GitHub', icon: <GithubIcon /> },
 ] as const;
 
-/** `cancelled`: back from Google or GitHub without agreeing. */
-export function SocialButtons({ next, cancelled }: { next: string | null; cancelled?: boolean }) {
+/** Why Google or GitHub sent someone back: they said no, their email has an account here already, or anything else. */
+export type SocialProblem = 'cancelled' | 'emailTaken' | 'didNotWork';
+
+export function SocialButtons({ next, problem }: { next: string | null; problem?: SocialProblem }) {
     const t = useTranslations('SocialAuth');
     const enabled = useContext(Providers);
     const [pending, setPending] = useState<ProviderId | null>(null);
     const [failure, setFailure] = useState<string>();
-    const [backOut, setBackOut] = useState(cancelled);
+    const [cameBack, setCameBack] = useState(problem);
     const providers = PROVIDERS.filter((p) => enabled.includes(p.id));
     if (providers.length === 0) return null;
 
     const go = async (provider: ProviderId) => {
         setPending(provider);
         setFailure(undefined);
-        setBackOut(false);
+        setCameBack(undefined);
         try {
             const result = await signInWithSocial(provider, next);
             if (result.success && result.url) {
@@ -215,7 +217,7 @@ export function SocialButtons({ next, cancelled }: { next: string | null; cancel
                     </Button>
                 ))}
             </div>
-            <Failure title={backOut ? undefined : t('signInFailed')} reason={backOut ? t('cancelled') : failure} />
+            <Failure title={cameBack ? undefined : t('signInFailed')} reason={cameBack ? t(cameBack) : failure} />
             <p className="os-label flex items-center gap-3 text-[var(--muted)]">
                 <span aria-hidden="true" className="h-px flex-1 bg-[var(--line)]" />
                 {t('or')}

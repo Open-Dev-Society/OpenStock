@@ -4,8 +4,18 @@ import { Mark } from '@/components/site/frame';
 import { LINKS } from '@/components/site/links';
 import { AuthHead, bold, Initiative, leaveIfSignedIn } from '@/components/site-pages/auth/AuthFrame';
 import SignInForm from '@/components/site-pages/auth/SignInForm';
+import type { SocialProblem } from '@/components/site-pages/auth/fields';
 import { nextTicker, safeNext } from '@/lib/next-path';
 import { MAX_LISTS, MAX_LIST_SYMBOLS } from '@/lib/watchlist-lists';
+
+// ?error= is the provider's or Better Auth's code, and anyone can type one: it picks a message, it's never shown.
+function socialProblem(error: unknown): SocialProblem | undefined {
+    if (!error) return undefined;
+    if (error === 'access_denied') return 'cancelled';
+    // Account linking is off (lib/better-auth/auth.ts), so a second way into the same email is refused
+    if (error === 'account_not_linked') return 'emailTaken';
+    return 'didNotWork';
+}
 
 // The form on the left of one ruled block; what needs an account and what doesn't on the right.
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; error?: string | string[] }> }) {
@@ -24,8 +34,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
                     <Mark className="-bottom-[7px] -right-1.5" />
                     <div className="os-rise os-cell !py-6 [--delay:140ms] min-[996px]:col-span-7 min-[996px]:!py-8">
                         <div className="max-w-[440px]">
-                            {/* Better Auth passes on the provider's own code; both send this one when the person says no */}
-                            <SignInForm next={next} cancelled={error === 'access_denied'} />
+                            <SignInForm next={next} problem={socialProblem(error)} />
                         </div>
                     </div>
 
