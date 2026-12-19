@@ -1,0 +1,70 @@
+/* The public stock pages (/s and /s/[ticker]) on the site kit: the long company table, and TradingView's widgets fitted
+   to the kit's square cells. Only what utilities can't say, or what 518 rows would repeat. */
+
+/* ---------- the company tables, one per sector ---------- */
+.sk-table {
+  width: calc(100% - 2px); /* the sticky names leave the page's two rails showing */
+  margin-inline: 1px;
+  table-layout: fixed; /* the same columns in every table, and filtering never moves them */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 15px;
+  line-height: 20px;
+}
+.sk-table col.sk-ticker { width: 92px; }
+.sk-table col.sk-industry { width: 236px; }
+.sk-table col.sk-exchange { width: 92px; }
+.sk-table col.sk-index { width: 184px; }
+.sk-table col.sk-star { width: 56px; }
+@media (min-width: 1144px) {
+  .sk-table col.sk-industry { width: 300px; }
+}
+.sk-table :is(th, td) {
+  padding: 0 12px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+.sk-table :is(th, td):first-child { padding-left: var(--cell); }
+.sk-table td { color: var(--muted); }
+.sk-table .sk-index { white-space: nowrap; }
+.sk-table :is(th, td).sk-star { padding: 0; border-left: 1px solid var(--line); }
+
+/* the sector and the column names stay under the navigation while its companies pass */
+.sk-table thead th {
+  position: sticky;
+  z-index: 2;
+  top: var(--nav-h);
+  height: 48px;
+  border-color: var(--line-strong);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+.sk-table h2 { color: var(--ink); font-size: 17px; line-height: 24px; font-weight: 500; letter-spacing: -0.012em; }
+.sk-table h2 span { color: var(--muted); letter-spacing: 0; }
+[data-filtered] .sk-table h2 > span { display: none; } /* the count is of the whole sector */
+
+.sk-row { position: relative; height: 60px; transition: background-color var(--dur-short); }
+.sk-co { display: flex; align-items: center; gap: 12px; }
+.sk-co a { font-weight: 500; transition: color var(--dur-short); }
+.sk-co a::after { content: ""; position: absolute; inset: 0; } /* the whole row opens the company */
+.sk-co a:focus-visible { outline: none; }
+.sk-co a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  .sk-row:hover { background: var(--tint); }
+  .sk-row:hover a { color: var(--accent); }
+}
+@media (min-width: 768px) {
+  .sk-row { height: 52px; }
+  .sk-under { display: none; }
+}
+@media (max-width: 767px) {
+  .sk-table :is(.sk-ticker, .sk-exchange, .sk-index) { display: none; }
+}
+@media (max-width: 995px) {
+  .sk-table .sk-industry { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-row, .sk-co a { transition: none; }
+}

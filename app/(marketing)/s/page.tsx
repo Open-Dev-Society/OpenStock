@@ -1,17 +1,19 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import JsonLd from '@/components/seo/JsonLd';
-import PageTop from '@/components/site/legacy/PageTop';
-import RailSection from '@/components/site/legacy/RailSection';
-import { Accent, Button, DotFigure, LinkArrow, Panel } from '@/components/site/legacy/primitives';
-import '@/components/site-pages/stocks/stocks.css';
+import { Button, TextLink } from '@/components/site/controls';
+import { Mark, SectionDivider } from '@/components/site/frame';
+import { LINKS } from '@/components/site/links';
+import { PageHead } from '@/components/site/page-head';
+import { searchText } from '@/components/site-pages/stocks/find';
+import { Finder, RowStar } from '@/components/site-pages/stocks/Finder';
+import '@/components/site-pages/stocks/stock-pages.css';
+import CompanyLogo from '@/components/stocks/CompanyLogo';
 import { siteUrl } from '@/lib/seo/site';
-import { sectorAnchor, tickerPath, tickersBySector, US_TICKERS } from '@/lib/seo/tickers';
+import { indexLabel, sectorAnchor, tickerPath, tickersBySector, US_TICKERS, type UsTicker } from '@/lib/seo/tickers';
 
 const title = 'US stock charts and SEC filings | OpenStock';
 const description = `Public pages for ${US_TICKERS.length} S&P 500 and Nasdaq-100 companies: a TradingView chart and links to recent SEC EDGAR filings. No account required.`;
-
-const inIndex = (id: 'SP500' | 'NDX100') => US_TICKERS.filter((ticker) => ticker.indexes.includes(id)).length;
 
 export function generateMetadata(): Metadata {
     const url = `${siteUrl()}/s`;
@@ -24,87 +26,94 @@ export function generateMetadata(): Metadata {
     };
 }
 
+function Row({ ticker }: { ticker: UsTicker }) {
+    return (
+        <tr className="sk-row" data-find={searchText(ticker)} data-symbol={ticker.symbol} data-name={ticker.name}>
+            <th scope="row" className="sk-name">
+                <div className="sk-co" data-fly>
+                    <CompanyLogo ticker={ticker.symbol} name={ticker.name} size={32} />
+                    <div className="min-w-0">
+                        {/* No prefetch: 518 links in view as you scroll would each fetch a page */}
+                        <Link href={tickerPath(ticker.symbol)} prefetch={false}>{ticker.name}</Link>
+                        <span className="sk-under os-mono block text-[var(--muted)]">{ticker.symbol} · {ticker.exchange}</span>
+                    </div>
+                </div>
+            </th>
+            <td className="sk-ticker os-mono !text-[var(--ink)]">{ticker.symbol}</td>
+            <td className="sk-industry">{ticker.subIndustry}</td>
+            <td className="sk-exchange">{ticker.exchange}</td>
+            <td className="sk-index">{ticker.indexes.map(indexLabel).join(', ')}</td>
+            <td className="sk-star"><RowStar symbol={ticker.symbol} name={ticker.name} /></td>
+        </tr>
+    );
+}
+
 export default function StockDirectoryPage() {
     const groups = tickersBySector();
     const origin = siteUrl();
 
     return (
         <>
-            <PageTop
-                kicker="US stocks"
-                title={<>Charts and filings, <span className="whitespace-nowrap"><Accent>no account.</Accent></span></>}
-                lede={`${US_TICKERS.length} companies from the S&P 500 and the Nasdaq-100. Each page is a TradingView chart plus the latest annual and quarterly report on SEC EDGAR. The signed-in app is where watchlists and alerts live.`}
-            >
-                <Button href="/sign-up" variant="accent">Track them free</Button>
-                <Button href="/compare" variant="outline">Read the guides</Button>
-            </PageTop>
+            <PageHead
+                title="Find a"
+                accent="company."
+                lead={<><b>Every S&amp;P 500 and <span className="whitespace-nowrap">Nasdaq-100</span> company has a page.</b> A TradingView chart and the latest SEC filings. No account required.</>}
+            />
 
-            <RailSection className="ok-section" aria-label="Sectors">
-                <div className="ok-wrap grid gap-[24px] lg:grid-cols-[300px_minmax(0,1fr)]">
-                    <Panel fill className="flex flex-col justify-between gap-[24px]">
-                        <div>
-                            <DotFigure>{US_TICKERS.length}</DotFigure>
-                            <p className="ok-meta mt-[8px]">public company pages, free to read</p>
-                        </div>
-                        <dl>
-                            {[
-                                ['S&P 500', inIndex('SP500')],
-                                ['Nasdaq-100', inIndex('NDX100')],
-                                ['Sectors', groups.length],
-                            ].map(([label, count]) => (
-                                <div key={label} className="flex items-baseline justify-between gap-[16px] border-t border-[var(--hairline-strong)] py-[10px]">
-                                    <dt className="ok-chip">{label}</dt>
-                                    <dd className="st-num text-[15px] text-[var(--ink)]">{count}</dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </Panel>
-                    <nav aria-label="Jump to a sector">
-                        <ul className="st-cells grid-cols-2 sm:grid-cols-3">
-                            {groups.map(({ sector, tickers }) => (
-                                <li key={sector}>
-                                    <a href={`#${sectorAnchor(sector)}`} className="st-cell">
-                                        <span className="text-[16px] font-semibold leading-[22px] text-[var(--ink)] [overflow-wrap:anywhere]">{sector}</span>
-                                        <span className="ok-meta">{tickers.length} companies</span>
-                                    </a>
-                                </li>
-                            ))}
-                            <li className="!bg-[var(--accent)]">
-                                <Link href="/sign-up" className="st-cell !bg-[var(--accent)] text-[var(--accent-ink)] hover:!bg-[var(--accent-hover)]">
-                                    <span className="flex items-center justify-between gap-[8px] text-[16px] font-semibold leading-[22px]">
-                                        Watchlists and alerts <LinkArrow className="size-[18px]" />
-                                    </span>
-                                    <span className="text-[14px] leading-[20px] opacity-80">Free account</span>
-                                </Link>
-                            </li>
-                        </ul>
-                    </nav>
-                </div>
-            </RailSection>
+            <section className="os-section -mt-px">
+                <SectionDivider index={1} total={2} label="Companies" />
+                <Finder sectors={groups.map(({ sector }) => sector)} total={US_TICKERS.length}>
+                    <div className="os-container os-rule-b">
+                        <Mark className="-bottom-[7px] -left-1.5" />
+                        <Mark className="-bottom-[7px] -right-1.5" />
+                        {groups.map(({ sector, tickers }) => (
+                            <table key={sector} id={sectorAnchor(sector)} data-sector={sector} className="sk-table">
+                                <colgroup>
+                                    <col />
+                                    <col className="sk-ticker" />
+                                    <col className="sk-industry" />
+                                    <col className="sk-exchange" />
+                                    <col className="sk-index" />
+                                    <col className="sk-star" />
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">
+                                            <h2>{sector} <span className="os-mono">{tickers.length}<span className="sr-only"> companies</span></span></h2>
+                                        </th>
+                                        <th scope="col" className="sk-ticker">Ticker</th>
+                                        <th scope="col" className="sk-industry">Industry</th>
+                                        <th scope="col" className="sk-exchange">Exchange</th>
+                                        <th scope="col" className="sk-index">Index</th>
+                                        <th scope="col" className="sk-star"><span className="sr-only">Your list</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {[...tickers].sort((a, b) => a.name.localeCompare(b.name)).map((ticker) => <Row key={ticker.symbol} ticker={ticker} />)}
+                                </tbody>
+                            </table>
+                        ))}
+                    </div>
+                </Finder>
+            </section>
 
-            <RailSection className="ok-section" aria-label="Companies by sector">
-                <div className="ok-wrap flex flex-col gap-[24px]">
-                    {groups.map(({ sector, tickers }) => (
-                        <section key={sector} id={sectorAnchor(sector)} aria-labelledby={`${sectorAnchor(sector)}-h`} className="ok-panel scroll-mt-[96px]">
-                            <div className="flex flex-wrap items-end justify-between gap-x-[24px] gap-y-[8px] border-b border-[var(--hairline-strong)] pb-[16px]">
-                                <h2 id={`${sectorAnchor(sector)}-h`} className="ok-title">{sector}</h2>
-                                <p className="ok-chip">{tickers.length} companies</p>
-                            </div>
-                            <ul className="mt-[12px] grid gap-x-[32px] sm:grid-cols-2 lg:grid-cols-3">
-                                {tickers.map((ticker) => (
-                                    <li key={ticker.symbol} className="border-b border-[var(--hairline)]">
-                                        {/* No prefetch: 518 links in view as you scroll would each fetch a page */}
-                                        <Link href={tickerPath(ticker.symbol)} prefetch={false} className="st-co">
-                                            <span className="ok-ui truncate">{ticker.name}</span>
-                                            <span className="st-sym shrink-0">{ticker.symbol}</span>
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
-                    ))}
+            <section className="os-section">
+                <SectionDivider index={2} total={2} label="Beyond this list" />
+                <div className="os-container os-rule-b grid min-[996px]:grid-cols-12">
+                    <Mark className="-bottom-[7px] -left-1.5" />
+                    <Mark className="-bottom-[7px] -right-1.5" />
+                    <div className="os-cell flex flex-col items-start gap-6 !py-8 min-[996px]:col-span-7">
+                        <p className="os-read max-w-[560px]">
+                            <b>The app searches further.</b> Sign in, press ⌘K and type a name or a ticker. Watchlists and alerts live there too.
+                        </p>
+                        <Button href={LINKS.getStarted}>Get started free</Button>
+                    </div>
+                    <div className="os-cell flex flex-col items-start gap-6 !py-8 max-[995px]:border-t max-[995px]:border-[var(--line)] min-[996px]:col-span-5 min-[996px]:border-l min-[996px]:border-[var(--line)]">
+                        <p className="os-read"><b>Choosing a tracker?</b> The guides compare OpenStock with the tools you may use now.</p>
+                        <TextLink href={LINKS.guides} className="mt-auto">Read the guides</TextLink>
+                    </div>
                 </div>
-            </RailSection>
+            </section>
 
             <JsonLd data={{
                 '@context': 'https://schema.org',
