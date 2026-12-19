@@ -1,73 +1,59 @@
 'use client';
 
+// Two ruled cells side by side (the account, then the four preferences) and one row to finish.
+
+import type { ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
+import { Mark } from '@/components/site/frame';
 import { signUpWithEmail } from '@/lib/actions/auth.actions';
 import { INVESTMENT_GOALS, passwordValidation, PREFERRED_INDUSTRIES, RISK_TOLERANCE_OPTIONS } from '@/lib/constants';
-import { Choice, CountryField, Field, FooterLink, PasswordRules, SocialButtons, Submit } from '@/components/site-pages/auth/fields';
+import type { Country } from './countries';
+import { Choices, CountryField, EMAIL_PATTERN, Failure, Field, PasswordRules, SocialButtons, Submit, SwitchLine } from './fields';
 
-// Every onboarding field, with the same defaults, validation, messages, toasts and redirect as the previous
-// app/(auth)/sign-up/page.tsx
-export default function SignUpForm() {
+export default function SignUpForm({ countries, children }: { countries: Country[]; children: ReactNode }) {
     const t = useTranslations('SignUp');
     const tFields = useTranslations('AuthFields');
     const tPrefs = useTranslations('PreferenceFields');
     const tPassword = useTranslations('Password');
+    const tErrors = useTranslations('Errors');
     const router = useRouter();
-    const {
-        register,
-        handleSubmit,
-        control,
-        watch,
-        formState: { errors, isSubmitting },
-    } = useForm<SignUpFormData>({
-        defaultValues: {
-            fullName: '',
-            email: '',
-            password: '',
-            country: 'IN',
-            investmentGoals: 'Growth',
-            riskTolerance: 'Medium',
-            preferredIndustry: 'Technology',
-        },
-        mode: 'onBlur',
+    // The text fields have no default: it would wipe what the browser filled in before the page was running
+    const { register, handleSubmit, setError, control, watch, formState } = useForm<SignUpFormData>({
+        defaultValues: { country: 'IN', investmentGoals: 'Growth', riskTolerance: 'Medium', preferredIndustry: 'Technology' },
+        mode: 'onTouched',
     });
-
-    const passwordValue = watch('password');
+    const { errors } = formState;
 
     const onSubmit = async (data: SignUpFormData) => {
         try {
             const result = await signUpWithEmail(data);
-            if (result.success) {
-                router.push('/dashboard');
-                return;
-            }
-            toast.error(t('failed'), {
-                description: result.error ?? t('couldNotCreate'),
-            });
+            if (result.success) router.push('/dashboard');
+            else setError('root', { message: result.error ?? t('couldNotCreate') });
         } catch (e) {
             console.error(e);
-            toast.error(t('failed'), {
-                description: e instanceof Error ? e.message : t('failedGeneric'),
-            });
+            setError('root', { message: tErrors('tryAgain') });
         }
     };
 
     return (
-        <>
-            <SocialButtons />
-            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-[28px]" noValidate>
-                <section className="flex flex-col gap-[16px]" aria-label={t('accountSection')}>
+        <form method="post" noValidate onSubmit={handleSubmit(onSubmit)} className="os-container os-rule-b">
+            <Mark className="-bottom-[7px] -left-1.5" />
+            <Mark className="-bottom-[7px] -right-1.5" />
+            <div className="grid min-[996px]:grid-cols-2">
+                <div className="os-rise os-cell grid content-start gap-4 !py-6 [--delay:140ms] min-[996px]:!py-8">
+                    <h2 className="os-h4">{t('accountSection')}</h2>
+                    <SocialButtons />
                     <Field
                         name="fullName"
                         label={t('fullNameLabel')}
                         placeholder={t('fullNamePlaceholder')}
                         autoComplete="name"
+                        maxLength={80}
                         register={register}
                         error={errors.fullName}
-                        validation={{ required: t('fullNameRequired'), minLength: 2 }}
+                        validation={{ required: t('fullNameRequired'), validate: (name) => name.trim().length >= 2 || tErrors('nameLength') }}
                     />
                     <Field
                         name="email"
@@ -77,45 +63,41 @@ export default function SignUpForm() {
                         autoComplete="email"
                         register={register}
                         error={errors.email}
-                        validation={{
-                            required: tFields('emailRequired'),
-                            pattern: {
-                                value: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
-                                message: tFields('emailInvalid'),
-                            },
-                        }}
+                        validation={{ required: tFields('emailRequired'), pattern: { value: EMAIL_PATTERN, message: tFields('emailInvalid') } }}
                     />
-                    <div className="flex flex-col gap-[10px]">
-                        <Field
-                            name="password"
-                            label={t('passwordLabel')}
-                            placeholder={t('passwordPlaceholder')}
-                            type="password"
-                            autoComplete="new-password"
-                            register={register}
-                            error={errors.password}
-                            validation={passwordValidation({ required: tPassword('required'), minLength: tPassword('minLength'), pattern: tPassword('pattern') })}
-                        />
-                        <PasswordRules password={passwordValue ?? ''} />
-                    </div>
-                </section>
-
-                <section className="flex flex-col gap-[20px] border-t border-[var(--hairline)] pt-[24px]" aria-labelledby="personalize">
-                    <div>
-                        <p id="personalize" className="ok-chip !text-[var(--accent)]">{t('personalize')}</p>
-                        <p className="ok-meta mt-[4px] !text-[13px]">{t('personalizeHint')}</p>
-                    </div>
-                    <CountryField name="country" label={tPrefs('country')} control={control} error={errors.country} required />
-                    <Choice name="investmentGoals" label={tPrefs('investmentGoal')} options={INVESTMENT_GOALS} optionGroup="investmentGoals" control={control} />
-                    <Choice name="riskTolerance" label={tPrefs('riskTolerance')} options={RISK_TOLERANCE_OPTIONS} optionGroup="riskTolerance" control={control} />
-                    <Choice name="preferredIndustry" label={tPrefs('preferredIndustry')} options={PREFERRED_INDUSTRIES} optionGroup="industries" control={control} />
-                </section>
-
-                <div className="flex flex-col gap-[16px]">
-                    <Submit busy={isSubmitting} idle={t('submit')} pending={t('submitting')} />
-                    <FooterLink text={t('haveAccount')} linkText={t('signIn')} href="/sign-in" />
+                    <Field
+                        name="password"
+                        label={t('passwordLabel')}
+                        placeholder={t('passwordPlaceholder')}
+                        type="password"
+                        autoComplete="new-password"
+                        register={register}
+                        error={errors.password}
+                        validation={passwordValidation({ required: tPassword('required'), minLength: tPassword('minLength'), pattern: tPassword('pattern') })}
+                    />
+                    <PasswordRules password={watch('password') ?? ''} />
                 </div>
-            </form>
-        </>
+
+                <div className="os-rise os-cell grid content-start gap-6 border-[var(--line)] !py-8 [--delay:200ms] max-[995px]:border-t min-[996px]:border-s">
+                    <div>
+                        <h2 className="os-h4">{t('personalize')}</h2>
+                        <p className="os-desc mt-1">{t('personalizeHint')}</p>
+                    </div>
+                    <CountryField name="country" label={tPrefs('country')} countries={countries} register={register} />
+                    <Choices name="investmentGoals" label={tPrefs('investmentGoal')} options={INVESTMENT_GOALS} optionGroup="investmentGoals" control={control} />
+                    <Choices name="riskTolerance" label={tPrefs('riskTolerance')} options={RISK_TOLERANCE_OPTIONS} optionGroup="riskTolerance" control={control} />
+                    <Choices name="preferredIndustry" label={tPrefs('preferredIndustry')} options={PREFERRED_INDUSTRIES} optionGroup="industries" control={control} />
+                </div>
+            </div>
+
+            <div className="os-cell os-rule-t flex flex-col gap-4 !py-6">
+                <Failure title={t('failed')} reason={errors.root?.message} />
+                <div className="flex flex-col gap-4 min-[640px]:flex-row min-[640px]:items-center min-[640px]:justify-between">
+                    <Submit state={formState} idle={t('submit')} pending={t('submitting')} className="min-[640px]:min-w-60" />
+                    <SwitchLine text={t('haveAccount')} link={t('signIn')} href="/sign-in" />
+                </div>
+                {children}
+            </div>
+        </form>
     );
 }

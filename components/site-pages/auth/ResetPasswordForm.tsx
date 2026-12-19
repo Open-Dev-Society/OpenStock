@@ -1,68 +1,41 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+// Two password fields side by side and the four rules in a ruled strip that ticks as you type.
+
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { resetPasswordWithToken } from '@/lib/actions/auth.actions';
 import { passwordValidation } from '@/lib/constants';
-import { Field, FooterLink, PasswordRules, Submit } from '@/components/site-pages/auth/fields';
+import { Failure, Field, PasswordRules, Submit, SwitchLine } from './fields';
 
 type ResetPasswordFormData = { newPassword: string; confirmPassword: string };
 
-// Same token handling, validation, messages, toasts and redirect as the previous app/(auth)/reset-password form
-export default function ResetPasswordForm() {
+export default function ResetPasswordForm({ token }: { token: string }) {
     const t = useTranslations('ResetPassword');
     const tPassword = useTranslations('Password');
+    const tErrors = useTranslations('Errors');
     const router = useRouter();
-    const searchParams = useSearchParams();
-    const token = searchParams.get('token') ?? '';
-    const error = searchParams.get('error');
+    const { register, handleSubmit, setError, watch, formState } = useForm<ResetPasswordFormData>({ mode: 'onTouched' });
+    const { errors } = formState;
 
-    const {
-        register,
-        watch,
-        handleSubmit,
-        formState: { errors, isSubmitting },
-    } = useForm<ResetPasswordFormData>({
-        defaultValues: { newPassword: '', confirmPassword: '' },
-        mode: 'onBlur',
-    });
-
-    const newPassword = watch('newPassword');
-
-    useEffect(() => {
-        if (error === 'INVALID_TOKEN') {
-            toast.error(t('invalidLink'));
-        }
-    }, [error, t]);
-
-    const onSubmit = async (data: ResetPasswordFormData) => {
-        if (!token) {
-            toast.error(t('invalidLink'));
-            return;
-        }
+    const onSubmit = async ({ newPassword }: ResetPasswordFormData) => {
         try {
-            const result = await resetPasswordWithToken({ token, newPassword: data.newPassword });
+            const result = await resetPasswordWithToken({ token, newPassword });
             if (result.success) {
                 toast.success(t('updated'));
                 router.push('/sign-in');
-                return;
-            }
-            toast.error(t('failed'), {
-                description: result.error ?? t('unableToReset'),
-            });
-        } catch (error) {
-            toast.error(t('failed'), {
-                description: error instanceof Error ? error.message : t('unableToReset'),
-            });
+            } else setError('root', { message: result.error ?? t('unableToReset') });
+        } catch (e) {
+            console.error(e);
+            setError('root', { message: tErrors('tryAgain') });
         }
     };
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-[20px]" noValidate>
-            <div className="flex flex-col gap-[10px]">
+        <form method="post" noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
+            <div className="os-cell grid gap-4 !pb-6 !pt-8 min-[640px]:grid-cols-2">
                 <Field
                     name="newPassword"
                     label={t('newPasswordLabel')}
@@ -73,24 +46,28 @@ export default function ResetPasswordForm() {
                     error={errors.newPassword}
                     validation={passwordValidation({ required: tPassword('required'), minLength: tPassword('minLength'), pattern: tPassword('pattern') })}
                 />
-                <PasswordRules password={newPassword ?? ''} />
+                <Field
+                    name="confirmPassword"
+                    label={t('confirmPasswordLabel')}
+                    placeholder={t('confirmPasswordPlaceholder')}
+                    type="password"
+                    autoComplete="new-password"
+                    register={register}
+                    error={errors.confirmPassword}
+                    validation={{ required: t('confirmRequired'), validate: (value, all) => value === all.newPassword || t('mismatch') }}
+                />
             </div>
-            <Field
-                name="confirmPassword"
-                label={t('confirmPasswordLabel')}
-                placeholder={t('confirmPasswordPlaceholder')}
-                type="password"
-                autoComplete="new-password"
-                register={register}
-                error={errors.confirmPassword}
-                validation={{
-                    required: t('confirmRequired'),
-                    validate: (value: string) => value === newPassword || t('mismatch'),
-                }}
+            <PasswordRules
+                password={watch('newPassword') ?? ''}
+                className="os-rule-t os-rule-b mx-px grid grid-cols-2 gap-px bg-[var(--line)] min-[996px]:grid-cols-4"
+                item="bg-[var(--paper)] px-[var(--cell)] py-4"
             />
-            <div className="mt-[8px] flex flex-col gap-[16px]">
-                <Submit busy={isSubmitting} idle={t('submit')} pending={t('submitting')} />
-                <FooterLink text={t('needFreshLink')} linkText={t('requestAnother')} href="/forgot-password" />
+            <div className="os-cell flex flex-col gap-4 !py-6">
+                <Failure title={t('failed')} reason={errors.root?.message} />
+                <div className="flex flex-col gap-4 min-[640px]:flex-row min-[640px]:items-center min-[640px]:justify-between">
+                    <Submit state={formState} idle={t('submit')} pending={t('submitting')} className="min-[640px]:min-w-60" />
+                    <SwitchLine text={t('needFreshLink')} link={t('requestAnother')} href="/forgot-password" />
+                </div>
             </div>
         </form>
     );

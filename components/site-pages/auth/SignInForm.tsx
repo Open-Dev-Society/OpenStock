@@ -1,90 +1,70 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
+import { Button, TextLink } from '@/components/site/controls';
+import { LINKS } from '@/components/site/links';
 import { signInWithEmail } from '@/lib/actions/auth.actions';
-import { Field, SocialButtons, Submit } from '@/components/site-pages/auth/fields';
+import { EMAIL_PATTERN, Failure, Field, SocialButtons, Submit } from './fields';
 
-// Same fields, validation, messages, toasts and redirect as the previous app/(auth)/sign-in/page.tsx
 export default function SignInForm() {
     const t = useTranslations('SignIn');
     const tFields = useTranslations('AuthFields');
     const tPassword = useTranslations('Password');
+    const tErrors = useTranslations('Errors');
     const router = useRouter();
-    const {
-        register,
-        handleSubmit,
-        formState: { errors, isSubmitting },
-    } = useForm<SignInFormData>({
-        defaultValues: { email: '', password: '' },
-        mode: 'onBlur',
-    });
+    // No default values: they would wipe what a password manager filled in before the page was running
+    const { register, handleSubmit, setError, formState } = useForm<SignInFormData>({ mode: 'onTouched' });
+    const { errors } = formState;
 
     const onSubmit = async (data: SignInFormData) => {
         try {
             const result = await signInWithEmail(data);
-            if (result.success) {
-                router.push('/dashboard');
-                return;
-            }
-            toast.error(t('failed'), {
-                description: result.error ?? t('invalidCredentials'),
-            });
+            if (result.success) router.push('/dashboard');
+            else setError('root', { message: result.error ?? t('invalidCredentials') });
         } catch (e) {
             console.error(e);
-            toast.error(t('failed'), {
-                description: e instanceof Error ? e.message : t('failedGeneric'),
-            });
+            setError('root', { message: tErrors('tryAgain') });
         }
     };
 
     return (
-        <>
+        <div className="grid gap-4">
             <SocialButtons />
-            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-[20px]" noValidate>
+            {/* method: a submit before the page runs must never put a password in the address bar */}
+            <form method="post" noValidate onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
                 <Field
                     name="email"
                     label={tFields('email')}
-                    placeholder="opendevsociety@cc.cc"
+                    placeholder="you@example.com"
                     type="email"
-                    autoComplete="email"
+                    autoComplete="username"
                     register={register}
                     error={errors.email}
-                    validation={{
-                        required: tFields('emailRequired'),
-                        pattern: {
-                            value: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
-                            message: tFields('emailInvalid'),
-                        },
-                    }}
+                    validation={{ required: tFields('emailRequired'), pattern: { value: EMAIL_PATTERN, message: tFields('emailInvalid') } }}
                 />
-                <div className="flex flex-col gap-[8px]">
-                    <Field
-                        name="password"
-                        label={t('passwordLabel')}
-                        placeholder={t('passwordPlaceholder')}
-                        type="password"
-                        autoComplete="current-password"
-                        register={register}
-                        error={errors.password}
-                        validation={{ required: tPassword('required'), minLength: 8 }}
-                    />
-                    <Link href="/forgot-password" className="au-link self-end text-[14px]">
-                        {t('forgotPassword')}
-                    </Link>
-                </div>
-                <div className="mt-[8px] flex flex-col gap-[16px]">
-                    <Submit busy={isSubmitting} idle={t('submit')} pending={t('submitting')} />
-                    {/* "Get started" lands here, so the way to a new account is a full button, not a footnote */}
-                    <div className="flex flex-col gap-[8px]">
-                        <p className="ok-meta text-center">{t('noAccount')}</p>
-                        <Link href="/sign-up" className="ok-btn ok-btn-outline w-full !min-h-[44px] !text-[15px]">{t('createAccount')}</Link>
-                    </div>
-                </div>
+                <Field
+                    name="password"
+                    label={t('passwordLabel')}
+                    placeholder={t('passwordPlaceholder')}
+                    type="password"
+                    autoComplete="current-password"
+                    register={register}
+                    error={errors.password}
+                    validation={{ required: tPassword('required'), minLength: { value: 8, message: tPassword('minLength') } }}
+                />
+                <p className="os-label justify-self-end">
+                    <TextLink href="/forgot-password">{t('forgotPassword')}</TextLink>
+                </p>
+                <Failure title={t('failed')} reason={errors.root?.message} />
+                <Submit state={formState} idle={t('submit')} pending={t('submitting')} />
             </form>
-        </>
+            {/* "Get started" lands here, so the way to a new account is a full button, not a footnote */}
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <p className="text-base text-[var(--muted)]">{t('noAccount')}</p>
+                <Button href={LINKS.signUp} variant="secondary" className="max-[419px]:w-full">{t('createAccount')}</Button>
+            </div>
+        </div>
     );
 }

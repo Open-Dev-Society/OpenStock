@@ -46,7 +46,9 @@
     },
     "required": "Password is required",
     "minLength": "Password must be at least 8 characters",
-    "pattern": "Password must include uppercase, lowercase, and a number"
+    "pattern": "Password must include uppercase, lowercase, and a number",
+    "met": "met",
+    "notMet": "not met"
   },
   "Markets": {
     "names": {
@@ -97,8 +99,7 @@
   },
   "AuthLayout": {
     "testimonialQuote": "“For me, OpenStock isn’t just another stock app. It’s about giving people clarity and control in the market, without barriers or subscriptions.”",
-    "founderRole": "Founder {org}",
-    "starAlt": "star"
+    "founderRole": "Founder {org}"
   },
   "AuthFields": {
     "email": "Email",
@@ -112,22 +113,27 @@
     "preferredIndustry": "Preferred industry"
   },
   "SignIn": {
-    "title": "Welcome back",
-    "subtitle": "Sign in to your watchlist and alerts.",
+    "title": "Welcome back.",
+    "subtitle": "<b>Sign in to your watchlist and alerts.</b> Looking around needs no account.",
     "passwordLabel": "Password",
     "passwordPlaceholder": "Enter your password",
     "forgotPassword": "Forgot password?",
-    "submit": "Sign In",
-    "submitting": "Signing In",
+    "submit": "Sign in",
+    "submitting": "Signing in",
     "noAccount": "Don't have an account?",
     "createAccount": "Create an account",
     "failed": "Sign in failed",
     "invalidCredentials": "Invalid email or password.",
-    "failedGeneric": "Failed to sign in."
+    "failedGeneric": "Failed to sign in.",
+    "withAccount": "With an account",
+    "withAccountText": "A watchlist of up to {stocks} stocks, and {lists} named lists.",
+    "withoutAccount": "Without one",
+    "withoutAccountText": "Stock pages for every S&P 500 and Nasdaq-100 company are open to all.",
+    "browseStocks": "Browse all US stocks"
   },
   "SignUp": {
-    "title": "Create your account",
-    "subtitle": "Free and open source. No card needed.",
+    "title": "Create your account.",
+    "subtitle": "<b>Free and open source.</b> No card needed.",
     "accountSection": "Account",
     "fullNameLabel": "Full name",
     "fullNamePlaceholder": "Your name",
@@ -146,22 +152,27 @@
   },
   "ForgotPassword": {
     "title": "Forgot your password?",
-    "subtitle": "Enter your email address and we'll send you a password reset link.",
+    "subtitle": "<b>Enter your email address.</b> We’ll send you a password reset link.",
     "submit": "Send reset link",
     "submitting": "Sending reset link",
     "remembered": "Remembered it?",
     "signIn": "Sign in",
     "sent": "If an account exists for that email, a reset link has been sent.",
     "unavailable": "Password reset unavailable",
-    "unableToStart": "Unable to start password reset."
+    "unableToStart": "Unable to start password reset.",
+    "emailSubject": "Subject:",
+    "stepSend": "Send your address",
+    "stepOpen": "Open the email",
+    "stepOpenText": "Use its button to choose a new password.",
+    "stepSignIn": "Sign in again",
+    "stepSignInText": "A reset signs out every other session on the account."
   },
   "ResetPassword": {
-    "loading": "Loading reset form...",
-    "title": "Choose a new password",
-    "subtitle": "Enter a new password for your account.",
-    "newPasswordLabel": "New Password",
+    "title": "Choose a new password.",
+    "subtitle": "<b>Enter a new password for your account.</b> A reset signs out every other session.",
+    "newPasswordLabel": "New password",
     "newPasswordPlaceholder": "Enter a new password",
-    "confirmPasswordLabel": "Confirm Password",
+    "confirmPasswordLabel": "Confirm password",
     "confirmPasswordPlaceholder": "Confirm your new password",
     "confirmRequired": "Please confirm your new password",
     "mismatch": "Passwords do not match",

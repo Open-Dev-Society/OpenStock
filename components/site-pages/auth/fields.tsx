@@ -1,26 +1,24 @@
 'use client';
 
-/* The auth forms' fields in the kit's product layer (rounded, emerald, on the dark mat): same props, messages and
-   behaviour as components/forms/* (InputField, ChoiceChips, PasswordRequirements, CountrySelectField,
-   SocialAuthButtons, FooterLink), restyled for the public site. Styles in ./auth.css. */
+/* What the account forms share: react-hook-form underneath, the kit's look on top. */
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
-import { Controller, type Control, type FieldError, type FieldValues, type Path, type RegisterOptions, type UseFormRegister } from 'react-hook-form';
-import { toast } from 'sonner';
-import countryList from 'react-select-country-list';
-import { ArrowRight, Check, ChevronsUpDown, Github, X } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+import { useController, type Control, type FieldError, type FieldValues, type FormState, type Path, type RegisterOptions, type UseFormRegister } from 'react-hook-form';
+import { Button, TextLink } from '@/components/site/controls';
+import { CheckIcon, GithubIcon } from '@/components/site/icons';
 import { signInWithSocial } from '@/lib/actions/auth.actions';
 import { PASSWORD_RULES } from '@/lib/constants';
 import { toMessageKey } from '@/i18n/config';
-import { SITE_PORTAL } from '@/components/site/fonts';
+import type { Country } from './countries';
 
-/* ---------- text input ---------- */
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export function Field<T extends FieldValues>({ name, label, placeholder, type = 'text', register, error, validation, autoComplete }: {
+const Bang = () => (
+    <span aria-hidden="true" className="os-mono grid size-4 shrink-0 translate-y-0.5 place-items-center rounded-[var(--radius-pill)] bg-[var(--down)] text-[var(--paper)]">!</span>
+);
+
+export function Field<T extends FieldValues>({ name, label, placeholder, type = 'text', register, error, validation, autoComplete, maxLength }: {
     name: Path<T>;
     label: string;
     placeholder?: string;
@@ -28,85 +26,90 @@ export function Field<T extends FieldValues>({ name, label, placeholder, type = 
     register: UseFormRegister<T>;
     error?: FieldError;
     validation?: RegisterOptions<T, Path<T>>;
-    autoComplete?: string;
+    autoComplete: string;
+    maxLength?: number;
 }) {
-    const errId = `${name}-error`;
+    const { onBlur, ...field } = register(name, validation);
+    const errorId = `${name}-error`;
     return (
-        <div className="flex flex-col gap-[6px]">
-            <label htmlFor={name} className="ok-ui font-[450]">{label}</label>
+        <div className="os-field content-start">
+            <label htmlFor={name}>{label}</label>
             <input
                 id={name}
                 type={type}
                 placeholder={placeholder}
                 autoComplete={autoComplete}
+                maxLength={maxLength}
                 aria-invalid={error ? true : undefined}
-                aria-describedby={error ? errId : undefined}
-                className="au-input"
-                {...register(name, validation)}
+                aria-describedby={error ? errorId : undefined}
+                className="os-input au-input"
+                {...field}
+                onBlur={(event) => {
+                    if (!event.target.value && !error) return; // leaving a field empty isn't a mistake yet
+                    // An error coming or going moves what's below it. If a press caused this blur, let it land first,
+                    // or the button moves out from under the pointer and the click is lost.
+                    if (document.querySelector('a:active, button:active')) window.addEventListener('pointerup', () => setTimeout(() => onBlur(event)), { once: true });
+                    else onBlur(event);
+                }}
             />
-            {error?.message && <p id={errId} className="au-error">{error.message}</p>}
+            {error?.message && <p id={errorId} className="os-label flex items-start gap-2"><Bang />{error.message}</p>}
         </div>
     );
 }
 
-/* ---------- single choice: the product's segmented track ---------- */
+export function CountryField<T extends FieldValues>({ name, label, countries, register }: { name: Path<T>; label: string; countries: Country[]; register: UseFormRegister<T> }) {
+    const t = useTranslations('CountrySelect');
+    return (
+        <div className="os-field">
+            <label htmlFor={name}>{label}</label>
+            <select id={name} autoComplete="country" aria-describedby={`${name}-hint`} className="os-input au-input" {...register(name, { required: true })}>
+                {countries.map(({ value, label: country }) => <option key={value} value={value}>{country}</option>)}
+            </select>
+            <p id={`${name}-hint`} className="os-label text-[var(--muted)]">{t('hint')}</p>
+        </div>
+    );
+}
 
-export function Choice<T extends FieldValues>({ name, label, options, control, optionGroup }: {
+/** One choice from a short list, every option in view. */
+export function Choices<T extends FieldValues>({ name, label, options, control, optionGroup }: {
     name: Path<T>;
     label: string;
-    options: readonly { value: string; label: string }[];
+    options: readonly { value: string }[];
     control: Control<T>;
     optionGroup: 'investmentGoals' | 'riskTolerance' | 'industries';
 }) {
     const t = useTranslations('Options');
+    const { field } = useController({ name, control });
     return (
-        <Controller
-            name={name}
-            control={control}
-            render={({ field }) => (
-                <div className="flex flex-col gap-[6px]">
-                    <span id={`${name}-label`} className="ok-ui font-[450]">{label}</span>
-                    <div role="radiogroup" aria-labelledby={`${name}-label`} className="ok-track flex-wrap self-start">
-                        {options.map((option) => {
-                            const selected = field.value === option.value;
-                            return (
-                                <button
-                                    key={option.value}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={selected}
-                                    data-active={selected}
-                                    onClick={() => field.onChange(option.value)}
-                                    className="ok-tab au-tab !h-[36px]"
-                                >
-                                    {t(`${optionGroup}.${toMessageKey(option.value)}` as Parameters<typeof t>[0])}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-            )}
-        />
+        <fieldset className="min-w-0">
+            <legend className="os-label mb-2 !font-medium">{label}</legend>
+            <div className="flex flex-wrap gap-2">
+                {options.map(({ value }) => (
+                    <label key={value} className="relative cursor-pointer">
+                        <input type="radio" name={name} value={value} checked={field.value === value} onChange={() => field.onChange(value)} className="peer sr-only" />
+                        <span className="os-label inline-flex min-h-11 items-center rounded-[var(--radius-control)] border border-[var(--line-strong)] px-4 text-[var(--muted)] transition-[color,background-color,border-color] duration-[var(--dur-short)] hover:border-[var(--muted)] hover:text-[var(--ink)] peer-checked:border-[var(--accent)] peer-checked:bg-[var(--tint)] peer-checked:text-[var(--ink)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)] motion-reduce:transition-none">
+                            {t(`${optionGroup}.${toMessageKey(value)}` as Parameters<typeof t>[0])}
+                        </span>
+                    </label>
+                ))}
+            </div>
+        </fieldset>
     );
 }
 
-/* ---------- password rules ---------- */
-
-export function PasswordRules({ password }: { password: string }) {
+/** The four password rules, each ticked as it is met. `className` lays out the list, `item` each rule. */
+export function PasswordRules({ password, className = 'grid gap-x-4 gap-y-2 min-[480px]:grid-cols-2', item = '' }: { password: string; className?: string; item?: string }) {
     const t = useTranslations('Password');
-    const empty = password.length === 0;
     return (
-        <ul className="grid grid-cols-1 gap-x-[16px] gap-y-[6px] min-[400px]:grid-cols-2">
-            {PASSWORD_RULES.map((rule) => {
-                const passed = rule.test(password);
-                const state = empty ? 'idle' : passed ? 'pass' : 'fail';
+        <ul className={className}>
+            {PASSWORD_RULES.map(({ key, test }) => {
+                const met = test(password);
                 return (
-                    <li key={rule.key} className="au-rule" data-state={state}>
-                        <span className="au-rule-mark" aria-hidden="true">
-                            {state === 'pass' && <Check strokeWidth={3} className="size-[10px]" />}
-                            {state === 'fail' && <X strokeWidth={3} className="size-[10px]" />}
+                    <li key={key} className={`os-label flex items-start gap-2 ${met ? 'text-[var(--ink)]' : 'text-[var(--muted)]'} ${item}`}>
+                        <span aria-hidden="true" className={`grid size-4 shrink-0 translate-y-0.5 place-items-center rounded-[var(--radius-pill)] ${met ? 'bg-[var(--accent)] text-[var(--paper)]' : 'border border-[var(--line-strong)]'}`}>
+                            {met && <CheckIcon className="size-3" />}
                         </span>
-                        <span>{t(`rules.${rule.key}`)}</span>
+                        <span>{t(`rules.${key}`)}<span className="sr-only">: {t(met ? 'met' : 'notMet')}</span></span>
                     </li>
                 );
             })}
@@ -114,86 +117,43 @@ export function PasswordRules({ password }: { password: string }) {
     );
 }
 
-/* ---------- country: searchable list (same options, override and localized names as the real field) ---------- */
-
-const COUNTRY_LABEL_OVERRIDES: Record<string, string> = { TW: 'Taiwan' };
-const COUNTRY_OPTIONS = countryList().getData().map((c) => ({ ...c, label: COUNTRY_LABEL_OVERRIDES[c.value] ?? c.label }));
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function CountryField({ name, label, control, error, required = false }: { name: string; label: string; control: Control<any>; error?: FieldError; required?: boolean }) {
-    const t = useTranslations('CountrySelect');
-    const locale = useLocale();
-    const [open, setOpen] = useState(false);
-
-    // English keeps the library's names; other locales get the browser's localized region names
-    const options = useMemo(() => {
-        if (locale === 'en') return COUNTRY_OPTIONS;
-        const names = new Intl.DisplayNames([locale], { type: 'region', fallback: 'none' });
-        return COUNTRY_OPTIONS
-            .map((c) => ({ ...c, label: names.of(c.value) ?? c.label }))
-            .sort((a, b) => a.label.localeCompare(b.label, locale));
-    }, [locale]);
-
+/** Why the server said no, beside the button that asked. The region is always there, so screen readers hear it fill. */
+export function Failure({ title, reason, children }: { title?: string; reason?: string; children?: ReactNode }) {
     return (
-        <div className="flex flex-col gap-[6px]">
-            <span id={`${name}-label`} className="ok-ui font-[450]">{label}</span>
-            <Controller
-                name={name}
-                control={control}
-                rules={{ required: required ? t('required', { field: label.toLowerCase() }) : false }}
-                render={({ field }) => {
-                    const current = options.find((c) => c.value === field.value);
-                    return (
-                        <Popover open={open} onOpenChange={setOpen}>
-                            <PopoverTrigger asChild>
-                                <button
-                                    type="button"
-                                    aria-expanded={open}
-                                    aria-haspopup="listbox"
-                                    aria-labelledby={`${name}-label`}
-                                    className="au-input flex items-center justify-between gap-[8px] text-start"
-                                >
-                                    {current ? (
-                                        <span className="truncate text-[var(--ink)]">{current.label}</span>
-                                    ) : (
-                                        <span className="text-[var(--muted)]">{t('placeholder')}</span>
-                                    )}
-                                    <ChevronsUpDown aria-hidden className="size-[14px] shrink-0 text-[var(--muted)]" />
-                                </button>
-                            </PopoverTrigger>
-                            {/* The popover portals out of the page wrapper, so it carries the kit's scope itself */}
-                            <PopoverContent align="start" className={`${SITE_PORTAL} w-[var(--radix-popover-trigger-width)] min-w-[240px] rounded-[18px] border-0 bg-[var(--raised)] p-0 text-[var(--ink)] shadow-[0_0_0_7px_var(--tint-1),0_16px_40px_rgba(0,0,0,0.6)]`}>
-                                <Command className="rounded-[18px] bg-transparent text-[var(--ink)] [&_[data-slot=command-input-wrapper]]:border-[var(--hairline)]">
-                                    <CommandInput placeholder={t('searchPlaceholder')} className="au-cmd-input" />
-                                    <CommandList className="max-h-[240px]">
-                                        <CommandEmpty className="ok-meta px-[12px] py-[16px] text-center">{t('empty')}</CommandEmpty>
-                                        <CommandGroup>
-                                            {options.map((c) => (
-                                                <CommandItem
-                                                    key={c.value}
-                                                    value={`${c.label} ${c.value}`}
-                                                    onSelect={() => { field.onChange(c.value); setOpen(false); }}
-                                                    className="min-h-[36px] gap-[6px] rounded-[7px] font-[family-name:var(--font-text)] text-[14px] text-[var(--ink)] data-[selected=true]:bg-[var(--tint-2)] data-[selected=true]:text-[var(--ink)]"
-                                                >
-                                                                                                        <span className="truncate">{c.label}</span>
-                                                    {c.value === field.value && <Check aria-hidden className="ms-auto size-[14px] shrink-0 text-[var(--accent)]" />}
-                                                </CommandItem>
-                                            ))}
-                                        </CommandGroup>
-                                    </CommandList>
-                                </Command>
-                            </PopoverContent>
-                        </Popover>
-                    );
-                }}
-            />
-            {error?.message && <p className="au-error">{error.message}</p>}
-            <p className="ok-meta !text-[12.5px]">{t('hint')}</p>
+        <div role="alert" className="empty:sr-only">
+            {reason && (
+                <div className="flex items-start gap-3 border-s-2 border-[var(--down)] bg-[color-mix(in_srgb,var(--down)_12%,transparent)] px-4 py-3">
+                    <Bang />
+                    <div className="os-label">
+                        {title && <p className="!font-medium">{title}</p>}
+                        <p>{reason}</p>
+                        {children}
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
 
-/* ---------- social sign-in (only providers that have keys; the auth layout decides) ---------- */
+/** Stays busy after a success, while the next page loads; off until the page runs, so typing can't post itself. */
+export function Submit<T extends FieldValues>({ state, idle, pending, className = '' }: { state: FormState<T>; idle: string; pending: string; className?: string }) {
+    const busy = state.isSubmitting || state.isSubmitSuccessful;
+    return (
+        <Button type="submit" disabled={busy || !state.isReady} className={`${busy ? '' : 'disabled:!cursor-default disabled:!opacity-100'} ${className}`}>
+            {busy ? pending : idle}
+        </Button>
+    );
+}
+
+export function SwitchLine({ text, link, href }: { text: string; link: string; href: string }) {
+    return (
+        <p className="text-base text-[var(--muted)]">
+            {text} <TextLink href={href} inline>{link}</TextLink>
+        </p>
+    );
+}
+
+/* ---------- Google and GitHub, only where they have keys: the layout (a server component) knows ---------- */
 
 export type ProviderId = 'google' | 'github';
 const Providers = createContext<ProviderId[]>([]);
@@ -201,8 +161,9 @@ export const SocialProviders = ({ enabled, children }: { enabled: ProviderId[]; 
     <Providers.Provider value={enabled}>{children}</Providers.Provider>
 );
 
+// In Google's own colours: its sign-in branding rules don't allow a one-colour mark
 const GoogleIcon = () => (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px]">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z" />
         <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z" />
         <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z" />
@@ -211,69 +172,50 @@ const GoogleIcon = () => (
 );
 const PROVIDERS = [
     { id: 'google', label: 'Google', icon: <GoogleIcon /> },
-    { id: 'github', label: 'GitHub', icon: <Github aria-hidden className="size-[18px]" /> },
+    { id: 'github', label: 'GitHub', icon: <GithubIcon /> },
 ] as const;
 
 export function SocialButtons() {
     const t = useTranslations('SocialAuth');
     const enabled = useContext(Providers);
-    const [pending, setPending] = useState<string | null>(null);
+    const [pending, setPending] = useState<ProviderId | null>(null);
+    const [failure, setFailure] = useState<string>();
     const providers = PROVIDERS.filter((p) => enabled.includes(p.id));
+    if (providers.length === 0) return null;
 
-    const onClick = async (provider: ProviderId) => {
+    const go = async (provider: ProviderId) => {
         setPending(provider);
+        setFailure(undefined);
         try {
             const result = await signInWithSocial(provider);
             if (result.success && result.url) {
                 window.location.href = result.url;
                 return;
             }
-            toast.error(t('signInFailed'), { description: result.error });
+            setFailure(result.error ?? t('connectionError'));
         } catch {
             // Network failure or a stale action after a deploy
-            toast.error(t('signInFailed'), { description: t('connectionError') });
+            setFailure(t('connectionError'));
         }
         setPending(null);
     };
 
-    if (providers.length === 0) return null;
-
     return (
-        <div className="mb-[20px] flex flex-col gap-[16px]">
-            <div className={providers.length > 1 ? 'grid grid-cols-2 gap-[8px]' : 'grid'}>
+        <div className="grid gap-4">
+            <div className={`grid gap-2 ${providers.length > 1 ? 'grid-cols-2' : ''}`}>
                 {providers.map(({ id, label, icon }) => (
-                    <button key={id} type="button" disabled={pending !== null} onClick={() => onClick(id)} className="ok-btn ok-btn-outline disabled:cursor-default disabled:opacity-60">
+                    <Button key={id} variant="secondary" disabled={pending !== null} onClick={() => go(id)}>
                         {icon}
                         {pending === id ? t('redirecting') : label}
-                    </button>
+                    </Button>
                 ))}
             </div>
-            <div className="ok-axis flex items-center gap-[12px]" role="separator">
-                <span className="h-px flex-1 bg-[var(--hairline)]" />
+            <Failure title={t('signInFailed')} reason={failure} />
+            <p className="os-label flex items-center gap-3 text-[var(--muted)]">
+                <span aria-hidden="true" className="h-px flex-1 bg-[var(--line)]" />
                 {t('or')}
-                <span className="h-px flex-1 bg-[var(--hairline)]" />
-            </div>
+                <span aria-hidden="true" className="h-px flex-1 bg-[var(--line)]" />
+            </p>
         </div>
-    );
-}
-
-/* ---------- submit and the line under it ---------- */
-
-export function Submit({ busy, idle, pending }: { busy: boolean; idle: string; pending: string }) {
-    return (
-        <button type="submit" disabled={busy} aria-busy={busy || undefined} className="ok-btn ok-btn-accent au-submit w-full !min-h-[44px] !text-[15px]">
-            {busy ? <span className="au-spin" aria-hidden="true" /> : null}
-            {busy ? pending : idle}
-            {!busy && <ArrowRight aria-hidden strokeWidth={2} className="size-[16px] rtl:-scale-x-100" />}
-        </button>
-    );
-}
-
-export function FooterLink({ text, linkText, href }: { text: string; linkText: string; href: string }) {
-    return (
-        <p className="ok-meta text-center">
-            {text}{' '}
-            <Link href={href} className="au-link whitespace-nowrap">{linkText}</Link>
-        </p>
     );
 }

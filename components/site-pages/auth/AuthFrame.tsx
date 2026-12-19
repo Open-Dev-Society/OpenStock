@@ -1,99 +1,38 @@
-import type { ReactNode } from "react";
-import { Star } from "lucide-react";
-import { getTranslations } from "next-intl/server";
-import Pair from "@/components/site/legacy/Pair";
-import RailSection from "@/components/site/legacy/RailSection";
-import { Accent, Heading, Lede } from "@/components/site/legacy/primitives";
-import OpenDevSocietyBranding from "@/components/OpenDevSocietyBranding";
-import "@/components/site-pages/auth/auth.css";
+import type { ReactNode } from 'react';
+import { getTranslations } from 'next-intl/server';
+import { Mark } from '@/components/site/frame';
+import { LINKS } from '@/components/site/links';
+import './auth.css';
 
-/* Decorative glimpse of what signing in opens (the real layout showed a product preview here). Values illustrative. */
-const ROWS = [
-  { sym: "AAPL", name: "Apple Inc.", price: "$189.20", ch: "+1.4%" },
-  { sym: "NVDA", name: "NVIDIA Corp", price: "$182.40", ch: "+2.1%" },
-  { sym: "SAP", name: "SAP SE", price: "€241.30", ch: "+0.8%" },
-];
+/** For t.rich: the first sentence of a lead, in ink. */
+export const bold = { b: (chunks: ReactNode) => <b>{chunks}</b> };
 
-async function Founder() {
-  const t = await getTranslations("AuthLayout");
-  return (
-    <div className="flex h-full flex-col gap-[40px]">
-      <figure>
-        <div className="flex gap-[2px] text-[var(--accent)]" role="img" aria-label={`5 ${t("starAlt")}`}>
-          {[1, 2, 3, 4, 5].map((s) => (
-            <Star key={s} aria-hidden fill="currentColor" strokeWidth={0} className="size-[16px]" />
-          ))}
-        </div>
-        <blockquote className="ok-title mt-[20px]">{t("testimonialQuote")}</blockquote>
-        <figcaption className="mt-[24px]">
-          <cite className="ok-ui block font-[450] not-italic">- Ravi Pratap Singh (@ravixalgorithm)</cite>
-          <span className="ok-meta block">{t("founderRole", { org: "@opendevsociety" })}</span>
-        </figcaption>
-      </figure>
-
-      <div className="hidden lg:block" aria-hidden="true">
-        <div className="po-mat">
-          <div className="po-card p-[12px]">
-            <ul className="ok-track">
-              <li className="ok-tab !h-[32px]" data-active="true">Watchlist</li>
-              <li className="ok-tab !h-[32px]">Alerts</li>
-              <li className="ok-tab !h-[32px]">Digest</li>
-            </ul>
-            <ul className="mt-[8px]">
-              {ROWS.map((r) => (
-                <li key={r.sym} className="po-row flex items-center justify-between gap-[12px] px-[8px] py-[8px]">
-                  <div className="min-w-0">
-                    <p className="ok-ui font-[450]">{r.sym}</p>
-                    <p className="ok-meta truncate">{r.name}</p>
-                  </div>
-                  <div className="text-end tabular-nums">
-                    <p className="ok-ui">{r.price}</p>
-                    <p className="ok-meta !text-[var(--accent)]">{r.ch}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-[8px] flex items-center gap-[12px] rounded-[var(--r-tab)] bg-[var(--tint-1)] px-[12px] py-[10px]">
-              <span className="size-[8px] shrink-0 rounded-full bg-[var(--accent)]" />
-              <p className="ok-ui min-w-0 flex-1 truncate">NVDA crossed its 50-day average</p>
-              <span className="ok-pill">Emailed</span>
+/** The kit's PageHead at half its height, so the form is on the first screen. The title's last word is in the accent. */
+export function AuthHead({ title, lead }: { title: string; lead: ReactNode }) {
+    const cut = title.lastIndexOf(' ') + 1;
+    return (
+        <div className="os-container os-rule-b grid min-[996px]:grid-cols-12">
+            <Mark className="-bottom-[7px] -left-1.5" />
+            <Mark className="-bottom-[7px] -right-1.5" />
+            <h1 className="os-h1 os-rise px-[var(--cell)] pb-2 pt-6 min-[996px]:col-span-8 min-[996px]:self-center min-[996px]:py-8">
+                {title.slice(0, cut)}
+                <span className="os-accent">{title.slice(cut)}</span>
+            </h1>
+            <div className="os-rise flex flex-col px-[var(--cell)] pb-5 [--delay:90ms] min-[996px]:col-span-4 min-[996px]:justify-center min-[996px]:border-s min-[996px]:border-[var(--line)] min-[996px]:py-8">
+                <p className="au-lead os-desc">{lead}</p>
             </div>
-            <p className="ok-axis px-[8px] pt-[8px]">Illustrative</p>
-          </div>
         </div>
-      </div>
-    </div>
-  );
+    );
 }
 
-/**
- * An auth page in the public-site kit: title (last word in emerald) and lede, then two cards: the form, and the
- * founder's quote. The layout around it gives the header, rails and footer.
- */
-export default async function AuthFrame({ title, lede, children }: { title: string; lede: string; children: ReactNode }) {
-  const tBrand = await getTranslations("OpenDevSocietyBranding");
-  const cut = title.lastIndexOf(" ");
-  return (
-    <RailSection line={false} className="ok-section">
-      <div className="ok-wrap">
-        <Heading as="h1" size="h1">
-          {cut > 0 ? <>{title.slice(0, cut + 1)}<Accent>{title.slice(cut + 1)}</Accent></> : title}
-        </Heading>
-        <Lede className="mt-[16px] max-w-[560px]">{lede}</Lede>
-
-        <Pair
-          className="mt-[32px]"
-          split={[690, 509]}
-          fill="right"
-          left={
-            <div className="mx-auto flex h-full w-full max-w-[440px] flex-col justify-center gap-[28px] sm:py-[16px]">
-              <div>{children}</div>
-              <OpenDevSocietyBranding outerClassName="flex justify-center" className="whitespace-nowrap" style={{ fontSize: "14px" }} textColor="var(--body)" logoSize={28} text={tBrand("initiativeBy")} />
-            </div>
-          }
-          right={<Founder />}
-        />
-      </div>
-    </RailSection>
-  );
+export async function Initiative() {
+    const t = await getTranslations('OpenDevSocietyBranding');
+    return (
+        <a href={LINKS.openDevSociety} rel="noopener" className="os-label inline-flex min-h-11 items-center gap-2 self-start text-[var(--muted)] transition-colors duration-[var(--dur-short)] hover:text-[var(--ink)] motion-reduce:transition-none">
+            {t('initiativeBy')}
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small SVG, as in the footer */}
+            <img src="/assets/icons/odsLogo.svg" alt="" width={24} height={24} className="size-6" />
+            Open Dev Society
+        </a>
+    );
 }

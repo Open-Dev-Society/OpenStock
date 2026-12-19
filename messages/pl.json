@@ -46,7 +46,9 @@
     },
     "required": "Hasło jest wymagane",
     "minLength": "Hasło musi mieć co najmniej 8 znaków",
-    "pattern": "Hasło musi zawierać wielką literę, małą literę i cyfrę"
+    "pattern": "Hasło musi zawierać wielką literę, małą literę i cyfrę",
+    "met": "spełnione",
+    "notMet": "niespełnione"
   },
   "Markets": {
     "names": {
@@ -97,8 +99,7 @@
   },
   "AuthLayout": {
     "testimonialQuote": "„Dla mnie OpenStock to nie tylko kolejna aplikacja giełdowa. Chodzi o to, żeby dać ludziom przejrzystość i kontrolę na rynku, bez żadnych barier ani abonamentów.”",
-    "founderRole": "Założyciel {org}",
-    "starAlt": "gwiazdka"
+    "founderRole": "Założyciel {org}"
   },
   "AuthFields": {
     "email": "E-mail",
@@ -112,8 +113,8 @@
     "preferredIndustry": "Preferowana branża"
   },
   "SignIn": {
-    "title": "Witaj z powrotem",
-    "subtitle": "Zaloguj się, żeby przejrzeć swoją listę obserwowanych i alerty.",
+    "title": "Witaj z powrotem.",
+    "subtitle": "<b>Zaloguj się, żeby przejrzeć swoją listę obserwowanych i alerty.</b> Do samego przeglądania nie potrzebujesz konta.",
     "passwordLabel": "Hasło",
     "passwordPlaceholder": "Wpisz swoje hasło",
     "forgotPassword": "Nie pamiętasz hasła?",
@@ -123,11 +124,16 @@
     "createAccount": "Załóż konto",
     "failed": "Nie udało się zalogować",
     "invalidCredentials": "Nieprawidłowy adres e-mail lub hasło.",
-    "failedGeneric": "Nie udało się zalogować."
+    "failedGeneric": "Nie udało się zalogować.",
+    "withAccount": "Z kontem",
+    "withAccountText": "Lista obserwowanych na maksymalnie {stocks} spółek i do {lists} własnych list.",
+    "withoutAccount": "Bez konta",
+    "withoutAccountText": "Strony wszystkich spółek z S&P 500 i Nasdaq-100 są dostępne dla każdego.",
+    "browseStocks": "Przeglądaj spółki z USA"
   },
   "SignUp": {
-    "title": "Załóż konto",
-    "subtitle": "Darmowe i open source. Nie potrzebujesz karty.",
+    "title": "Załóż konto.",
+    "subtitle": "<b>Darmowe i open source.</b> Nie potrzebujesz karty.",
     "accountSection": "Konto",
     "fullNameLabel": "Imię i nazwisko",
     "fullNamePlaceholder": "Twoje imię",
@@ -146,19 +152,24 @@
   },
   "ForgotPassword": {
     "title": "Nie pamiętasz hasła?",
-    "subtitle": "Wpisz swój adres e-mail, a wyślemy ci link do zresetowania hasła.",
+    "subtitle": "<b>Wpisz swój adres e-mail.</b> Wyślemy ci link do zresetowania hasła.",
     "submit": "Wyślij link do resetowania",
     "submitting": "Wysyłanie linku…",
     "remembered": "Pamiętasz hasło?",
     "signIn": "Zaloguj się",
     "sent": "Jeśli istnieje konto z tym adresem e-mail, wysłaliśmy na nie link do resetowania hasła.",
     "unavailable": "Nie można zresetować hasła",
-    "unableToStart": "Nie można rozpocząć resetowania hasła."
+    "unableToStart": "Nie można rozpocząć resetowania hasła.",
+    "emailSubject": "Temat:",
+    "stepSend": "Podaj swój adres",
+    "stepOpen": "Otwórz e-mail",
+    "stepOpenText": "Użyj przycisku w wiadomości, żeby wybrać nowe hasło.",
+    "stepSignIn": "Zaloguj się ponownie",
+    "stepSignInText": "Zresetowanie hasła wylogowuje z konta wszystkie inne sesje."
   },
   "ResetPassword": {
-    "loading": "Ładowanie formularza…",
-    "title": "Wybierz nowe hasło",
-    "subtitle": "Wprowadź nowe hasło do swojego konta.",
+    "title": "Wybierz nowe hasło.",
+    "subtitle": "<b>Wprowadź nowe hasło do swojego konta.</b> Zresetowanie hasła wylogowuje wszystkie inne sesje.",
     "newPasswordLabel": "Nowe hasło",
     "newPasswordPlaceholder": "Wprowadź nowe hasło",
     "confirmPasswordLabel": "Potwierdź hasło",
