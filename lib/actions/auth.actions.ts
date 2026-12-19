@@ -9,6 +9,7 @@ import { isClientRateLimited, isRateLimited, signUpLimitPerIp } from "@/lib/rate
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
 import { isAPIError } from "better-auth/api";
+import { safeNext, withNext } from "@/lib/next-path";
 
 // The reason a sign-in or sign-up failed, for the toast: known Better Auth codes in the visitor's language,
 // any other Better Auth message as is, and a friendly fallback for everything else (database down, network).
@@ -98,10 +99,11 @@ export const signInWithEmail = async ({ email, password }: SignInFormData) => {
     }
 }
 
-export const signInWithSocial = async (provider: 'google' | 'github') => {
+export const signInWithSocial = async (provider: 'google' | 'github', next?: string | null) => {
     try {
         const { url } = await auth.api.signInSocial({
-            body: { provider, callbackURL: '/dashboard', errorCallbackURL: '/sign-in' },
+            // next comes from the browser here, so it's checked again
+            body: { provider, callbackURL: safeNext(next) ?? '/dashboard', errorCallbackURL: withNext('/sign-in', next) },
         });
         return { success: true, url }
     } catch (e) {

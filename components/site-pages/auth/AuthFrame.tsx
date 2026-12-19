@@ -1,8 +1,16 @@
 import type { ReactNode } from 'react';
+import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Mark } from '@/components/site/frame';
 import { LINKS } from '@/components/site/links';
+import { getSession } from '@/lib/better-auth/auth';
 import './auth.css';
+
+/** Every auth page starts with this. `next` has been through safeNext. */
+export async function leaveIfSignedIn(next: string | null = null) {
+    const session = await getSession();
+    if (session?.user) redirect(next ?? '/dashboard');
+}
 
 /** For t.rich: the first sentence of a lead, in ink. */
 export const bold = { b: (chunks: ReactNode) => <b>{chunks}</b> };

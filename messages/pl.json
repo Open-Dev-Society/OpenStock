@@ -116,7 +116,7 @@
   },
   "SignIn": {
     "title": "Witaj z powrotem.",
-    "subtitle": "<b>Zaloguj się, żeby przejrzeć swoją listę obserwowanych i alerty.</b> Do samego przeglądania nie potrzebujesz konta.",
+    "subtitle": "<b>Zaloguj się, żeby zobaczyć swoją listę obserwowanych, alerty i pełne strony spółek.</b> Konto jest darmowe.",
     "passwordLabel": "Hasło",
     "passwordPlaceholder": "Wpisz swoje hasło",
     "forgotPassword": "Nie pamiętasz hasła?",
@@ -128,10 +128,11 @@
     "invalidCredentials": "Nieprawidłowy adres e-mail lub hasło.",
     "failedGeneric": "Nie udało się zalogować.",
     "withAccount": "Z kontem",
-    "withAccountText": "Lista obserwowanych na maksymalnie {stocks} spółek i do {lists} własnych list.",
+    "withAccountText": "Pełne strony spółek, lista obserwowanych na maksymalnie {stocks} spółek i do {lists} własnych list.",
     "withoutAccount": "Bez konta",
-    "withoutAccountText": "Strony wszystkich spółek z S&P 500 i Nasdaq-100 są dostępne dla każdego.",
-    "browseStocks": "Przeglądaj spółki z USA"
+    "withoutAccountText": "Katalog spółek z S&P 500 i Nasdaq-100 z krótkim podglądem każdej z nich.",
+    "browseStocks": "Przeglądaj spółki z USA",
+    "subtitleStock": "<b>Zaloguj się, żeby otworzyć {symbol}.</b> Pełne strony spółek wymagają darmowego konta."
   },
   "SignUp": {
     "title": "Załóż konto.",

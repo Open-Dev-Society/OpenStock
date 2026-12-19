@@ -17,7 +17,7 @@ export async function generateMetadata() {
 
 export default async function ProfilePage() {
     const session = await getSession();
-    if (!session?.user) redirect('/sign-in');
+    if (!session?.user) redirect('/sign-in?next=/profile');
     const { user } = session;
     const t = await getTranslations('ProfilePage');
     const locale = await getLocale();

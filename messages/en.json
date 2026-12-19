@@ -116,7 +116,7 @@
   },
   "SignIn": {
     "title": "Welcome back.",
-    "subtitle": "<b>Sign in to your watchlist and alerts.</b> Looking around needs no account.",
+    "subtitle": "<b>Sign in to your watchlist, alerts and full company pages.</b> An account is free.",
     "passwordLabel": "Password",
     "passwordPlaceholder": "Enter your password",
     "forgotPassword": "Forgot password?",
@@ -128,10 +128,11 @@
     "invalidCredentials": "Invalid email or password.",
     "failedGeneric": "Failed to sign in.",
     "withAccount": "With an account",
-    "withAccountText": "A watchlist of up to {stocks} stocks, and {lists} named lists.",
+    "withAccountText": "Full company pages, a watchlist of up to {stocks} stocks, and {lists} named lists.",
     "withoutAccount": "Without one",
-    "withoutAccountText": "Stock pages for every S&P 500 and Nasdaq-100 company are open to all.",
-    "browseStocks": "Browse all US stocks"
+    "withoutAccountText": "The directory of S&P 500 and Nasdaq-100 companies, with a short preview of each one.",
+    "browseStocks": "Browse all US stocks",
+    "subtitleStock": "<b>Sign in to open {symbol}.</b> Full company pages need a free account."
   },
   "SignUp": {
     "title": "Create your account.",

@@ -2,11 +2,12 @@ import { getTranslations } from 'next-intl/server';
 import { Mark } from '@/components/site/frame';
 import { MailIcon } from '@/components/site/icons';
 import { Reveal } from '@/components/site/reveal';
-import { AuthHead, bold, Initiative } from '@/components/site-pages/auth/AuthFrame';
+import { AuthHead, bold, Initiative, leaveIfSignedIn } from '@/components/site-pages/auth/AuthFrame';
 import ForgotPasswordForm from '@/components/site-pages/auth/ForgotPasswordForm';
 
 // The one field on the left, the email it sends on the right (in the words of the real one), what follows underneath.
 export default async function ForgotPasswordPage() {
+    await leaveIfSignedIn();
     const t = await getTranslations('ForgotPassword');
     const email = await getTranslations('Emails.resetPassword');
     const steps = [

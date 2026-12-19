@@ -177,7 +177,7 @@ const PROVIDERS = [
     { id: 'github', label: 'GitHub', icon: <GithubIcon /> },
 ] as const;
 
-export function SocialButtons() {
+export function SocialButtons({ next }: { next: string | null }) {
     const t = useTranslations('SocialAuth');
     const enabled = useContext(Providers);
     const [pending, setPending] = useState<ProviderId | null>(null);
@@ -189,7 +189,7 @@ export function SocialButtons() {
         setPending(provider);
         setFailure(undefined);
         try {
-            const result = await signInWithSocial(provider);
+            const result = await signInWithSocial(provider, next);
             if (result.success && result.url) {
                 window.location.href = result.url;
                 return;

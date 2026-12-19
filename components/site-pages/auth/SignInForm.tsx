@@ -4,11 +4,12 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { Button, TextLink } from '@/components/site/controls';
-import { LINKS } from '@/components/site/links';
 import { signInWithEmail } from '@/lib/actions/auth.actions';
+import { withNext } from '@/lib/next-path';
 import { EMAIL_PATTERN, Failure, Field, SocialButtons, Submit } from './fields';
 
-export default function SignInForm() {
+/** `next`: where to go afterwards, checked on the server by safeNext. */
+export default function SignInForm({ next }: { next: string | null }) {
     const t = useTranslations('SignIn');
     const tFields = useTranslations('AuthFields');
     const tPassword = useTranslations('Password');
@@ -21,7 +22,7 @@ export default function SignInForm() {
     const onSubmit = async (data: SignInFormData) => {
         try {
             const result = await signInWithEmail(data);
-            if (result.success) router.push('/dashboard');
+            if (result.success) router.push(next ?? '/dashboard');
             else setError('root', { message: result.error ?? t('invalidCredentials') });
         } catch (e) {
             console.error(e);
@@ -31,7 +32,7 @@ export default function SignInForm() {
 
     return (
         <div className="grid gap-4">
-            <SocialButtons />
+            <SocialButtons next={next} />
             {/* method: a submit before the page runs must never put a password in the address bar */}
             <form method="post" noValidate onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
                 <Field
@@ -63,7 +64,7 @@ export default function SignInForm() {
             {/* "Get started" lands here, so the way to a new account is a full button, not a footnote */}
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <p className="text-base text-[var(--muted)]">{t('noAccount')}</p>
-                <Button href={LINKS.signUp} variant="secondary" className="max-[419px]:w-full">{t('createAccount')}</Button>
+                <Button href={withNext('/sign-up', next)} variant="secondary" className="max-[419px]:w-full">{t('createAccount')}</Button>
             </div>
         </div>
     );

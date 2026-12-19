@@ -47,10 +47,14 @@ describe('middleware', () => {
         }
     });
 
-    it('sends signed-out visitors on app routes to sign-in', async () => {
+    it('sends signed-out visitors on app routes to sign-in, and back afterwards', async () => {
         const response = await middleware(new NextRequest('http://localhost/stocks/AAPL'));
         expect(response.status).toBe(307);
-        expect(response.headers.get('location')).toBe('http://localhost/sign-in');
+        expect(response.headers.get('location')).toBe('http://localhost/sign-in?next=/stocks/AAPL');
+        const unknownQuery = await middleware(new NextRequest('http://localhost/watchlist?utm=x'));
+        expect(unknownQuery.headers.get('location')).toBe('http://localhost/sign-in?next=/watchlist');
+        const odd = await middleware(new NextRequest('http://localhost/stocks/%5C%5Cevil.com'));
+        expect(odd.headers.get('location')).toBe('http://localhost/sign-in');
     });
 
     it('leaves a signed-in stock page alone', async () => {

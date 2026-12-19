@@ -1,11 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/site/controls';
 import { AsciiField, Mark } from '@/components/site/frame';
-import { AuthHead, bold, Initiative } from '@/components/site-pages/auth/AuthFrame';
+import { AuthHead, bold, Initiative, leaveIfSignedIn } from '@/components/site-pages/auth/AuthFrame';
 import ResetPasswordForm from '@/components/site-pages/auth/ResetPasswordForm';
 
 // A field of characters down the side, the form and its live rules across the rest.
 export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ token?: string | string[] }> }) {
+    await leaveIfSignedIn();
     const t = await getTranslations('ResetPassword');
     // A link that has run out comes back as ?error=INVALID_TOKEN, without a token
     const { token } = await searchParams;

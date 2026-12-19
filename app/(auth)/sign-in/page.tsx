@@ -2,24 +2,28 @@ import { getTranslations } from 'next-intl/server';
 import { TextLink } from '@/components/site/controls';
 import { Mark } from '@/components/site/frame';
 import { LINKS } from '@/components/site/links';
-import { AuthHead, bold, Initiative } from '@/components/site-pages/auth/AuthFrame';
+import { AuthHead, bold, Initiative, leaveIfSignedIn } from '@/components/site-pages/auth/AuthFrame';
 import SignInForm from '@/components/site-pages/auth/SignInForm';
+import { nextTicker, safeNext } from '@/lib/next-path';
 import { MAX_LISTS, MAX_LIST_SYMBOLS } from '@/lib/watchlist-lists';
 
 // The form on the left of one ruled block; what needs an account and what doesn't on the right.
-export default async function SignInPage() {
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+    const next = safeNext((await searchParams).next);
+    await leaveIfSignedIn(next);
+    const ticker = nextTicker(next);
     const t = await getTranslations('SignIn');
     const tLayout = await getTranslations('AuthLayout');
     return (
         <>
-            <AuthHead title={t('title')} lead={t.rich('subtitle', bold)} />
+            <AuthHead title={t('title')} lead={ticker ? t.rich('subtitleStock', { ...bold, symbol: `\u2066${ticker}\u2069` }) : t.rich('subtitle', bold)} />
             <section aria-label={t('submit')} className="os-section">
                 <div className="os-container os-rule-b grid min-[996px]:grid-cols-12">
                     <Mark className="-bottom-[7px] -left-1.5" />
                     <Mark className="-bottom-[7px] -right-1.5" />
                     <div className="os-rise os-cell !py-6 [--delay:140ms] min-[996px]:col-span-7 min-[996px]:!py-8">
                         <div className="max-w-[440px]">
-                            <SignInForm />
+                            <SignInForm next={next} />
                         </div>
                     </div>
 
