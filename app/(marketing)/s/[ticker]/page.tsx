@@ -12,7 +12,7 @@ import { companyBrowseUrl, getEdgarCompany } from '@/lib/seo/edgar';
 import { GUIDES } from '@/lib/seo/comparisons';
 import { siteUrl } from '@/lib/seo/site';
 import { adjacentTickers, findTicker, indexLabel, relatedTickers, sectorAnchor, tickerIntro, tickerPath, type UsTicker } from '@/lib/seo/tickers';
-import { formatSymbolForTradingView, isInternationalSymbol } from '@/lib/utils';
+import { formatSymbolForTradingView, isChartEmbeddable, isInternationalSymbol } from '@/lib/utils';
 
 // Public stock page: a preview. It prints who the company is and when it last reported (SEC EDGAR); the chart, price,
 // technicals, news, financials and filings are on the signed-in page (/stocks/[symbol]), and nothing of them is loaded
@@ -45,15 +45,16 @@ function subject(raw: string) {
 const exchangeOf = (tvSymbol: string) => (tvSymbol.includes(':') ? tvSymbol.split(':')[0] : '');
 
 function listingIntro(symbol: string, tvSymbol: string) {
-    return `${symbol} is listed on ${exchangeOf(tvSymbol) || 'an exchange outside the US'}. Its chart, technicals, news and financials open with a free OpenStock account. This page does not include a price quote.`;
+    return `${symbol} is listed on ${exchangeOf(tvSymbol) || 'an exchange outside the US'}. Its ${isChartEmbeddable(tvSymbol) ? 'chart, ' : ''}technicals, news and financials open with a free OpenStock account. This page does not include a price quote.`;
 }
 
 const pageTitle = (ticker: UsTicker | undefined, symbol: string) =>
     ticker ? `${ticker.name} (${ticker.symbol}) stock: sector, index and latest SEC reports` : `${symbol} stock`;
 
 // What the signed-in page holds. Email alerts depend on the deployment, so the line says which.
+const CHART = { name: 'Chart and indicators', what: 'One day to five years, eight indicators' };
 const INSIDE = [
-    { name: 'Chart and indicators', what: 'One day to five years, eight indicators' },
+    CHART,
     { name: 'Price and key figures', what: 'Market cap, P/E, EPS, dividend yield' },
     { name: 'Technicals', what: 'Oscillators and moving averages' },
     { name: 'News', what: 'Recent headlines' },
@@ -95,11 +96,12 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
     const title = pageTitle(ticker, symbol);
     const intro = ticker ? tickerIntro(ticker) : listingIntro(symbol, tvSymbol);
     const exchange = ticker?.exchange || exchangeOf(tvSymbol);
+    const chart = isChartEmbeddable(tvSymbol); // TradingView refuses some exchanges (Tadawul, Tokyo, London) in embeds
     const inside = ticker ? [
         ...INSIDE,
         { name: 'SEC filings', what: 'The latest reports, one click away' },
         { name: 'Price alerts', what: alertsEnabled ? 'By email, at your price or a moving average' : 'By email, when you self-host' },
-    ] : INSIDE;
+    ] : chart ? INSIDE : INSIDE.filter(({ name }) => name !== CHART.name);
     const facts: { name: string; value: ReactNode }[] = [
         { name: 'Exchange', value: exchange || 'Not listed' },
         ...(ticker ? [
@@ -155,7 +157,7 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
             </section>
 
             <Section index={1} total={total} label="About" title="About" accent={symbol}>
-                <About ticker={ticker} symbol={symbol} intro={intro} />
+                <About ticker={ticker} symbol={symbol} intro={intro} chart={chart} />
             </Section>
 
             {ticker && (
@@ -187,10 +189,10 @@ function Section({ index, total, label, title, accent, children }: { index: numb
 const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 // The page's copy and questions
-function About({ ticker, symbol, intro }: { ticker: UsTicker | undefined; symbol: string; intro: string }) {
+function About({ ticker, symbol, intro, chart }: { ticker: UsTicker | undefined; symbol: string; intro: string; chart: boolean }) {
     const faq = [
         {
-            q: `Where is the ${symbol} chart and price?`,
+            q: `Where is the ${symbol} ${chart ? 'chart and ' : ''}price?`,
             a: `On its full page, inside the app. Sign in, or create a free account, and it opens there with the technicals, news and financials. This public page does not print a quote.`,
         },
         ...(ticker

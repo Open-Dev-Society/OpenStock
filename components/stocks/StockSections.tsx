@@ -44,7 +44,7 @@ export async function Filings({ symbol }: { symbol: string }) {
     if (!ticker?.cik) return null;
     const [edgar, t, locale] = await Promise.all([getEdgarCompany(ticker.cik), getTranslations('StockSections'), getLocale()]);
     const report = (filing: EdgarFiling | null) => filing
-        ? <a href={filing.url} target="_blank" rel="noopener noreferrer" className="underline decoration-[var(--os-line-strong)] underline-offset-4 hover:decoration-current">{filing.form}, {reportDate(filing.filed, locale)}</a>
+        ? <a href={filing.url} target="_blank" rel="noopener noreferrer" className="underline decoration-[var(--os-line-strong)] underline-offset-4 hover:decoration-current"><bdi>{filing.form}</bdi>, <bdi>{reportDate(filing.filed, locale)}</bdi></a>
         : t('none');
     const facts = edgar ? [
         [t('annual'), report(edgar.annual)],
@@ -66,7 +66,7 @@ export async function Filings({ symbol }: { symbol: string }) {
                     {facts.map(([name, value]) => (
                         <div key={name} className="flex flex-col justify-between gap-2 bg-card p-4">
                             <dt className="text-[13px] text-faint">{name}</dt>
-                            <dd className="text-[16px] leading-6 [overflow-wrap:anywhere]">{value}</dd>
+                            <dd className="text-[16px] leading-6 [overflow-wrap:anywhere]"><bdi>{value}</bdi></dd>
                         </div>
                     ))}
                 </dl>
@@ -94,7 +94,7 @@ export async function MoreInSector({ symbol }: { symbol: string }) {
                         <Link href={`/stocks/${encodeURIComponent(peer.symbol)}`} prefetch={false} className="flex h-full items-center gap-3 p-4 transition-colors hover:bg-hover focus-visible:-outline-offset-2">
                             <CompanyLogo ticker={peer.symbol} name={peer.name} size={32} />
                             <span className="min-w-0">
-                                <span className="block text-[15px] font-medium leading-5">{peer.name}</span>
+                                <span className="block text-[15px] font-medium leading-5"><bdi>{peer.name}</bdi></span>
                                 <span className="num text-[13px] text-faint">{peer.symbol}</span>
                             </span>
                         </Link>
