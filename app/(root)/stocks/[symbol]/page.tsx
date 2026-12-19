@@ -124,7 +124,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
                     scriptUrl={`${scriptUrl}financials.js`}
                     // compact: one column of figures under section tabs, so labels stay whole at any width
                     config={{ ...COMPANY_FINANCIALS_WIDGET_CONFIG(tvSymbol, locale), displayMode: 'compact' }}
-                    height={640}
+                    height={472}
                 />
             </Panel>
         </>

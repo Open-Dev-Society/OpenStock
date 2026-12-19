@@ -10,6 +10,7 @@ import { hasFinnhubCompanyData, hasFinnhubQuotes } from "@/lib/markets";
 import { symbolInfoConfig } from "@/lib/constants";
 import TradingViewWidget from "@/components/TradingViewWidget";
 import ChangePill from "@/components/ChangePill";
+import CompanyLogo from "@/components/stocks/CompanyLogo";
 import { getYahooDailyQuotes } from "@/lib/actions/yahoo.actions";
 import { isYahooSymbol } from "@/lib/yahoo";
 
@@ -32,11 +33,11 @@ async function TradingViewHeader({ symbol }: { symbol: string }) {
         <section className="hatch">
             <div className="card flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3.5">
                 <div className="flex min-w-0 items-center gap-3">
-                    <span className="logo-well is-empty size-10 text-[14px]">{symbol[0]}</span>
+                    <CompanyLogo ticker={symbol} name={quote?.name ?? symbol} size={40} />
                     <div className="min-w-0">
-                    <h1 className="truncate text-[19px] font-bold tracking-[-0.02em]">{symbol.replace('BINANCE:', '')}</h1>
+                    <h1 className="page-title truncate text-[20px]">{quote?.name ? <>{quote.name} <span className="accent">{symbol}</span></> : symbol.replace('BINANCE:', '')}</h1>
                     <p className="truncate text-[12.5px] text-faint">
-                        {[tvSymbol.split(':')[0], quote?.name, yahooPriced ? t('quoteViaYahoo') : t('quoteViaTradingView')].filter(Boolean).join(' · ')}
+                        {[tvSymbol.split(':')[0], yahooPriced ? t('quoteViaYahoo') : t('quoteViaTradingView')].filter(Boolean).join(' · ')}
                     </p>
                     </div>
                 </div>
@@ -48,7 +49,7 @@ async function TradingViewHeader({ symbol }: { symbol: string }) {
                 )}
                 <div className="flex flex-wrap items-center gap-2">
                     <WatchlistButton symbol={symbol} company={symbol} isInWatchlist={isInWatchlist} />
-                    <span className="inline-flex h-[34px] items-center gap-1.5 rounded-[9px] px-3 text-[12.5px] text-faint shadow-[inset_0_0_0_1px_var(--line)]" title={t('alertsHint')}>
+                    <span className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] px-3 text-[12.5px] text-faint shadow-[inset_0_0_0_1px_var(--line)]" title={t('alertsHint')}>
                         <Bell className="size-3.5" /> {t('alertsScope')}
                     </span>
                 </div>
@@ -92,15 +93,14 @@ export default async function StockHeader({ symbol }: { symbol: string }) {
             <div className="card flex flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3.5">
                 <div className="flex min-w-0 flex-1 basis-64 items-center gap-3">
                     {profile?.logo ? (
-                        <span className="logo-well size-10"><img src={profile.logo} alt="" className="size-full object-contain p-1.5" /></span>
+                        <span className="logo-well size-10"><img src={profile.logo} alt="" className="size-full object-contain" /></span>
                     ) : (
-                        <span className="logo-well is-empty size-10 text-[14px]">{symbol[0]}</span>
+                        <CompanyLogo ticker={symbol} name={company} size={40} />
                     )}
                     <div className="min-w-0">
-                        <h1 dir="auto" className="truncate text-[19px] font-bold tracking-[-0.025em] rtl:text-right">{company}</h1>
+                        <h1 dir="auto" className="page-title truncate text-[20px] rtl:text-right">{company}{company !== symbol && <> <span className="accent">{symbol.replace('BINANCE:', '')}</span></>}</h1>
                         <p className="truncate text-[12.5px] text-faint">
-                            <span className="mono text-muted-foreground">{symbol}</span>
-                            {[profile?.exchange, profile?.finnhubIndustry].filter(Boolean).map((part) => <span key={part}> · {part}</span>)}
+                            {[profile?.exchange, profile?.finnhubIndustry].filter(Boolean).join(' · ')}
                         </p>
                     </div>
                 </div>
@@ -131,7 +131,7 @@ export function StockHeaderSkeleton() {
     return (
         <section className="hatch" aria-busy="true">
             <div className="card flex items-center gap-3 px-4 py-3.5">
-                <span className="skeleton size-10 rounded-full" />
+                <span className="skeleton size-10" />
                 <span className="flex flex-col gap-2">
                     <span className="skeleton h-5 w-44" />
                     <span className="skeleton h-3 w-28" />

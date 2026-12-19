@@ -73,7 +73,7 @@ export default function AlertsPanel({ alerts }: { alerts: AlertRow[] }) {
     return (
         <>
             {!alertsEnabled && (
-                <p className="px-3 pt-3 pb-1 text-[12.5px] text-faint">
+                <p className="px-3.5 pt-3 pb-1 text-[12.5px] text-faint">
                     {t.rich('movedNotice', {
                         link: (chunks) => <Link href="/#data" className="text-brand-ink hover:underline">{chunks}</Link>,
                     })}

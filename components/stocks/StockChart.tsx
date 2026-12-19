@@ -42,7 +42,7 @@ const STUDIES_KEY = 'openstock:chart-indicators';
 const FRAME_KEY = 'openstock:trader-frame';
 const STYLE_KEY = 'openstock:chart-style';
 const CHART_HEIGHT = 600;
-const CARD = '#1e1e1e'; // components/shell/app-depth.css --card: the chart's ground is the raised card, edge to edge
+const CARD = '#1f1e1a'; // components/shell/app-depth.css --card: the chart's ground is the raised card, edge to edge
 
 type Settings = { frame: FrameId; style: StyleId; studies: string[]; narrow: boolean };
 
@@ -120,7 +120,7 @@ export default function StockChart({ tvSymbol, scriptUrl }: { tvSymbol: string; 
     );
 
     return (
-        <Panel title={t('title')} action={controls} bodyClassName="overflow-hidden">
+        <Panel title={t('title')} action={controls} bodyClassName="tv-lighten overflow-hidden">
             {settings ? (
                 <TradingViewWidget
                     scriptUrl={scriptUrl}
@@ -136,7 +136,7 @@ export default function StockChart({ tvSymbol, scriptUrl }: { tvSymbol: string; 
                         calendar: false,
                         ...(settings.narrow ? { hide_side_toolbar: true } : {}),
                         backgroundColor: CARD,
-                        gridColor: 'rgba(255, 255, 255, 0.045)',
+                        gridColor: 'rgba(239, 238, 234, 0.06)',
                     }}
                     height={CHART_HEIGHT}
                     allowExpand

@@ -20,7 +20,7 @@ const RowsSkeleton = ({ rows = 4 }: { rows?: number }) => (
     <div className="row-list" aria-busy="true">
         {Array.from({ length: rows }, (_, i) => (
             <div key={i} className="flex h-[52px] items-center gap-3 px-3">
-                <span className="skeleton size-[30px] rounded-full" />
+                <span className="skeleton size-[30px]" />
                 <span className="skeleton h-3.5 flex-1" />
                 <span className="skeleton h-3.5 w-20" />
             </div>
@@ -56,10 +56,10 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
 
     return (
         <>
-            <header className="page-head">
+            <header className="page-head ruled">
                 <div>
-                    <h1 className="page-title">{t('title')}</h1>
-                    <p className="page-sub flex flex-wrap items-center gap-x-2 tabular-nums">
+                    <h1 className="page-title">{t.rich('title', { accent: (chunks) => <span className="accent">{chunks}</span> })}</h1>
+                    <p className="page-sub flex flex-wrap items-baseline gap-x-2 tabular-nums">
                         {t('symbolCount', { count: symbols.length })} <span aria-hidden>·</span> <LocalizedDataFreshness />
                     </p>
                 </div>
@@ -85,16 +85,18 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                             <Symbols items={items} lists={listOptions} />
                         </Suspense>
                     </Panel>
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-4">
+                    <Panel title={t('alertsTitle')} sub={alertsEnabled ? t('alertsSubActive', { count: activeAlerts }) : t('alertsSubCloud')}>
+                        <AlertsPanel alerts={alerts} />
+                    </Panel>
                     <Panel title={t('newsTitle')}>
                         <Suspense fallback={<RowsSkeleton />}>
                             <News symbols={symbols} />
                         </Suspense>
                     </Panel>
                 </div>
-
-                <Panel title={t('alertsTitle')} sub={alertsEnabled ? t('alertsSubActive', { count: activeAlerts }) : t('alertsSubCloud')} className="self-start">
-                    <AlertsPanel alerts={alerts} />
-                </Panel>
             </div>
         </>
     );

@@ -158,7 +158,7 @@ export default function AddToListMenu({
                             aria-label={t('listName')}
                             autoFocus
                             disabled={!!createdId}
-                            className="h-9 rounded-full bg-page px-3 text-[13px] shadow-[inset_0_0_0_1px_var(--line)] outline-none placeholder:text-faint focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                            className="h-9 rounded-[6px] bg-page px-3 text-[13px] shadow-[inset_0_0_0_1px_var(--line)] outline-none placeholder:text-faint focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                         />
                         {createdId && (
                             <p className="text-[12px] text-muted-foreground">
@@ -166,7 +166,7 @@ export default function AddToListMenu({
                             </p>
                         )}
                         <div className="flex justify-end gap-2">
-                            <button type="button" onClick={() => closeDialog(false)} disabled={busy} className="pill h-8">
+                            <button type="button" onClick={() => closeDialog(false)} disabled={busy} className="btn btn-ghost">
                                 {tc('cancel')}
                             </button>
                             <button

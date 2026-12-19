@@ -46,17 +46,17 @@ export default async function ProfilePage() {
         <>
             <section className="hatch">
                 <div className="card flex flex-wrap items-center gap-4 px-4 py-4">
-                    <span className="grid size-12 flex-none place-items-center rounded-full bg-brand-soft text-[19px] font-bold text-brand-ink shadow-[inset_0_0_0_1px_oklch(0.8_0.13_176/0.35),0_0_24px_oklch(0.8_0.13_176/0.12)]">
+                    <span className="grid size-12 flex-none place-items-center rounded-[8px] bg-brand-soft text-[19px] font-bold text-brand-ink shadow-[inset_0_0_0_1px_var(--brand-line),0_0_24px_var(--os-tint)]">
                         {user.name?.[0]?.toUpperCase() ?? '?'}
                     </span>
                     <div className="min-w-0 flex-1">
-                        <h1 dir="auto" className="truncate text-[20px] font-bold tracking-[-0.03em] rtl:text-right">{user.name}</h1>
-                        <p className="truncate text-[13px] text-faint">{user.email} · {t('memberSince', { date: memberSince })}</p>
+                        <h1 dir="auto" className="page-title truncate text-[20px] rtl:text-right">{user.name}</h1>
+                        <p className="page-sub [overflow-wrap:anywhere]">{user.email} · {t('memberSince', { date: memberSince })}</p>
                     </div>
                 </div>
                 <div className="bento mt-1">
                     {stats.map(({ label, value, icon: Icon }) => (
-                        <div key={label} className="bento-tile col-span-6 gap-3 max-sm:col-span-12">
+                        <div key={label} className="bento-tile col-span-6 gap-3">
                             <div className="bento-head"><span className="bento-ico"><Icon /></span>{label}</div>
                             <p className="bento-value">{value}</p>
                         </div>
