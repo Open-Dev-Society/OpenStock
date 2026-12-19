@@ -193,7 +193,9 @@
     "connectionError": "Check your connection and try again.",
     "redirecting": "Redirecting",
     "or": "or",
-    "cancelled": "Sign-in was cancelled. Try again or use your email."
+    "cancelled": "Sign-in was cancelled. Try again or use your email.",
+    "emailTaken": "This email already has an account. Sign in with your password.",
+    "didNotWork": "That didn't work. Try again or use your email."
   },
   "CountrySelect": {
     "placeholder": "Select your country...",
