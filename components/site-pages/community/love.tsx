@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { Play } from "lucide-react";
 import { Tweet } from "react-tweet";
-import RailSection from "@/components/site/RailSection";
-import { Accent, LinkArrow, ProductCard } from "@/components/site/primitives";
+import RailSection from "@/components/site/legacy/RailSection";
+import { Accent, LinkArrow, ProductCard } from "@/components/site/legacy/primitives";
 import SponsorLink from "@/components/sponsors/SponsorLink";
 import { Avatar, Head, SponsorLogo, tierName } from "@/components/site-pages/community/shared";
 import styles from "@/components/site-pages/community/community.module.css";

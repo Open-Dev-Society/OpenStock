@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Plus as PlusIcon } from "lucide-react";
-import { Heading, Kicker, Lede } from "@/components/site/primitives";
+import { Heading, Kicker, Lede } from "@/components/site/legacy/primitives";
 
 // Shared pieces of the info pages (changelog, help, api-docs, terms), on the dark site kit.
 // Long-form reading: a measure near 68 characters, 1.65 leading, body grey (12:1 on black); anchors land below the

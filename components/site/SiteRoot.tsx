@@ -1,15 +1,9 @@
 import type { ReactNode } from "react";
-import "@/components/site/site.css";
+import { siteFonts } from "./fonts";
+import "./legacy/legacy.css"; // goes with the last unported page
+import "./site.css";
 
-/**
- * The wrapper every public page sits in (the marketing layout puts it there): the kit's tokens and stylesheet apply
- * inside it and nowhere else. It draws the two full-height rails; RailSection draws each section boundary.
- */
+/** The wrapper every public page sits in: the design's faces, tokens and stylesheet apply inside it, and the two rails. */
 export default function SiteRoot({ children }: { children: ReactNode }) {
-  return (
-    <div className="os-site min-h-dvh font-[family-name:var(--font-text)] antialiased">
-      <div className="os-rails" aria-hidden="true" />
-      {children}
-    </div>
-  );
+  return <div className={`os-site os-page ${siteFonts}`}>{children}</div>;
 }

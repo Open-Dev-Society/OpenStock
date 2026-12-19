@@ -1,450 +1,451 @@
-/* The public site's kit (components/site), in OpenStock's dark theme: a pure black page, the site's emerald
-   (app/globals.css --brand) as the one accent, the site's own type (Plus Jakarta Sans, IBM Plex Mono for prices and
-   code), cards with a hairline and the site's radius, and context.dev's hairline rails down the content column.
+/* The public site's stylesheet: the owner's OriginKit design (near-black paper, warm ink, one emerald; Inter and
+   JetBrains Mono; two rails down the page with a "+" where lines cross). Tokens live in tokens.css.
 
-   Every rule is scoped to the .os-site wrapper (SiteRoot), so nothing reaches the logged-in app, even after a client
-   navigation leaves this stylesheet loaded. Sizes are px: the app keeps its 14px root, so rem would shrink the kit.
-   Rules sit in Tailwind's components layer, so a utility class on an element wins. */
+   It can't reach the logged-in app: tokens and element rules are scoped to .os-site, every class starts with os-, and
+   what it asks of <html> holds only while a public page is mounted. Classes are unlayered, as designed: to override one
+   with a Tailwind utility, mark the utility important (!px-0). */
 
-@layer components {
 .os-site {
-  /* ---- colour. WCAG 2 ratios on #000 unless noted ---- */
-  --bg: #000000;
-  --panel-fill: oklch(0.15 0.005 95);   /* a filled panel, a hair off black */
-  --raised: oklch(0.19 0.006 95);       /* product cards */
-  --hairline: oklch(1 0 0 / 0.1);       /* rails, row dividers */
-  --hairline-strong: oklch(1 0 0 / 0.16); /* card borders, quiet outlines */
-  --line: var(--hairline-strong);         /* old name for the card border */
-  --ink: oklch(0.97 0.004 95);          /* headings, 19:1 */
-  --body: oklch(0.82 0.008 95);         /* running text, 12:1 */
-  --muted: oklch(0.7 0.01 95);          /* meta, 7.9:1 (6.9:1 on --raised) */
-  --accent: var(--brand);               /* the site's emerald: fills and text, 11.9:1 */
-  --accent-hover: var(--brand-ink);
-  --accent-ink: #000000;                /* text on --accent, 11.9:1 */
-  --accent-ring: oklch(0.8 0.13 176 / 0.14);
-  /* the emerald ramp, dark to light (names kept from the source kit) */
-  --tint-1: oklch(0.2 0.04 176);        /* the product mat */
-  --tint-2: oklch(0.26 0.05 176);
-  --tint-3: oklch(0.34 0.06 176);
-  --tint-4: oklch(0.5 0.08 176);
-  --tint-5: oklch(0.66 0.11 176);
-  --tint-6: oklch(0.75 0.12 176);
-  --tab-track: oklch(1 0 0 / 0.05);
-  --tab-inactive: var(--muted);
-  --tab-active: oklch(0.27 0.008 95);
-  --code: oklch(0.13 0.005 95);
-  --syn-text: var(--ink);
-  --syn-keyword: oklch(0.8 0.1 300);
-  --syn-string: var(--brand-ink);
-  --syn-punct: var(--muted);
-  --syn-tag: oklch(0.8 0.13 150);
-  --syn-number: oklch(0.82 0.11 70);
-  --syn-constant: oklch(0.8 0.1 240);
+  --paper: var(--os-paper);
+  --surface: var(--os-surface);
+  --ink: var(--os-ink);
+  --accent: var(--os-accent);
+  --line: var(--os-line);
+  --line-strong: var(--os-line-strong);
+  --muted: var(--os-muted);
+  --control: var(--os-control);
+  --tint: var(--os-tint);
+  --tint-strong: var(--os-tint-strong);
 
-  /* ---- type: the site's faces (app/layout.tsx puts them on <body>) ---- */
-  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-text: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-data: var(--font-display);
+  --font-body: var(--font-inter), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-h1-phone: var(--os-text-h1-phone);
+  --leading-h1-phone: var(--os-leading-h1-phone);
+  --text-h2: var(--os-text-h2);
+  --leading-h2: var(--os-leading-h2);
+  --tracking-h2: var(--os-tracking-tight);
+  --text-h3: var(--os-text-h3);
+  --leading-h3: var(--os-leading-h3);
+  --tracking-h3: var(--os-tracking-tight);
+  --text-h4: var(--os-text-h4);
+  --leading-h4: var(--os-leading-h4);
+  --tracking-h4: var(--os-tracking-lead);
+  --text-lead: var(--os-text-h4);
+  --leading-lead: var(--os-leading-h4);
+  --tracking-lead: var(--os-tracking-lead);
+  --text-quote: var(--os-text-h3);
+  --leading-quote: var(--os-leading-h3);
+  --text-body: var(--os-text-body);
+  --leading-body: var(--os-leading-body);
+  --text-label: var(--os-text-label);
+  --leading-label: var(--os-leading-label);
+  --text-small: var(--os-text-label);
+  --text-code: var(--os-text-label);
+  --leading-code: var(--os-leading-label);
 
-  /* ---- grid + space ---- */
-  --content: 1124px;
-  --side: 20px;
-  --gutter: 24px;
-  --pad: 24px;
-  --sec-top: 48px;
-  --sec-bottom: 48px;
-  /* the rails sit 43px outside the content column, 8px inside the viewport on phones */
-  --rail-half: min(calc(var(--content) / 2 + 43px), calc(50% - 8px));
+  --radius-control: var(--os-radius-control);
+  --radius-button: var(--os-radius-control);
+  --radius-chip: var(--os-radius-control);
+  --radius-card: var(--os-radius-card);
+  --radius-panel: var(--os-radius-panel);
+  --radius-pill: var(--os-radius-pill);
 
-  /* ---- radius ---- */
-  --r-btn: 10px;
-  --r-inner: 22px;
-  --r-card: 14px;
-  --r-track: 11px;
-  --r-tab: 7px;
-  --r-code: 7px;
+  --ease-out: var(--os-ease-out);
+  --ease-spring: var(--os-ease-spring);
+  --dur-short: var(--os-dur-short);
+  --dur-base: var(--os-dur-base);
+  --dur-long: var(--os-dur-long);
 
-  --ease-feed: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+  --container: 1112px;
+  --gutter: 20px; /* both sides together, on a phone */
+  --cell: 16px; /* inner padding of a grid cell */
+  --nav-h: 64px;
+  --bar-h: 48px; /* the Your list bar */
+  --space-section: 64px;
+  --space-section-phone: 32px;
 
-  position: relative;
-  background: var(--bg);
-  color: var(--body);
+  color-scheme: dark;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: 400;
 }
 @media (min-width: 768px) {
   .os-site {
-    --side: 32px;
-    --sec-top: 72px;
-    --sec-bottom: 72px;
+    --gutter: 32px;
+    --cell: 24px;
   }
 }
+
+/* The design's rem sizes are for a 16px root; the app runs on 14px. Both hold only while a public page is mounted. */
+:root:has(.os-page) {
+  font-size: 16px;
+  background: var(--os-paper);
+  scroll-padding-top: 64px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.os-page) { scroll-behavior: smooth; }
+}
+
+/* The page (SiteRoot). Portalled content (a popover) takes .os-site alone: the tokens, not the page. */
+.os-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+/* The two rails: one pair for the whole page, behind everything. Sections leave their ground transparent. */
+.os-page::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset-block: 0;
+  left: 50%;
+  width: min(100% - var(--gutter), var(--container));
+  translate: -50% 0;
+  border-inline: 1px solid var(--line);
+  pointer-events: none;
+  transform-origin: top;
+  animation: os-draw-y 500ms var(--ease-out) both;
+}
+
+/* Dropdowns: the closed field and its open list in the site's own surfaces */
+.os-site select,
+.os-site select::picker(select) { appearance: base-select; }
+.os-site select:not([multiple]) {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.os-site select::picker(select) {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  padding: 4px;
+  max-height: 320px;
+}
+.os-site select::picker-icon {
+  color: var(--muted);
+  font-size: 10px;
+}
+.os-site select option {
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+}
+.os-site select option:hover,
+.os-site select option:focus-visible { background: var(--control); }
+.os-site select option:checked { color: var(--accent); }
 .os-site ::selection {
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--paper);
 }
-
-/* Every rule below is nested in .os-site, so it only matches inside the wrapper. */
-.os-site {
-  /* ---------- layout ---------- */
-  .ok-wrap {
-    width: 100%;
-    max-width: calc(var(--content) + var(--side) * 2);
-    margin-inline: auto;
-    padding-inline: var(--side);
-  }
-  .ok-section {
-    padding-top: var(--sec-top);
-    padding-bottom: var(--sec-bottom);
-  }
-
-  /* ---------- type: the site's own faces, sentence case ---------- */
-  .ok-h1,
-  .ok-h2,
-  .ok-title {
-    font-family: var(--font-display);
-    font-weight: 600;
-    color: var(--ink);
-    text-wrap: balance;
-  }
-  .ok-h1 { font-size: 40px; line-height: 44px; letter-spacing: -0.03em; }
-  .ok-h2 { font-size: 32px; line-height: 38px; letter-spacing: -0.025em; }
-  .ok-title { font-size: 20px; line-height: 26px; letter-spacing: -0.015em; }
-  .ok-accent { color: var(--accent); }
-  .ok-lead {
-    font-family: var(--font-text);
-    font-size: 17px;
-    line-height: 27px;
-    color: var(--body);
-  }
-  .ok-body {
-    font-family: var(--font-text);
-    font-size: 15px;
-    line-height: 24px;
-    color: var(--body);
-  }
-  .ok-ui-title {
-    font-family: var(--font-text);
-    font-size: 20px;
-    line-height: 28px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-  }
-  .ok-ui {
-    font-family: var(--font-text);
-    font-size: 14px;
-    line-height: 22px;
-    color: var(--ink);
-  }
-  .ok-meta {
-    font-family: var(--font-text);
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--muted);
-  }
-  /* small label above a heading or a group */
-  .ok-chip {
-    font-family: var(--font-text);
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 500;
-    color: var(--muted);
-  }
-  .ok-axis {
-    font-family: var(--font-text);
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--muted);
-  }
-  /* every price and count in body text: tabular, so columns of figures line up */
-  .ok-num { font-variant-numeric: tabular-nums; }
-  /* a big figure: the body face, semibold, tabular */
-  .ok-figure {
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 44px;
-    line-height: 48px;
-    letter-spacing: -0.035em;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
-  }
-  .ok-typing {
-    font-family: var(--font-mono);
-    font-size: 15px;
-    line-height: 24px;
-    color: var(--ink);
-  }
-  @media (min-width: 768px) {
-    .ok-h1 { font-size: 56px; line-height: 60px; }
-    .ok-h2 { font-size: 40px; line-height: 46px; }
-    .ok-title { font-size: 22px; line-height: 28px; }
-    .ok-lead { font-size: 18px; line-height: 28px; }
-    .ok-figure { font-size: 52px; line-height: 56px; }
-  }
-
-  /* ---------- cards: a hairline, the site's radius ---------- */
-  .ok-panel {
-    position: relative;
-    border: 1px solid var(--hairline-strong);
-    border-radius: var(--r-card);
-    background: var(--bg);
-    padding: var(--pad);
-    overflow: hidden;
-  }
-  .ok-panel-fill { background: var(--panel-fill); }
-  /* a quiet filled surface (open slots, asides) */
-  .ok-dotgrid,
-  .ok-dotgrid-soft { background-color: var(--panel-fill); }
-  /* retired with the comic look: remove from pages */
-  .ok-halftone,
-  .ok-sfx { display: none; }
-
-  /* a card (Slant keeps its name; it is no longer cut) */
-  .ok-slant {
-    position: relative;
-    z-index: 2;
-    border: 1px solid var(--hairline-strong);
-    border-radius: var(--r-card);
-    overflow: hidden;
-  }
-  .ok-slant-in { position: relative; background: var(--bg); height: 100%; padding: 24px; }
-  .ok-slant-in.fill { background: var(--panel-fill); }
-
-  /* ---------- buttons: filled emerald primary, quiet outline secondary ---------- */
-  .ok-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-family: var(--font-text);
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 600;
-    padding: 10px 16px;
-    min-height: 42px;
-    border-radius: var(--r-btn);
-    border: 1px solid transparent;
-    white-space: nowrap;
-    transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
-  }
-  .ok-btn svg { width: 16px; height: 16px; flex: none; }
-  .ok-btn[data-size="sm"] { min-height: 34px; padding: 6px 12px; font-size: 13px; }
-  .ok-btn[data-size="sm"] svg { width: 14px; height: 14px; }
-  .ok-btn-accent {
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
-  /* "light", "dark" and "outline" are all the quiet outline now */
-  .ok-btn-outline,
-  .ok-btn-light,
-  .ok-btn-dark {
-    background: transparent;
-    color: var(--ink);
-    border-color: var(--hairline-strong);
-  }
-  .ok-btn:active { transform: scale(0.98); }
-  @media (hover: hover) and (pointer: fine) {
-    .ok-btn-accent:hover { background: var(--accent-hover); }
-    .ok-btn-outline:hover,
-    .ok-btn-light:hover,
-    .ok-btn-dark:hover { background: oklch(1 0 0 / 0.06); border-color: oklch(1 0 0 / 0.28); }
-  }
-  .ok-link {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    text-decoration-thickness: 1px;
-  }
-  .ok-link:hover { color: var(--accent-hover); }
-
-  /* ---------- product objects: rounded, on an emerald mat ---------- */
-  .po-mat { border-radius: var(--r-inner); background: var(--tint-1); padding: 7px; }
-  .po-card { border-radius: var(--r-card); background: var(--raised); }
-  .po-row + .po-row { box-shadow: inset 0 1px 0 0 var(--hairline); }
-  .ok-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 22px;
-    padding: 4px 9px;
-    border-radius: 999px;
-    font-family: var(--font-text);
-    font-size: 11px;
-    line-height: 14px;
-    color: var(--accent);
-    background: var(--accent-ring);
-    white-space: nowrap;
-  }
-  .ok-track {
-    display: flex;
-    gap: 2px;
-    padding: 4px;
-    border-radius: var(--r-track);
-    background: var(--tab-track);
-  }
-  .ok-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 36px;
-    padding: 0 11px;
-    border-radius: var(--r-tab);
-    font-family: var(--font-text);
-    font-size: 14px;
-    line-height: 22px;
-    color: var(--tab-inactive);
-    white-space: nowrap;
-  }
-  .ok-tab[data-active="true"] { background: var(--tab-active); color: var(--ink); }
-  .ok-code {
-    background: var(--code);
-    border-radius: var(--r-code);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-    color: var(--syn-text);
-    font-family: var(--font-mono);
-    font-size: 13px;
-    line-height: 24px;
-  }
-  .syn-k { color: var(--syn-keyword); }
-  .syn-s { color: var(--syn-string); }
-  .syn-p { color: var(--syn-punct); }
-  .syn-t { color: var(--syn-tag); }
-  .syn-n { color: var(--syn-number); }
-  .syn-c { color: var(--syn-constant); }
-
-  /* ---------- two cards side by side (Pair) ---------- */
-  .sp { display: flex; flex-direction: column; gap: 16px; }
-  .sp-l, .sp-r {
-    position: relative;
-    z-index: 2;
-    border: 1px solid var(--hairline-strong);
-    border-radius: var(--r-card);
-    overflow: hidden;
-  }
-  .sp-in { position: relative; height: 100%; background: var(--bg); padding: var(--pad); }
-  .sp-in.fill { background: var(--panel-fill); }
-  .sp-body { position: relative; height: 100%; }
-  @media (min-width: 1024px) {
-    .sp { flex-direction: row; align-items: stretch; }
-    .sp-l { flex: var(--a) 1 0; min-width: 0; }
-    .sp-r { flex: var(--b) 1 0; min-width: 0; }
-  }
-
-  /* ---------- a board: cells in one card, split by hairlines (Board) ---------- */
-  .ok-board {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    gap: 1px;
-    border: 1px solid var(--hairline-strong);
-    border-radius: var(--r-card);
-    overflow: hidden;
-    background: var(--hairline-strong);
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ok-board > * { background: var(--bg); min-width: 0; }
-  .ok-board > .fill { background: var(--panel-fill); }
-  @media (min-width: 640px) {
-    .ok-board[data-cols="2"], .ok-board[data-cols="3"], .ok-board[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (min-width: 1024px) {
-    .ok-board[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .ok-board[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
-
-  /* ---------- rails: context.dev's page frame ----------
-     Two 1px hairlines the page's full height, 43px outside the content column; RailRow puts a hairline across each
-     section boundary with a node where it meets a rail. Under the panels (z-index 2), above section grounds. */
-  .os-rails {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-  }
-  .os-rails::before,
-  .os-rails::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: var(--hairline);
-    left: calc(50% - var(--rail-half));
-  }
-  .os-rails::after { left: calc(50% + var(--rail-half)); }
-  .os-rail-row { position: relative; height: 0; }
-  .os-rail-line,
-  .os-rail-node {
-    position: absolute;
-    z-index: 1;
-    pointer-events: none;
-  }
-  .os-rail-line {
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: var(--hairline);
-    transform: translateY(-50%);
-  }
-  .os-rail-node {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: oklch(0.42 0.01 95);
-    box-shadow: 0 0 0 3px #000000;
-    transform: translate(-50%, -50%);
-    left: calc(50% - var(--rail-half));
-  }
-  .os-rail-node-r { left: calc(50% + var(--rail-half)); }
-  /* ---------- gutter sponsors: small cards outside the rails, from 1680px (SiteRails) ---------- */
-  .os-gutter {
-    /* up to 224px, and always 24px clear of the rail and of the window edge */
-    --gw: min(224px, calc(50% - var(--rail-half) - 48px));
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    z-index: 3;
-    display: none;
-    width: var(--gw);
-  }
-  .os-gutter-l { left: calc((50% - var(--rail-half) - var(--gw)) / 2); }
-  .os-gutter-r { right: calc((50% - var(--rail-half) - var(--gw)) / 2); }
-  @media (min-width: 1680px) {
-    .os-gutter { display: block; }
-  }
-
-  /* ---------- motion ---------- */
-  .ok-feed { animation: ok-feed 0.42s var(--ease-feed) both; }
-  .ok-cursor { animation: ok-blink 1s steps(1) infinite; }
-  /* a small status dot beside a label */
-  .ok-live { display: inline-block; width: 6px; height: 6px; flex: none; border-radius: 999px; background: var(--accent); }
-  @media (prefers-reduced-motion: reduce) {
-    .ok-feed, .ok-cursor { animation: none; }
-    .ok-btn { transition: none; }
-    .ok-btn:active { transform: none; }
-  }
-
-  /* ---------- FAQ ---------- */
-  .ok-faq summary { list-style: none; cursor: pointer; }
-  .ok-faq summary::-webkit-details-marker { display: none; }
-  .ok-faq .ok-plus { transition: transform 0.26s var(--ease-feed); }
-  .ok-faq[open] .ok-plus { transform: rotate(45deg); }
-}
-
-/* keyframes cannot nest */
-@keyframes ok-feed { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes ok-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-
-/* focus everywhere: a soft emerald ring */
-:where(.os-site) :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid color-mix(in oklch, var(--accent) 70%, transparent);
+.os-site :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
+/* Layout: container edges are the rails; blocks are cells that share 1px lines, square, no shadow. */
+.os-container {
+  position: relative;
+  width: min(100% - var(--gutter), var(--container));
+  margin-inline: auto;
+}
+.os-section {
+  position: relative;
+  padding-bottom: var(--space-section-phone);
+}
+.os-head {
+  padding: var(--space-section-phone) var(--cell);
+}
+.os-cell {
+  padding: var(--cell);
+}
+.os-rule-t { border-top: 1px solid var(--line); }
+.os-rule-b { border-bottom: 1px solid var(--line); }
+.os-rule-l { border-left: 1px solid var(--line); }
+.os-rule-r { border-right: 1px solid var(--line); }
+@media (min-width: 768px) {
+  .os-section { padding-bottom: 48px; }
+  .os-head { padding-block: 56px; }
+}
+@media (min-width: 996px) {
+  .os-section { padding-bottom: var(--space-section); }
+  .os-head { padding-block: 64px 48px; }
 }
 
-/* The page behind an overscroll is black too. Only while a public page is mounted, so the app keeps its own. */
-:root:has(.os-site) {
-  background: #000000;
+/* Type */
+.os-h1, .os-h2, .os-h3, .os-h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.os-h1, .os-h2 {
+  font-size: var(--text-h1-phone);
+  line-height: var(--leading-h1-phone);
+  letter-spacing: var(--tracking-h2);
+}
+.os-h3 {
+  font-size: var(--text-h4);
+  line-height: var(--leading-h4);
+  letter-spacing: var(--tracking-h4);
+}
+.os-h4 {
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+  letter-spacing: var(--tracking-lead);
+}
+@media (min-width: 996px) {
+  .os-h1, .os-h2 {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+  .os-h3 {
+    font-size: var(--text-h3);
+    line-height: var(--leading-h3);
+    letter-spacing: var(--tracking-h3);
+  }
+  .os-h4 {
+    font-size: var(--text-h4);
+    line-height: var(--leading-h4);
+    letter-spacing: var(--tracking-h4);
+  }
+}
+.os-accent { color: var(--accent); }
+/* Reading text: 24/32, for section intros only. Its first sentence goes in <b> (ink, 500); the rest is muted. */
+.os-read {
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+  letter-spacing: var(--tracking-lead);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.os-read b, .os-desc b { font-weight: 500; color: var(--ink); }
+/* The same at 16/24, for descriptions inside lists, cards and rows */
+.os-desc {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.011em;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.os-label {
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  font-weight: 450;
+}
+/* Small labels, counters, tickers, figures and code */
+.os-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.os-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  line-height: var(--leading-code);
+  font-weight: 400;
+}
+.os-muted { color: var(--muted); }
+
+/* Text link: its underline draws in */
+.os-link {
+  position: relative;
+  color: var(--accent);
+  padding-block: 2px;
+}
+.os-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.os-link:focus-visible::after { transform: none; }
+.os-link--ink { color: var(--ink); }
+/* Inside a sentence a link is always underlined, on every line it runs over */
+.os-link--inline {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.os-link--inline::after { content: none; }
+
+/* Buttons */
+.os-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-button);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--dur-short) var(--ease-out), color var(--dur-short);
+}
+.os-btn::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: var(--from, left);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.os-btn:active { transform: scale(0.97); }
+.os-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.os-btn--primary {
+  background: var(--accent);
+  color: var(--paper);
+  box-shadow: inset 0 -6px 12px color-mix(in srgb, var(--paper) 16%, transparent);
+}
+.os-btn--primary::before { background: var(--ink); }
+.os-btn--secondary { background: var(--surface); color: var(--ink); }
+.os-btn--secondary::before { background: var(--tint-strong); }
+.os-btn--small { min-height: 36px; padding: 4px 12px; }
+
+/* Toggle: one row of options, the chosen one tinted */
+.os-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.os-seg > button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--radius-chip);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--dur-short), background-color var(--dur-short), transform var(--dur-short) var(--ease-out);
+}
+.os-seg > button:active { transform: scale(0.97); }
+.os-seg > button[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
+
+/* Chip: a ticker or a small state */
+.os-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: var(--radius-chip);
+  background: var(--tint);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+}
+
+/* Fields */
+.os-field { display: grid; gap: 8px; }
+.os-field > label { font-size: var(--text-label); line-height: var(--leading-label); font-weight: 500; }
+.os-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-body);
+}
+.os-input::placeholder { color: var(--muted); }
+
+/* A view of the product, built in code: square, on the surface, edges on the grid's lines */
+.os-view {
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+}
+.os-view .os-row { border-top: 1px solid var(--line); }
+
+/* A ruled list row that answers the pointer */
+.os-row-hover { transition: background-color var(--dur-short); }
+
+@media (hover: hover) and (pointer: fine) {
+  .os-link:hover::after { transform: none; }
+  .os-btn:not(:disabled):hover::before { transform: scaleX(1); }
+  .os-seg > button:hover { color: var(--ink); }
+  .os-seg > button[aria-pressed="true"]:hover { color: var(--paper); }
+  .os-row-hover:hover { background: var(--tint); }
+}
+
+/* Entrances: <Reveal kind="…"> sets data-in once, as its element comes into view */
+.os-reveal {
+  transition:
+    opacity 600ms var(--ease-out) var(--delay, 0ms),
+    transform 600ms var(--ease-out) var(--delay, 0ms),
+    clip-path 700ms var(--ease-out) var(--delay, 0ms);
+}
+.os-reveal[data-kind="rise"] { opacity: 0; transform: translateY(28px); }
+.os-reveal[data-kind="fade"] { opacity: 0; }
+.os-reveal[data-kind="from-left"] { opacity: 0; transform: translateX(-64px); }
+.os-reveal[data-kind="from-right"] { opacity: 0; transform: translateX(64px); }
+.os-reveal[data-kind="wipe-right"] { clip-path: inset(0 98% 0 0); }
+.os-reveal[data-kind="wipe-left"] { clip-path: inset(0 0 0 98%); }
+.os-reveal[data-kind="wipe-down"] { clip-path: inset(0 0 98% 0); }
+.os-reveal[data-kind="wipe-up"] { clip-path: inset(98% 0 0 0); }
+.os-reveal[data-kind="draw-x"] { transform: scaleX(0); transform-origin: left; }
+.os-reveal[data-kind="draw-y"] { transform: scaleY(0); transform-origin: top; }
+.os-reveal[data-in] { opacity: 1; transform: none; clip-path: inset(0); }
+/* without JavaScript nothing would ever come in */
+@media (scripting: none) {
+  .os-reveal[data-kind] { opacity: 1; transform: none; clip-path: none; }
+}
+
+@keyframes os-draw-y { from { transform: scaleY(0); } }
+@keyframes os-draw-x { from { transform: scaleX(0); } }
+/* First screen only: never from nothing */
+@keyframes os-rise { from { opacity: 0.01; transform: translateY(24px); } }
+/* A view replaced by the next one, from the left edge or the right */
+@keyframes os-wipe-right { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes os-wipe-left { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+.os-rise { animation: os-rise 600ms var(--ease-out) var(--delay, 0ms) both; }
+.os-wipe-right { animation: os-wipe-right 450ms var(--ease-out) both; }
+.os-wipe-left { animation: os-wipe-left 450ms var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .os-page::before, .os-rise, .os-wipe-right, .os-wipe-left { animation: none; }
+  .os-reveal, .os-reveal[data-kind] { opacity: 1; transform: none; clip-path: none; transition: none; }
+  .os-btn, .os-btn::before, .os-link::after, .os-seg > button { transition: none; }
+  .os-btn:active, .os-seg > button:active { transform: none; }
+}
+
+/* The footer's printed listings slide sideways, like ticker tape, as the page reaches its end */
+@keyframes os-slide { to { transform: translateX(-13%); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .os-slide {
+      animation: os-slide linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
 }

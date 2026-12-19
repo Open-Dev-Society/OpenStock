@@ -1,7 +1,7 @@
 import { ArrowDown, Mail } from "lucide-react";
-import Pair from "@/components/site/Pair";
-import RailSection from "@/components/site/RailSection";
-import { Accent, Button, Heading, Kicker, Lede } from "@/components/site/primitives";
+import Pair from "@/components/site/legacy/Pair";
+import RailSection from "@/components/site/legacy/RailSection";
+import { Accent, Button, Heading, Kicker, Lede } from "@/components/site/legacy/primitives";
 import { ANCHOR, CARD, HeroText, PROSE, RULE, Plus } from "@/components/site-pages/info/parts";
 import OpenOnHash from "@/components/site-pages/info/OpenOnHash";
 import { DISCORD_URL, REPO_URL } from "@/lib/constants";

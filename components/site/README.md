@@ -1,101 +1,73 @@
-# components/site: the public-site kit
+# The public site's kit
 
-The public pages of OpenStock (everything under `app/(marketing)`, and the auth pages) share one design, in the
-site's dark theme: a pure black page, the site's own type (Plus Jakarta Sans; IBM Plex Mono only for prices and code),
-sentence-case headings, cards with a hairline and the site's radius, standard buttons, and context.dev-style hairline
-rails down both sides of the content column. Emerald (`--brand`) is the one accent. The logged-in app (`app/(root)`)
-does not use this kit and must not change.
+The owner's OriginKit design, used by every public page (`app/(marketing)`, `app/(auth)`): near-black paper, warm ink, one
+emerald, Inter and JetBrains Mono, two rails down the page with a "+" where lines cross, numbered section dividers,
+two-tone headings. Blocks are square cells that share 1px lines; nothing floats and nothing has a shadow.
 
-The comic (capy) look is retired: no condensed uppercase display type, no scribble strike, no slanted panels, no
-offset "stamp" shadows, no halftone or dot fields, no dot-matrix numerals, no mono body text.
+The source export is the design: when this file and the export disagree on looks, the export wins. Where we differ on purpose:
+shorter gaps between sections, nothing sized by the window's height, sponsor buttons at every sponsor spot, no prices.
 
-**The one rule:** hairline cards are the *page*; the rounded emerald mat (`.po-mat` + `.po-card`) is the *product*.
-Use the mat only to show OpenStock's own UI.
-
-## What the layout already gives you
-
-`app/(marketing)/layout.tsx` wraps every public page:
+## A page
 
 ```tsx
-<SiteRoot>                       // .os-site wrapper: fonts, tokens, site.css, the rails
-  <SiteHeader stars={…} />       // UpdateBanner + sticky header (nav, GitHub stars, Sign in, Sponsor, Get started)
-  <div className="relative">
-    <SiteRails />                // Partner-tier cards in the side gutters, from 1680px
-    <main>{children}</main>
+// app/(marketing)/layout.tsx already gives SiteRoot, SiteHeader, SiteRails, <main> and SiteFooter.
+import { PageHead } from "@/components/site/page-head";
+import { SectionDivider, SectionHeading } from "@/components/site/frame";
+import { Button } from "@/components/site/controls";
+import { Reveal } from "@/components/site/reveal";
+import { LINKS } from "@/components/site/links";
+
+<PageHead title="Every US stock," accent="on one page." lead={<><b>Search 518 companies.</b> Open one to read its filings.</>}>
+  <Button href={LINKS.getStarted}>Get started free</Button>
+</PageHead>
+<section className="os-section">
+  <SectionDivider index={1} total={3} label="Sectors" />
+  <div className="os-container">
+    <div className="os-head"><SectionHeading accent="by sector">Browse</SectionHeading></div>
+    <div className="os-rule-t grid min-[996px]:grid-cols-12">…cells: os-cell, os-rule-l…</div>
   </div>
-  <SiteFooter />                 // full SponsorBand (placement "footer"), link columns, socials
-</SiteRoot>
+</section>
 ```
 
-So a page renders only its sections. Do not add another header, footer, sponsor band or rails.
+Breakpoints: 640, 768 (gutter and cell grow), 996 (twelve columns). Start every page at 390.
 
-## Start a page
+## Parts
 
-```tsx
-import PageTop from "@/components/site/PageTop";
-import RailSection from "@/components/site/RailSection";
-import { Board, Button, Heading, Accent, Lede } from "@/components/site/primitives";
-
-export default function Page() {
-  return (
-    <>
-      <PageTop kicker="About" title={<>Open by <Accent>default.</Accent></>} lede="…">
-        <Button href="/sign-in" variant="accent">Get started free</Button>
-      </PageTop>
-      <RailSection id="story" className="ok-section">
-        <div className="ok-wrap">…</div>
-      </RailSection>
-    </>
-  );
-}
-```
-
-- One `RailSection` per top-level block, straight inside the page, so the rail hairline and its nodes land on the
-  section boundaries. Put `ok-section` on it for the standard vertical rhythm, and `ok-wrap` inside it for the column.
-- `PageTop` is the opener (kicker, h1, lede, buttons on the right).
-- Keep each page's `metadata` (title, description, canonical, OG) and any JSON-LD it has today.
-
-## Components
-
-| Import | What it is |
+| File | What |
 | --- | --- |
-| `SiteRoot` | The `.os-site` wrapper: tokens, `site.css`, the rails. The fonts come from the root layout. The layout uses it; the auth layout wraps in it too. |
-| `SiteHeader`, `SiteFooter`, `SiteRails` | The frame above. `SiteRails` shows Partner-tier sponsors only, alternating left and right, sticky, with a "Become a Partner" button and the open slots counted from the data. |
-| `PageTop` | Page opener: `kicker`, `live` (emerald status dot), `title`, `lede`, children = buttons. |
-| `RailSection` / `RailRow` | A section with the rail hairline on top (`line`, default on). `RailRow` is the bare hairline. |
-| `Pair` | Two cards side by side from 1024px: `left`, `right`, `split=[a,b]` (width ratio), `fill`. Stacks on phones. |
-| `SponsorBand` | Sponsors as equal tiles, one label per tier, then a filled "Become a sponsor" and an outline "Talk with us". `tiers` (default Partner + Company), `placement`, `id`. |
-| `sponsor-bits`: `SponsorTile`, `SponsorMark`, `sponsorsOf`, `TIER_LABEL` | The sponsor pieces, all from `lib/sponsors.ts` and all linking through `/go/[slug]?p=<placement>`. |
-| `primitives`: `Heading` (`size` h1/h2/title), `Accent`, `Kicker`, `Lede`, `Button`, `LinkArrow`, `Panel`, `Board` (`cols` 2/3/4), `ProductCard`, `DotFigure` (a big tabular figure), `cx` | The building blocks. `Button`: `variant` "accent" (filled emerald, the call to action) or "outline" (quiet; "light" and "dark" are old names for it), `size="sm"`, `icon` (a lucide icon before the label), `arrow` (default on). |
-| Retired, to remove from pages: `Slant` (now a plain card, use `Panel`), `Sfx`, `Halftone` (render nothing), the `streams`, `lean`, `tone` and `cut` props (ignored) | Kept only so old call sites compile. |
+| `SiteRoot` | The wrapper: `.os-site .os-page`, the faces, the stylesheet, the rails. |
+| `SiteHeader` | The fixed 64px navigation and the Your list bar. `stars` is the raw count. |
+| `SiteFooter` | Links, every Partner and Company sponsor with the open slots, the printed listings. |
+| `SiteRails` | Partners only, in the margins from 1400px. Put `data-wide` on a full-width band and they step aside for it. |
+| `frame` | `Mark` (the "+"; place it with `-left-1.5 -top-[7px]` and so on), `SectionDivider` (`index`, `total`, `label`), `SectionHeading` (`accent` = its last words), `AsciiField`. |
+| `page-head` | `PageHead`: every page after the landing opens with it (`title`, `accent`, `lead`, children = buttons). |
+| `reveal` | `Reveal` (`kind`: rise, fade, from-*, wipe-*, draw-*; `delay`), `useInView`, `useReducedMotion`. Never wrap the first screen: use the CSS class `os-rise`. |
+| `controls` | `Button` (`variant` primary or secondary, `size` small), `TextLink` (`tone`, `inline`), `Segmented`, `CopyButton`. |
+| `icons` | 16px line icons, and GitHub, Discord, LinkedIn. |
+| `links` | `LINKS`: where everything goes. Get started opens `/sign-in`. |
+| `your-list` | `star-list` parses what the browser kept. `StarButton` (`symbol`, `name`, `row`), `useYourList`, `useCoverBar`. The visitor's stars, in this browser: names only, never prices. |
+| `signed-in` | `useSignedIn()` picks "Dashboard" over "Get started" without a session call. Not for access control. |
+| `sponsor-bits` | `SponsorTile`, `SponsorMark`, `OpenSlotTile`, `openSlots`, `sponsorsOf`. Tiles are `SponsorLink`s, so clicks count per `placement`. |
+| `fonts` | `siteFonts`; `SITE_PORTAL`, the class for popovers and dialogs, which render outside SiteRoot. |
 
-## Classes (site.css, all nested under `.os-site`)
+## Styles
 
-- Layout: `ok-wrap`, `ok-section`.
-- Type: `ok-h1`, `ok-h2`, `ok-title`, `ok-accent`, `ok-lead`, `ok-body`, `ok-ui`, `ok-ui-title`, `ok-meta`, `ok-chip` (small label), `ok-axis`, `ok-num` (tabular), `ok-figure` (big figure). All in the site face, sentence case.
-- Cards: `ok-panel`, `ok-panel-fill`, `ok-board` (`data-cols`, `.fill` cells). `ok-dotgrid` is now a plain filled surface; `ok-halftone`, `ok-sfx` and `ok-slant` are retired.
-- Buttons and links: `ok-btn` + `ok-btn-accent` / `ok-btn-outline` (`data-size="sm"`), `ok-link`.
-- Product UI: `po-mat`, `po-card`, `po-row`, `ok-pill`, `ok-track` / `ok-tab`, `ok-code` with `syn-*`.
-- Motion: `ok-feed`, `ok-cursor`, off under `prefers-reduced-motion`. `ok-live` is a static emerald dot.
-- Tokens on `.os-site`: `--bg` (#000), `--panel-fill`, `--raised`, `--hairline`, `--hairline-strong` (card borders; `--line` is an old name for it), `--ink`, `--body`, `--muted`, `--accent` (= `--brand`), `--tint-1…6`, `--r-card` (14px), `--r-btn` (10px), `--content` (1124px).
-
-**Sizes are px, not rem.** The app keeps its 14px root font, so `rem` would shrink the kit. Use arbitrary px values
-(`mt-[24px]`, `text-[15px]`).
+- `tokens.css`: the palette, type scale, radii and easings as `--os-*` on `:root`. The logged-in app may use these too.
+- `site.css`: the same under short names inside `.os-site` (`--paper`, `--surface`, `--ink`, `--accent`, `--line`,
+  `--line-strong`, `--muted`, `--control`, `--tint`, `--cell`, `--container`, `--nav-h`), and the classes:
+  - layout `os-container` `os-section` `os-head` `os-cell` `os-rule-t/b/l/r` `os-view` `os-row-hover`
+  - type `os-h1`…`os-h4` `os-read` (24px, section intros only; first sentence in `<b>`) `os-desc` (the same at 16px, inside lists and cards) `os-label` `os-mono` `os-code` `os-accent` `os-muted`
+  - controls `os-btn` `os-seg` `os-chip` `os-field` `os-input` `os-link`
+  - motion `os-rise` `os-wipe-left/right` `os-reveal`
+- The classes are unlayered, so they beat Tailwind utilities: mark an override important (`!px-0`).
+- While a public page is open the root font size is 16px (the app's is 14px), so Tailwind's spacing matches the design.
 
 ## Rules
 
-- Real facts only: features, prices, limits, stars and sponsor data come from the code (`lib/sponsors.ts`,
-  `getRepoStats()`, `REGISTERED_USERS`). Never hard-code a star count or a sponsor name. Label any illustrative number.
-- Sponsors only through `SponsorBand`, `SponsorTile`, `SponsorMark` or `SponsorLink`, with the right placement
-  (`landing`, `footer`, `sponsor-page`, `love`, …), so every click is counted and the perk modal shows.
-- Icons come from `lucide-react`; never a text glyph (→ ↗) as an icon. `Button` and `LinkArrow` handle arrows.
-- Sponsor calls to action are buttons (`Button`), never bare text links.
-- No inline display fonts or uppercase: no `font-[family-name:var(--font-display)] uppercase`, no `--font-data`.
-- No sideways scroll at 390px. Check 390, 1440 and 1920.
-- No new dependencies. No global CSS: anything new goes in `site.css` inside the `.os-site` block.
-- Public pages are indexable; don't add `noindex`.
-
-## Follow-ups
-
-- Add a `rails` placement to `SPONSOR_PLACEMENTS` in `lib/sponsors.ts` so gutter clicks can be told apart from the
-  landing's own sponsor links (they use `landing` for now).
+- No Finnhub or Yahoo figures on a public page: TradingView widgets, SEC facts or no price. `__tests__/public-seo.test.ts`
+  checks the files it lists; add yours.
+- Anything that opens gets its height from its content (`grid-template-rows: 0fr` to `1fr`), never a fixed pixel value.
+- No arrow glyphs, no emoji. One primary button per screen. Every sponsor spot has a real sponsor button.
+- Text in `--muted` or stronger only; anything dimmer fails AA. Motion must stop under `prefers-reduced-motion`.
+- `legacy/` is the previous kit on the new palette, only so unported pages build. Port a page, drop its legacy imports;
+  the folder goes with the last one. Don't use it in anything new.

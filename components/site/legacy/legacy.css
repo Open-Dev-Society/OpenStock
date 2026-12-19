@@ -1,0 +1,372 @@
+/* TEMPORARY. The previous kit's classes (ok-*, po-*, sp-*), on the new palette, so pages that are not ported yet still
+   build and read as one site. Port a page, drop its components/site/legacy imports; the folder goes with the last one. */
+
+@layer components {
+.os-site {
+  --bg: var(--paper);
+  --panel-fill: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  --raised: var(--surface);
+  --hairline: var(--line);
+  --hairline-strong: var(--line);
+  --body: color-mix(in srgb, var(--ink) 82%, transparent);
+  --accent-hover: color-mix(in srgb, var(--accent) 82%, white);
+  --accent-ink: var(--paper);
+  --accent-ring: var(--tint);
+  --tint-1: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  --tint-2: color-mix(in srgb, var(--accent) 18%, var(--paper));
+  --tint-3: color-mix(in srgb, var(--accent) 28%, var(--paper));
+  --tint-4: color-mix(in srgb, var(--accent) 48%, var(--paper));
+  --tint-5: color-mix(in srgb, var(--accent) 70%, var(--paper));
+  --tint-6: color-mix(in srgb, var(--accent) 85%, var(--paper));
+  --tab-track: var(--control);
+  --tab-inactive: var(--muted);
+  --tab-active: color-mix(in srgb, var(--ink) 14%, var(--paper));
+  --code: var(--surface);
+  --syn-text: var(--ink);
+  --syn-keyword: oklch(0.8 0.1 300);
+  --syn-string: var(--accent);
+  --syn-punct: var(--muted);
+  --syn-tag: oklch(0.8 0.13 150);
+  --syn-number: oklch(0.82 0.11 70);
+  --syn-constant: oklch(0.8 0.1 240);
+  --font-text: var(--font-body);
+  --font-data: var(--font-body);
+  --content: 1064px;
+  --side: 26px;
+  --pad: 24px;
+  --sec-top: 40px;
+  --sec-bottom: 40px;
+  --rail-half: min(calc(var(--container) / 2), calc(50% - var(--gutter) / 2));
+  --r-btn: var(--radius-control);
+  --r-inner: 12px;
+  --r-card: var(--radius-card);
+  --r-track: var(--radius-control);
+  --r-tab: 4px;
+  --r-code: var(--radius-control);
+  --ease-feed: var(--ease-out);
+  --ease-reveal: var(--ease-out);
+}
+@media (min-width: 768px) {
+  .os-site { --side: 24px; --sec-top: 64px; --sec-bottom: 64px; }
+}
+
+/* Every rule below is nested in .os-site, so it only matches inside the wrapper. */
+.os-site {
+  /* ---------- layout ---------- */
+  .ok-wrap {
+    width: 100%;
+    max-width: calc(var(--content) + var(--side) * 2);
+    margin-inline: auto;
+    padding-inline: var(--side);
+  }
+  .ok-section {
+    padding-top: var(--sec-top);
+    padding-bottom: var(--sec-bottom);
+  }
+
+  /* ---------- type: the site's own faces, sentence case ---------- */
+  .ok-h1,
+  .ok-h2,
+  .ok-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .ok-h1 { font-size: 40px; line-height: 44px; letter-spacing: -0.03em; }
+  .ok-h2 { font-size: 32px; line-height: 38px; letter-spacing: -0.025em; }
+  .ok-title { font-size: 20px; line-height: 26px; letter-spacing: -0.015em; }
+  .ok-accent { color: var(--accent); }
+  .ok-lead {
+    font-family: var(--font-text);
+    font-size: 17px;
+    line-height: 27px;
+    color: var(--body);
+  }
+  .ok-body {
+    font-family: var(--font-text);
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--body);
+  }
+  .ok-ui-title {
+    font-family: var(--font-text);
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .ok-ui {
+    font-family: var(--font-text);
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--ink);
+  }
+  .ok-meta {
+    font-family: var(--font-text);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--muted);
+  }
+  /* small label above a heading or a group */
+  .ok-chip {
+    font-family: var(--font-text);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .ok-axis {
+    font-family: var(--font-text);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted);
+  }
+  /* every price and count in body text: tabular, so columns of figures line up */
+  .ok-num { font-variant-numeric: tabular-nums; }
+  /* a big figure: the body face, semibold, tabular */
+  .ok-figure {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 44px;
+    line-height: 48px;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .ok-typing {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--ink);
+  }
+  @media (min-width: 768px) {
+    .ok-h1 { font-size: 56px; line-height: 60px; }
+    .ok-h2 { font-size: 40px; line-height: 46px; }
+    .ok-title { font-size: 22px; line-height: 28px; }
+    .ok-lead { font-size: 18px; line-height: 28px; }
+    .ok-figure { font-size: 52px; line-height: 56px; }
+  }
+
+  /* ---------- cards: a hairline, the site's radius ---------- */
+  .ok-panel {
+    position: relative;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--r-card);
+    background: var(--bg);
+    padding: var(--pad);
+    overflow: hidden;
+  }
+  .ok-panel-fill { background: var(--panel-fill); }
+  /* a quiet filled surface (open slots, asides) */
+  .ok-dotgrid,
+  .ok-dotgrid-soft { background-color: var(--panel-fill); }
+  /* retired with the comic look: remove from pages */
+  .ok-halftone,
+  .ok-sfx { display: none; }
+
+  /* a card (Slant keeps its name; it is no longer cut) */
+  .ok-slant {
+    position: relative;
+    z-index: 2;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--r-card);
+    overflow: hidden;
+  }
+  .ok-slant-in { position: relative; background: var(--bg); height: 100%; padding: 24px; }
+  .ok-slant-in.fill { background: var(--panel-fill); }
+
+  /* ---------- buttons: filled emerald primary, quiet outline secondary ---------- */
+  .ok-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-text);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    padding: 10px 16px;
+    min-height: 42px;
+    border-radius: var(--r-btn);
+    border: 1px solid transparent;
+    white-space: nowrap;
+    transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
+  }
+  .ok-btn svg { width: 16px; height: 16px; flex: none; }
+  .ok-btn[data-size="sm"] { min-height: 34px; padding: 6px 12px; font-size: 13px; }
+  .ok-btn[data-size="sm"] svg { width: 14px; height: 14px; }
+  .ok-btn-accent {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  /* "light", "dark" and "outline" are all the quiet outline now */
+  .ok-btn-outline,
+  .ok-btn-light,
+  .ok-btn-dark {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--hairline-strong);
+  }
+  .ok-btn:active { transform: scale(0.98); }
+  @media (hover: hover) and (pointer: fine) {
+    .ok-btn-accent:hover { background: var(--accent-hover); }
+    .ok-btn-outline:hover,
+    .ok-btn-light:hover,
+    .ok-btn-dark:hover { background: oklch(1 0 0 / 0.06); border-color: oklch(1 0 0 / 0.28); }
+  }
+  .ok-link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+  .ok-link:hover { color: var(--accent-hover); }
+
+  /* ---------- product objects: rounded, on an emerald mat ---------- */
+  .po-mat { border-radius: var(--r-inner); background: var(--tint-1); padding: 7px; }
+  .po-card { border-radius: var(--r-card); background: var(--raised); }
+  .po-row + .po-row { box-shadow: inset 0 1px 0 0 var(--hairline); }
+  .ok-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 22px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-family: var(--font-text);
+    font-size: 11px;
+    line-height: 14px;
+    color: var(--accent);
+    background: var(--accent-ring);
+    white-space: nowrap;
+  }
+  .ok-track {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: var(--r-track);
+    background: var(--tab-track);
+  }
+  .ok-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: var(--r-tab);
+    font-family: var(--font-text);
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--tab-inactive);
+    white-space: nowrap;
+  }
+  .ok-tab[data-active="true"] { background: var(--tab-active); color: var(--ink); }
+  .ok-code {
+    background: var(--code);
+    border-radius: var(--r-code);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    color: var(--syn-text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 24px;
+  }
+  .syn-k { color: var(--syn-keyword); }
+  .syn-s { color: var(--syn-string); }
+  .syn-p { color: var(--syn-punct); }
+  .syn-t { color: var(--syn-tag); }
+  .syn-n { color: var(--syn-number); }
+  .syn-c { color: var(--syn-constant); }
+
+  /* ---------- two cards side by side (Pair) ---------- */
+  .sp { display: flex; flex-direction: column; gap: 16px; }
+  .sp-l, .sp-r {
+    position: relative;
+    z-index: 2;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--r-card);
+    overflow: hidden;
+  }
+  .sp-in { position: relative; height: 100%; background: var(--bg); padding: var(--pad); }
+  .sp-in.fill { background: var(--panel-fill); }
+  .sp-body { position: relative; height: 100%; }
+  @media (min-width: 1024px) {
+    .sp { flex-direction: row; align-items: stretch; }
+    .sp-l { flex: var(--a) 1 0; min-width: 0; }
+    .sp-r { flex: var(--b) 1 0; min-width: 0; }
+  }
+
+  /* ---------- a board: cells in one card, split by hairlines (Board) ---------- */
+  .ok-board {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 1px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--r-card);
+    overflow: hidden;
+    background: var(--hairline-strong);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ok-board > * { background: var(--bg); min-width: 0; }
+  .ok-board > .fill { background: var(--panel-fill); }
+  @media (min-width: 640px) {
+    .ok-board[data-cols="2"], .ok-board[data-cols="3"], .ok-board[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .ok-board[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ok-board[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  /* ---------- rails: context.dev's page frame ----------
+     Two 1px hairlines the page's full height, 43px outside the content column; RailRow puts a hairline across each
+     section boundary with a node where it meets a rail. Under the panels (z-index 2), above section grounds. */
+  .os-rail-row { position: relative; height: 0; }
+  .os-rail-line,
+  .os-rail-node {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .os-rail-line {
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--hairline);
+    transform: translateY(-50%);
+  }
+  .os-rail-node {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--ink);
+    box-shadow: 0 0 0 3px var(--paper);
+    transform: translate(-50%, -50%);
+    left: calc(50% - var(--rail-half));
+  }
+  .os-rail-node-r { left: calc(50% + var(--rail-half)); }
+  /* ---------- motion ---------- */
+  .ok-feed { animation: ok-feed 0.42s var(--ease-feed) both; }
+  .ok-cursor { animation: ok-blink 1s steps(1) infinite; }
+  /* a small status dot beside a label */
+  .ok-live { display: inline-block; width: 6px; height: 6px; flex: none; border-radius: 999px; background: var(--accent); }
+  @media (prefers-reduced-motion: reduce) {
+    .ok-feed, .ok-cursor { animation: none; }
+    .ok-btn { transition: none; }
+    .ok-btn:active { transform: none; }
+  }
+
+  /* ---------- FAQ ---------- */
+  .ok-faq summary { list-style: none; cursor: pointer; }
+  .ok-faq summary::-webkit-details-marker { display: none; }
+  .ok-faq .ok-plus { transition: transform 0.26s var(--ease-feed); }
+  .ok-faq[open] .ok-plus { transform: rotate(45deg); }
+}
+
+/* keyframes cannot nest */
+@keyframes ok-feed { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes ok-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+}
+

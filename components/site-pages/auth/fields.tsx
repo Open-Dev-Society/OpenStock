@@ -16,6 +16,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { signInWithSocial } from '@/lib/actions/auth.actions';
 import { PASSWORD_RULES } from '@/lib/constants';
 import { toMessageKey } from '@/i18n/config';
+import { SITE_PORTAL } from '@/components/site/fonts';
 
 /* ---------- text input ---------- */
 
@@ -161,7 +162,7 @@ export function CountryField({ name, label, control, error, required = false }: 
                                 </button>
                             </PopoverTrigger>
                             {/* The popover portals out of the page wrapper, so it carries the kit's scope itself */}
-                            <PopoverContent align="start" className={`os-site w-[var(--radix-popover-trigger-width)] min-w-[240px] rounded-[18px] border-0 bg-[var(--raised)] p-0 text-[var(--ink)] shadow-[0_0_0_7px_var(--tint-1),0_16px_40px_rgba(0,0,0,0.6)]`}>
+                            <PopoverContent align="start" className={`${SITE_PORTAL} w-[var(--radix-popover-trigger-width)] min-w-[240px] rounded-[18px] border-0 bg-[var(--raised)] p-0 text-[var(--ink)] shadow-[0_0_0_7px_var(--tint-1),0_16px_40px_rgba(0,0,0,0.6)]`}>
                                 <Command className="rounded-[18px] bg-transparent text-[var(--ink)] [&_[data-slot=command-input-wrapper]]:border-[var(--hairline)]">
                                     <CommandInput placeholder={t('searchPlaceholder')} className="au-cmd-input" />
                                     <CommandList className="max-h-[240px]">

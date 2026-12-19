@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import PageTop from '@/components/site/PageTop';
-import RailSection from '@/components/site/RailSection';
-import { Accent, LinkArrow } from '@/components/site/primitives';
+import PageTop from '@/components/site/legacy/PageTop';
+import RailSection from '@/components/site/legacy/RailSection';
+import { Accent, LinkArrow } from '@/components/site/legacy/primitives';
 import '@/components/site-pages/stocks/stocks.css';
 import { GUIDES } from '@/lib/seo/comparisons';
 import { siteUrl } from '@/lib/seo/site';

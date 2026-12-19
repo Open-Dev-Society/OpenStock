@@ -92,7 +92,7 @@ export function ProductCard({ className, cardClassName, children, ...rest }: Box
   );
 }
 
-/** A big figure ($0, 15%, 13,000+): the site face, semibold, tabular. */
+/** A big figure ($0, 15%, 15,000+): the site face, semibold, tabular. */
 export function DotFigure({ className, ...rest }: Box) {
   return <p className={cx("ok-figure", className)} {...rest} />;
 }

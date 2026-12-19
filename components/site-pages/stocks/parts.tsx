@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
-import RailSection from '@/components/site/RailSection';
-import { Button, DotFigure, Heading, Lede, Panel } from '@/components/site/primitives';
+import RailSection from '@/components/site/legacy/RailSection';
+import { Button, DotFigure, Heading, Lede, Panel } from '@/components/site/legacy/primitives';
 import './stocks.css';
 
 // Pieces shared by the public stock and guide pages, on the site kit. All server-rendered.

@@ -1,8 +1,8 @@
 import Image from 'next/image';
-import PageTop from '@/components/site/PageTop';
-import Pair from '@/components/site/Pair';
-import RailSection from '@/components/site/RailSection';
-import { Accent, Board, Button, Heading, Kicker } from '@/components/site/primitives';
+import PageTop from '@/components/site/legacy/PageTop';
+import Pair from '@/components/site/legacy/Pair';
+import RailSection from '@/components/site/legacy/RailSection';
+import { Accent, Board, Button, Heading, Kicker } from '@/components/site/legacy/primitives';
 import { Head, SponsorClose } from '@/components/site-pages/community/shared';
 import { GOOD_FIRST_ISSUES_URL, REPO_URL } from '@/lib/constants';
 

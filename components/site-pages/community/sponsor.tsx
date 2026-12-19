@@ -1,8 +1,8 @@
 import { Fragment } from "react";
 import { ArrowDown, Check, Minus } from "lucide-react";
-import Pair from "@/components/site/Pair";
-import RailSection from "@/components/site/RailSection";
-import { Accent, Board, Button, DotFigure, Heading, Kicker, Lede, LinkArrow, ProductCard, cx } from "@/components/site/primitives";
+import Pair from "@/components/site/legacy/Pair";
+import RailSection from "@/components/site/legacy/RailSection";
+import { Accent, Board, Button, DotFigure, Heading, Kicker, Lede, LinkArrow, ProductCard, cx } from "@/components/site/legacy/primitives";
 import SponsorLink from "@/components/sponsors/SponsorLink";
 import { OpenSlotTile, openSlots } from "@/components/site/sponsor-bits";
 import { Avatar, Head, MAILTO, SponsorLogo, tierName } from "@/components/site-pages/community/shared";

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import JsonLd from '@/components/seo/JsonLd';
-import PageTop from '@/components/site/PageTop';
-import RailSection from '@/components/site/RailSection';
-import { Accent, Button, DotFigure, LinkArrow, Panel } from '@/components/site/primitives';
+import PageTop from '@/components/site/legacy/PageTop';
+import RailSection from '@/components/site/legacy/RailSection';
+import { Accent, Button, DotFigure, LinkArrow, Panel } from '@/components/site/legacy/primitives';
 import '@/components/site-pages/stocks/stocks.css';
 import { siteUrl } from '@/lib/seo/site';
 import { sectorAnchor, tickerPath, tickersBySector, US_TICKERS } from '@/lib/seo/tickers';

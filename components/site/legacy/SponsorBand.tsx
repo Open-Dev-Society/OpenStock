@@ -1,5 +1,5 @@
 import { Mail } from "lucide-react";
-import { Button } from "@/components/site/primitives";
+import { Button } from "@/components/site/legacy/primitives";
 import { OpenSlotTile, SponsorTile, TIER_LABEL, openSlots, sponsorsOf } from "@/components/site/sponsor-bits";
 import { SPONSOR_CONTACT_EMAIL, type SponsorPlacement } from "@/lib/sponsors";
 

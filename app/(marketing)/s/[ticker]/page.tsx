@@ -6,8 +6,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, CandlestickChart, ChevronDown } fr
 import en from '@/messages/en.json';
 import JsonLd from '@/components/seo/JsonLd';
 import TradingViewWidget from '@/components/TradingViewWidget';
-import RailSection from '@/components/site/RailSection';
-import { Heading } from '@/components/site/primitives';
+import RailSection from '@/components/site/legacy/RailSection';
+import { Heading } from '@/components/site/legacy/primitives';
 import { Closing, Crumbs } from '@/components/site-pages/stocks/parts';
 import TraderChart from '@/components/site-pages/stocks/TraderChart';
 import TraderActions from '@/components/site-pages/stocks/TraderActions';

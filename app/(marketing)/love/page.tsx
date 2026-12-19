@@ -1,5 +1,5 @@
-import PageTop from "@/components/site/PageTop";
-import { Accent, Button } from "@/components/site/primitives";
+import PageTop from "@/components/site/legacy/PageTop";
+import { Accent, Button } from "@/components/site/legacy/primitives";
 import { Praise, SHARE_URL, Wall } from "@/components/site-pages/community/love";
 import { SponsorClose } from "@/components/site-pages/community/shared";
 

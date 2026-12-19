@@ -1,93 +1,137 @@
-/* eslint-disable @next/next/no-img-element -- a 22px mark, nothing for next/image to gain */
+/* eslint-disable @next/next/no-img-element -- a 20px mark and a decorative band, nothing for next/image to gain */
+// The site's footer, the same on every page: the links, then every Partner and Company sponsor with the open slots.
+
+import Image from "next/image";
 import Link from "next/link";
-import { Github, Linkedin } from "lucide-react";
-import SponsorBand from "@/components/site/SponsorBand";
-import { RailRow } from "@/components/site/RailSection";
-import { LinkArrow } from "@/components/site/primitives";
-import { DISCORD_URL, REPO_URL } from "@/lib/constants";
+import { Button, TextLink } from "./controls";
+import { Mark } from "./frame";
+import { DiscordIcon, GithubIcon, HeartIcon, LinkedinIcon, MailIcon } from "./icons";
+import { LINKS } from "./links";
+import { Reveal } from "./reveal";
+import { OpenSlotTile, SponsorTile, openSlots, sponsorsOf } from "./sponsor-bits";
 
-const LINKEDIN_URL = "https://www.linkedin.com/company/opendevsociety-in/";
-const ODS_URL = "https://opendevsociety.org";
+const GROUPS = [
+  { name: "Partners", tier: "partner", span: "min-[996px]:col-span-3", grid: "sm:grid-cols-3" },
+  { name: "Companies", tier: "company", span: "min-[996px]:col-span-4", grid: "sm:grid-cols-4" },
+] as const;
 
-// Every link the previous site footer carried, plus the app's way in.
 const COLUMNS = [
-  { head: "App", links: [["/sign-in", "Get started"], ["/sign-up", "Create account"]] },
-  { head: "Product", links: [["/s", "Stocks"], ["/compare", "Guides"], ["/changelog", "Changelog"], ["/api-docs", "Architecture"]] },
-  { head: "Community", links: [["/love", "Wall of love"], ["/sponsor", "Sponsor"], [REPO_URL, "GitHub"], [DISCORD_URL, "Discord"]] },
-  { head: "Company", links: [["/about", "About"], ["/help", "Help"], ["/terms", "Terms"]] },
+  { name: "Product", links: [["Get started", LINKS.getStarted], ["Sign up", LINKS.signUp], ["Stocks", LINKS.stocks], ["Guides", LINKS.guides], ["Changelog", LINKS.changelog]] },
+  { name: "Community", links: [["GitHub", LINKS.github], ["Discord", LINKS.discord], ["Wall of love", LINKS.love], ["Sponsor", LINKS.sponsor], ["Architecture", LINKS.architecture]] },
+  { name: "Company", links: [["About", LINKS.about], ["Help", LINKS.help], ["Terms", LINKS.terms], ["Talk with us", LINKS.email]] },
 ] as const;
 
-function DiscordIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.363 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.211 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418m7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418" />
-    </svg>
-  );
-}
-
-const SOCIAL = [
-  { href: REPO_URL, label: "OpenStock on GitHub", Icon: Github },
-  { href: DISCORD_URL, label: "Open Dev Society on Discord", Icon: DiscordIcon },
-  { href: LINKEDIN_URL, label: "Open Dev Society on LinkedIn", Icon: Linkedin },
+const SOCIALS = [
+  { name: "OpenStock on GitHub", href: LINKS.github, Icon: GithubIcon },
+  { name: "Open Dev Society on Discord", href: LINKS.discord, Icon: DiscordIcon },
+  { name: "Open Dev Society on LinkedIn", href: LINKS.linkedin, Icon: LinkedinIcon },
 ] as const;
 
-const ext = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {});
-
-/**
- * The sponsor band (placement "footer"), then the black footer: every site link, the socials and the Open Dev Society
- * line.
- */
 export default function SiteFooter() {
   return (
-    <>
-      <RailRow />
-      <div className="ok-section relative">
-        <div className="ok-wrap">
-          <SponsorBand placement="footer" />
-        </div>
-      </div>
-      <RailRow />
-      <footer className="relative pb-[40px] pt-[56px]">
-        <div className="ok-wrap">
-          <div className="grid grid-cols-2 gap-x-[32px] gap-y-[40px] md:grid-cols-4 lg:grid-cols-[1.5fr_repeat(4,minmax(0,1fr))] lg:gap-x-[24px]">
-            <div className="col-span-2 flex flex-col gap-[20px] md:col-span-4 lg:col-span-1">
-              <p className="max-w-[300px] text-[14px] leading-[20px] text-[var(--muted)]">A free, open-source alternative to expensive market platforms.</p>
-              <ul className="flex items-center gap-[8px]">
-                {SOCIAL.map(({ href, label, Icon }) => (
-                  <li key={label}>
-                    <a href={href} target="_blank" rel="noreferrer" aria-label={label} className="grid size-[40px] place-items-center rounded-[var(--r-btn)] border border-[var(--hairline-strong)] text-[var(--body)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">
-                      <Icon className="size-[17px]" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {COLUMNS.map((c) => (
-              <nav key={c.head} aria-label={c.head}>
-                <p className="ok-chip">{c.head}</p>
-                <ul className="mt-[16px] flex flex-col gap-[4px]">
-                  {c.links.map(([href, label]) => (
-                    <li key={label}>
-                      <Link href={href} {...ext(href)} className="inline-flex min-h-[44px] items-center text-[15px] leading-[22px] text-[var(--muted)] transition-colors duration-150 hover:text-[var(--ink)] md:min-h-[32px]">
-                        {label}
-                        {href.startsWith("http") && <LinkArrow external className="ml-[4px] !size-[14px] text-[var(--muted)]" />}
-                      </Link>
+    <footer>
+      <div className="os-container os-rule-t">
+        <Mark className="-left-1.5 -top-[7px]" />
+        <Mark className="-right-1.5 -top-[7px]" />
+        <div className="grid min-[996px]:grid-cols-12">
+          <div className="px-[var(--cell)] py-10 min-[996px]:col-span-7 min-[996px]:py-14">
+            <Link href="/" aria-label="OpenStock home" className="inline-block">
+              <Image src="/assets/images/logo.png" alt="OpenStock" width={750} height={140} sizes="360px" className="h-auto w-60 min-[996px]:w-[360px]" />
+            </Link>
+            <p className="os-read mt-5 max-w-[400px]">A free, open-source alternative to expensive market platforms.</p>
+            <ul className="mt-7 flex gap-2">
+              {SOCIALS.map(({ name, href, Icon }) => (
+                <li key={name}>
+                  <Button href={href} variant="secondary" ariaLabel={name} className="w-11 !px-0">
+                    <Icon />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <nav aria-label="Footer" className="grid grid-cols-2 border-[var(--line)] max-[995px]:border-t sm:grid-cols-3 min-[996px]:col-span-5 min-[996px]:border-l">
+            {COLUMNS.map((column, index) => (
+              <div key={column.name} className={`py-8 pl-[var(--cell)] pr-2 min-[996px]:py-14 ${index === 2 ? "max-sm:col-span-2 max-sm:border-t max-sm:border-[var(--line)]" : ""} ${index === 1 ? "max-sm:border-l max-sm:border-[var(--line)]" : ""}`}>
+                <p id={`footer-${column.name}`} className="os-label text-[var(--muted)]">
+                  {column.name}
+                </p>
+                <ul aria-labelledby={`footer-${column.name}`} className={`mt-3 grid gap-y-2 ${index === 2 ? "max-sm:grid-cols-2" : ""}`}>
+                  {column.links.map(([name, href]) => (
+                    <li key={name}>
+                      <TextLink href={href} tone="ink">
+                        {name}
+                      </TextLink>
                     </li>
                   ))}
                 </ul>
-              </nav>
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <section id="sponsors" aria-label="Sponsors" className="scroll-mt-[var(--nav-h)]">
+          <div className="os-rule-t relative flex flex-wrap items-center justify-between gap-4 px-[var(--cell)] py-6">
+            <Mark className="-left-1.5 -top-[7px]" />
+            <Mark className="-right-1.5 -top-[7px]" />
+            <p className="os-h4">
+              Keep market data <span className="os-accent">free for everyone</span>
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button href={LINKS.sponsorTiers}>
+                <HeartIcon />
+                Become a sponsor
+              </Button>
+              <Button href={LINKS.sponsorEmail} variant="secondary">
+                <MailIcon />
+                Talk with us
+              </Button>
+            </div>
+          </div>
+          <div className="os-rule-t grid min-[996px]:grid-cols-7">
+            {GROUPS.map(({ name, tier, span, grid }, index) => (
+              <div key={tier} className={`px-[var(--cell)] py-6 ${span} ${index === 1 ? "border-[var(--line)] max-[995px]:border-t min-[996px]:border-l" : ""}`}>
+                <p id={`sponsors-${tier}`} className="os-label text-[var(--muted)]">
+                  {name}
+                </p>
+                <ul aria-labelledby={`sponsors-${tier}`} className={`mt-3 grid grid-cols-2 gap-2 ${grid}`}>
+                  {sponsorsOf(tier).map((each) => (
+                    <li key={each.slug}>
+                      <SponsorTile sponsor={each} placement="footer" className="h-16 w-full px-3" />
+                    </li>
+                  ))}
+                  {Array.from({ length: openSlots(tier) }, (_, i) => (
+                    <li key={i}>
+                      <OpenSlotTile tier={tier} className="h-16 w-full" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </div>
-          <div className="mt-[48px] flex flex-col gap-[16px] border-t border-[var(--hairline)] pt-[24px] sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[14px] leading-[18px] text-[var(--muted)]">© {new Date().getFullYear()} Open Dev Society · AGPL-3.0</p>
-            <a href={ODS_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] w-fit items-center gap-[8px] text-[14px] leading-[18px] text-[var(--muted)] transition-colors hover:text-[var(--ink)] md:min-h-[32px]">
-              <img src="/assets/icons/odsLogo.svg" alt="" width={22} height={22} className="size-[22px]" />
-              An Open Dev Society initiative
-              <LinkArrow external className="!size-[14px]" />
+        </section>
+
+        <div className="os-rule-t os-label flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-[var(--cell)] py-6 text-[var(--muted)]">
+          <p>OpenStock shows market information. It is not financial advice.</p>
+          <p className="flex flex-wrap items-center gap-x-2">
+            <span>© {new Date().getFullYear()}</span>
+            <a href={LINKS.openDevSociety} rel="noopener" className="inline-flex items-center gap-2 text-[var(--ink)]">
+              <img src="/assets/icons/odsLogo.svg" alt="" width={20} height={20} loading="lazy" decoding="async" className="size-5" />
+              <span className="os-link os-link--ink">Open Dev Society</span>
             </a>
-          </div>
+            <span>· AGPL-3.0</span>
+          </p>
         </div>
-      </footer>
-    </>
+      </div>
+      {/* The rails end here, on the top edge of the printed listings. */}
+      <div data-wide className="relative">
+        <div className="os-container z-[1]">
+          <Mark className="-left-1.5 -top-[7px]" />
+          <Mark className="-right-1.5 -top-[7px]" />
+        </div>
+        <Reveal kind="wipe-right" className="h-32 overflow-clip bg-[var(--paper)] min-[996px]:h-52">
+          <img src="/site/footer-listings.webp" alt="" width={1600} height={383} loading="lazy" decoding="async" className="os-slide h-full w-[200%] max-w-none object-cover object-bottom min-[996px]:w-[115%]" />
+        </Reveal>
+      </div>
+    </footer>
   );
 }

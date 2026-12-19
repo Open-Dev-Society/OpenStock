@@ -1,6 +1,6 @@
-import Pair from "@/components/site/Pair";
-import RailSection from "@/components/site/RailSection";
-import { Accent, Board, Button, Heading, LinkArrow, ProductCard } from "@/components/site/primitives";
+import Pair from "@/components/site/legacy/Pair";
+import RailSection from "@/components/site/legacy/RailSection";
+import { Accent, Board, Button, Heading, LinkArrow, ProductCard } from "@/components/site/legacy/primitives";
 import { ANCHOR, HeroText, PROSE, RULE, SectionHead, WithToc, ext } from "@/components/site-pages/info/parts";
 import Toc from "@/components/site-pages/info/Toc";
 import { REPO_URL } from "@/lib/constants";

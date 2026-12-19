@@ -2,8 +2,8 @@
 /* eslint-disable @next/next/no-img-element */
 import type { ReactNode } from "react";
 import { Heart } from "lucide-react";
-import RailSection from "@/components/site/RailSection";
-import { Accent, Button, Heading, Kicker, Lede, cx } from "@/components/site/primitives";
+import RailSection from "@/components/site/legacy/RailSection";
+import { Accent, Button, Heading, Kicker, Lede, cx } from "@/components/site/legacy/primitives";
 import { SPONSOR_CONTACT_EMAIL, SPONSOR_TIERS, type Sponsor, type SponsorTierId } from "@/lib/sponsors";
 
 export const MAILTO = `mailto:${SPONSOR_CONTACT_EMAIL}?subject=Sponsoring%20OpenStock`;

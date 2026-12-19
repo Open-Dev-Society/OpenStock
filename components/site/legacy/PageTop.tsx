@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Heading, Kicker, Lede } from "@/components/site/primitives";
-import RailSection from "@/components/site/RailSection";
+import { Heading, Kicker, Lede } from "@/components/site/legacy/primitives";
+import RailSection from "@/components/site/legacy/RailSection";
 
 /**
  * A page's opening block, as the landing's hero: kicker, h1 and lede on the left, page buttons (children) on the

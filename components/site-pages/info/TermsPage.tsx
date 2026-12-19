@@ -1,7 +1,7 @@
 import { Check, TriangleAlert, X } from "lucide-react";
-import Pair from "@/components/site/Pair";
-import RailSection from "@/components/site/RailSection";
-import { Accent, Board, Heading } from "@/components/site/primitives";
+import Pair from "@/components/site/legacy/Pair";
+import RailSection from "@/components/site/legacy/RailSection";
+import { Accent, Board, Heading } from "@/components/site/legacy/primitives";
 import { ANCHOR, HeroText, LINK, PROSE, RULE, SectionHead, WithToc } from "@/components/site-pages/info/parts";
 import Toc from "@/components/site-pages/info/Toc";
 

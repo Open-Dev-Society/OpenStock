@@ -32,8 +32,8 @@ export const TIER_COLOR: Record<SponsorTierId, string> = {
 };
 export const tierBorder = (tier: SponsorTierId) => `color-mix(in oklch, ${TIER_COLOR[tier]} 55%, transparent)`;
 
-// Registered accounts on the hosted app (13K+ as of September 2026). Update from the user collection count.
-export const REGISTERED_USERS = '13,000+';
+// Registered accounts on the hosted app (15,689 on 20 December 2026). Update from the user collection count.
+export const REGISTERED_USERS = '15,000+';
 
 // Partners share the app sidebar; the Partner tier sells exactly this many slots.
 export const SIDEBAR_SPONSOR_SLOTS = 3;

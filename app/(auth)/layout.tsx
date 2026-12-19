@@ -8,6 +8,7 @@ import { getRepoStats } from "@/lib/github";
 import SiteRoot from "@/components/site/SiteRoot";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
+import { SignedInNote } from "@/components/site/signed-in";
 import { SocialProviders } from "@/components/site-pages/auth/fields";
 
 // The auth pages in the public-site kit (components/site, scoped to SiteRoot's wrapper), with the marketing
@@ -27,6 +28,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
     return (
         <NextIntlClientProvider>
             <HtmlLang locale={locale} />
+            <SignedInNote on={false} />
             <SiteRoot>
                 <SiteHeader stars={repo?.stars} />
                 <main>

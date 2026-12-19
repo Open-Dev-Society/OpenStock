@@ -1,9 +1,9 @@
 // Plain <img>: small sponsor logos at fixed sizes, nothing for next/image to gain.
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { Plus } from "lucide-react";
 import SponsorLink from "@/components/sponsors/SponsorLink";
 import { ACTIVE_SPONSORS, SPONSOR_TIERS, type Sponsor, type SponsorPlacement, type SponsorTierId } from "@/lib/sponsors";
+import { PlusIcon } from "./icons";
 
 // Each logo's own size, so its box is right before it loads. Every logo in lib/sponsors.ts is drawn for dark grounds,
 // except the white badges (logo === banner), which are shown whole as their own white tile.
@@ -25,62 +25,56 @@ export const openSlots = (tier: SponsorTierId) => {
   return slots ? Math.max(0, slots - sponsorsOf(tier).length) : 1;
 };
 
-/** An open slot, the same size as a sponsor tile (the parent sets it): a dashed hairline, a plus, "Your logo here". */
+const TILE = "flex items-center justify-center rounded-[var(--os-radius-control)] border transition-[border-color,color,transform] duration-[var(--os-dur-short)] hover:border-[var(--accent)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
+
+/**
+ * An open slot, the same size as a sponsor tile (the parent sets it): a dashed line, a plus, "Your logo here". It links
+ * to its tier on /sponsor. The app's sidebar uses it too, so it leans only on names both sides have.
+ */
 export function OpenSlotTile({ tier, named, className = "", label = "Your logo here" }: { tier: SponsorTierId; /** add a line naming the tier */ named?: boolean; className?: string; /** translated pages (the app sidebar) pass their own */ label?: string }) {
   return (
     <Link
       href={`/sponsor#tier-${tier}`}
       aria-label={`Open ${TIER_LABEL[tier]} slot: become a sponsor`}
-      className={`flex flex-col items-center justify-center gap-[6px] rounded-[12px] border border-dashed border-[var(--hairline-strong)] text-center text-[var(--muted)] transition-colors duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] ${className}`}
+      className={`${TILE} flex-col gap-1 border-dashed border-[var(--line-strong)] text-center text-[var(--muted)] hover:text-[var(--accent)] ${className}`}
     >
-      <Plus aria-hidden strokeWidth={2} className="size-[18px]" />
+      <PlusIcon className="size-4" />
       <span className="text-[13px] font-medium leading-[18px]">{label}</span>
-      {named && <span className="ok-axis">Open {TIER_LABEL[tier]} slot</span>}
+      {named && <span className="text-[13px] leading-[18px]">Open {TIER_LABEL[tier]} slot</span>}
     </Link>
   );
 }
 
 /**
- * A sponsor's tile: every one the same size within a group (the parent sets it with className), the logo centred at
- * one optical height on a quiet black card with a hairline, emerald only on hover and focus. A white badge sits flush
- * as the tile. Links through /go/[slug] with the placement, so the click is counted.
+ * A sponsor's tile: every one the same size within a group (the parent sets it with className), the logo centred at one
+ * optical height. A white badge is its own white tile. It is a SponsorLink, so the click is counted for `placement`.
  */
 export function SponsorTile({ sponsor, placement, className = "" }: { sponsor: Sponsor; placement: SponsorPlacement; className?: string }) {
-  const [w, h] = SIZE[sponsor.slug] ?? [];
   const badge = isBadge(sponsor);
   return (
     <SponsorLink
       sponsor={sponsor}
       placement={placement}
       title={`Visit ${sponsor.name}`}
-      className={`flex items-center justify-center gap-[10px] rounded-[12px] border transition-colors duration-150 ${badge ? "border-white bg-white hover:border-[var(--accent)]" : "border-[var(--hairline-strong)] bg-[var(--bg)] hover:border-[var(--accent)]"} ${className}`}
+      className={`${TILE} ${badge ? "border-white bg-white" : "border-[var(--line)] bg-[var(--surface)]"} ${className}`}
     >
-      {badge ? (
-        <img src={sponsor.logo} alt={sponsor.name} width={w} height={h} loading="lazy" decoding="async" className="h-full max-h-[64px] w-auto max-w-full object-contain" />
-      ) : sponsor.iconOnly || !sponsor.logo ? (
-        <>
-          {sponsor.logo && <img src={sponsor.logo} alt="" width={w} height={h} loading="lazy" decoding="async" className="h-[24px] w-auto" />}
-          <span className="font-[family-name:var(--font-text)] text-[17px] font-semibold tracking-[-0.01em] text-[var(--ink)]">{sponsor.name}</span>
-        </>
-      ) : (
-        <img src={sponsor.logo} alt={sponsor.name} width={w} height={h} loading="lazy" decoding="async" className="h-[24px] w-auto max-w-[78%] object-contain" />
-      )}
+      <SponsorMark sponsor={sponsor} size={badge ? "badge" : "sm"} />
     </SponsorLink>
   );
 }
 
-
-/** A sponsor's mark at feature size, left aligned (the landing's partner panels): the logo, or the mark and the name. */
-export function SponsorMark({ sponsor, size = "md" }: { sponsor: Sponsor; size?: "sm" | "md" }) {
+/** A sponsor's mark: the logo, or the mark and the name. "md" is feature size. */
+export function SponsorMark({ sponsor, size = "md" }: { sponsor: Sponsor; size?: "badge" | "sm" | "md" }) {
   const [w, h] = SIZE[sponsor.slug] ?? [];
-  const sm = size === "sm";
+  const img = { width: w, height: h, loading: "lazy", decoding: "async" } as const;
+  const md = size === "md";
   if (sponsor.iconOnly || !sponsor.logo) {
     return (
-      <span className={`flex items-center ${sm ? "gap-[10px]" : "gap-[12px]"}`}>
-        {sponsor.logo && <img src={sponsor.logo} alt="" width={w} height={h} loading="lazy" decoding="async" className={sm ? "h-[24px] w-auto" : "h-[32px] w-auto"} />}
-        <span className={`font-[family-name:var(--font-text)] ${sm ? "text-[19px]" : "text-[26px]"} font-semibold tracking-[-0.02em] text-[var(--ink)]`}>{sponsor.name}</span>
+      <span className={`flex items-center ${md ? "gap-3" : "gap-2"}`}>
+        {sponsor.logo && <img src={sponsor.logo} alt="" {...img} className={md ? "h-8 w-auto" : "h-6 w-auto"} />}
+        <span className={`font-medium tracking-[-0.012em] text-[var(--ink)] ${md ? "text-[24px] leading-8" : "text-[15px] leading-6"}`}>{sponsor.name}</span>
       </span>
     );
   }
-  return <img src={sponsor.logo} alt={sponsor.name} width={w} height={h} loading="lazy" decoding="async" className={`${sm ? "h-[24px]" : "h-[36px]"} w-auto max-w-full object-contain object-left`} />;
+  return <img src={sponsor.logo} alt={sponsor.name} {...img} className={`w-auto max-w-full object-contain ${size === "badge" ? "h-10" : md ? "h-9" : "h-6"}`} />;
 }

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Star } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import Pair from "@/components/site/Pair";
-import RailSection from "@/components/site/RailSection";
-import { Accent, Heading, Lede } from "@/components/site/primitives";
+import Pair from "@/components/site/legacy/Pair";
+import RailSection from "@/components/site/legacy/RailSection";
+import { Accent, Heading, Lede } from "@/components/site/legacy/primitives";
 import OpenDevSocietyBranding from "@/components/OpenDevSocietyBranding";
 import "@/components/site-pages/auth/auth.css";
 

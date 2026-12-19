@@ -1,11 +1,11 @@
 import { Bell, CandlestickChart, Command, FileText, Github, GitPullRequest, Grid3x3, HeartHandshake, Languages, ListChecks, MailOpen, MessagesSquare, Star } from "lucide-react";
 import { MarketDial, MarketStatus } from "@/components/landing/MarketClock";
 import ProductPreview from "@/components/landing/ProductPreview";
-import RailSection from "@/components/site/RailSection";
-import Pair from "@/components/site/Pair";
-import SponsorBand from "@/components/site/SponsorBand";
+import RailSection from "@/components/site/legacy/RailSection";
+import Pair from "@/components/site/legacy/Pair";
+import SponsorBand from "@/components/site/legacy/SponsorBand";
 import { SponsorMark } from "@/components/site/sponsor-bits";
-import { Accent, Board, Button, DotFigure, Heading, Kicker, Lede, LinkArrow, Slant } from "@/components/site/primitives";
+import { Accent, Board, Button, DotFigure, Heading, Kicker, Lede, LinkArrow, Slant } from "@/components/site/legacy/primitives";
 import SponsorLink from "@/components/sponsors/SponsorLink";
 import { formatCount, getRepoStats } from "@/lib/github";
 import { ACTIVE_SPONSORS, REGISTERED_USERS, type Sponsor } from "@/lib/sponsors";
