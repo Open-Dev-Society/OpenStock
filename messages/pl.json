@@ -253,7 +253,7 @@
     "quotesSub": "Liderzy według grup · {market}",
     "storiesTitle": "Najważniejsze wiadomości",
     "storiesSub": "Najnowsze na początku",
-    "sub": "{market} · {status, select, open {rynek otwarty} other {rynek zamknięty}} · {feed, select, live {dane na żywo} delayed {dane opóźnione} other {dane na koniec dnia}}",
+    "sub": "{status, select, open {rynek otwarty} other {rynek zamknięty}} · {feed, select, live {dane na żywo} delayed {dane opóźnione} other {dane na koniec dnia}}",
     "pulseSubTradingView": "{feed, select, live {Notowania na żywo z TradingView} delayed {Opóźnione notowania z TradingView} other {Notowania na koniec dnia z TradingView}}"
   },
   "MarketSwitcher": {
@@ -545,7 +545,7 @@
     "watching": "Obserwujesz"
   },
   "WatchlistPage": {
-    "title": "Lista obserwowanych",
+    "title": "Lista <accent>obserwowanych</accent>",
     "addSymbol": "Dodaj symbol",
     "symbolsTitle": "Symbole",
     "symbolsSub": "Kliknij wiersz, żeby zobaczyć wykresy, analizę techniczną i dane finansowe",

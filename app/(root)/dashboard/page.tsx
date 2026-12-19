@@ -47,10 +47,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
     return (
         <>
-            <header className="page-head">
+            <header className="page-head ruled">
                 <div>
-                    <h1 className="page-title">{t('title')}</h1>
-                    <p className="page-sub">{t('sub', { market: name, status: open ? 'open' : 'closed', feed })}</p>
+                    <h1 className="page-title">{t('title')} <span className="accent">{name}</span></h1>
+                    <p className="page-sub">{t('sub', { status: open ? 'open' : 'closed', feed })}</p>
                 </div>
             </header>
 
@@ -67,11 +67,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 </Suspense>
             </section>
 
-            <div key={market.id} className="flex flex-col gap-3">
-                <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div key={market.id} className="flex flex-col gap-4">
+                <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                     {market.yahoo ? (
                         <Panel title={t('moversTitle')}>
-                            <YahooMovers market={market} />
+                            <YahooMovers market={market} count={12} />
                         </Panel>
                     ) : (
                         <Panel title={t('leadersTitle')}>
@@ -79,7 +79,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                         </Panel>
                     )}
                     {heatmap ? (
-                        <Panel title={heatmap.title}>
+                        <Panel title={heatmap.title} bodyClassName="tv-lighten">
                             <TradingViewWidget scriptUrl={`${scriptUrl}${heatmap.script}`} config={heatmap.config} height={560} allowExpand labels={expandLabels} />
                         </Panel>
                     ) : (
@@ -91,7 +91,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                     )}
                 </div>
 
-                <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                     {heatmap && (
                         <Panel title={t('quotesTitle')} bodyClassName="tv-fade">
                             <TradingViewWidget scriptUrl={`${scriptUrl}market-quotes.js`} config={marketQuotesConfig(groups, locale)} height={560} />

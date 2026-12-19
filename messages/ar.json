@@ -239,7 +239,7 @@
   },
   "Dashboard": {
     "title": "السوق",
-    "sub": "{market} · {status, select, open {مفتوح الآن} other {مغلق الآن}} · {feed, select, live {بيانات مباشرة} delayed {بيانات متأخرة} other {بيانات إغلاق اليوم}}",
+    "sub": "{status, select, open {مفتوح الآن} other {مغلق الآن}} · {feed, select, live {بيانات مباشرة} delayed {بيانات متأخرة} other {بيانات إغلاق اليوم}}",
     "pulseTitle": "النبض",
     "pulseSubFinnhub": "أسعارنا المشتركة عبر Finnhub",
     "pulseSubYahoo": "أسعار متأخرة عبر Yahoo Finance",
@@ -545,7 +545,7 @@
     "watching": "المتابعة"
   },
   "WatchlistPage": {
-    "title": "قائمة المتابعة",
+    "title": "قائمة <accent>المتابعة</accent>",
     "symbolCount": "{count, plural, zero {لا رموز} one {رمز واحد} two {رمزان} few {# رموز} many {# رمزًا} other {# رمز}}",
     "addSymbol": "أضف رمز",
     "symbolsTitle": "رمز",
