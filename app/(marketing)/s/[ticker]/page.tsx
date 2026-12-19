@@ -58,6 +58,7 @@ const INSIDE = [
     { name: 'Technicals', what: 'Oscillators and moving averages' },
     { name: 'News', what: 'Recent headlines' },
     { name: 'Financials', what: 'Income, margins and cash flow' },
+    { name: 'Your watchlist', what: 'Up to 50 companies, in named lists' },
 ];
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
@@ -105,8 +106,8 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
             { name: 'Sector', value: <TextLink href={`/s#${sectorAnchor(ticker.sector)}`} tone="ink">{ticker.sector}</TextLink> },
             { name: 'Industry', value: ticker.subIndustry },
             { name: 'Index', value: ticker.indexes.map(indexLabel).join(', ') },
-            { name: 'Latest annual report', value: edgar?.annual ? `${edgar.annual.form}, ${shortDate(edgar.annual.filed)}` : 'Not listed' },
-            { name: 'Latest quarterly report', value: edgar?.quarterly ? `${edgar.quarterly.form}, ${shortDate(edgar.quarterly.filed)}` : 'Not listed' },
+            { name: 'Annual report', value: edgar?.annual ? `${edgar.annual.form}, ${shortDate(edgar.annual.filed)}` : 'Not listed' },
+            { name: 'Quarterly report', value: edgar?.quarterly ? `${edgar.quarterly.form}, ${shortDate(edgar.quarterly.filed)}` : 'Not listed' },
         ] : [{ name: 'Ticker', value: symbol }]),
     ];
     const total = ticker ? 2 : 1;

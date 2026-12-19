@@ -38,11 +38,13 @@ export function Locked({ symbol, inside }: { readonly symbol: string; readonly i
   const next = `?next=${encodeURIComponent(fullPage(symbol))}`;
   return (
     <div className="relative isolate flex h-full flex-col justify-between gap-6 overflow-hidden p-[var(--cell)] min-[996px]:min-h-[516px]">
-      <AsciiField columns={96} rows={11} fade="down" className="absolute inset-x-0 top-0 -z-10 !opacity-20" />
+      <AsciiField columns={34} rows={9} fade="left" className="absolute right-0 top-0 -z-10 max-[767px]:hidden" />
       <SectionHeading accent={signedIn ? "is in your dashboard." : "Sign in to open it."} className="max-w-[560px] pb-2">
         {signedIn ? "The full page" : "The full page is free."}
+        <br />
       </SectionHeading>
-      <ul className="grid gap-x-8 border-b border-[var(--line)] bg-[var(--paper)] min-[640px]:grid-cols-2">
+      {/* On a phone the buttons come first: the list has nothing to press */}
+      <ul className="grid gap-x-8 max-[639px]:order-last border-b border-[var(--line)] bg-[var(--paper)] min-[640px]:grid-cols-2">
         {inside.map((each) => (
           <li key={each.name} className="border-t border-[var(--line)] py-2.5">
             <p className="text-[16px] font-medium leading-6">{each.name}</p>
