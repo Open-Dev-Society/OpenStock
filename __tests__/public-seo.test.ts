@@ -184,7 +184,6 @@ describe('public pages do not call Finnhub', () => {
             'components/seo/TradingViewEmbed.tsx',
             'components/site-pages/info/cells.tsx',
             'components/site-pages/info/guides.tsx',
-            'components/site-pages/stocks/parts.tsx',
             'components/site-pages/stocks/Finder.tsx',
             'components/site-pages/stocks/find.ts',
             'components/site-pages/stocks/stock-pages.css',
