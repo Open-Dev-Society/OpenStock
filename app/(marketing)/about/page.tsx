@@ -19,7 +19,7 @@ export const metadata = {
 const PRINCIPLES = [
   {
     title: "Open access",
-    body: "No paywall on the core. Charts, watchlists and research stay free for everyone, and self-hosting unlocks everything.",
+    body: "Charts, watchlists and research come with a free account, and self-hosting unlocks everything.",
     link: "Browse the stock pages",
     href: LINKS.stocks,
   },

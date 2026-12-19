@@ -53,7 +53,7 @@ export default function Hero() {
             <span className="os-desc whitespace-nowrap !text-[var(--ink)]">registered users</span>
           </p>
           <p className="os-desc">
-            <b>Open any company.</b> Star it to start your list. No account needed.
+            <b>Star a company to start your list.</b> A free account opens its full page.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button href={LINKS.getStarted}>Get started free</Button>

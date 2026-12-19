@@ -53,10 +53,10 @@ const QUESTIONS: ReadonlyArray<Question> = [
   },
   {
     ask: "Do I need an account?",
-    short: "Only for lists",
+    short: "A free one",
     answer: (
       <>
-        <b>Not to look around.</b> <TextLink href={LINKS.stocks} inline>Stock pages</TextLink> for every S&amp;P 500 and Nasdaq-100 company are open to all. A free account keeps your watchlist of up to 50 stocks, and ten named lists.
+        <b>Yes, and it&apos;s free.</b> Look through <TextLink href={LINKS.stocks} inline>every S&amp;P 500 and Nasdaq-100 company</TextLink> first. Your account opens the full pages, and keeps a watchlist of up to 50 stocks and ten named lists.
       </>
     ),
   },

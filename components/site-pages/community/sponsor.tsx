@@ -110,11 +110,11 @@ function Backers() {
               </SponsorLink>
             </li>
           )),
-          ...Array.from({ length: tier === "partner" || tier === "company" ? openSlots(tier) : 0 }, (_, index) => (
-            <li key={`${tier}-${index}`} className="os-rule-b p-3">
+          (tier === "partner" || tier === "company") && openSlots(tier) > 0 && (
+            <li key={tier} className="os-rule-b p-3">
               <OpenSlotTile tier={tier} named className="min-h-20" />
             </li>
-          )),
+          ),
         ])}
       </ul>
       <div className="os-container os-rule-b">

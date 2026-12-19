@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Button, Segmented } from "@/components/site/controls";
 import { SearchIcon } from "@/components/site/icons";
+import { useSignedIn } from "@/components/site/signed-in";
 import { StarButton, useYourList } from "@/components/site/your-list";
 import CompanyLogo from "@/components/stocks/CompanyLogo";
 import { COMPANIES, companyOf, stockPage, tvSymbol, type Company } from "./companies";
@@ -136,6 +137,7 @@ const PAGE_OPTIONS = (Object.keys(PAGES) as Page[]).map((value) => ({ value, lab
 
 export function PagesView() {
   const [symbol, setSymbol] = useState<Page>("AAPL");
+  const signedIn = useSignedIn();
   const company = companyOf(symbol) ?? COMPANIES[0];
   const { sector, yearEnds, incorporated } = PAGES[symbol];
   const facts = [
@@ -148,7 +150,7 @@ export function PagesView() {
     <div className="os-view flex h-full flex-col">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-[var(--cell)] py-3">
         <Segmented label="Company" value={symbol} onChange={setSymbol} className="!bg-[var(--paper)]" options={PAGE_OPTIONS} />
-        <Button href={stockPage(symbol)} variant="secondary" className="!bg-[var(--control)]">
+        <Button href={signedIn ? `/stocks/${symbol}` : `/sign-in?next=/stocks/${symbol}`} variant="secondary" className="!bg-[var(--control)]">
           Open the {symbol} page
         </Button>
       </div>

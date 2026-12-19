@@ -10,13 +10,13 @@ import { Mark, SectionDivider, SectionHeading } from "@/components/site/frame";
 import { HeartIcon } from "@/components/site/icons";
 import { LINKS } from "@/components/site/links";
 import { Reveal } from "@/components/site/reveal";
-import { OpenSlotTile, SponsorTile, TierTag, openSlots, sponsorsOf } from "@/components/site/sponsor-bits";
+import { OpenSlotTile, SponsorTile, TIER_LABEL, TierTag, openSlots, sponsorsOf } from "@/components/site/sponsor-bits";
 import { CONTRIBUTORS } from "@/lib/changelog";
 import { GOOD_FIRST_ISSUES_URL } from "@/lib/constants";
 import styles from "./community.module.css";
 
 const MANIFESTO =
-  "Following your own money, or your coursework, should not need a subscription. So every page here is open. The code is public: check what it does, change it, or run it yourself. It stays free because people build it and back it.".split(" ");
+  "Following your own money, or your coursework, should not need a subscription. So it all starts with a free account. The code is public: check what it does, change it, or run it yourself. It stays free because people build it and back it.".split(" ");
 
 /** Everyone with a merged pull request in the changelog's credits, the most first. */
 const CODERS = CONTRIBUTORS.filter(({ prs }) => prs.length > 0);
@@ -28,8 +28,8 @@ const TIERS = ["partner", "company"] as const;
 const SPONSORS = TIERS.flatMap(sponsorsOf);
 
 const CELL = "bg-[var(--paper)]";
-// The last of an odd row takes the space left, so no bare gap shows
-const SPONSOR_CELL = `${CELL} flex flex-col gap-3 p-3 max-[995px]:last:col-span-2`;
+// Two, four or seven to a row. The last row stretches, so no bare gap shows however many sponsors there are
+const SPONSOR_CELL = `${CELL} flex min-w-0 grow basis-[calc((100%-1px)/2)] flex-col gap-3 p-3 min-[640px]:basis-[calc((100%-3px)/4)] min-[996px]:basis-[calc((100%-6px)/7)]`;
 const LINK_CELL = "os-row-hover flex size-full p-4 focus-visible:-outline-offset-2";
 
 function Person({ handle, pulls, lead, column }: { readonly handle: string; readonly pulls: number; readonly lead: boolean; readonly column: number }) {
@@ -139,7 +139,7 @@ export default function Community() {
           </div>
 
           {/* Partner then Company, each ending in its open slots */}
-          <ul className="grid grid-cols-2 gap-px min-[640px]:grid-cols-4 min-[996px]:grid-cols-7">
+          <ul className="flex flex-wrap gap-px">
             {TIERS.flatMap((tier) => [
               ...sponsorsOf(tier).map((sponsor) => (
                 <li key={sponsor.slug} className={SPONSOR_CELL}>
@@ -147,12 +147,14 @@ export default function Community() {
                   <SponsorTile sponsor={sponsor} placement="landing" className="h-16 w-full px-2" />
                 </li>
               )),
-              ...Array.from({ length: openSlots(tier) }, (_, index) => (
-                <li key={`${tier}-${index}`} className={SPONSOR_CELL}>
-                  <TierTag tier={tier} open />
+              openSlots(tier) > 0 && (
+                <li key={tier} className={SPONSOR_CELL}>
+                  <TierTag tier={tier} open>
+                    {openSlots(tier) > 1 ? `${TIER_LABEL[tier]}, ${openSlots(tier)} open` : undefined}
+                  </TierTag>
                   <OpenSlotTile tier={tier} className="h-16 w-full" />
                 </li>
-              )),
+              ),
             ])}
           </ul>
 

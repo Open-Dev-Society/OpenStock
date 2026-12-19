@@ -9,17 +9,11 @@ import { Button } from "./controls";
 import { LINKS } from "./links";
 import { OpenSlotTile, SponsorTile, TierTag, openSlots, sponsorsOf } from "./sponsor-bits";
 
+// Partners alternate left and right, so up to six stand three a side. One tile stands for every open slot, on the
+// shorter side, left on a tie.
 const PARTNERS = sponsorsOf("partner");
-const OPEN = openSlots("partner");
-// Partners alternate left and right; the open slots fill the shorter side first, left on a tie.
-const SIDES = (() => {
-  const sides = [0, 1].map((side) => ({ partners: PARTNERS.filter((_, i) => i % 2 === side), open: 0 }));
-  for (let i = 0; i < OPEN; i++) {
-    const [left, right] = sides.map((each) => each.partners.length + each.open);
-    sides[left <= right ? 0 : 1].open++;
-  }
-  return sides;
-})();
+const SIDES = [0, 1].map((side) => PARTNERS.filter((_, i) => i % 2 === side));
+const OPEN_SIDE = openSlots("partner") === 0 ? undefined : SIDES[0].length <= SIDES[1].length ? 0 : 1;
 
 export default function SiteRails() {
   const [aside, setAside] = useState(false);
@@ -27,8 +21,8 @@ export default function SiteRails() {
     let frame = 0;
     const read = () => {
       frame = 0;
-      const top = window.innerHeight / 2 - 140;
-      const bottom = window.innerHeight / 2 + 140;
+      const top = window.innerHeight / 2 - 150;
+      const bottom = window.innerHeight / 2 + 150;
       setAside(
         Array.from(document.querySelectorAll("[data-wide]")).some((each) => {
           const box = each.getBoundingClientRect();
@@ -50,7 +44,7 @@ export default function SiteRails() {
   }, []);
   return (
     <>
-      {SIDES.map(({ partners, open }, side) => (
+      {SIDES.map((partners, side) => (
         <aside
           key={side}
           aria-label={side === 0 ? "Partners" : "More partners"}
@@ -66,14 +60,14 @@ export default function SiteRails() {
                 <SponsorTile sponsor={each} placement="rail" className="h-16 w-full px-2" />
               </li>
             ))}
-            {Array.from({ length: open }, (_, i) => (
-              <li key={i}>
-                <OpenSlotTile tier="partner" className="h-16 w-full" />
+            {side === OPEN_SIDE && (
+              <li>
+                <OpenSlotTile tier="partner" count className="h-[72px] w-full" />
               </li>
-            ))}
+            )}
             <li>
               <Button href={LINKS.sponsorTiers} variant="secondary" size="small" className="w-full !px-1">
-                {open > 0 ? "Become a partner" : "Sponsor"}
+                {side === OPEN_SIDE ? "Become a partner" : "Sponsor"}
               </Button>
             </li>
           </ul>

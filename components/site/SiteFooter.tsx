@@ -96,14 +96,14 @@ export default function SiteFooter() {
                 <ul aria-labelledby={`sponsors-${tier}`} className={`mt-3 grid grid-cols-2 gap-2 ${grid}`}>
                   {sponsorsOf(tier).map((each) => (
                     <li key={each.slug}>
-                      <SponsorTile sponsor={each} placement="footer" className="h-16 w-full px-3" />
+                      <SponsorTile sponsor={each} placement="footer" className="h-full min-h-16 w-full px-3" />
                     </li>
                   ))}
-                  {Array.from({ length: openSlots(tier) }, (_, i) => (
-                    <li key={i}>
-                      <OpenSlotTile tier={tier} className="h-16 w-full" />
+                  {openSlots(tier) > 0 && (
+                    <li>
+                      <OpenSlotTile tier={tier} count className="h-full min-h-16 w-full py-1" />
                     </li>
-                  ))}
+                  )}
                 </ul>
               </div>
             ))}

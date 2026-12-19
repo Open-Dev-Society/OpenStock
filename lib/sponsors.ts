@@ -37,7 +37,7 @@ export const tierBorder = (tier: SponsorTierId) => `color-mix(in srgb, ${TIER_CO
 export const REGISTERED_USERS = '15,000+';
 
 // Partners share the app sidebar; the Partner tier sells exactly this many slots.
-export const SIDEBAR_SPONSOR_SLOTS = 3;
+export const SIDEBAR_SPONSOR_SLOTS = 6;
 
 export const SPONSOR_TIERS: {
     id: SponsorTierId;
@@ -65,8 +65,8 @@ export const SPONSOR_TIERS: {
     },
     {
         id: 'partner', name: 'Partner', monthly: 500, slots: SIDEBAR_SPONSOR_SLOTS,
-        blurb: 'The most visible spots in OpenStock, limited to three.',
-        perks: ['Everything in Company', `One of three sponsor slots in the app sidebar, seen by ${REGISTERED_USERS} registered users`, 'Logo on the landing page'],
+        blurb: `The most visible spots in OpenStock, limited to ${SIDEBAR_SPONSOR_SLOTS}.`,
+        perks: ['Everything in Company', `One of ${SIDEBAR_SPONSOR_SLOTS} sponsor slots in the app sidebar, seen by ${REGISTERED_USERS} registered users`, 'Logo on the landing page'],
     },
 ];
 

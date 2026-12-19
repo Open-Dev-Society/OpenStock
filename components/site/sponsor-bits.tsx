@@ -53,20 +53,27 @@ const tierStyle = (tier?: SponsorTierId) => ({ "--tier": tier ? TIER_COLOR[tier]
 const TILE = "flex items-center justify-center rounded-[var(--os-radius-control)] border transition-[border-color,color,transform] duration-[var(--os-dur-short)] hover:border-[var(--tier)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
 
 /**
- * An open slot, the same size as a sponsor tile (the parent sets it): a dashed line, a plus, "Your logo here". It links
+ * A tier's open slots, one tile however many are left, the same size as a sponsor tile (the parent sets it): a dashed line, a plus, "Your logo here". It links
  * to its tier on /sponsor. The app's sidebar uses it too, so it leans only on names both sides have.
  */
-export function OpenSlotTile({ tier, named, className = "", label = "Your logo here" }: { tier: SponsorTierId; /** name the tier under it */ named?: boolean; className?: string; /** translated pages (the app sidebar) pass their own */ label?: string }) {
+export function OpenSlotTile({ tier, named, count, className = "", label = "Your logo here" }: { tier: SponsorTierId; /** name the tier under it */ named?: boolean; /** say how many are left, when it is more than one */ count?: boolean; className?: string; /** translated pages (the app sidebar) pass their own */ label?: string }) {
+  const left = openSlots(tier);
   return (
     <Link
       href={`/sponsor#tier-${tier}`}
-      aria-label={`Open ${TIER_LABEL[tier]} slot: become a sponsor`}
+      aria-label={left > 1 ? `${left} ${TIER_LABEL[tier]} slots open: become a sponsor` : `Open ${TIER_LABEL[tier]} slot: become a sponsor`}
       style={tierStyle(tier)}
       className={`${TILE} flex-col gap-1 border-dashed border-[var(--tier-line)] text-center text-[var(--muted)] hover:text-[var(--tier)] ${className}`}
     >
       <PlusIcon className="size-4" />
       <span className="text-[13px] font-medium leading-[18px]">{label}</span>
-      {named && <TierTag tier={tier} open className="mt-1" />}
+      {named ? (
+        <TierTag tier={tier} open className="mt-1">
+          {left > 1 ? `${TIER_LABEL[tier]}, ${left} open` : undefined}
+        </TierTag>
+      ) : (
+        count && left > 1 && <span className="font-[family-name:var(--font-jetbrains),monospace] text-[12px] leading-4 text-[var(--tier)]">{left} open</span>
+      )}
     </Link>
   );
 }

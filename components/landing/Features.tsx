@@ -27,7 +27,7 @@ const FEATURES: ReadonlyArray<Feature> = [
   { name: "Watchlist", lead: "Star up to 50 stocks.", rest: "Sort them into ten named lists if you like.", share: 1, enter: "wipe-right", view: () => <WatchlistView /> },
   { name: "Alerts", lead: "Pick a price or an average.", rest: "You get an email when it crosses.", share: 1.5, enter: "fade", view: (active) => <AlertView active={active} /> },
   { name: "Charts", lead: "TradingView, full screen.", rest: "With candles, technicals, financials and what people say about the stock.", share: 1, enter: "wipe-up", view: () => <ChartView /> },
-  { name: "Company pages", lead: "Read them without an account.", rest: "With a chart and SEC filings.", share: 1, enter: "wipe-left", view: () => <PagesView /> },
+  { name: "Company pages", lead: "Everything on one page.", rest: "Chart, financials and SEC filings, with a free account.", share: 1, enter: "wipe-left", view: () => <PagesView /> },
   { name: "Monday digest", lead: "One email a week.", rest: "AI sums up the news on what you watch.", share: 1.2, enter: "wipe-down", view: () => <DigestView /> },
 ];
 

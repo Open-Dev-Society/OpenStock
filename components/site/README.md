@@ -17,7 +17,7 @@ import { Button } from "@/components/site/controls";
 import { Reveal } from "@/components/site/reveal";
 import { LINKS } from "@/components/site/links";
 
-<PageHead title="Every US stock," accent="on one page." lead={<><b>Search 518 companies.</b> Open one to read its filings.</>}>
+<PageHead title="Every US stock," accent="on one page." lead={<><b>Search 518 companies.</b> A free account opens its full page.</>}>
   <Button href={LINKS.getStarted}>Get started free</Button>
 </PageHead>
 <section className="os-section">
