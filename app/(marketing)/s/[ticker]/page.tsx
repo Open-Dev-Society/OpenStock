@@ -45,21 +45,34 @@ function subject(raw: string) {
 const exchangeOf = (tvSymbol: string) => (tvSymbol.includes(':') ? tvSymbol.split(':')[0] : '');
 
 function listingIntro(symbol: string, tvSymbol: string) {
-    return `${symbol} is listed on ${exchangeOf(tvSymbol) || 'an exchange outside the US'}. Its ${isChartEmbeddable(tvSymbol) ? 'chart, ' : ''}technicals, news and financials open with a free OpenStock account. This page does not include a price quote.`;
+    return `${symbol} is listed on ${exchangeOf(tvSymbol) || 'an exchange outside the US'}. Its ${isChartEmbeddable(tvSymbol) ? 'chart, ' : ''}technicals, company profile and financials open with a free OpenStock account. This page does not include a price quote.`;
 }
 
 const pageTitle = (ticker: UsTicker | undefined, symbol: string) =>
     ticker ? `${ticker.name} (${ticker.symbol}) stock: sector, index and latest SEC reports` : `${symbol} stock`;
 
-// What the signed-in page holds. Email alerts depend on the deployment, so the line says which.
-const CHART = { name: 'Chart and indicators', what: 'One day to five years, eight indicators' };
-const INSIDE = [
+// What the signed-in page holds (app/(root)/stocks/[symbol]): keep the two in step. Other exchanges get no headlines,
+// filings or alerts there, and no chart where TradingView refuses it. Email alerts depend on the deployment.
+const CHART = { name: 'Chart and indicators', what: 'Candles or a line, eight indicators' };
+const TECHNICALS = { name: 'Technicals', what: 'Oscillators and moving averages' };
+const FINANCIALS = { name: 'Financials', what: 'Income, margins and cash flow' };
+const WATCHLIST = { name: 'Your watchlist', what: 'Up to 50 companies, in named lists' };
+const INSIDE_US = [
     CHART,
     { name: 'Price and key figures', what: 'Market cap, P/E, EPS, dividend yield' },
-    { name: 'Technicals', what: 'Oscillators and moving averages' },
+    TECHNICALS,
     { name: 'News', what: 'Recent headlines' },
-    { name: 'Financials', what: 'Income, margins and cash flow' },
-    { name: 'Your watchlist', what: 'Up to 50 companies, in named lists' },
+    FINANCIALS,
+    WATCHLIST,
+    { name: 'SEC filings', what: 'The latest reports, one click away' },
+    { name: 'Price alerts', what: alertsEnabled ? 'By email, at your price or a moving average' : 'By email, when you self-host' },
+];
+const INSIDE_ELSEWHERE = [
+    { name: 'Price', what: 'Delayed or end of day' },
+    TECHNICALS,
+    { name: 'Company profile', what: 'What the company does' },
+    FINANCIALS,
+    WATCHLIST,
 ];
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
@@ -97,11 +110,7 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
     const intro = ticker ? tickerIntro(ticker) : listingIntro(symbol, tvSymbol);
     const exchange = ticker?.exchange || exchangeOf(tvSymbol);
     const chart = isChartEmbeddable(tvSymbol); // TradingView refuses some exchanges (Tadawul, Tokyo, London) in embeds
-    const inside = ticker ? [
-        ...INSIDE,
-        { name: 'SEC filings', what: 'The latest reports, one click away' },
-        { name: 'Price alerts', what: alertsEnabled ? 'By email, at your price or a moving average' : 'By email, when you self-host' },
-    ] : chart ? INSIDE : INSIDE.filter(({ name }) => name !== CHART.name);
+    const inside = ticker ? INSIDE_US : chart ? [CHART, ...INSIDE_ELSEWHERE] : INSIDE_ELSEWHERE;
     const facts: { name: string; value: ReactNode }[] = [
         { name: 'Exchange', value: exchange || 'Not listed' },
         ...(ticker ? [
@@ -193,7 +202,7 @@ function About({ ticker, symbol, intro, chart }: { ticker: UsTicker | undefined;
     const faq = [
         {
             q: `Where is the ${symbol} ${chart ? 'chart and ' : ''}price?`,
-            a: `On its full page, inside the app. Sign in, or create a free account, and it opens there with the technicals, news and financials. This public page does not print a quote.`,
+            a: `On its full page, inside the app. Sign in, or create a free account, and it opens there with the technicals, ${ticker ? 'news' : 'company profile'} and financials. This public page does not print a quote.`,
         },
         ...(ticker
             ? [{
