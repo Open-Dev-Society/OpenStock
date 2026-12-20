@@ -17,7 +17,8 @@ export function hoursLine({ hours, ...market }: Market): string {
 export const sessionShare = ({ hours }: Market): { from: number; to: number } =>
     typeof hours === "string" ? { from: 0, to: 1 } : { from: hours.open / DAY, to: hours.close / DAY };
 
-const WORDS: Record<MarketStatus, string> = { open: "Open", closed: "Closed", holiday: "Closed for a holiday", regular: "Regular hours" };
+// Short enough for one line of the landing's market strip, whose clocks line up
+const WORDS: Record<MarketStatus, string> = { open: "Open", closed: "Closed", holiday: "Holiday", regular: "Regular hours" };
 
 export function marketNow(market: Market, date: Date): { open: boolean; time: string; at: number; status: string; next: string } {
     const { status, minutes, closesIn, opensIn } = marketState(market, date);

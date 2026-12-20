@@ -5,6 +5,10 @@ import { hoursLine, marketNow, sessionShare } from '@/lib/market-hours';
 const at = (id: string, iso: string) => marketNow(getMarket(id), new Date(iso));
 
 describe('marketNow', () => {
+    it('says in one word that a holiday is on', () => {
+        expect(at('us', '2026-12-25T15:00:00Z')).toMatchObject({ open: false, status: 'Holiday', next: 'Opens in 2d 23h' });
+    });
+
     it('reads each market in its own time zone', () => {
         // Monday 14 December 2026, 15:00 UTC
         expect(at('us', '2026-12-14T15:00:00Z')).toMatchObject({ open: true, time: '10:00', next: 'Closes in 6h 00m' });
