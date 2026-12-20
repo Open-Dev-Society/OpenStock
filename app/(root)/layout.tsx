@@ -9,6 +9,7 @@ import { SignedInNote } from "@/components/site/signed-in";
 import DonatePopup from "@/components/DonatePopup";
 import { NEXT_HEADER, withNext } from "@/lib/next-path";
 import { searchStocks } from "@/lib/actions/finnhub.actions";
+import { LATEST_RELEASE } from "@/lib/changelog";
 import { getUserWatchlist } from "@/lib/actions/watchlist.actions";
 
 const Layout = async ({ children }: { children: React.ReactNode }) => {
@@ -28,6 +29,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
         getLocale(),
     ]);
 
+    const { date, title, summary, highlights } = LATEST_RELEASE;
     return (
         <NextIntlClientProvider>
             <HtmlLang locale={locale} />
@@ -35,6 +37,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
                 user={user}
                 watchlist={watchlist.map(({ symbol, company }: { symbol: string; company: string }) => ({ symbol, company }))}
                 initialStocks={initialStocks}
+                release={{ date, title, summary, highlights }}
             >
                 {children}
             </AppShell>

@@ -126,7 +126,6 @@
     "createAccount": "Create an account",
     "failed": "Sign in failed",
     "invalidCredentials": "Invalid email or password.",
-    "failedGeneric": "Failed to sign in.",
     "withAccount": "With an account",
     "withAccountText": "Full company pages, a watchlist of up to {stocks} stocks, and {lists} named lists.",
     "withoutAccount": "Without one",
@@ -150,8 +149,7 @@
     "haveAccount": "Already have an account?",
     "signIn": "Sign in",
     "failed": "Sign up failed",
-    "couldNotCreate": "We could not create your account.",
-    "failedGeneric": "Failed to create an account."
+    "couldNotCreate": "We could not create your account."
   },
   "ForgotPassword": {
     "title": "Forgot your password?",
@@ -210,11 +208,8 @@
     "statWatching": "Watching",
     "statActiveAlerts": "Active alerts",
     "statPausedAlerts": "Paused alerts",
-    "statSignInMethods": "Sign-in methods",
     "detailsTitle": "Details",
-    "detailsSub": "Your name and what your welcome email is tailored to",
     "signInMethodsTitle": "Sign-in methods",
-    "signInMethodsSub": "Ways you can get into this account",
     "methodCredential": "Email and password",
     "connected": "Connected",
     "passwordTitle": "Password",
@@ -245,27 +240,23 @@
   },
   "Dashboard": {
     "title": "Markets",
-    "sub": "{status, select, open {open now} other {closed now}} · {feed, select, live {live data} delayed {delayed data} other {end of day data}}",
+    "sub": "{status, select, open {open now} holiday {closed for a holiday} regular {regular hours} other {closed now}} · {feed, select, live {live data} delayed {delayed data} other {end of day data}}",
     "pulseTitle": "Pulse",
     "pulseSubFinnhub": "Our shared quotes via Finnhub",
     "pulseSubYahoo": "Delayed quotes via Yahoo Finance",
     "pulseSubTradingView": "{feed, select, live {Live quotes via TradingView} delayed {Delayed quotes via TradingView} other {End of day quotes via TradingView}}",
     "moversTitle": "Movers",
-    "moversSub": "Biggest moves today",
     "leadersTitle": "Leaders",
-    "leadersSub": "12-month trend by group",
     "stockHeatmapTitle": "S&P 500 heatmap",
     "cryptoHeatmapTitle": "Crypto heatmap",
-    "heatmapSub": "Sized by market cap, coloured by today’s move",
-    "quotesTitle": "Quotes",
-    "quotesSub": "{market} leaders by group",
-    "storiesTitle": "Top stories",
-    "storiesSub": "Newest first"
+    "quotesTitle": "Quotes"
   },
   "MarketSwitcher": {
     "label": "Markets",
-    "openNow": "Open now",
-    "closedNow": "Closed now"
+    "open": "Open now",
+    "closed": "Closed now",
+    "holiday": "Closed for a holiday",
+    "regular": "Regular hours"
   },
   "PulseTile": {
     "vsPrevClose": "{change} vs prev close",
@@ -396,7 +387,6 @@
     },
     "support": "Support OpenStock",
     "sponsor": "Sponsor",
-    "sponsorSlotsOpen": "Sponsor slots open",
     "sponsorSlotsLeft": "{count, plural, one {# partner slot left} other {# partner slots left}}",
     "sponsorPitch": "Put your company in front of every OpenStock user.",
     "partners": "Partners",
@@ -462,18 +452,11 @@
     "sentimentSub": "Reddit, X.com, news and Polymarket",
     "alphaiNewsTitle": "Scored news",
     "alphaiNewsSub": "Recent stories rated 1 to 10 for relevance",
-    "dividendYieldTitle": "Dividend Yield",
     "chartTitle": "Chart",
     "chartUnavailableSub": "Only on TradingView for this exchange",
     "chartUnavailableTitle": "Chart not available here",
     "chartUnavailableBody": "TradingView doesn’t license {exchange} charts for other sites. Financials, technicals and the profile below still work.",
-    "openOnTradingView": "Open chart on TradingView",
-    "financialsTitle": "Financials",
-    "financialsSub": "Income statement, balance sheet and ratios",
-    "technicalsTitle": "Technicals",
-    "technicalsSub": "Oscillators and moving averages, 1h",
-    "profileTitle": "Profile",
-    "profileSub": "What the company does"
+    "openOnTradingView": "Open chart on TradingView"
   },
   "StockSections": {
     "factsTitle": "Company and SEC filings",
@@ -498,11 +481,8 @@
     "alertsScope": "Alerts: US stocks and crypto",
     "setAlert": "Set alert",
     "open": "Open",
-    "openHint": "First trade of the session",
     "dayRange": "Day range",
-    "dayRangeHint": "Low to high",
     "prevClose": "Prev close",
-    "prevCloseHint": "Last session",
     "marketCap": "Market cap",
     "dividendYield": "Dividend yield",
     "eps": "EPS, 12 months",
@@ -583,15 +563,11 @@
     "symbolCount": "{count, plural, one {# symbol} other {# symbols}}",
     "addSymbol": "Add symbol",
     "symbolsTitle": "Symbols",
-    "symbolsSub": "Click a row for charts, technicals and financials",
     "newsTitle": "News",
-    "newsSubWatched": "Latest stories for the symbols you watch",
-    "newsSubGeneral": "General market news",
     "alertsTitle": "Alerts",
     "alertsSubActive": "{count} active · checked every 5 minutes",
     "alertsSubCloud": "An OpenStock Cloud feature",
-    "listsTitle": "My lists",
-    "listsSub": "Group the stocks you watch into named lists"
+    "listsTitle": "My lists"
   },
   "WatchlistTableRow": {
     "today": "Today",

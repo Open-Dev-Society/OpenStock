@@ -126,7 +126,6 @@
     "createAccount": "أنشئ حساباً",
     "failed": "تعذّر تسجيل الدخول",
     "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-    "failedGeneric": "تعذّر تسجيل الدخول.",
     "withAccount": "مع حساب",
     "withAccountText": "صفحات الشركات الكاملة، وقائمة متابعة تتسع لـ {stocks} سهمًا، و{lists} قوائم تسمّيها بنفسك.",
     "withoutAccount": "بدون حساب",
@@ -150,8 +149,7 @@
     "haveAccount": "عندك حساب؟",
     "signIn": "سجّل الدخول",
     "failed": "تعذّر إنشاء الحساب",
-    "couldNotCreate": "لم نتمكن من إنشاء حسابك.",
-    "failedGeneric": "تعذّر إنشاء حساب."
+    "couldNotCreate": "لم نتمكن من إنشاء حسابك."
   },
   "ForgotPassword": {
     "title": "نسيت كلمة المرور؟",
@@ -210,11 +208,8 @@
     "statWatching": "المتابعة",
     "statActiveAlerts": "تنبيهات نشطة",
     "statPausedAlerts": "تنبيهات متوقفة",
-    "statSignInMethods": "طرق الدخول",
     "detailsTitle": "البيانات",
-    "detailsSub": "اسمك وما تُصمم عليه رسالة الترحيب",
     "signInMethodsTitle": "طرق الدخول",
-    "signInMethodsSub": "الطرق التي تدخل بها حسابك",
     "methodCredential": "البريد وكلمة المرور",
     "connected": "متصل",
     "passwordTitle": "كلمة المرور",
@@ -245,27 +240,23 @@
   },
   "Dashboard": {
     "title": "السوق",
-    "sub": "{status, select, open {مفتوح الآن} other {مغلق الآن}} · {feed, select, live {بيانات مباشرة} delayed {بيانات متأخرة} other {بيانات إغلاق اليوم}}",
+    "sub": "{status, select, open {مفتوح الآن} holiday {مغلق بسبب عطلة} regular {ساعات التداول المعتادة} other {مغلق الآن}} · {feed, select, live {بيانات مباشرة} delayed {بيانات متأخرة} other {بيانات إغلاق اليوم}}",
     "pulseTitle": "النبض",
     "pulseSubFinnhub": "أسعارنا المشتركة عبر Finnhub",
     "pulseSubYahoo": "أسعار متأخرة عبر Yahoo Finance",
     "pulseSubTradingView": "{feed, select, live {أسعار مباشرة عبر TradingView} delayed {أسعار متأخرة عبر TradingView} other {أسعار الإغلاق عبر TradingView}}",
     "moversTitle": "الأكثر تحركاً",
-    "moversSub": "أكبر تحركات اليوم",
     "leadersTitle": "القادة",
-    "leadersSub": "اتجاه ١٢ شهراً حسب المجموعة",
     "stockHeatmapTitle": "خريطة مؤشر إس آند بي ٥٠٠",
     "cryptoHeatmapTitle": "خريطة العملات الرقمية",
-    "heatmapSub": "بحجم القيمة السوقية، وبلون حركة اليوم",
-    "quotesTitle": "الأسعار",
-    "quotesSub": "{market} · القادة حسب المجموعة",
-    "storiesTitle": "أهم الأخبار",
-    "storiesSub": "الأحدث أولًا"
+    "quotesTitle": "الأسعار"
   },
   "MarketSwitcher": {
     "label": "السوق",
-    "openNow": "مفتوح الآن",
-    "closedNow": "مغلق الآن"
+    "open": "مفتوح الآن",
+    "closed": "مغلق الآن",
+    "holiday": "مغلق بسبب عطلة",
+    "regular": "ساعات التداول المعتادة"
   },
   "PulseTile": {
     "vsPrevClose": "⁦{change}⁩ عن الإغلاق السابق",
@@ -396,7 +387,6 @@
     },
     "support": "ادعم OpenStock",
     "sponsor": "راعي",
-    "sponsorSlotsOpen": "أماكن الرعاة متاحة",
     "sponsorSlotsLeft": "{count, plural, one {بقي مكان شريك واحد} two {بقي مكانان للشركاء} few {بقيت # أماكن للشركاء} many {بقي # مكانًا للشركاء} other {بقي # مكان للشركاء}}",
     "sponsorPitch": "اجعل شركتك أمام كل مستخدمي OpenStock.",
     "partners": "الشركاء",
@@ -462,18 +452,11 @@
     "sentimentSub": "ريديت و X والأخبار وبوليماركت",
     "alphaiNewsTitle": "أخبار مقيّمة",
     "alphaiNewsSub": "أحدث القصص مع تقييم للأهمية من 1 إلى 10",
-    "dividendYieldTitle": "عائد التوزيعات",
     "chartTitle": "الشارت",
     "chartUnavailableSub": "متاح على TradingView فقط لهذا السوق",
     "chartUnavailableTitle": "الشارت غير متاح هنا",
     "chartUnavailableBody": "TradingView لا ترخّص شارتات {exchange} لمواقع أخرى. القوائم المالية والمؤشرات الفنية وملف الشركة أدناه تعمل.",
-    "openOnTradingView": "افتح في TradingView",
-    "financialsTitle": "المالية",
-    "financialsSub": "الدخل والميزانية والنسب",
-    "technicalsTitle": "التحليل الفني",
-    "technicalsSub": "المذبذبات والمتوسطات، ساعة",
-    "profileTitle": "الملف الشخصي",
-    "profileSub": "ماذا تفعل الشركة"
+    "openOnTradingView": "افتح في TradingView"
   },
   "StockSections": {
     "factsTitle": "الشركة وإفصاحات SEC",
@@ -498,11 +481,8 @@
     "alertsScope": "التنبيهات: الأسهم الأمريكية والعملات الرقمية",
     "setAlert": "فعّل تنبيه",
     "open": "الافتتاح",
-    "openHint": "أول تداول في الجلسة",
     "dayRange": "نطاق اليوم",
-    "dayRangeHint": "من الأدنى إلى الأعلى",
     "prevClose": "الإغلاق السابق",
-    "prevCloseHint": "الجلسة السابقة",
     "marketCap": "القيمة السوقية",
     "dividendYield": "عائد التوزيعات",
     "eps": "ربحية السهم، 12 شهرًا",
@@ -583,15 +563,11 @@
     "symbolCount": "{count, plural, zero {لا رموز} one {رمز واحد} two {رمزان} few {# رموز} many {# رمزًا} other {# رمز}}",
     "addSymbol": "أضف رمز",
     "symbolsTitle": "رمز",
-    "symbolsSub": "اضغط الصف للشارت والتحليل والمالية",
     "newsTitle": "الأخبار",
-    "newsSubWatched": "آخر أخبار رموزك",
-    "newsSubGeneral": "أخبار السوق العامة",
     "alertsTitle": "التنبيهات",
     "alertsSubActive": "{count} نشط · يُفحص كل ٥ دقائق",
     "alertsSubCloud": "ميزة OpenStock Cloud",
-    "listsTitle": "قوائمي",
-    "listsSub": "رتّب الأسهم التي تتابعها في قوائم بأسماء"
+    "listsTitle": "قوائمي"
   },
   "WatchlistTableRow": {
     "today": "اليوم",

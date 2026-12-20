@@ -45,7 +45,7 @@ function Cell({ market, now, chosen }: { readonly market: MarketInfo; readonly n
       </div>
       <p className="os-h3 mt-auto tabular-nums">{live?.time ?? "--:--"}</p>
       <p className={`os-mono mt-2 ${live?.open ? "text-[var(--accent)]" : "text-[var(--muted)]"}`}>
-        {live === undefined ? "Local time" : `${live.open ? "Open" : "Closed"}. ${live.next}`}
+        {live === undefined ? "Local time" : `${live.status}. ${live.next}`}
       </p>
       <DayRuler market={market} at={live?.at} />
       <p className="os-mono mt-3 text-[var(--muted)]">Charts: {market.feed.toLowerCase()}</p>

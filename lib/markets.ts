@@ -186,22 +186,3 @@ export const hasFinnhubQuotes = (symbol: string) => {
 
 // Company data (profile, metrics, company news) on Finnhub free: US listings only, not crypto pairs; elsewhere it answers 403
 export const hasFinnhubCompanyData = (symbol: string) => !symbol.includes(':') && hasFinnhubQuotes(symbol);
-
-// Is the market trading right now, in its own time zone? Holidays aren't modelled.
-export function isMarketOpen(market: Market, date = new Date()) {
-    if (market.hours === '24/7') return true;
-    const parts = Object.fromEntries(
-        new Intl.DateTimeFormat('en-US', { timeZone: market.timeZone, weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
-            .formatToParts(date).map((p) => [p.type, p.value]),
-    );
-    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday);
-    const minutes = Number(parts.hour) * 60 + Number(parts.minute);
-    if (market.hours === '24/5') {
-        // FX: Sunday 17:00 to Friday 17:00, New York time
-        if (day === 6) return false;
-        if (day === 0) return minutes >= hm(17);
-        if (day === 5) return minutes < hm(17);
-        return true;
-    }
-    return (market.tradingDays ?? [1, 2, 3, 4, 5]).includes(day) && minutes >= market.hours.open && minutes < market.hours.close;
-}

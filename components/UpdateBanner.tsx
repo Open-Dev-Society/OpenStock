@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { LATEST_RELEASE } from "@/lib/changelog";
+import type { Release } from "@/lib/changelog";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_LABELS = { new: 'New', seeWhatsNew: 'See what’s new', fullChangelog: 'Read the full changelog' };
@@ -11,7 +11,10 @@ const DEFAULT_LABELS = { new: 'New', seeWhatsNew: 'See what’s new', fullChange
 // Always shows the latest release. The whole strip opens a short summary; the full history is on /changelog.
 // The public header's ReleaseRow in the app: the same line and type, opening the summary instead of leaving the workspace.
 // The release notes stay English. The marketing layout has no intl provider, so translated chrome comes in as `labels`.
-export default function UpdateBanner({ className, labels = DEFAULT_LABELS }: { className?: string; labels?: typeof DEFAULT_LABELS }) {
+// `release` comes from the server layout, so the rest of the changelog never reaches the browser.
+export type BannerRelease = Pick<Release, 'date' | 'title' | 'summary' | 'highlights'>;
+
+export default function UpdateBanner({ release, className, labels = DEFAULT_LABELS }: { release: BannerRelease; className?: string; labels?: typeof DEFAULT_LABELS }) {
     return (
         <Dialog>
             <DialogTrigger
@@ -23,20 +26,20 @@ export default function UpdateBanner({ className, labels = DEFAULT_LABELS }: { c
                 <span className="mono shrink-0 text-brand-ink">{labels.new}</span>
                 {/* The notes are English in every locale: dir=auto clips them at their own end on the Arabic page */}
                 <span dir="auto" className="min-w-0 flex-1 truncate rtl:text-right">
-                    <span className="font-medium text-foreground">{LATEST_RELEASE.title}</span>
-                    <span className="ms-3 text-muted-foreground max-lg:hidden">{LATEST_RELEASE.summary}</span>
+                    <span className="font-medium text-foreground">{release.title}</span>
+                    <span className="ms-3 text-muted-foreground max-lg:hidden">{release.summary}</span>
                 </span>
                 <span className="shrink-0 text-brand-ink underline-offset-4 group-hover:underline">{labels.seeWhatsNew}</span>
             </DialogTrigger>
 
             <DialogContent className="sm:max-w-md">
                 <div>
-                    <p className="kicker text-brand-ink">{LATEST_RELEASE.date}</p>
-                    <DialogTitle className="mt-1.5 text-[22px] font-medium tracking-[-0.022em]">{LATEST_RELEASE.title}</DialogTitle>
-                    <DialogDescription className="mt-1 text-[14px] text-muted-foreground">{LATEST_RELEASE.summary}.</DialogDescription>
+                    <p className="kicker text-brand-ink">{release.date}</p>
+                    <DialogTitle className="mt-1.5 text-[22px] font-medium tracking-[-0.022em]">{release.title}</DialogTitle>
+                    <DialogDescription className="mt-1 text-[14px] text-muted-foreground">{release.summary}.</DialogDescription>
                 </div>
                 <ul className="flex flex-col gap-2.5 text-[14px] leading-relaxed">
-                    {(LATEST_RELEASE.highlights ?? []).map((item) => (
+                    {(release.highlights ?? []).map((item) => (
                         <li key={item} className="flex gap-2.5">
                             <Check className="mt-1 size-4 flex-none text-brand-ink" />
                             <span>{item}</span>

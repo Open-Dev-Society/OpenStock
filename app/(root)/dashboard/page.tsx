@@ -15,7 +15,8 @@ import {
     marketQuotesConfig,
     timelineConfig,
 } from "@/lib/constants";
-import { MARKETS, MARKET_COOKIE, getMarket, isMarketOpen, marketForCountry } from "@/lib/markets";
+import { marketState, type MarketStatus } from "@/lib/market-session";
+import { MARKETS, MARKET_COOKIE, getMarket, marketForCountry, type MarketId } from "@/lib/markets";
 import { getSession } from "@/lib/better-auth/auth";
 import { toMessageKey } from "@/i18n/config";
 
@@ -36,7 +37,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     // Translated tab and group titles inside the TradingView widgets
     const groups = market.groups.map((g) => ({ ...g, title: tm(`groups.${toMessageKey(g.title) as GroupKey}`) }));
     const expandLabels = { fullScreen: tw('fullScreen'), exitFullScreen: tw('exitFullScreen'), exitFullScreenHint: tw('exitFullScreenHint') };
-    const open = isMarketOpen(market);
+    const statuses = Object.fromEntries(MARKETS.map((m) => [m.id, marketState(m).status])) as Record<MarketId, MarketStatus>;
     const native = market.pulse.some((p) => p.finnhub);
     const pulseSub = native ? t('pulseSubFinnhub') : market.yahoo ? t('pulseSubYahoo') : t('pulseSubTradingView', { feed });
     const heatmap = market.heatmap === 'stocks'
@@ -50,11 +51,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <header className="page-head ruled">
                 <div>
                     <h1 className="page-title">{t('title')} <span className="accent">{name}</span></h1>
-                    <p className="page-sub">{t('sub', { status: open ? 'open' : 'closed', feed })}</p>
+                    <p className="page-sub">{t('sub', { status: statuses[market.id], feed })}</p>
                 </div>
             </header>
 
-            <MarketSwitcher active={market.id} openIds={MARKETS.filter((m) => isMarketOpen(m)).map((m) => m.id)} />
+            <MarketSwitcher active={market.id} statuses={statuses} />
 
             <section className="hatch">
                 <div className="section-head">
