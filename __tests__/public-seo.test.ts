@@ -235,5 +235,9 @@ describe('the public stock page is a preview', () => {
         const intro = tickerIntro(findTicker('AAPL')!);
         expect(intro).not.toMatch(/this page shows|no account/i);
         expect(intro).toContain('open with a free account');
+        // SEC EDGAR did not answer: no word about reports the page can't show
+        const without = tickerIntro(findTicker('AAPL')!, false);
+        expect(without).not.toMatch(/report|SEC/);
+        expect(without).toContain('This page does not include a price quote');
     });
 });

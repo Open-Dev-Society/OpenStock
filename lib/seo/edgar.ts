@@ -180,5 +180,14 @@ async function loadEdgarCompany(cik: string): Promise<EdgarCompany | null> {
     return job;
 }
 
-// One lookup per request, shared by generateMetadata and the page.
-export const getEdgarCompany = cache((cik: string) => (cik ? loadEdgarCompany(cik) : Promise.resolve(null)));
+// A page cached for a day must not keep "EDGAR did not answer" for a day. A fetch's revalidate is the one thing that
+// shortens a page's own, in Next and in vinext (unstable_cache does it only in Next); this one never leaves the process.
+const retrySoon = () => fetch('data:,', { next: { revalidate: FAIL_MS / 1000 } }).then(() => undefined, () => undefined);
+
+// One lookup per request, shared by generateMetadata and the page. Null when there is no CIK or EDGAR did not answer.
+export const getEdgarCompany = cache(async (cik: string) => {
+    if (!cik) return null;
+    const company = await loadEdgarCompany(cik);
+    if (!company) await retrySoon();
+    return company;
+});

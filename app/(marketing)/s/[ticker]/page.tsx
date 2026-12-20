@@ -48,8 +48,8 @@ function listingIntro(symbol: string, tvSymbol: string) {
     return `${symbol} is listed on ${exchangeOf(tvSymbol) || 'an exchange outside the US'}. Its ${isChartEmbeddable(tvSymbol) ? 'chart, ' : ''}technicals, company profile and financials open with a free OpenStock account. This page does not include a price quote.`;
 }
 
-const pageTitle = (ticker: UsTicker | undefined, symbol: string) =>
-    ticker ? `${ticker.name} (${ticker.symbol}) stock: sector, index and latest SEC reports` : `${symbol} stock`;
+const pageTitle = (ticker: UsTicker | undefined, symbol: string, reports: boolean) =>
+    ticker ? `${ticker.name} (${ticker.symbol}) stock: ${reports ? 'sector, index and latest SEC reports' : 'exchange, sector and index'}` : `${symbol} stock`;
 
 // What the signed-in page holds (app/(root)/stocks/[symbol]): keep the two in step. Other exchanges get no headlines,
 // filings or alerts there, and no chart where TradingView refuses it. Email alerts depend on the deployment.
@@ -81,8 +81,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     if (!found) return { title: 'Stock not found | OpenStock', robots: { index: false, follow: false } };
     const { ticker, symbol } = found;
 
-    const title = `${pageTitle(ticker, symbol)} | OpenStock`;
-    const description = ticker ? tickerIntro(ticker) : listingIntro(symbol, formatSymbolForTradingView(symbol));
+    const reports = ticker ? (await getEdgarCompany(ticker.cik)) !== null : false;
+    const title = `${pageTitle(ticker, symbol, reports)} | OpenStock`;
+    const description = ticker ? tickerIntro(ticker, reports) : listingIntro(symbol, formatSymbolForTradingView(symbol));
     const url = `${siteUrl()}${tickerPath(symbol)}`;
     return {
         title,
@@ -100,14 +101,15 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
     if (!found) notFound();
     const { ticker, symbol } = found;
 
+    // Null when EDGAR did not answer: then nothing on the page mentions its reports, and the page is made again in ten minutes
     const edgar = ticker ? await getEdgarCompany(ticker.cik) : null;
 
     const origin = siteUrl();
     const url = `${origin}${tickerPath(symbol)}`;
     const tvSymbol = formatSymbolForTradingView(symbol);
     const name = ticker?.name ?? symbol;
-    const title = pageTitle(ticker, symbol);
-    const intro = ticker ? tickerIntro(ticker) : listingIntro(symbol, tvSymbol);
+    const title = pageTitle(ticker, symbol, edgar !== null);
+    const intro = ticker ? tickerIntro(ticker, edgar !== null) : listingIntro(symbol, tvSymbol);
     const exchange = ticker?.exchange || exchangeOf(tvSymbol);
     const chart = isChartEmbeddable(tvSymbol); // TradingView refuses some exchanges (Tadawul, Tokyo, London) in embeds
     const inside = ticker ? INSIDE_US : chart ? [CHART, ...INSIDE_ELSEWHERE] : INSIDE_ELSEWHERE;
@@ -117,8 +119,10 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
             { name: 'Sector', value: <TextLink href={`/s#${sectorAnchor(ticker.sector)}`} tone="ink">{ticker.sector}</TextLink> },
             { name: 'Industry', value: ticker.subIndustry },
             { name: 'Index', value: ticker.indexes.map(indexLabel).join(', ') },
-            { name: 'Annual report', value: edgar?.annual ? `${edgar.annual.form}, ${shortDate(edgar.annual.filed)}` : 'Not listed' },
-            { name: 'Quarterly report', value: edgar?.quarterly ? `${edgar.quarterly.form}, ${shortDate(edgar.quarterly.filed)}` : 'Not listed' },
+            ...(edgar ? [
+                { name: 'Annual report', value: edgar.annual ? `${edgar.annual.form}, ${shortDate(edgar.annual.filed)}` : 'Not listed' },
+                { name: 'Quarterly report', value: edgar.quarterly ? `${edgar.quarterly.form}, ${shortDate(edgar.quarterly.filed)}` : 'Not listed' },
+            ] : []),
         ] : [{ name: 'Ticker', value: symbol }]),
     ];
     const total = ticker ? 2 : 1;
@@ -166,7 +170,7 @@ export default async function PublicTickerPage({ params }: { params: Promise<Par
             </section>
 
             <Section index={1} total={total} label="About" title="About" accent={symbol}>
-                <About ticker={ticker} symbol={symbol} intro={intro} chart={chart} />
+                <About ticker={ticker} symbol={symbol} intro={intro} chart={chart} reports={edgar !== null} />
             </Section>
 
             {ticker && (
@@ -198,13 +202,13 @@ function Section({ index, total, label, title, accent, children }: { index: numb
 const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 // The page's copy and questions
-function About({ ticker, symbol, intro, chart }: { ticker: UsTicker | undefined; symbol: string; intro: string; chart: boolean }) {
+function About({ ticker, symbol, intro, chart, reports }: { ticker: UsTicker | undefined; symbol: string; intro: string; chart: boolean; reports: boolean }) {
     const faq = [
         {
             q: `Where is the ${symbol} ${chart ? 'chart and ' : ''}price?`,
             a: `On its full page, inside the app. Sign in, or create a free account, and it opens there with the technicals, ${ticker ? 'news' : 'company profile'} and financials. This public page does not print a quote.`,
         },
-        ...(ticker
+        ...(ticker && reports
             ? [{
                 q: 'Where do the report dates come from?',
                 a: `From the SEC’s EDGAR submissions feed for CIK ${ticker.cik || 'this company'}. The annual report is a Form 10-K, or a 20-F or 40-F for a foreign issuer. OpenStock is not affiliated with the SEC.`,
