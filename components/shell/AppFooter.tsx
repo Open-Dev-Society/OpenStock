@@ -12,15 +12,13 @@ export const RESOURCES = [
     { href: '/terms', label: 'terms' },
 ] as const;
 
-export const openSupport = () => window.dispatchEvent(new CustomEvent('open-donate-popup'));
-
 // The site's links on one slim line: under the workspace on desktop, after the page's content on phones.
 export default function AppFooter({ className }: { className?: string }) {
     const t = useTranslations('Sidebar');
     return (
         <footer className={cn('app-footer', className)}>
             {RESOURCES.map(({ href, label }) => <Link key={href} href={href}>{t(`resources.${label}`)}</Link>)}
-            <button type="button" onClick={openSupport}>{t('support')}</button>
+            <Link href="/sponsor">{t('support')}</Link>
             <LanguageSwitcher compact />
         </footer>
     );

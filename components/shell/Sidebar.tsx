@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { BookOpen, Code2, Heart, Info, LayoutDashboard, LifeBuoy, LogOut, Search, Star } from "lucide-react";
 import { openSearch } from "@/components/SearchCommand";
 import CompanyLogo from "@/components/stocks/CompanyLogo";
-import { RESOURCES, openSupport } from "@/components/shell/AppFooter";
+import { RESOURCES } from "@/components/shell/AppFooter";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { signOut } from "@/lib/actions/auth.actions";
 import { cn } from "@/lib/utils";
@@ -91,7 +91,7 @@ const Sidebar = ({ user, watchlist }: SidebarProps) => {
                     const Icon = RESOURCE_ICONS[label];
                     return <Link key={href} href={href} className="side-item h-7"><Icon /> {t(`resources.${label}`)}</Link>;
                 })}
-                <button type="button" onClick={openSupport} className="side-item h-7 text-start"><Heart /> {t('support')}</button>
+                <Link href="/sponsor" className="side-item h-7"><Heart /> {t('support')}</Link>
                 <LanguageSwitcher className="h-7" />
             </div>
             <div className="side-rule lg:hidden" />
