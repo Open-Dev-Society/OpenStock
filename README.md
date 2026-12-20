@@ -4,35 +4,27 @@
 
 <table align="center">
   <tr>
-    <th colspan="3">Partners</th>
+    <th colspan="2">Partners</th>
   </tr>
   <tr>
-    <td align="center" width="33%">
-      <a href="https://openstock.opendevsociety.org/go/proxy-seller?p=readme"><img src="public/assets/images/proxy-seller-banner.png" alt="Proxy-Seller" width="260"></a>
-      <br><sub>220+ GEOs from $0.70/GB. 15% off with code <b>RAVI</b></sub>
-    </td>
-    <td align="center" width="33%">
+    <td align="center" width="50%">
       <a href="https://openstock.opendevsociety.org/go/orbit?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/icons/orbit.png"><img src="public/assets/icons/orbit-black.png" alt="" height="40"></picture></a> <a href="https://openstock.opendevsociety.org/go/orbit?p=readme"><b>Orbit</b></a>
       <br><sub>Free, open-source macOS screen recorder, screenshot tool and video editor</sub>
     </td>
-    <td align="center" width="33%">
+    <td align="center" width="50%">
       <a href="https://openstock.opendevsociety.org/sponsor#tiers"><b>Your logo here</b></a>
-      <br><sub>One Partner slot open: the app sidebar, the landing page and here</sub>
+      <br><sub>Five Partner slots open: the app sidebar, the landing page and here</sub>
     </td>
   </tr>
   <tr>
-    <th colspan="3">Company sponsors</th>
+    <th colspan="2">Company sponsors</th>
   </tr>
   <tr>
-    <td align="center" width="33%">
-      <a href="https://openstock.opendevsociety.org/go/swiftproxy?p=readme"><img src="public/assets/images/swiftproxy-badge.png" alt="Swiftproxy" width="190"></a>
-      <br><sub>90M+ residential IPs across 220+ locations. 10% off with code <b>PROXY90</b></sub>
-    </td>
-    <td align="center" width="33%">
+    <td align="center" width="50%">
       <a href="https://openstock.opendevsociety.org/go/ipstar?p=readme"><img src="public/assets/images/ipstar-logo.png" alt="IPStar" width="150"></a>
       <br><sub>Global Residential Proxies across 190+ countries, from $0.33/GB. Enjoy non-expiring traffic, 90M+ IPs, and up to 13% in extra bonuses on recharges and wallet top-ups.</sub>
     </td>
-    <td align="center" width="33%">
+    <td align="center" width="50%">
       <a href="https://openstock.opendevsociety.org/go/byteful?p=readme"><img src="public/assets/images/byteful-banner.png" alt="Byteful: ethical residential, mobile, ISP and datacenter proxies. Code OPENSTOCK10 for 10% off" width="220"></a>
       <br><sub>Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code <b>OPENSTOCK10</b>: 10% off residential proxies.</sub>
     </td>
@@ -492,5 +484,5 @@ Sponsorships are paid through GitHub Sponsors to [@ravixalgorithm](https://githu
 
 Can't sponsor right now? Pick a [good first issue](https://github.com/Open-Dev-Society/OpenStock/issues?q=is%3Aopen+label%3A%22good+first+issue%22), star the repo, or share OpenStock with someone who pays too much for a terminal.
 
-**Current sponsors** are shown at the [top of this README](#readme): [Proxy-Seller](https://openstock.opendevsociety.org/go/proxy-seller?p=readme) · [Swiftproxy](https://openstock.opendevsociety.org/go/swiftproxy?p=readme) · [IPStar](https://openstock.opendevsociety.org/go/ipstar?p=readme) · [Byteful](https://openstock.opendevsociety.org/go/byteful?p=readme) · [Orbit](https://openstock.opendevsociety.org/go/orbit?p=readme)
-**Previously backed by:** [Atlas Cloud](https://www.atlascloud.ai) · [Siray.ai](https://www.siray.ai/) (2026) · [RapidProxy](https://www.rapidproxy.io) (2026)
+**Current sponsors** are shown at the [top of this README](#readme): [IPStar](https://openstock.opendevsociety.org/go/ipstar?p=readme) · [Byteful](https://openstock.opendevsociety.org/go/byteful?p=readme) · [Orbit](https://openstock.opendevsociety.org/go/orbit?p=readme)
+**Previously backed by:** [Atlas Cloud](https://www.atlascloud.ai) · [Siray.ai](https://www.siray.ai/) (2026) · [RapidProxy](https://www.rapidproxy.io) (2026) · [Proxy-Seller](https://proxy-seller.com) (2026) · [Swiftproxy](https://www.swiftproxy.net) (2026)

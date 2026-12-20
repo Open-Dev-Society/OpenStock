@@ -291,7 +291,7 @@ describe('what is written', () => {
     it('stops counting a burst on one sponsor, says so once, and leaves the others alone', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         const { countSponsorClick: count, CLICKS_PER_HOUR } = await load();
-        for (let i = 0; i < 200; i++) await count('swiftproxy', 'footer', `address ${i}`);
+        for (let i = 0; i < 200; i++) await count('byteful', 'footer', `address ${i}`);
         expect(written()).toHaveLength(CLICKS_PER_HOUR);
         expect(warn).toHaveBeenCalledTimes(1);
         await count('ipstar', 'footer', 'address 1');
@@ -304,7 +304,7 @@ describe('what is written', () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {});
         const { countSponsorClick: count, CLICKS_PER_DAY } = await load();
         for (let i = 0; i < 23 * 20; i++) { // 20 an hour
-            await count('swiftproxy', 'footer', `address ${i}`);
+            await count('byteful', 'footer', `address ${i}`);
             vi.advanceTimersByTime(3 * 60 * 1000);
         }
         expect(written()).toHaveLength(CLICKS_PER_DAY);

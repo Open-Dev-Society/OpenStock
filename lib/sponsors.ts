@@ -73,12 +73,8 @@ export const SPONSOR_TIERS: {
     },
 ];
 
-export const PROXY_SELLER_URL = 'https://proxy-seller.com/?partner=0PC6QUN0HW8FI0';
-
 export const ACTIVE_SPONSORS: Sponsor[] = [
     { slug: 'orbit', name: 'Orbit', url: 'https://github.com/diip3sh/orbit', logo: '/assets/icons/orbit.png', iconOnly: true, tier: 'partner', blurb: 'Free, open-source screen recorder and video editor for macOS.', offer: { headline: ['Free, open-source screen recorder', 'and video editor for macOS.'] } },
-    { slug: 'proxy-seller', name: 'Proxy-Seller', url: PROXY_SELLER_URL, logo: '/assets/images/proxy-seller-logo.png', tier: 'partner', blurb: '47M+ residential IPs across 220+ locations, with 99.7% uptime and 24/7 support. 15% off with promo code RAVI.', perk: { code: 'RAVI', discount: '15% off' }, offer: { line: '47M+ residential IPs across 220+ locations, with 99.7% uptime and 24/7 support.' } },
-    { slug: 'swiftproxy', name: 'Swiftproxy', url: 'https://www.swiftproxy.net/?ref=OpenStock', logo: '/assets/images/swiftproxy-badge.png', banner: '/assets/images/swiftproxy-badge.png', tier: 'company', blurb: '90M+ residential IPs across 220+ locations, with free testing and 10% off using code PROXY90.', perk: { code: 'PROXY90', discount: '10% off', note: 'Free testing is also available.' }, offer: { line: '90M+ residential IPs across 220+ locations, with free testing.' } },
     { slug: 'ipstar', name: 'IPStar', url: 'https://ipstar.io/?referrer=openstock', logo: '/assets/images/ipstar-logo.png', banner: '/assets/images/ipstar-logo.png', tier: 'company', blurb: '90M+ clean residential IPs across 190+ countries, over SOCKS5 and HTTP(S), with traffic that never expires.', offer: { headline: ['90M+ clean residential IPs', 'across 190+ countries.'], line: 'Over SOCKS5 and HTTP(S), with traffic that never expires.' } },
     // Six months from December 2026
     { slug: 'byteful', name: 'Byteful', url: 'https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=openstock_github_sponsorship', logo: '/assets/images/byteful-logo.png', banner: '/assets/images/byteful-badge.png', tier: 'company', blurb: 'Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code OPENSTOCK10: 10% off residential proxies.', perk: { code: 'OPENSTOCK10', discount: '10% off', note: 'On residential proxies.' }, offer: { line: 'The code is for residential proxies. Byteful also has mobile, ISP and datacenter proxies, plus scraping and AI automation tools.' } },
@@ -87,6 +83,8 @@ export const ACTIVE_SPONSORS: Sponsor[] = [
 export const PREVIOUS_SPONSORS: Sponsor[] = [
     { slug: 'atlas-cloud', name: 'Atlas Cloud', url: 'https://www.atlascloud.ai', logo: '/assets/icons/atlascloud.svg', tier: 'partner' },
     { slug: 'siray', name: 'Siray.ai', url: 'https://www.siray.ai', logo: '/assets/icons/siray.svg', tier: 'partner', period: '2026' },
+    { slug: 'proxy-seller', name: 'Proxy-Seller', url: 'https://proxy-seller.com', logo: '/assets/images/proxy-seller-logo.png', tier: 'partner', period: '2026' },
+    { slug: 'swiftproxy', name: 'Swiftproxy', url: 'https://www.swiftproxy.net', logo: '/assets/images/swiftproxy-badge.png', tier: 'company', period: '2026' },
     { slug: 'rapidproxy', name: 'RapidProxy', url: 'https://www.rapidproxy.io', logo: '/assets/icons/rapidproxy.png', tier: 'company', period: '2026' },
 ];
 
