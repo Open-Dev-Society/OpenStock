@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stockRatios } from '@/lib/stock-metrics';
+import { dollarMarketCap, stockRatios } from '@/lib/stock-metrics';
 
 // Finnhub's real figures on 20 December 2026
 const ratios = (country: string, currency: string, price: number, dividendIndicatedAnnual: number | null, epsTTM: number, peTTM: number | null) =>
@@ -40,5 +40,24 @@ describe('stockRatios', () => {
         expect(ratios('US', 'USD', 10, null, -1.2, null)).toEqual({ dividendYield: null, eps: -1.2, pe: null });
         expect(stockRatios(undefined, 10, { country: 'US', currency: 'USD' })).toEqual(nothing);
         expect(stockRatios({ epsTTM: 1 }, 10, {})).toEqual(nothing); // no profile
+    });
+});
+
+describe('dollarMarketCap', () => {
+    const cap = (country: string, marketCapitalization: number, shareOutstanding: number, price: number) => dollarMarketCap({ country, marketCapitalization, shareOutstanding }, price);
+
+    it('keeps the ones in dollars: US companies, and foreign ones listed only in the US', () => {
+        expect(cap('US', 4908000, 14530, 337.76)).toBe(4908000);
+        expect(cap('US', 1222000, 1.42, 576.17)).toBe(1222000); // Berkshire B: shares counted as class A
+        expect(cap('IE', 114312, 1279.17, 93.21)).toBe(114312); // Medtronic
+        expect(cap('LU', 123280, 205.53, 598.79)).toBe(123280); // Spotify
+    });
+
+    it('drops the ones in pounds, euros, Australian dollars or yuan', () => {
+        expect(cap('GB', 212662, 1551.05, 173.3)).toBeUndefined(); // AstraZeneca
+        expect(cap('AU', 286352, 5084.18, 74.02)).toBeUndefined(); // BHP
+        expect(cap('NL', 496198, 388.15, 1434.43)).toBeUndefined(); // ASML
+        expect(cap('CN', 3080673, 9092.64, 43.4)).toBeUndefined(); // Tencent
+        expect(dollarMarketCap(null, 10)).toBeUndefined();
     });
 });

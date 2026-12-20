@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from "react";
-import { CandlestickChart, LineChart, SlidersHorizontal } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import TradingViewWidget from "@/components/TradingViewWidget";
 import Panel from "@/components/Panel";
@@ -22,8 +22,7 @@ const INDICATORS = [
     { id: 'STD;Average_True_Range', labelKey: 'atr' },
 ] as const;
 
-// TradingView's own top toolbar is hidden so there is one Indicators control (this one); timeframe and style move here.
-// Each range with the bar size TradingView uses for it anyway. Same keys as the public chart, so picks carry over.
+// Our ranges, each with the bars TradingView gives it. Bar sizes, styles and every other indicator are in its own toolbar.
 const FRAMES = [
     { id: '1D', interval: '5', range: '1D' },
     { id: '5D', interval: '30', range: '5D' },
@@ -36,16 +35,15 @@ type FrameId = (typeof FRAMES)[number]['id'];
 // Exchanges TradingView serves end of day only in embeds: ranges under a year use hourly bars, whatever interval is
 // asked for, and show "Only D, W, M intervals". Each checked on a live embed on 2026-12-20.
 const EOD_EXCHANGES = new Set(['GPW', 'BSE', 'XETR', 'FWB', 'MIL', 'SIX', 'VIE', 'PSECZ', 'IDX', 'SSE', 'SZSE']);
-const STYLES = [{ id: 1, labelKey: 'candles', Icon: CandlestickChart }, { id: 2, labelKey: 'line', Icon: LineChart }] as const;
-type StyleId = (typeof STYLES)[number]['id'];
 
 const STUDIES_KEY = 'openstock:chart-indicators';
-const FRAME_KEY = 'openstock:trader-frame';
-const STYLE_KEY = 'openstock:chart-style';
+// Daily bars, so the chart's own change is the day's, as in the price strip. Shorter ranges draw hourly ones or less.
+const FIRST_FRAME: FrameId = '1Y';
+const DETAILS_FROM = 1100; // px of chart beside which TradingView's details panel (volume, 52-week range) leaves the candles room
 const CHART_HEIGHT = 600;
 const CARD = '#1f1e1a'; // components/shell/app-depth.css --card: the chart's ground is the raised card, edge to edge
 
-type Settings = { frame: FrameId; style: StyleId; studies: string[]; narrow: boolean };
+type Settings = { frame: FrameId; studies: string[]; narrow: boolean; wide: boolean };
 
 const read = (key: string): unknown => {
     try { return JSON.parse(localStorage.getItem(key) ?? 'null'); } catch { return null; }
@@ -61,26 +59,22 @@ export default function StockChart({ tvSymbol, scriptUrl }: { tvSymbol: string; 
     const frames = EOD_EXCHANGES.has(tvSymbol.split(':')[0]) ? FRAMES.filter((f) => f.id === '1Y' || f.id === '5Y') : FRAMES;
     // null until the browser's saved settings are read, so the chart mounts once with them
     const [settings, setSettings] = useState<Settings | null>(null);
+    const frameRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const studies = read(STUDIES_KEY);
-        const frame = frames.find((f) => f.id === read(FRAME_KEY))?.id ?? (frames.some((f) => f.id === '3M') ? '3M' : frames[0].id);
         setSettings({
-            frame,
-            style: read(STYLE_KEY) === 2 ? 2 : 1,
+            frame: FIRST_FRAME,
             studies: Array.isArray(studies) ? INDICATORS.map((i) => i.id).filter((id) => studies.includes(id)) : [],
             narrow: window.innerWidth < 640, // phones: no drawing toolbar, the candles get the width
+            wide: (frameRef.current?.clientWidth ?? 0) >= DETAILS_FROM,
         });
-        // frames only changes with the symbol, which remounts this component
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const update = (patch: Partial<Settings>) => {
         if (!settings) return;
         const next = { ...settings, ...patch };
         setSettings(next);
-        write(FRAME_KEY, next.frame);
-        write(STYLE_KEY, next.style);
-        write(STUDIES_KEY, next.studies);
+        if (patch.studies) write(STUDIES_KEY, patch.studies);
     };
     const toggle = (id: string) => {
         const current = settings?.studies ?? [];
@@ -94,13 +88,6 @@ export default function StockChart({ tvSymbol, scriptUrl }: { tvSymbol: string; 
                 {frames.map((f) => (
                     <button key={f.id} type="button" aria-pressed={settings?.frame === f.id} disabled={!settings} onClick={() => update({ frame: f.id })} className="num">
                         {f.id}
-                    </button>
-                ))}
-            </div>
-            <div className="seg" role="group" aria-label={t('chartStyle')}>
-                {STYLES.map(({ id, labelKey, Icon }) => (
-                    <button key={id} type="button" aria-pressed={settings?.style === id} disabled={!settings} onClick={() => update({ style: id })} aria-label={t(labelKey)} title={t(labelKey)}>
-                        <Icon />
                     </button>
                 ))}
             </div>
@@ -129,10 +116,8 @@ export default function StockChart({ tvSymbol, scriptUrl }: { tvSymbol: string; 
                         ...CANDLE_CHART_WIDGET_CONFIG(tvSymbol, locale),
                         interval: frame.interval,
                         range: frame.range,
-                        style: settings.style,
                         studies: settings.studies,
-                        hide_top_toolbar: true,
-                        details: false, // the price strip above already has these numbers; the candles get the width
+                        details: settings.wide,
                         hotlist: false,
                         calendar: false,
                         ...(settings.narrow ? { hide_side_toolbar: true } : {}),
@@ -144,7 +129,7 @@ export default function StockChart({ tvSymbol, scriptUrl }: { tvSymbol: string; 
                     labels={{ fullScreen: tw('fullScreen'), exitFullScreen: tw('exitFullScreen'), exitFullScreenHint: tw('exitFullScreenHint') }}
                 />
             ) : (
-                <div className="tv-frame" style={{ height: CHART_HEIGHT }}><div className="skeleton m-4 h-[calc(100%-32px)]" /></div>
+                <div ref={frameRef} className="tv-frame" style={{ height: CHART_HEIGHT }}><div className="skeleton m-4 h-[calc(100%-32px)]" /></div>
             )}
         </Panel>
     );

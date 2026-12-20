@@ -492,12 +492,9 @@
   "StockChart": {
     "title": "Wykres",
     "sub": "Na żywo z TradingView · zmień przedział czasowy i styl wykresu",
-    "indicatorsButton": "Wskaźniki",
+    "indicatorsButton": "Moje wskaźniki",
     "keptNote": "Zapamiętane dla każdego wykresu w tej przeglądarce",
     "timeframe": "Zakres czasu",
-    "chartStyle": "Styl wykresu",
-    "candles": "Świece",
-    "line": "Linia",
     "indicators": {
       "sma": "Średnia krocząca (SMA)",
       "ema": "Średnia krocząca wykładnicza (EMA)",

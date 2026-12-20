@@ -492,12 +492,9 @@
   "StockChart": {
     "title": "Chart",
     "sub": "Live from TradingView · switch interval and style in the chart",
-    "indicatorsButton": "Indicators",
+    "indicatorsButton": "My indicators",
     "keptNote": "Kept on every chart in this browser",
     "timeframe": "Timeframe",
-    "chartStyle": "Chart style",
-    "candles": "Candles",
-    "line": "Line",
     "indicators": {
       "sma": "Moving average (SMA)",
       "ema": "Exponential MA (EMA)",

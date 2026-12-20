@@ -232,6 +232,13 @@ const CHART_BLOCKED_EXCHANGES = new Set(['TSE', 'HKEX', 'LSE', 'KRX', 'TWSE', 'S
 
 export const isChartEmbeddable = (tvSymbol: string) => !CHART_BLOCKED_EXCHANGES.has(tvSymbol.split(':')[0]);
 
+/** Search results with the company whose ticker was typed in front: "btcusdt" is BINANCE:BTCUSDT too. */
+export const exactTickerFirst = <T extends { symbol: string }>(found: T[], query: string): T[] => {
+    const typed = query.trim().toUpperCase();
+    const exact = found.findIndex(({ symbol }) => symbol.toUpperCase() === typed || symbol.toUpperCase() === `BINANCE:${typed}`);
+    return exact > 0 ? [found[exact], ...found.slice(0, exact), ...found.slice(exact + 1)] : found;
+};
+
 export const tradingViewSymbolUrl = (tvSymbol: string) => `https://www.tradingview.com/symbols/${tvSymbol.replace(':', '-')}/`;
 
 // Finnhub's US symbol list tags each listing with its venue's MIC; TradingView names the same venues its own way.

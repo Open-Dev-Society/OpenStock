@@ -492,12 +492,9 @@
   "StockChart": {
     "title": "الشارت",
     "sub": "مباشر من TradingView · غيّر الفترة والنمط من داخل الشارت",
-    "indicatorsButton": "المؤشرات",
+    "indicatorsButton": "مؤشراتي",
     "keptNote": "تُحفظ على كل شارت في هذا المتصفح",
     "timeframe": "الإطار الزمني",
-    "chartStyle": "نمط الشارت",
-    "candles": "شموع",
-    "line": "خط",
     "indicators": {
       "sma": "المتوسط المتحرك (SMA)",
       "ema": "المتوسط الأسّي (EMA)",

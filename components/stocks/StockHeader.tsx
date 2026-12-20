@@ -8,7 +8,7 @@ import { getCompanyProfile, getLiveQuotes, getNextEarningsDate, getStockMetrics 
 import { cn, formatNumber, formatPrice, formatSymbolForTradingView, isChartEmbeddable } from "@/lib/utils";
 import { hasFinnhubCompanyData, hasFinnhubQuotes } from "@/lib/markets";
 import { findTicker } from "@/lib/seo/tickers";
-import { stockRatios } from "@/lib/stock-metrics";
+import { dollarMarketCap, stockRatios } from "@/lib/stock-metrics";
 import { symbolInfoConfig } from "@/lib/constants";
 import TradingViewWidget from "@/components/TradingViewWidget";
 import ChangePill from "@/components/ChangePill";
@@ -80,6 +80,7 @@ export default async function StockHeader({ symbol }: { symbol: string }) {
     const quote = quotes[symbol];
 
     const currency = 'USD'; // Finnhub quotes US listings in dollars; profile.currency is the one the company reports in
+    const marketCap = dollarMarketCap(profile, quote?.c);
     const ratios = stockRatios(metric ?? undefined, quote?.c, { country: profile?.country, currency: profile?.currency });
     // Crypto and funds (an empty profile) have no company figures: those tiles are left out, not filled with dashes
     const isCompany = hasFinnhubCompanyData(symbol) && (!profile || !!profile.name);
@@ -91,7 +92,7 @@ export default async function StockHeader({ symbol }: { symbol: string }) {
         { label: t('dayRange'), icon: MoveVertical, value: quote?.l && quote?.h ? `${money(quote.l)} – ${money(quote.h)}` : '—' },
         { label: t('prevClose'), icon: Gauge, value: money(quote?.pc) },
         ...(isCompany ? [
-            { label: t('marketCap'), icon: Landmark, value: profile?.marketCapitalization ? `${formatNumber(profile.marketCapitalization)} ${profile.currency || 'USD'}` : '—' },
+            { label: t('marketCap'), icon: Landmark, value: marketCap ? `${formatNumber(marketCap)} USD` : '—' },
             { label: t('eps'), icon: Coins, value: ratios.eps !== null ? formatPrice(ratios.eps, currency) : '—' },
             { label: t('pe'), icon: Scale, value: ratios.pe !== null ? ratios.pe.toFixed(1) : '—' },
             { label: t('dividendYield'), icon: Percent, value: ratios.dividendYield !== null ? `${ratios.dividendYield.toFixed(2)}%` : '—' },

@@ -34,3 +34,17 @@ export function stockRatios(metric: FinnhubMetric | undefined, price: number | u
         pe: positive(epsShown) ? price / epsShown : american && positive(pe) ? pe : null,
     };
 }
+
+type Capitalised = { country?: string; marketCapitalization?: number; shareOutstanding?: number }; // both in millions
+
+/**
+ * The market cap in dollars (millions, as Finnhub sends it), or undefined when it isn't in dollars. For foreign companies
+ * Finnhub counts it in the home market's currency and doesn't say so (BHP's $188B came as 286B, in Australian dollars).
+ * It is in dollars when each share comes out at the US price.
+ */
+export function dollarMarketCap(company: Capitalised | null | undefined, price: number | undefined): number | undefined {
+    const { country, marketCapitalization: cap, shareOutstanding: shares } = company ?? {};
+    if (!positive(cap)) return undefined;
+    if (country === 'US') return cap;
+    return positive(shares) && positive(price) && Math.abs(cap / shares / price - 1) < 0.06 ? cap : undefined;
+}

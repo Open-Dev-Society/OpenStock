@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { CommandDialog, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Loader2, Plus } from "lucide-react";
 import Link from "next/link";
@@ -9,8 +9,7 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { searchStocks } from "@/lib/actions/finnhub.actions";
 import { addSymbolToList } from "@/lib/actions/watchlist-lists.actions";
-import { useDebounce } from "@/hooks/useDebounce";
-import { cn } from "@/lib/utils";
+import { cn, exactTickerFirst } from "@/lib/utils";
 import CompanyLogo from "@/components/stocks/CompanyLogo";
 
 const OPEN_SEARCH_EVENT = 'open-search';
@@ -39,8 +38,14 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
     const t = useTranslations('SearchCommand');
     const [open, setOpen] = useState(false)
     const [searchTerm, setSearchTerm] = useState("")
-    const [loading, setLoading] = useState(false)
-    const [stocks, setStocks] = useState<StockWithWatchlistStatus[]>(initialStocks);
+    // The last answer and the query it is for. Rows show only while that is still what's typed, so Enter can't open an
+    // older search's stock.
+    const [answer, setAnswer] = useState<{ query: string; stocks: StockWithWatchlistStatus[] }>({ query: '', stocks: [] });
+    const query = searchTerm.trim();
+    const loading = query !== '' && answer.query !== query;
+    const stocks = useMemo(() => (query === '' ? initialStocks?.slice(0, 10) : loading ? [] : answer.stocks), [query, loading, answer, initialStocks]);
+    // Enter pressed before the answer came: the query it was pressed on
+    const enteredFor = useRef<string | null>(null);
     // cmdk keeps pointing at a row from the previous results, so each new set starts on its first: type, then Enter
     const [highlighted, setHighlighted] = useState('');
     useEffect(() => setHighlighted(stocks?.[0]?.symbol ?? ''), [stocks]);
@@ -53,8 +58,7 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
     // A cmd/ctrl/shift click opens the link the browser's way; the item's onSelect must then stay out of it
     const modifiedClick = useRef(false);
 
-    const isSearchMode = !!searchTerm.trim();
-    const displayStocks = isSearchMode ? stocks : stocks?.slice(0, 10);
+    const isSearchMode = query !== '';
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -79,30 +83,9 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
         }
     }, [])
 
-    const handleSearch = async () => {
-        if(!isSearchMode) return setStocks(initialStocks);
-
-        setLoading(true)
-        try {
-            const results = await searchStocks(searchTerm.trim());
-            setStocks(results);
-        } catch {
-            setStocks([])
-        } finally {
-            setLoading(false)
-        }
-    }
-
-    const debouncedSearch = useDebounce(handleSearch, 300);
-
-    useEffect(() => {
-        debouncedSearch();
-    }, [debouncedSearch, searchTerm]);
-
-    const handleSelectStock = () => {
+    const close = () => {
         setOpen(false);
         setSearchTerm("");
-        setStocks(initialStocks);
     }
 
     const addToList = async (stock: StockWithWatchlistStatus) => {
@@ -124,6 +107,32 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
         }
     };
 
+    // Enter or a click on a row: opens the stock or, when a list asked for the palette, files it there
+    const choose = (stock: StockWithWatchlistStatus) => {
+        if (listTarget) return addToList(stock);
+        router.push(`/stocks/${stock.symbol}`);
+        close();
+    };
+
+    useEffect(() => {
+        if (enteredFor.current === null || enteredFor.current !== answer.query) return;
+        enteredFor.current = null;
+        if (open && answer.stocks[0]) choose(answer.stocks[0]);
+        // Runs for a new answer only; the rest is read as it is at that moment
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [answer]);
+
+    useEffect(() => {
+        if (!query) return;
+        let current = true;
+        const timer = setTimeout(async () => {
+            const found = await searchStocks(query).catch(() => []);
+            if (current) setAnswer({ query, stocks: exactTickerFirst(found, query) });
+        }, 300);
+        // Typed on: whatever this search finds no longer matters, nor does an Enter pressed for it
+        return () => { current = false; clearTimeout(timer); enteredFor.current = null; };
+    }, [query]);
+
     if (!mounted) return null;
 
     return (
@@ -131,7 +140,7 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
             open={open}
             onOpenChange={(next) => {
                 setOpen(next);
-                if (!next) setListTarget(null);
+                if (!next) { setListTarget(null); enteredFor.current = null; }
             }}
             title={t('dialogTitle')}
             description={t('dialogDescription')}
@@ -144,6 +153,9 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
                 <CommandInput
                     value={searchTerm}
                     onValueChange={setSearchTerm}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' && loading && !e.nativeEvent.isComposing) { e.preventDefault(); enteredFor.current = query; }
+                    }}
                     placeholder={listTarget ? t('listPlaceholder', { list: listTarget.name }) : t('placeholder')}
                     className="search-input"
                 />
@@ -152,9 +164,9 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
             <CommandList className="search-list">
                 {loading ? (
                     <CommandEmpty className="search-list-empty">{t('searching')}</CommandEmpty>
-                ) : displayStocks?.length === 0 ? (
+                ) : stocks?.length === 0 ? (
                     <div className="search-list-indicator">
-                        {isSearchMode ? t('noMatch', { query: searchTerm.trim() }) : t('noStocks')}
+                        {isSearchMode ? t('noMatch', { query }) : t('noStocks')}
                     </div>
                 ) : (
                     <>
@@ -162,19 +174,16 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
                             {listTarget
                                 ? t.rich('addingTo', { list: listTarget.name, name: (chunks) => <span className="font-semibold">{chunks}</span> })
                                 : isSearchMode ? t('results') : t('popular')}
-                            <span className="num"> · {displayStocks?.length || 0}</span>
+                            <span className="num"> · {stocks?.length || 0}</span>
                         </div>
                         {/* Command items: arrow keys move, Enter opens the stock (or, in list mode, files it) */}
-                        {displayStocks?.map((stock) => (
+                        {stocks?.map((stock) => (
                             <CommandItem
                                 key={stock.symbol}
                                 value={stock.symbol}
                                 onSelect={() => {
                                     if (modifiedClick.current) { modifiedClick.current = false; return; }
-                                    // In list mode the row files the stock instead of navigating: the prompt says "add"
-                                    if (listTarget) return addToList(stock);
-                                    router.push(`/stocks/${stock.symbol}`);
-                                    handleSelectStock();
+                                    choose(stock);
                                 }}
                                 className={cn('search-item-link group data-[selected=true]:bg-hover', listTarget && 'pe-2')}
                             >

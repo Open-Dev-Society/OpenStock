@@ -1,7 +1,7 @@
 'use server';
 
 import { findTicker } from '@/lib/seo/tickers';
-import type { FinnhubMetric } from '@/lib/stock-metrics';
+import { dollarMarketCap, type FinnhubMetric } from '@/lib/stock-metrics';
 import { getDateRange, validateArticle, formatArticle, tradingViewExchangeForMic } from '@/lib/utils';
 import { POPULAR_STOCKS } from '@/lib/constants';
 import { cache } from 'react';
@@ -52,6 +52,7 @@ type FinnhubCompanyProfile = {
     exchange?: string;
     logo?: string;
     marketCapitalization?: number;
+    shareOutstanding?: number;
     name?: string;
     ticker?: string;
     finnhubIndustry?: string;
@@ -299,7 +300,7 @@ export async function getWatchlistData(symbols: string[]) {
             currency: 'USD', // what Finnhub quotes US listings in; profile.currency is the one the company reports in
             name: profile?.name || sym,
             logo: profile?.logo,
-            marketCap: profile?.marketCapitalization,
+            marketCap: dollarMarketCap(profile, quote?.c),
             peRatio: 0 // Finnhub 'quote' and 'profile2' don't easily give real-time PE. Might need 'metric' endpoint, but skipping for now to save rate limits.
         };
     });
