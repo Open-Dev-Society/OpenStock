@@ -192,7 +192,7 @@
     "redirecting": "Przekierowywanie…",
     "or": "lub",
     "cancelled": "Logowanie zostało anulowane. Spróbuj ponownie lub użyj adresu e-mail.",
-    "emailTaken": "Ten adres e-mail ma już konto. Zaloguj się hasłem.",
+    "emailTaken": "Ten adres e-mail ma już konto. Zaloguj się tak jak wcześniej.",
     "didNotWork": "Nie udało się. Spróbuj ponownie lub użyj adresu e-mail."
   },
   "CountrySelect": {
