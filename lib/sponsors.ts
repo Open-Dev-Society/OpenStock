@@ -97,9 +97,6 @@ export const PREVIOUS_SUPPORTERS: { name: string; login: string }[] = [
     { name: 'Mangolito', login: 'Mangolito' },
 ];
 
-// Counted from GitHub Sponsors; individual sponsors stay anonymous unless they sponsor publicly.
-export const SPONSOR_GOAL = { label: 'monthly sponsors', target: 1000, current: 1 };
-
 export const SPONSOR_CONTACT_EMAIL = 'opendevsociety@gmail.com';
 
 // Who receives sponsorships today (GitHub Sponsors is on the founder's personal account).

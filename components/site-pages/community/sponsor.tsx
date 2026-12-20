@@ -1,6 +1,7 @@
-// Sponsor: the goal as a ruler, who backs it now in ruled rows, the four tiers side by side, where the money goes and
+// Sponsor: the partner slots as a bar, who backs it now in ruled rows, the four tiers side by side, where the money goes and
 // where each tier shows up. Every fact comes from lib/sponsors.ts.
 
+import type { CSSProperties } from "react";
 import { Avatar } from "@/components/site/Avatar";
 import { Button, TextLink } from "@/components/site/controls";
 import { Mark, SectionDivider, SectionHeading } from "@/components/site/frame";
@@ -14,8 +15,8 @@ import { sponsorCheckoutUrl } from "@/lib/constants";
 import { formatCount } from "@/lib/format-count";
 import type { getRepoStats } from "@/lib/github";
 import {
-  FUNDING_USES, PREVIOUS_SPONSORS, PREVIOUS_SUPPORTERS, REGISTERED_USERS, SPONSOR_CONTACT_EMAIL, SPONSOR_GOAL,
-  SPONSOR_RECIPIENT, SPONSOR_TIERS, TIER_COLOR, type SponsorTierId,
+  FUNDING_USES, PREVIOUS_SPONSORS, PREVIOUS_SUPPORTERS, REGISTERED_USERS, SPONSOR_CONTACT_EMAIL,
+  SPONSOR_RECIPIENT, SPONSOR_TIERS, TIER_COLOR, tierBorder, type SponsorTierId,
 } from "@/lib/sponsors";
 
 type Repo = Awaited<ReturnType<typeof getRepoStats>>;
@@ -48,9 +49,11 @@ const CELL = "min-w-0 bg-[var(--paper)]";
 const ROW = "os-row-hover group grid -outline-offset-2! active:bg-[var(--tint-strong)] min-[768px]:grid-cols-12";
 const LOGO = "os-cell flex min-h-20 items-center min-[768px]:col-span-3 min-[768px]:justify-center min-[768px]:border-r min-[768px]:border-[var(--line)]";
 
-function Goal({ repo }: { readonly repo: Repo }) {
-  const { current, target, label } = SPONSOR_GOAL;
-  const goal = `${target.toLocaleString("en-US")} ${label}`;
+const PARTNER_SLOTS = SPONSOR_TIERS.find(({ id }) => id === "partner")?.slots ?? 0;
+
+function Slots({ repo }: { readonly repo: Repo }) {
+  const open = openSlots("partner");
+  const taken = PARTNER_SLOTS - open;
   return (
     <div className="os-container os-rule-b grid min-[996px]:grid-cols-12">
       <div className="os-cell flex flex-col justify-center gap-1 py-6 min-[996px]:col-span-4">
@@ -60,17 +63,21 @@ function Goal({ repo }: { readonly repo: Repo }) {
           {repo ? `, ${formatCount(repo.stars)} GitHub stars and ${formatCount(repo.forks)} forks` : ""}
         </p>
       </div>
-      <div className="os-cell flex flex-col justify-center gap-4 py-6 max-[995px]:border-t max-[995px]:border-[var(--line)] min-[996px]:col-span-8 min-[996px]:border-l min-[996px]:border-[var(--line)]">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <p className="text-base font-medium">Goal: {goal}</p>
-          <p className="os-mono text-[var(--muted)]">
-            <span className="text-[var(--accent)]">{current}</span> of {target.toLocaleString("en-US")}
-          </p>
+      <div className="os-cell grid content-center items-center gap-x-6 gap-y-4 py-6 max-[995px]:border-t max-[995px]:border-[var(--line)] min-[640px]:grid-cols-[1fr_auto] min-[996px]:col-span-8 min-[996px]:border-l min-[996px]:border-[var(--line)]">
+        <p className="flex flex-wrap items-baseline gap-x-3 text-base font-medium">
+          {taken} of {PARTNER_SLOTS} partner slots taken
+          {open > 0 && <span className="os-mono" style={{ color: TIER_COLOR.partner }}>{open} open</span>}
+        </p>
+        <div aria-hidden="true" className="col-span-full flex h-6 gap-1.5 min-[640px]:order-last" style={{ "--tier": TIER_COLOR.partner, "--tier-line": tierBorder("partner") } as CSSProperties}>
+          {Array.from({ length: PARTNER_SLOTS }, (_, slot) =>
+            slot < taken ? (
+              <Reveal key={slot} kind="draw-x" delay={slot * 120} className="flex-1 rounded-[4px] border border-[var(--tier)] bg-[var(--tier)]" />
+            ) : (
+              <span key={slot} className="flex-1 rounded-[4px] border border-dashed border-[var(--tier-line)]" />
+            ),
+          )}
         </div>
-        <div role="progressbar" aria-label={goal} aria-valuemin={0} aria-valuenow={current} aria-valuemax={target} className="relative h-6 border border-[var(--line-strong)]">
-          <Reveal kind="draw-x" className="absolute inset-y-0 left-0 bg-[var(--accent)]" style={{ width: `max(${Math.min(100, (current / target) * 100)}%, 6px)` }} />
-          <span aria-hidden="true" className="absolute inset-0 bg-[repeating-linear-gradient(90deg,transparent_0_calc(10%-1px),var(--line)_calc(10%-1px)_10%)]" />
-        </div>
+        {open > 0 && <Button href="#tiers" className="justify-self-start">Become a partner</Button>}
       </div>
     </div>
   );
@@ -383,7 +390,7 @@ export default function SponsorPage({ repo }: { readonly repo: Repo }) {
           Talk with us
         </Button>
       </PageHead>
-      <Goal repo={repo} />
+      <Slots repo={repo} />
       <Backers />
       <Tiers />
       <Money />
