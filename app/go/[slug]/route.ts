@@ -1,6 +1,6 @@
 import { after, NextResponse, type NextRequest } from 'next/server';
 import { findActiveSponsor, isBot, placementOf } from '@/lib/sponsor-tracking';
-import { countSponsorEvent } from '@/lib/sponsor-stats';
+import { countSponsorClick, visitorOf } from '@/lib/sponsor-stats';
 
 // Every outbound sponsor link lands here, counts the click and sends the visitor on. No database read on the way:
 // the sponsor list is in code, and the count is written in after(), once the redirect has gone out.
@@ -16,8 +16,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     // HEAD is what link checkers send; crawlers and unfurlers are filtered by user agent
     if (request.method === 'GET' && !isBot(request.headers.get('user-agent'))) {
-        const placement = placementOf(request.nextUrl.searchParams.get('p'));
-        after(() => countSponsorEvent(sponsor.slug, placement, 'click'));
+        // Whatever goes wrong in counting, the visitor gets to the sponsor
+        try {
+            const placement = placementOf(request.nextUrl.searchParams.get('p'));
+            const visitor = visitorOf(request.headers);
+            after(() => countSponsorClick(sponsor.slug, placement, visitor));
+        } catch (error) {
+            console.error(`Sponsor click not counted for ${sponsor.slug}`, error);
+        }
     }
     return redirect(sponsor.url);
 }

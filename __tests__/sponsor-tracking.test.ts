@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { counters, fakeCounters } from './helpers/fake-counters';
 import { NextRequest } from 'next/server';
 import { findActiveSponsor, isBot, markViewed, placementOf, utcDay } from '@/lib/sponsor-tracking';
 import { ACTIVE_SPONSORS, PREVIOUS_SPONSORS, SPONSOR_PLACEMENTS } from '@/lib/sponsors';
@@ -10,16 +11,18 @@ vi.mock('next/server', async (importOriginal) => ({
     after: (task: () => unknown) => { deferred.push(task); },
 }));
 
-const countSponsorEvent = vi.fn();
-const countSponsorEvents = vi.fn();
-vi.mock('@/lib/sponsor-stats', () => ({
-    countSponsorEvent: (...args: unknown[]) => countSponsorEvent(...args),
-    countSponsorEvents: (...args: unknown[]) => countSponsorEvents(...args),
+const countSponsorClick = vi.fn();
+const countSponsorViews = vi.fn();
+vi.mock('@/lib/sponsor-stats', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/lib/sponsor-stats')>()),
+    countSponsorClick: (...args: unknown[]) => countSponsorClick(...args),
+    countSponsorViews: (...args: unknown[]) => countSponsorViews(...args),
 }));
 
-const updateOne = vi.fn();
-vi.mock('@/database/mongoose', () => ({ withDatabase: (work: (db: object) => unknown) => work({}) }));
-vi.mock('@/database/models/sponsor-stat.model', () => ({ sponsorStatModel: () => ({ updateOne: (...args: unknown[]) => updateOne(...args) }) }));
+const bulkWrite = vi.fn();
+const withDatabase = vi.fn(async (work: (db: object) => unknown) => work({ connection: { db: { collection: () => fakeCounters } } }));
+vi.mock('@/database/mongoose', () => ({ withDatabase: (work: (db: object) => unknown) => withDatabase(work), isWorkersRuntime: () => false }));
+vi.mock('@/database/models/sponsor-stat.model', () => ({ sponsorStatModel: () => ({ bulkWrite: (...args: unknown[]) => bulkWrite(...args) }) }));
 
 import { GET } from '@/app/go/[slug]/route';
 import { POST } from '@/app/api/sponsor-view/route';
@@ -53,8 +56,9 @@ describe('sponsor and placement checks', () => {
     });
 });
 
-const go = (path: string, ua: string | null = CHROME, method = 'GET') => {
-    const headers: Record<string, string> = ua ? { 'user-agent': ua } : {};
+const IP = '203.0.113.10';
+const go = (path: string, ua: string | null = CHROME, method = 'GET', ip = IP) => {
+    const headers: Record<string, string> = { 'x-forwarded-for': ip, ...(ua && { 'user-agent': ua }) };
     const slug = new URL(path, 'http://localhost').pathname.split('/')[2];
     return GET(new NextRequest(`http://localhost${path}`, { headers, method }), { params: Promise.resolve({ slug }) });
 };
@@ -62,7 +66,7 @@ const go = (path: string, ua: string | null = CHROME, method = 'GET') => {
 describe('/go/<slug>', () => {
     beforeEach(() => {
         deferred.length = 0;
-        countSponsorEvent.mockReset();
+        countSponsorClick.mockReset();
     });
 
     it('sends the visitor to the sponsor at once and counts the click afterwards', async () => {
@@ -70,16 +74,36 @@ describe('/go/<slug>', () => {
         expect(response.status).toBe(302);
         expect(response.headers.get('location')).toBe(ipstar.url);
         expect(response.headers.get('cache-control')).toBe('no-store');
-        expect(countSponsorEvent).not.toHaveBeenCalled(); // nothing on the redirect path
+        expect(countSponsorClick).not.toHaveBeenCalled(); // nothing on the redirect path
         await Promise.all(deferred.map((task) => task()));
-        expect(countSponsorEvent).toHaveBeenCalledWith('ipstar', 'footer', 'click');
+        expect(countSponsorClick).toHaveBeenCalledWith('ipstar', 'footer', expect.any(String));
     });
 
     it('counts a missing or made-up placement as unknown', async () => {
         await go('/go/ipstar');
         await go('/go/ipstar?p=<script>');
         await Promise.all(deferred.map((task) => task()));
-        expect(countSponsorEvent.mock.calls).toEqual([['ipstar', 'unknown', 'click'], ['ipstar', 'unknown', 'click']]);
+        expect(countSponsorClick.mock.calls.map(([, placement]) => placement)).toEqual(['unknown', 'unknown']);
+    });
+
+    it('never hands on the address itself', async () => {
+        await go('/go/ipstar?p=footer');
+        await go('/go/ipstar?p=footer', CHROME, 'GET', '203.0.113.11');
+        await go('/go/ipstar?p=footer', CHROME, 'GET', 'junk');
+        await Promise.all(deferred.map((task) => task()));
+        const [first, second, unknown] = countSponsorClick.mock.calls.map(([, , visitor]) => visitor);
+        expect(first).not.toContain(IP);
+        expect(first).not.toBe(second);
+        expect(unknown).toBeNull();
+    });
+
+    it('redirects even when counting breaks', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        const push = vi.spyOn(deferred, 'push').mockImplementation(() => { throw new Error('after() failed'); });
+        const response = await go('/go/ipstar?p=footer');
+        push.mockRestore();
+        expect(response.status).toBe(302);
+        expect(response.headers.get('location')).toBe(ipstar.url);
     });
 
     it('redirects bots and link checkers without counting them', async () => {
@@ -102,13 +126,17 @@ describe('/go/<slug>', () => {
 describe('/api/sponsor-view', () => {
     beforeEach(() => {
         deferred.length = 0;
-        countSponsorEvents.mockReset();
+        countSponsorViews.mockReset();
     });
-    const view = (body: string, ua: string = CHROME) =>
-        POST(new NextRequest('http://localhost/api/sponsor-view', { method: 'POST', body, headers: { 'user-agent': ua, 'content-type': 'text/plain' } }));
+    const view = (body: string, ua: string = CHROME, origin: string | null = 'http://localhost') =>
+        POST(new NextRequest('http://localhost/api/sponsor-view', {
+            method: 'POST', body,
+            headers: { host: 'localhost', 'x-forwarded-for': IP, 'user-agent': ua, 'content-type': 'text/plain', ...(origin && { origin }) },
+        }));
+    const one = JSON.stringify({ slug: 'ipstar', placement: 'footer' });
     const counted = async () => {
         await Promise.all(deferred.map((task) => task()));
-        return countSponsorEvents.mock.calls.flatMap(([events]) => events);
+        return countSponsorViews.mock.calls.flatMap(([views]) => views);
     };
 
     it('counts a view for every placement after answering 204', async () => {
@@ -117,16 +145,21 @@ describe('/api/sponsor-view', () => {
             expect(response.status, placement).toBe(204);
             expect(response.headers.get('cache-control')).toBe('no-store');
         }
-        expect(await counted()).toEqual(SPONSOR_PLACEMENTS.map((placement) => ({ sponsor: 'ipstar', placement, kind: 'view' })));
+        expect(await counted()).toEqual(SPONSOR_PLACEMENTS.map((placement) => ({ sponsor: 'ipstar', placement })));
     });
 
-    it('counts a batch of views from one beacon in one write', async () => {
+    it('counts a batch from one beacon together, each sponsor and placement once', async () => {
         const other = ACTIVE_SPONSORS.find((s) => s.slug !== 'ipstar')!;
         const views = [{ slug: 'ipstar', placement: 'footer' }, { slug: other.slug, placement: 'footer' }, { slug: 'ipstar', placement: 'landing' }];
-        expect((await view(JSON.stringify({ views }))).status).toBe(204);
-        await Promise.all(deferred.map((task) => task()));
-        expect(countSponsorEvents).toHaveBeenCalledTimes(1);
-        expect(countSponsorEvents.mock.calls[0][0]).toEqual(views.map(({ slug, placement }) => ({ sponsor: slug, placement, kind: 'view' })));
+        expect((await view(JSON.stringify({ views: [...views, ...views, views[0]] }))).status).toBe(204);
+        expect(await counted()).toEqual(views.map(({ slug, placement }) => ({ sponsor: slug, placement })));
+        expect(countSponsorViews).toHaveBeenCalledTimes(1);
+    });
+
+    it('makes one view of the largest batch of the same one', async () => {
+        const most = ACTIVE_SPONSORS.length * SPONSOR_PLACEMENTS.length;
+        expect((await view(JSON.stringify({ views: Array(most).fill({ slug: 'ipstar', placement: 'footer' }) }))).status).toBe(204);
+        expect(await counted()).toHaveLength(1);
     });
 
     it('refuses unknown placements and sponsors, bad bodies and oversized batches', async () => {
@@ -151,8 +184,19 @@ describe('/api/sponsor-view', () => {
         expect(deferred).toHaveLength(0);
     });
 
+    it('answers only our own pages', async () => {
+        for (const origin of [null, 'null', 'https://example.com', 'http://localhost.example.com', 'http://localhost:81', 'nonsense']) {
+            expect((await view(one, CHROME, origin)).status, String(origin)).toBe(403);
+        }
+        expect(deferred).toHaveLength(0);
+        // Behind a proxy that changes Host, the site's public address counts too
+        vi.stubEnv('BETTER_AUTH_URL', 'https://openstock.example/');
+        expect((await view(one, CHROME, 'https://openstock.example')).status).toBe(204);
+        vi.unstubAllEnvs();
+    });
+
     it('does not count a bot', async () => {
-        expect((await view(JSON.stringify({ slug: 'ipstar', placement: 'popup' }), 'curl/8.4.0')).status).toBe(204);
+        expect((await view(one, 'curl/8.4.0')).status).toBe(204);
         expect(deferred).toHaveLength(0);
     });
 });
@@ -191,44 +235,89 @@ describe('once a day per sponsor and placement', () => {
     });
 });
 
-describe('countSponsorEvent', () => {
+describe('what is written', () => {
+    const load = () => vi.importActual<typeof import('@/lib/sponsor-stats')>('@/lib/sponsor-stats');
+    const written = () => bulkWrite.mock.calls.flatMap(([ops]) => ops.map((op: { updateOne: { filter: object } }) => op.updateOne.filter));
     beforeEach(() => {
-        updateOne.mockClear();
-        updateOne.mockImplementation(async () => ({}));
+        counters.clear();
+        bulkWrite.mockReset();
+        bulkWrite.mockImplementation(async () => ({}));
+        withDatabase.mockClear();
     });
 
-    const load = async () => (await vi.importActual<typeof import('@/lib/sponsor-stats')>('@/lib/sponsor-stats')).countSponsorEvent;
-
-    it('adds one to the day’s counter with an upsert', async () => {
-        const count = await load();
-        await count('ipstar', 'footer', 'click');
-        expect(updateOne).toHaveBeenCalledWith(
-            { sponsor: 'ipstar', day: utcDay(), placement: 'footer', kind: 'click' },
-            { $inc: { count: 1 } },
-            { upsert: true },
-        );
+    it('adds one per view to the day’s counters, in one write on one connection', async () => {
+        const { countSponsorViews: count } = await load();
+        await count([{ sponsor: 'ipstar', placement: 'footer' }, { sponsor: 'orbit', placement: 'landing' }], 'visitor');
+        expect(withDatabase).toHaveBeenCalledTimes(1);
+        expect(bulkWrite.mock.calls).toEqual([[[
+            { updateOne: { filter: { sponsor: 'ipstar', day: utcDay(), placement: 'footer', kind: 'view' }, update: { $inc: { count: 1 } }, upsert: true } },
+            { updateOne: { filter: { sponsor: 'orbit', day: utcDay(), placement: 'landing', kind: 'view' }, update: { $inc: { count: 1 } }, upsert: true } },
+        ], { ordered: false }]]);
     });
 
-    it('retries once when two first-of-the-day upserts collide', async () => {
-        const count = await load();
-        updateOne.mockImplementationOnce(async () => { throw Object.assign(new Error('dup'), { code: 11000 }); });
-        await count('ipstar', 'footer', 'click');
-        expect(updateOne).toHaveBeenCalledTimes(2);
+    it('goes again with only what collided with another first of the day', async () => {
+        const { countSponsorViews: count } = await load();
+        bulkWrite.mockImplementationOnce(async () => { throw Object.assign(new Error('dup'), { code: 11000, writeErrors: [{ index: 1, code: 11000 }] }); });
+        await count([{ sponsor: 'ipstar', placement: 'footer' }, { sponsor: 'orbit', placement: 'footer' }], null);
+        expect(bulkWrite).toHaveBeenCalledTimes(2);
+        expect(bulkWrite.mock.calls[1][0]).toHaveLength(1);
+        expect(bulkWrite.mock.calls[1][0][0].updateOne.filter.sponsor).toBe('orbit');
     });
 
-    it('writes a batch of views one counter each', async () => {
-        const { countSponsorEvents: countMany } = await vi.importActual<typeof import('@/lib/sponsor-stats')>('@/lib/sponsor-stats');
-        await countMany([{ sponsor: 'ipstar', placement: 'footer', kind: 'view' }, { sponsor: 'orbit', placement: 'landing', kind: 'view' }]);
-        expect(updateOne.mock.calls.map(([key]) => key)).toEqual([
-            { sponsor: 'ipstar', day: utcDay(), placement: 'footer', kind: 'view' },
-            { sponsor: 'orbit', day: utcDay(), placement: 'landing', kind: 'view' },
-        ]);
+    it('stops counting a client that sends views without end', async () => {
+        const { countSponsorViews: count, VIEWS_PER_HOUR } = await load();
+        const batch = Array.from({ length: 40 }, () => ({ sponsor: 'ipstar', placement: 'footer' as const }));
+        for (let i = 0; i < 20; i++) await count(batch, 'script');
+        expect(written()).toHaveLength(VIEWS_PER_HOUR);
+        await count([batch[0]], 'someone else');
+        expect(written()).toHaveLength(VIEWS_PER_HOUR + 1);
+    });
+
+    it('counts a visitor’s clicks once an hour for each sponsor and placement', async () => {
+        vi.useFakeTimers({ now: new Date('2026-12-20T10:00:00Z') });
+        const { countSponsorClick: count } = await load();
+        await Promise.all(Array.from({ length: 50 }, () => count('ipstar', 'footer', 'a'))); // all at once, too
+        expect(written()).toHaveLength(1);
+        await count('ipstar', 'landing', 'a');
+        await count('orbit', 'footer', 'a');
+        await count('ipstar', 'footer', 'b');
+        expect(written()).toHaveLength(4);
+        vi.advanceTimersByTime(60 * 60 * 1000);
+        await count('ipstar', 'footer', 'a');
+        expect(written()).toHaveLength(5);
+        vi.useRealTimers();
+    });
+
+    it('stops counting a burst on one sponsor, says so once, and leaves the others alone', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const { countSponsorClick: count, CLICKS_PER_HOUR } = await load();
+        for (let i = 0; i < 200; i++) await count('swiftproxy', 'footer', `address ${i}`);
+        expect(written()).toHaveLength(CLICKS_PER_HOUR);
+        expect(warn).toHaveBeenCalledTimes(1);
+        await count('ipstar', 'footer', 'address 1');
+        expect(written()).toHaveLength(CLICKS_PER_HOUR + 1);
+        warn.mockRestore();
+    });
+
+    it('stops a slow script at the day’s limit', async () => {
+        vi.useFakeTimers({ now: new Date('2026-12-20T00:00:00Z') });
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const { countSponsorClick: count, CLICKS_PER_DAY } = await load();
+        for (let i = 0; i < 23 * 20; i++) { // 20 an hour
+            await count('swiftproxy', 'footer', `address ${i}`);
+            vi.advanceTimersByTime(3 * 60 * 1000);
+        }
+        expect(written()).toHaveLength(CLICKS_PER_DAY);
+        vi.useRealTimers();
     });
 
     it('never throws: a lost count must not break anything', async () => {
-        const count = await load();
+        const { countSponsorClick: click, countSponsorViews: views } = await load();
         vi.spyOn(console, 'error').mockImplementation(() => {});
-        updateOne.mockImplementation(async () => { throw new Error('db down'); });
-        await expect(count('ipstar', 'footer', 'click')).resolves.toBeUndefined();
+        bulkWrite.mockImplementation(async () => { throw new Error('db down'); });
+        await expect(click('ipstar', 'footer', null)).resolves.toBeUndefined();
+        await expect(views([{ sponsor: 'ipstar', placement: 'footer' }], null)).resolves.toBeUndefined();
+        withDatabase.mockImplementationOnce(async () => { throw new Error('no connection'); });
+        await expect(click('ipstar', 'footer', null)).resolves.toBeUndefined();
     });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ACTIVE_SPONSORS, type Sponsor } from '@/lib/sponsors';
 import { nextSponsorIndex, popupMayShow } from '@/lib/sponsor-rotation';
 import SponsorOffer from '@/components/sponsors/SponsorOffer';
@@ -30,12 +30,10 @@ export default function DonatePopup() {
     const text = useOfferText();
     const [open, setOpen] = useState(false);
     const [sponsor, setSponsor] = useState<Sponsor | null>(null);
-    const isOpen = useRef(false);
 
     // One sponsor per showing, in turn; a showing counts as a view for that sponsor (once a day, like every placement).
     const show = useCallback(() => {
-        if (isOpen.current || ACTIVE_SPONSORS.length === 0) return;
-        isOpen.current = true;
+        if (ACTIVE_SPONSORS.length === 0) return;
         const index = nextSponsorIndex(read(SPONSOR_TURN_KEY), ACTIVE_SPONSORS.length);
         const next = ACTIVE_SPONSORS[index];
         write(SPONSOR_TURN_KEY, String(index));
@@ -60,7 +58,6 @@ export default function DonatePopup() {
             for (const event of INPUT_EVENTS) window.removeEventListener(event, onInput, { capture: true });
         };
         const timer = setInterval(() => {
-            if (isOpen.current) return stop(); // opened from the sidebar meanwhile
             if (!popupMayShow(performance.now(), opened, lastInput, busy())) return;
             stop();
             show();
@@ -69,16 +66,5 @@ export default function DonatePopup() {
         return stop;
     }, [show]);
 
-    // Listen for custom event from donate button
-    useEffect(() => {
-        window.addEventListener('open-donate-popup', show);
-        return () => window.removeEventListener('open-donate-popup', show);
-    }, [show]);
-
-    const close = () => {
-        isOpen.current = false;
-        setOpen(false);
-    };
-
-    return sponsor && <SponsorOffer sponsor={sponsor} placement="popup" open={open} onClose={close} text={text} />;
+    return sponsor && <SponsorOffer sponsor={sponsor} placement="popup" open={open} onClose={() => setOpen(false)} text={text} />;
 }

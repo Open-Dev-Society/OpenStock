@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import type { Connection } from "mongoose";
 import { headers } from "next/headers";
 import { connectToDatabase, isWorkersRuntime } from "@/database/mongoose";
 
@@ -7,28 +8,32 @@ let ttlIndex: Promise<unknown> | null = null;
 
 // Fixed-window counters in MongoDB, shared by every server instance (an in-memory limit resets per serverless
 // instance). better-auth's own limiter only runs on its /api/auth routes, not on auth.api calls from server actions.
-// ponytail: two first hits in the same instant can both start at 1; fine for abuse limits.
-export async function isRateLimited(key: string, max: number, windowSeconds: number, cost = 1): Promise<boolean> {
-    const db = (await connectToDatabase()).connection.db;
-    if (!db) return false;
+// Adds `cost` to the window's counter and returns the total. One atomic update: a new window starts in the same step
+// that finds the old one over, so hits arriving together are all counted. Work inside after() passes its own
+// connection (see withDatabase).
+export async function countHit(key: string, windowSeconds: number, cost = 1, connection?: Connection): Promise<number> {
+    const db = (connection ?? (await connectToDatabase()).connection).db;
+    if (!db) return 0;
     const counters = db.collection<Counter>('rate_limits');
     ttlIndex ??= counters.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }).catch(() => null);
 
     const now = new Date();
+    const running = { $gt: ['$expiresAt', now] };
     const counter = await counters.findOneAndUpdate(
-        { _id: key, expiresAt: { $gt: now } },
-        { $inc: { count: cost } },
-        { returnDocument: 'after' },
-    );
-    if (counter) return counter.count > max;
-
-    await counters.updateOne(
         { _id: key },
-        { $set: { count: cost, expiresAt: new Date(now.getTime() + windowSeconds * 1000) } },
-        { upsert: true },
+        [{
+            $set: {
+                count: { $cond: [running, { $add: ['$count', cost] }, cost] },
+                expiresAt: { $cond: [running, '$expiresAt', new Date(now.getTime() + windowSeconds * 1000)] },
+            },
+        }],
+        { upsert: true, returnDocument: 'after' },
     );
-    return cost > max;
+    return counter?.count ?? cost;
 }
+
+export const isRateLimited = async (key: string, max: number, windowSeconds: number, cost = 1): Promise<boolean> =>
+    (await countHit(key, windowSeconds, cost)) > max;
 
 // Vercel and most proxies put the client first in x-forwarded-for, and `next start` fills it with the socket address
 // when nothing did. Self-hosted without a proxy the header can be forged, which is why every IP limit is paired with a
@@ -36,11 +41,12 @@ export async function isRateLimited(key: string, max: number, windowSeconds: num
 // On Workers the client's own x-forwarded-for comes first, so trust only cf-connecting-ip there (Cloudflare overwrites it).
 const validIp = (value: string | null | undefined) => (value && isIP(value.trim()) ? value.trim() : null);
 
-export async function clientIp(): Promise<string | null> {
-    const h = await headers();
+export function ipOf(h: Headers): string | null {
     if (isWorkersRuntime()) return validIp(h.get('cf-connecting-ip'));
     return validIp(h.get('x-forwarded-for')?.split(',')[0]) ?? validIp(h.get('x-real-ip'));
 }
+
+export const clientIp = async (): Promise<string | null> => ipOf(await headers());
 
 // Sign-ups per address per hour. On Vercel one address is one client, so 5. Self-hosted, a whole team can arrive from
 // one address (Docker Desktop's port proxy, a proxy that doesn't forward the client), which refused the sixth sign-up
