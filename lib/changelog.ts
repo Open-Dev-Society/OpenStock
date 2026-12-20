@@ -18,6 +18,73 @@ export const MAINTAINER = 'ravixalgorithm';
 
 export const RELEASES: Release[] = [
     {
+        id: '2026-12-20',
+        date: '20 Dec 2026',
+        title: 'Mid-December update',
+        summary: 'A new look everywhere, fuller company pages, company logos, search that opens what you typed, and more careful figures',
+        highlights: [
+            'A new design for the whole site and the app.',
+            'Company pages with SEC filings, top stories and eight key figures beside the chart.',
+            'Logos for about 500 companies and coins.',
+            'Click a stock in the heatmap, Leaders or Quotes to open its OpenStock page.',
+            'Markets know their holidays and early closes.',
+            'A new home at openstock.opendevsociety.org.',
+        ],
+        sections: [
+            {
+                title: 'Design',
+                items: [
+                    'A new design for every public page, sign-in and the app, on desktop and phones. #203',
+                    'A new wall of love: what people write, post and film about OpenStock, with translations, and a selection on the home page. #203',
+                    'Help, API docs, About, Terms and Language move from the app’s sidebar to one line at the bottom. #203',
+                ],
+            },
+            {
+                title: 'Company pages',
+                items: [
+                    'The app’s company page adds company facts and SEC filings beside the chart, EPS, P/E and next earnings, top stories and more companies in the sector. #203',
+                    'Public company pages are now a short preview. The full page opens with a free account, and signing in takes you straight to the stock you wanted. #203',
+                    'Logos for 410 US companies, 79 foreign listings and 10 coins. #203',
+                    'Dividend yield is worked out from today’s price. Where a foreign company’s figures can’t be trusted to be in dollars, the page shows a dash. #203',
+                ],
+            },
+            {
+                title: 'Dashboard and search',
+                items: [
+                    'Stocks in the heatmap, Leaders and Quotes open their OpenStock page instead of TradingView. #203',
+                    'Press Enter in search and it waits for the stock you typed, with arrow keys to choose. #203',
+                    'Market hours know the exchanges’ holidays and early closes. #203',
+                ],
+            },
+            {
+                title: 'Accounts',
+                items: [
+                    'Show or hide your password as you type it. #203',
+                    'Sign-in says why it didn’t work, including with Google and GitHub. #203',
+                ],
+            },
+            {
+                title: 'Hosting and self-hosting',
+                items: [
+                    'OpenStock moved to Cloudflare Workers, at openstock.opendevsociety.org. #200 #201',
+                    'On Workers, a visitor who leaves early can no longer leave a page hanging for others. #203',
+                    'A Simafri button for one-click deploys. #193',
+                ],
+            },
+            {
+                title: 'Sponsors',
+                items: [
+                    'Sponsors get a report of views and clicks for every place their logo appears, with scripted clicks left out. #190 #203',
+                    'Six Partner slots instead of three, and a clearer sponsor offer that shows at most once a day. #191 #203',
+                ],
+            },
+        ],
+        credits: [
+            { login: 'ravixalgorithm', prs: [190, 191, 200, 201, 203] },
+            { login: 'simon-vasconcelos-lee', prs: [193] },
+        ],
+    },
+    {
         id: '2026-11-22',
         date: '22 Nov 2026',
         title: 'Late November update',
