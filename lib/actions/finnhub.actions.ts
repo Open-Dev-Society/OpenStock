@@ -47,6 +47,7 @@ type FinnhubQuote = {
 type FinnhubStockMetrics = { metric?: FinnhubMetric };
 
 type FinnhubCompanyProfile = {
+    country?: string;
     currency?: string;
     exchange?: string;
     logo?: string;

@@ -80,7 +80,7 @@ export default async function StockHeader({ symbol }: { symbol: string }) {
     const quote = quotes[symbol];
 
     const currency = 'USD'; // Finnhub quotes US listings in dollars; profile.currency is the one the company reports in
-    const ratios = stockRatios(metric ?? undefined, quote?.c, profile?.currency);
+    const ratios = stockRatios(metric ?? undefined, quote?.c, { country: profile?.country, currency: profile?.currency });
     // Crypto and funds (an empty profile) have no company figures: those tiles are left out, not filled with dashes
     const isCompany = hasFinnhubCompanyData(symbol) && (!profile || !!profile.name);
     const company = profile?.name || findTicker(symbol)?.name || symbol;
