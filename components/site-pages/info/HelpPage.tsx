@@ -35,11 +35,11 @@ const FAQS: { question: string; answer: ReactNode }[] = [
   },
   {
     question: "Where does the market data come from?",
-    answer: "Charts come live from TradingView. Quotes, watchlist prices and alerts come from Finnhub; on this site they refresh hourly and every price shows when it was last traded.",
+    answer: "Charts come from TradingView. Some exchanges are delayed, and each chart shows its own label. Quotes, watchlist prices and alerts come from Finnhub; on this site they refresh hourly and every price shows when it was last traded.",
   },
   {
     question: "Which markets are supported?",
-    answer: "US stocks, crypto and forex live; Canada and Australia delayed; Saudi Arabia and Poland delayed through Yahoo Finance; India (through BSE) and Germany end of day. Alerts work for US stocks and crypto.",
+    answer: "Stocks in the US, Canada, Australia, India (through BSE), Germany, Poland and Saudi Arabia, plus crypto and forex. India, Germany and Poland have end-of-day charts. Saudi Arabia has no chart, because TradingView doesn’t allow it on other sites. Saudi and Polish prices are delayed, from Yahoo Finance. Alerts work for US stocks and crypto.",
   },
   {
     question: "My alert hasn’t fired.",

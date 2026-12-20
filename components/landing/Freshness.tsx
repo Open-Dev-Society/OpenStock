@@ -62,7 +62,7 @@ export default function Freshness() {
           How fresh do you need
         </SectionHeading>
         <Reveal as="p" delay={90} className="os-read min-[996px]:col-span-5 min-[996px]:col-start-8">
-          <b>Charts are live for most markets, free or paid.</b> A paid plan refreshes the quotes beside them more often, and adds email alerts.
+          <b>Charts are the same, free or paid.</b> They come from TradingView, some exchanges are delayed, and each chart shows its own label. A paid plan refreshes the quotes beside them more often, and adds email alerts.
         </Reveal>
       </div>
 

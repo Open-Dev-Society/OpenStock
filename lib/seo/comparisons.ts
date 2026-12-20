@@ -65,7 +65,7 @@ export const GUIDES: Guide[] = [
                 heading: 'What you run',
                 paragraphs: [
                     'Docker Compose starts the app and MongoDB together. MongoDB stays on the Docker network and is not published on the host. A prebuilt image is published to ghcr.io/open-dev-society/openstock for amd64 and arm64 on every push to main. Railway, Vercel, a couple of one-click hosts and, experimentally, Cloudflare Workers are documented in the README.',
-                    'You need Node 22 if you build from source, a MongoDB database, and a Finnhub API key, the same one the README asks for. Charts still load from TradingView in the browser, so they stay live without that key. Quotes, search and email alerts use the key. Finnhub’s own terms are personal use; these public pages do not display those quotes.',
+                    'You need Node 22 if you build from source, a MongoDB database, and a Finnhub API key, the same one the README asks for. Charts still load from TradingView in the browser, so they work without that key. Quotes, search and email alerts use the key. Finnhub’s own terms are personal use; these public pages do not display those quotes.',
                 ],
             },
             {

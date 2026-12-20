@@ -20,6 +20,15 @@ const nameOf = (market: MarketInfo) => SHORT[market.id] ?? market.name;
 const CITY: Record<MarketId, string> = { us: "New York", in: "Mumbai", de: "Frankfurt", ca: "Toronto", au: "Sydney", sa: "Riyadh", pl: "Warsaw", crypto: "UTC", fx: "New York" };
 const OPTIONS = MARKETS.map((market) => ({ value: market.id, label: nameOf(market) }));
 
+/** What its chart shows at any hour. TradingView labels a delayed chart itself, refuses Tadawul and has Warsaw end of day only (lib/markets.ts). */
+function chartNote({ id, feed }: MarketInfo) {
+  if (id === "sa") return { short: "Delayed prices, no chart", long: "Prices are delayed." };
+  if (id === "pl") return { short: "Charts: end of day", long: "Charts show the last close. Prices in the app are delayed." };
+  if (feed === "End of day") return { short: "Charts: end of day", long: "Charts show the last close." };
+  if (feed === "Delayed") return { short: "Charts: delayed", long: "Charts are delayed." };
+  return { short: "Charts by TradingView", long: "A delayed chart says so on its label." };
+}
+
 /** The market's 24 hours: its session in the accent, the moment now in ink. */
 function DayRuler({ market, at }: { readonly market: MarketInfo; readonly at?: number }) {
   const { from, to } = sessionShare(market);
@@ -48,7 +57,7 @@ function Cell({ market, now, chosen }: { readonly market: MarketInfo; readonly n
         {live === undefined ? "Local time" : `${live.status}. ${live.next}`}
       </p>
       <DayRuler market={market} at={live?.at} />
-      <p className="os-mono mt-3 text-[var(--muted)]">Charts: {market.feed.toLowerCase()}</p>
+      <p className="os-mono mt-3 text-[var(--muted)]">{chartNote(market).short}</p>
     </li>
   );
 }
@@ -119,7 +128,7 @@ export default function Market() {
               <h3 className="os-h4">{market.name}</h3>
               <p className="os-desc mt-2">
                 <b>{hoursLine(market)}.</b> {market.hours === "24/7" ? "" : `${CITY[market.id]} time. `}
-                {{ Live: "Charts are live.", Delayed: "Charts are delayed.", "End of day": "Charts show the last close." }[market.feed]}
+                {chartNote(market).long}
               </p>
             </div>
             <div>

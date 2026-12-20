@@ -29,7 +29,7 @@ const QUESTIONS: ReadonlyArray<Question> = [
     short: "Hourly",
     answer: (
       <>
-        <b>Quotes refresh every hour.</b> They come from Finnhub, and each one shows when it was last traded. Charts come from TradingView: live for most markets, end of day for some.
+        <b>Quotes refresh every hour.</b> They come from Finnhub, and each one shows when it was last traded. Charts come from TradingView. Some exchanges are delayed, and each chart shows its own label.
       </>
     ),
   },
@@ -38,7 +38,7 @@ const QUESTIONS: ReadonlyArray<Question> = [
     short: "Nine",
     answer: (
       <>
-        <b>US stocks, crypto and forex are live.</b> Canada and Australia are delayed. So are Saudi Arabia and Poland, through Yahoo Finance. India and Germany are end of day.
+        <b>Seven stock markets, plus crypto and forex.</b> India, Germany and Poland have end-of-day charts. Saudi Arabia has delayed prices but no chart, because TradingView doesn&apos;t allow it on other sites. Polish prices are delayed too.
       </>
     ),
   },

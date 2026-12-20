@@ -144,7 +144,7 @@
 
 ## How fresh is the data <a name="data-freshness"></a>
 
-Charts come from TradingView: live for most markets, end of day for some. Quotes, watchlist prices and alerts come from Finnhub:
+Charts come from TradingView. Some exchanges are delayed or end of day, and each chart shows its own label. Quotes, watchlist prices and alerts come from Finnhub:
 
 | | Quotes | Price alerts | Cost |
 |---|---|---|---|
@@ -321,9 +321,9 @@ __tests__/        Vitest tests
 
 | Market | Charts (TradingView embeds) | Quotes, watchlist prices, alerts (Finnhub free) |
 |---|---|---|
-| United States | Live | Yes |
-| Crypto (Binance pairs) | Live | Yes |
-| Forex | Live | No |
+| United States | Live or delayed, as the chart's label says | Yes |
+| Crypto (Binance pairs) | Live or delayed, as the chart's label says | Yes |
+| Forex | Live or delayed, as the chart's label says | No |
 | Canada, Australia | Delayed | No |
 | Saudi Arabia (Tadawul) | Blocked; delayed Yahoo Finance quotes instead | No |
 | Poland (GPW Warsaw) | End of day; delayed Yahoo Finance quotes on the dashboard | No |

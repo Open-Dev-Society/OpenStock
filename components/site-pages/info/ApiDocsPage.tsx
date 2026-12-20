@@ -1,4 +1,4 @@
-// /api-docs: the two data modes with what each market gets (#market-data), the email path step by step (#ai), the four
+// /api-docs: the two data modes with what each market gets (#market-data), the email path step by step (#ai), the three
 // jobs as a timetable (#jobs) and the services as linked cells (#stack).
 
 import { Button } from "@/components/site/controls";
@@ -19,11 +19,12 @@ const DATA_MODES = [
 ];
 
 const COVERAGE = [
-  ["US stocks, crypto", "Live", "Yes"],
-  ["Forex", "Live", "No"],
+  ["US stocks, crypto", "See the chart’s label", "Yes"],
+  ["Forex", "See the chart’s label", "No"],
   ["Canada, Australia", "Delayed", "No"],
-  ["Saudi Arabia, Poland (Yahoo Finance)", "Delayed", "No"],
   ["India (BSE), Germany", "End of day", "No"],
+  ["Poland", "End of day", "Delayed, from Yahoo Finance; no alerts"],
+  ["Saudi Arabia", "Not allowed in embeds", "Delayed, from Yahoo Finance; no alerts"],
 ];
 
 const FLOW = ["A user signs up, or a cron fires", "Inngest runs the function", "Gemini writes the text", "MiniMax (or Siray) takes over if Gemini fails", "The email goes out"];
@@ -32,15 +33,14 @@ const JOBS = [
   { title: "Welcome email", trigger: "On sign-up", body: "An AI-written intro tailored to the country, goal, risk and industry picked at sign-up." },
   { title: "Weekly news", trigger: "Mon 09:00", body: "Summarises the week’s market news and sends it as a Kit broadcast." },
   { title: "Price alerts", trigger: "Every 5 min", body: "Checks every active alert against Finnhub quotes, and moving-average alerts against daily closes from Yahoo Finance, then emails the owner when one fires. Realtime mode only." },
-  { title: "Re-engagement", trigger: "Daily 10:00", body: "Finds dormant accounts and sends a gentle nudge." },
 ];
 
 const STACK = [
   ["Finnhub", "Quotes, company profiles, search and news. A pool of keys, rotated per request.", "https://finnhub.io"],
-  ["TradingView", "Charts, heatmaps, technicals and market widgets, embedded live.", "https://www.tradingview.com/widget/"],
+  ["TradingView", "Charts, heatmaps, technicals and market widgets, embedded.", "https://www.tradingview.com/widget/"],
   ["Inngest", "Background jobs and schedules, with retries.", "https://www.inngest.com"],
   ["Better Auth", "Email, Google and GitHub sign-in with MongoDB sessions.", "https://www.better-auth.com"],
-  ["Yahoo Finance", "Delayed quotes for Saudi Arabia and Poland, which TradingView embeds block or show only end of day.", "https://finance.yahoo.com"],
+  ["Yahoo Finance", "Delayed quotes for Saudi Arabia, which TradingView blocks in embeds, and Poland, which it shows only end of day.", "https://finance.yahoo.com"],
   ["Adanos", "Optional: the sentiment card, from Reddit, X, news and Polymarket.", "https://adanos.org"],
   ["AlphAI", "Optional: the scored news card on stock pages.", "https://alphai.io"],
   ["MongoDB Atlas", "Users, watchlists, named lists, alerts and rate limits.", "https://www.mongodb.com/atlas"],
@@ -127,7 +127,7 @@ export default function ApiDocsPage() {
       <section id="jobs" className="os-section">
         <SectionDivider index={3} total={4} label="Background jobs" />
         <div className="os-container os-head">
-          <SectionHeading accent="things moving." className="pb-2">Four jobs keep</SectionHeading>
+          <SectionHeading accent="things moving." className="pb-2">Three jobs keep</SectionHeading>
         </div>
         <ul className="os-container os-rule-t">
           {JOBS.map(({ title, trigger, body }) => (
