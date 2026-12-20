@@ -82,7 +82,7 @@ export function useCoverBar(ref: RefObject<HTMLElement | null>) {
 }
 
 /** Lifts a copy of a row, which travels in an arc into the bar (600ms). Nothing moves with motion reduced. */
-function flyToBar(row: HTMLElement) {
+export function flyToBar(row: HTMLElement) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const from = row.getBoundingClientRect();
   const left = (bar?.getBoundingClientRect().left ?? 16) + 104;

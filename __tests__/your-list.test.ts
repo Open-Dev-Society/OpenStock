@@ -19,3 +19,11 @@ describe('formatCount', () => {
         expect([999, 1000, 22_557, 22_599].map(formatCount)).toEqual(['999', '1k', '22.5k', '22.5k']);
     });
 });
+
+describe('parseList symbols', () => {
+    it('keeps every symbol a stock page can star', () => {
+        const list = ['AAPL', 'BRK.B', 'HINDUNILVR.NS', 'M&M.NS'].map((symbol) => ({ symbol, name: symbol }));
+        expect(parseList(JSON.stringify(list))).toEqual(list);
+        expect(parseList(JSON.stringify([{ symbol: '<b>', name: 'x' }]))).toEqual([]);
+    });
+});

@@ -116,7 +116,7 @@ export function AlertView({ active }: { readonly active: boolean }) {
           <p className="os-h4 max-sm:!text-[18px] max-sm:!leading-6">Tell me when it goes above its 200-day average.</p>
           <p className="os-desc">
             Checked every five minutes, with{" "}
-            <TextLink href="#freshness" inline>
+            <TextLink href="#data" inline>
               OpenStock Cloud or self-hosting
             </TextLink>
             . Cloud is coming soon.

@@ -8,7 +8,7 @@ export const parseList = (kept: string | null): ReadonlyArray<Starred> => {
     if (!Array.isArray(value)) return [];
     const seen = new Set<string>();
     return value
-      .filter((each): each is Starred => typeof each?.symbol === "string" && /^[A-Z0-9.-]{1,12}$/.test(each.symbol) && typeof each.name === "string" && each.name !== "")
+      .filter((each): each is Starred => typeof each?.symbol === "string" && /^[A-Z0-9&.-]{1,19}$/.test(each.symbol) && typeof each.name === "string" && each.name !== "")
       .filter(({ symbol }) => !seen.has(symbol) && seen.add(symbol))
       .slice(0, MAX)
       .map(({ symbol, name }) => ({ symbol, name: name.slice(0, 80) }));
