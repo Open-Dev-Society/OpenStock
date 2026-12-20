@@ -81,7 +81,7 @@ export async function PraiseWall({ index, total }: { readonly index: number; rea
           </TextLink>
           .
         </Reveal>
-        <Button href={SHARE_URL} variant="secondary">
+        <Button href={SHARE_URL} variant="secondary" className="shrink-0">
           Post about OpenStock
         </Button>
       </div>

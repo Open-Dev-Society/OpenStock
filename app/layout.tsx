@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import {Toaster} from "@/components/ui/sonner";
 import OntoLaunchCard from "@/components/OntoLaunchCard";
 import { siteFonts } from "@/components/site/fonts";
@@ -33,7 +32,6 @@ export default function RootLayout({
                 {children}
                 <Toaster/>
                 <OntoLaunchCard />
-                <Analytics />
             </body>
         </html>
     );

@@ -51,6 +51,16 @@ export default function SponsorOffer({ sponsor, placement, open, onClose, text =
     if (!open) setCopied(false);
   }, [open]);
 
+  // ⌘K opens the app's search: the offer makes way instead of sitting under it
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   const copy = async () => {
     if (!perk) return;
     try {
