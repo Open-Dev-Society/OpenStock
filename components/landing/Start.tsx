@@ -25,10 +25,10 @@ export default function Start() {
       <SectionDivider index={8} total={8} label="Start" />
       <div data-wide className="relative overflow-clip">
         <Reveal kind="fade" className="absolute inset-y-0 left-0">
-          <AsciiField columns={72} rows={80} fade="right" />
+          <AsciiField columns={72} rows={56} fade="right" />
         </Reveal>
         <Reveal kind="fade" delay={90} className="absolute inset-y-0 right-0 max-[995px]:hidden">
-          <AsciiField columns={72} rows={80} fade="left" />
+          <AsciiField columns={72} rows={56} fade="left" />
         </Reveal>
         <div className="os-container grid  min-[996px]:grid-cols-12">
           <div className="flex flex-col justify-center pt-12 min-[996px]:col-span-7 min-[996px]:py-16">

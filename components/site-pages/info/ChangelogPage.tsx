@@ -7,7 +7,8 @@ import { Mark, SectionDivider, SectionHeading } from "@/components/site/frame";
 import { LINKS } from "@/components/site/links";
 import { PageHead } from "@/components/site/page-head";
 import { Reveal } from "@/components/site/reveal";
-import { CONTRIBUTORS, MAINTAINER, RELEASES, type Credit } from "@/lib/changelog";
+import { MAINTAINER, RELEASES, type Credit } from "@/lib/changelog";
+import { CONTRIBUTORS } from "@/lib/contributors";
 import { GOOD_FIRST_ISSUES_URL } from "@/lib/constants";
 import { CellGrid, CellLink } from "./cells";
 

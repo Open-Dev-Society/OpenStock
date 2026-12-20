@@ -8,11 +8,7 @@ const two = (value: number) => String(value).padStart(2, "0");
 
 /** A small "+" where two lines cross. Place it with left/right/top/bottom classes; its centre sits on that corner. */
 export function Mark({ className = "" }: { readonly className?: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 13 13" className={`pointer-events-none absolute z-[1] size-[13px] text-[var(--ink)] ${className}`}>
-      <path d="M6.5 1v11M1 6.5h11" stroke="currentColor" />
-    </svg>
-  );
+  return <span aria-hidden="true" className={`os-mark ${className}`} />;
 }
 
 /** The first thing in every numbered section: a ruled row with "[ 02 / 07 ] · Features" and the accent tick on the left rail. */

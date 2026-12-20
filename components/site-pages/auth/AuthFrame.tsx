@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { getSessionCookie } from 'better-auth/cookies';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Mark } from '@/components/site/frame';
@@ -8,6 +10,7 @@ import './auth.css';
 
 /** Every auth page starts with this. `next` has been through safeNext. */
 export async function leaveIfSignedIn(next: string | null = null) {
+    if (!getSessionCookie(await headers())) return; // signed out: no need to open a database connection
     const session = await getSession();
     if (session?.user) redirect(next ?? '/dashboard');
 }

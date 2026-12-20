@@ -58,9 +58,12 @@
     --ring: var(--brand);
 }
 
+/* On body, where next/font puts the faces. Arabic letters come last: JetBrains Mono has none. */
+body { --font-mono-stack: var(--font-jetbrains), ui-monospace, Menlo, Consolas, var(--font-arabic), monospace; }
+
 @theme inline {
-    --font-sans: var(--font-jakarta);
-    --font-mono: var(--font-plex-mono);
+    --font-sans: var(--font-inter);
+    --font-mono: var(--font-mono-stack);
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -286,7 +289,7 @@
         height: 20px;
         padding: 0 6px;
         border-radius: 6px;
-        font-family: var(--font-plex-mono), ui-monospace, monospace;
+        font-family: var(--font-mono-stack);
         font-size: 11px;
         font-weight: 600;
     }
@@ -540,7 +543,7 @@
     /* ============ Pills, buttons, numbers ============ */
 
     .num { font-variant-numeric: tabular-nums; }
-    .mono { font-family: var(--font-plex-mono), ui-monospace, monospace; }
+    .mono { font-family: var(--font-mono-stack); }
 
     .pill {
         display: inline-flex;
@@ -824,12 +827,12 @@
 
 /* ---------------------------------------------------------------------------
    Arabic (right to left)
-   The Latin display face has no Arabic glyphs, so Arabic switches to Plex Sans
+   Inter has no Arabic letters, so Arabic switches to Plex Sans
    Arabic and drops the negative tracking. Unlayered on purpose: `body` carries
    Tailwind's `font-sans` utility, and the utilities layer beats @layer base.
 --------------------------------------------------------------------------- */
 html[lang="ar"] body {
-    font-family: var(--font-arabic), var(--font-jakarta), system-ui, sans-serif;
+    font-family: var(--font-arabic), var(--font-inter), system-ui, sans-serif;
     letter-spacing: 0;
 }
 

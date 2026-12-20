@@ -11,7 +11,7 @@ import { HeartIcon } from "@/components/site/icons";
 import { LINKS } from "@/components/site/links";
 import { Reveal } from "@/components/site/reveal";
 import { OpenSlotTile, SponsorTile, TIER_LABEL, TierTag, openSlots, sponsorsOf } from "@/components/site/sponsor-bits";
-import { CONTRIBUTORS } from "@/lib/changelog";
+import { CONTRIBUTORS } from "@/lib/contributors";
 import { GOOD_FIRST_ISSUES_URL } from "@/lib/constants";
 import styles from "./community.module.css";
 
@@ -30,26 +30,22 @@ const SPONSORS = TIERS.flatMap(sponsorsOf);
 const CELL = "bg-[var(--paper)]";
 // Two, four or seven to a row. The last row stretches, so no bare gap shows however many sponsors there are
 const SPONSOR_CELL = `${CELL} flex min-w-0 grow basis-[calc((100%-1px)/2)] flex-col gap-3 p-3 min-[640px]:basis-[calc((100%-3px)/4)] min-[996px]:basis-[calc((100%-6px)/7)]`;
-const LINK_CELL = "os-row-hover flex size-full p-4 focus-visible:-outline-offset-2";
 
 function Person({ handle, pulls, lead, column }: { readonly handle: string; readonly pulls: number; readonly lead: boolean; readonly column: number }) {
   return (
-    <li className={`${CELL} ${lead ? "col-span-2 row-span-2 max-sm:aspect-[2/1] sm:aspect-square" : "max-sm:grid max-sm:min-h-20 sm:aspect-square"}`}>
-      <a href={`https://github.com/${handle}`} rel="noopener" aria-label={`${handle}, ${pulls} merged pull request${pulls === 1 ? "" : "s"}`} className={`${LINK_CELL} ${styles.person}`}>
-        <Reveal as="span" kind="fade" delay={column * 80} className="flex size-full flex-col justify-between gap-2">
-          <span aria-hidden="true" className={`os-read !leading-5 ${lead ? "grid flex-1 grid-cols-[repeat(18,1fr)] content-evenly justify-items-center sm:grid-cols-9 sm:pb-4" : "flex gap-1.5"}`}>
+    <li className={lead ? styles.lead : styles.cell}>
+      <a href={`https://github.com/${handle}`} rel="noopener" aria-label={`${handle}, ${pulls} merged pull request${pulls === 1 ? "" : "s"}`} className={`os-row-hover ${styles.person}`}>
+        <Reveal as="span" kind="fade" delay={column * 80} className={styles.inner}>
+          <span aria-hidden="true" className={styles.pluses}>
             {Array.from({ length: pulls }, (_, index) => (
-              <span key={index} className={styles.plus} style={{ "--n": index } as CSSProperties}>
-                +
-              </span>
+              <i key={index}>+</i>
             ))}
           </span>
-          {/* Beside the handle on a phone, above it from 640px */}
-          <span className="flex items-center gap-2.5 sm:flex-col sm:items-start">
+          <span className={styles.who}>
             <Avatar login={handle} size={lead ? 56 : 40} className={lead ? "max-sm:!size-8" : "max-sm:!size-7"} />
-            <span className="flex w-full min-w-0 flex-wrap items-baseline justify-between gap-x-4">
-              <span className="os-mono min-w-0 [overflow-wrap:anywhere]">{handle}</span>
-              {lead && <span className="os-mono text-[var(--muted)]">Maintainer, {pulls} merged</span>}
+            <span className={`os-mono ${styles.name}`}>
+              <span>{handle}</span>
+              {lead && <span className="text-[var(--muted)]">Maintainer, {pulls} merged</span>}
             </span>
           </span>
         </Reveal>

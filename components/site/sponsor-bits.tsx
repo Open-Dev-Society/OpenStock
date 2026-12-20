@@ -72,7 +72,7 @@ export function OpenSlotTile({ tier, named, count, className = "", label = "Your
           {left > 1 ? `${TIER_LABEL[tier]}, ${left} open` : undefined}
         </TierTag>
       ) : (
-        count && left > 1 && <span className="font-[family-name:var(--font-jetbrains),monospace] text-[12px] leading-4 text-[var(--tier)]">{left} open</span>
+        count && left > 1 && <span dir="ltr" className="font-[family-name:var(--font-jetbrains),monospace] text-[12px] leading-4 text-[var(--tier)]">{left} open</span>
       )}
     </Link>
   );

@@ -126,7 +126,7 @@ export function StarButton({ symbol, name, row, className = "" }: { readonly sym
         if (row?.current) flyToBar(row.current);
         list.add({ symbol, name });
       }}
-      className={`grid size-10 shrink-0 cursor-pointer place-items-center transition-[color,transform] duration-[var(--dur-short)] active:scale-90 motion-reduce:transition-none ${on ? "text-[var(--accent)]" : "text-[var(--muted)] hover:text-[var(--accent)]"} ${className}`}
+      className={`os-star ${className}`}
     >
       <StarIcon filled={on} />
     </button>

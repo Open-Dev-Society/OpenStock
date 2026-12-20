@@ -54,7 +54,7 @@ export function Reveal({ children, kind = "rise", delay = 0, as = "div", classNa
   const [ref, seen] = useInView<HTMLElement>();
   return createElement(
     as,
-    { ref, "data-kind": kind, "data-in": seen ? "" : undefined, className: `os-reveal ${className}`, style: { ...style, "--delay": `${delay}ms` } as CSSProperties },
+    { ref, "data-kind": kind, "data-in": seen ? "" : undefined, className: `os-reveal ${className}`, style: delay === 0 ? style : ({ ...style, "--delay": `${delay}ms` } as CSSProperties) },
     children,
   );
 }

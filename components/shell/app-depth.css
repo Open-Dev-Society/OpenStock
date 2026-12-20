@@ -47,11 +47,9 @@
     /* no color-scheme: dark here: Chrome would paint an opaque white canvas behind TradingView's light-scheme iframes */
 }
 
-/* The design's faces, for everything in the app and its portals: the older names resolve to them, so utilities and
-   existing classes follow. siteFonts is on <body> (app/layout.tsx). Arabic glyphs come from Plex Sans Arabic. */
+/* The design's faces, for everything in the app and its portals. siteFonts is on <body> (app/layout.tsx). Arabic
+   letters come from Plex Sans Arabic. */
 :root:has(.shell) body {
-    --font-jakarta: var(--font-inter), var(--font-arabic);
-    --font-plex-mono: var(--font-jetbrains), var(--font-inter), var(--font-arabic);
     font-family: var(--font-inter), var(--font-arabic), system-ui, sans-serif;
     letter-spacing: -0.006em;
 }
@@ -61,7 +59,7 @@
 :root:has(.shell) .num,
 :root:has(.shell) .mono,
 :root:has(.shell) .data-table td.is-num {
-    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-family: var(--font-mono-stack);
     font-variant-numeric: tabular-nums;
     font-weight: 400;
     letter-spacing: -0.01em;
@@ -115,7 +113,7 @@
     :root:has(.shell) .side-rule { position: relative; flex: none; height: 1px; margin-inline: -12px; background: var(--ring-soft); }
     :root:has(.shell) .side-label {
         padding: 0 8px;
-        font-family: var(--font-plex-mono), ui-monospace, monospace;
+        font-family: var(--font-mono-stack);
         font-size: 12px;
         font-weight: 400;
         letter-spacing: 0;
@@ -233,14 +231,14 @@
     :root:has(.shell) .section-title { position: relative; }
     :root:has(.shell) .section-title::before { content: ""; position: absolute; inset-inline-start: -16px; top: 50%; width: 2px; height: 14px; margin-top: -7px; background: var(--brand); } /* the design's tick, on the shell's edge */
     :root:has(.shell) .section-title { font-size: 14px; font-weight: 510; letter-spacing: -0.012em; }
-    :root:has(.shell) .section-sub { margin-top: 0; font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 12px; letter-spacing: -0.02em; color: var(--faint); }
+    :root:has(.shell) .section-sub { margin-top: 0; font-family: var(--font-mono-stack); font-size: 12px; letter-spacing: -0.02em; color: var(--faint); }
 
     :root:has(.shell) .page-head { padding-block: 14px; align-items: center; }
     :root:has(.shell) .page-title { font-size: 24px; font-weight: 510; letter-spacing: -0.022em; line-height: 1.2; }
     :root:has(.shell) .accent { color: var(--brand); } /* the second half of a two-tone heading */
-    :root:has(.shell) .page-sub { margin-top: 3px; font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 12.5px; letter-spacing: -0.02em; color: var(--faint); }
+    :root:has(.shell) .page-sub { margin-top: 3px; font-family: var(--font-mono-stack); font-size: 12.5px; letter-spacing: -0.02em; color: var(--faint); }
     :root:has(.shell) .page-head .page-sub::first-letter { text-transform: uppercase; }
-    :root:has(.shell) .kicker { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+    :root:has(.shell) .kicker { font-family: var(--font-mono-stack); font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; }
 
     /* ============ Bento tiles ============ */
 
@@ -377,7 +375,7 @@
         padding: 0 12px;
         background: var(--card);
         border-bottom: 1px solid var(--line);
-        font-family: var(--font-plex-mono), ui-monospace, monospace;
+        font-family: var(--font-mono-stack);
         font-size: 12px;
         font-weight: 400;
         letter-spacing: -0.01em;
@@ -494,7 +492,7 @@ html[dir="rtl"]:has(.shell) :is(.data-table, .row-list) .mono { text-align: righ
 html[lang="ar"]:has(.shell) :is(body, h1, h2, h3, p, span, a, button, th, label, dt) { letter-spacing: 0; }
 
 /* ⌘K: the kit's type in the palette (unlayered: the search-* classes are utilities) */
-:root:has(.shell) .search-count { font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+:root:has(.shell) .search-count { font-family: var(--font-mono-stack); font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; }
 :root:has(.shell) .search-field [data-slot="command-input-wrapper"] { border: 0; }
 :root:has(.shell) .search-item-link { border-radius: 6px; }
 :root:has(.shell) .search-item-name { font-weight: 450; }

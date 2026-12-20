@@ -413,6 +413,50 @@
 }
 
 /* Entrances: <Reveal kind="…"> sets data-in once, as its element comes into view */
+/* The small parts a page repeats by the dozen. Named here, not spelled out in utilities, to keep the HTML light; in a
+   layer, so a utility on one of them still wins. */
+@layer components {
+  .os-mark {
+    position: absolute;
+    z-index: 1;
+    width: 13px;
+    height: 13px;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--ink), var(--ink)) center / 1px 11px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) center / 11px 1px no-repeat;
+  }
+  .os-star {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    place-items: center;
+    cursor: pointer;
+    color: var(--muted);
+    transition: color var(--dur-short), scale var(--dur-short);
+  }
+  .os-star:hover, .os-star[aria-pressed="true"] { color: var(--accent); }
+  .os-star:active { scale: 0.9; }
+  .os-avatar {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .os-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .os-avatar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line-strong); }
+  @media (prefers-reduced-motion: reduce) { .os-star { transition: none; } }
+}
+
 .os-reveal {
   transition:
     opacity 600ms var(--ease-out) var(--delay, 0ms),
