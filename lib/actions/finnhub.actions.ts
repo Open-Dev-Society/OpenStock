@@ -1,5 +1,6 @@
 'use server';
 
+import { shareWork, type SharedWork } from '@/lib/share-work';
 import { findTicker } from '@/lib/seo/tickers';
 import { dollarMarketCap, type FinnhubMetric } from '@/lib/stock-metrics';
 import { getDateRange, validateArticle, formatArticle, tradingViewExchangeForMic } from '@/lib/utils';
@@ -81,19 +82,26 @@ const logFailure = (what: string, symbol: string, e: unknown) => {
     if (!(e instanceof RecentFailure)) console.error(`Error fetching ${what} for`, symbol, e);
 };
 
-let activeRequests = 0;
-const waitingForSlot: (() => void)[] = [];
-const inFlight = new Map<string, Promise<unknown>>();
+const inFlight: SharedWork = new Map();
 const responseCache = new Map<string, { value: unknown; freshUntil: number; failed?: boolean }>();
 
+// Slots expire: on Workers a request whose visitor left never gives its slot back
+const SLOT_MS = 12_000;
+const slots = new Set<{ until: number }>();
+
 async function withSlot<T>(run: () => Promise<T>): Promise<T> {
-    if (activeRequests >= MAX_IN_FLIGHT_PER_KEY * Math.max(1, FINNHUB_KEYS.length)) await new Promise<void>((resolve) => waitingForSlot.push(resolve));
-    activeRequests++;
+    const max = MAX_IN_FLIGHT_PER_KEY * Math.max(1, FINNHUB_KEYS.length);
+    for (;;) {
+        for (const slot of slots) if (slot.until < Date.now()) slots.delete(slot);
+        if (slots.size < max) break;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    const slot = { until: Date.now() + SLOT_MS };
+    slots.add(slot);
     try {
         return await run();
     } finally {
-        activeRequests--;
-        waitingForSlot.shift()?.();
+        slots.delete(slot);
     }
 }
 
@@ -117,19 +125,14 @@ async function fetchWithKeyPool(url: string, ttl: number) {
 
 // One network call per URL at a time, however many pages ask for it
 function request<T>(url: string, ttl = 0): Promise<T> {
-    let pending = inFlight.get(url) as Promise<T> | undefined;
-    if (!pending) {
-        pending = withSlot(async () => {
-            const res = await fetchWithKeyPool(url, ttl);
-            if (!res.ok) {
-                const text = await res.text().catch(() => '');
-                throw new Error(`Fetch failed ${res.status}: ${text}`);
-            }
-            return (await res.json()) as T;
-        }).finally(() => inFlight.delete(url));
-        inFlight.set(url, pending);
-    }
-    return pending;
+    return shareWork(inFlight, url, () => withSlot(async () => {
+        const res = await fetchWithKeyPool(url, ttl);
+        if (!res.ok) {
+            const text = await res.text().catch(() => '');
+            throw new Error(`Fetch failed ${res.status}: ${text}`);
+        }
+        return (await res.json()) as T;
+    }));
 }
 
 // Stale-while-revalidate: after the first fetch nobody waits on Finnhub; expired entries
@@ -215,10 +218,9 @@ export async function getCompanyProfile(symbol: string) {
 // delta or ETag support: ~1.3 MB compressed, 7 MB of JSON. Kept as a compact map, not in responseCache.
 const US_LISTINGS_TTL_MS = 24 * 60 * 60 * 1000;
 let usListings: { exchanges: Map<string, string>; freshUntil: number } | null = null;
-let usListingsLoad: Promise<void> | null = null;
 
 function loadUsListings() {
-    usListingsLoad ??= request<FinnhubSymbol[]>(`${FINNHUB_BASE_URL}/stock/symbol?exchange=US`)
+    return shareWork(inFlight, 'us-listings', () => request<FinnhubSymbol[]>(`${FINNHUB_BASE_URL}/stock/symbol?exchange=US`)
         .then((list) => {
             const exchanges = new Map<string, string>();
             for (const { symbol, mic } of list ?? []) {
@@ -231,9 +233,7 @@ function loadUsListings() {
             // Keep any previous map, and don't download 7 MB again on every page view while Finnhub is failing
             usListings = { exchanges: usListings?.exchanges ?? new Map(), freshUntil: Date.now() + FAILURE_TTL_MS };
             throw e;
-        })
-        .finally(() => { usListingsLoad = null; });
-    return usListingsLoad;
+        }));
 }
 
 // TradingView exchange of a US listing (AAPL → NASDAQ, SPY → AMEX), or null when unknown or not a US listing.

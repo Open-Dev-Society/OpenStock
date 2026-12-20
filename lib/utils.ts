@@ -239,6 +239,18 @@ export const exactTickerFirst = <T extends { symbol: string }>(found: T[], query
     return exact > 0 ? [found[exact], ...found.slice(0, exact), ...found.slice(exact + 1)] : found;
 };
 
+const US_EXCHANGES = new Set(['NASDAQ', 'NYSE', 'AMEX', 'CBOE', 'OTC']);
+
+/** The reverse of formatSymbolForTradingView, for links out of TradingView's boxes: NASDAQ:AAPL → AAPL, XETR:SAP → SAP.DE. */
+export function appSymbolFromTradingView(tvSymbol: string): string | null {
+    const match = /^([A-Z0-9_]{1,15}):([A-Z0-9._&-]{1,24})$/i.exec(tvSymbol.trim());
+    if (!match) return null;
+    const [exchange, ticker] = [match[1].toUpperCase(), match[2].toUpperCase()];
+    if (US_EXCHANGES.has(exchange)) return ticker;
+    const suffix = Object.entries(FINNHUB_TO_TRADINGVIEW_EXCHANGE).find(([, name]) => name === exchange)?.[0];
+    return suffix ? `${ticker.replace(/_/g, '-')}${suffix}` : `${exchange}:${ticker}`;
+}
+
 export const tradingViewSymbolUrl = (tvSymbol: string) => `https://www.tradingview.com/symbols/${tvSymbol.replace(':', '-')}/`;
 
 // Finnhub's US symbol list tags each listing with its venue's MIC; TradingView names the same venues its own way.
