@@ -39,7 +39,9 @@ export default function PulseTile({ symbol, label, initial, labels = ENGLISH }: 
                 {quote?.c ? (
                     <>
                         <ChangePill value={quote.dp} />
-                        <span className="num truncate">{labels.vsPrevClose(`${(quote.d ?? 0) > 0 ? '+' : ''}${formatAmount(quote.d ?? 0)}`)}</span>
+                        {/* a narrow tile keeps the figure and drops the words */}
+                        <span className="truncate tabular-nums @max-[230px]:hidden">{labels.vsPrevClose(`${(quote.d ?? 0) > 0 ? '+' : ''}${formatAmount(quote.d ?? 0)}`)}</span>
+                        <span className="num truncate text-[12px] @min-[230px]:hidden">{`${(quote.d ?? 0) > 0 ? '+' : ''}${formatAmount(quote.d ?? 0)}`}</span>
                     </>
                 ) : (
                     <span>{labels.unavailable}</span>

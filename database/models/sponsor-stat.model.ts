@@ -1,7 +1,7 @@
 import { Schema, model, models, type Document, type Model } from 'mongoose';
 import { modelOn, type DbHandle } from '@/database/request-connection';
 
-// One counter per sponsor, UTC day, placement and kind: a click on a /go link, or a sponsor popup shown.
+// One counter per sponsor, UTC day, placement and kind: a click on a /go link, or a sponsor link seen.
 // Upserted with $inc, so a busy day is a single document rather than one per event.
 export interface ISponsorStat extends Document {
     sponsor: string;

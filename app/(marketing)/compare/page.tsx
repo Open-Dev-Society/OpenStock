@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import PageHero from '@/components/marketing/PageHero';
+import { Button } from '@/components/site/controls';
+import { LINKS } from '@/components/site/links';
+import { PageHead } from '@/components/site/page-head';
+import { CellGrid } from '@/components/site-pages/info/cells';
+import { GuideCell, GuideClosing } from '@/components/site-pages/info/guides';
 import { GUIDES } from '@/lib/seo/comparisons';
 import { siteUrl } from '@/lib/seo/site';
 
 const title = 'Guides | OpenStock';
-const description = 'What OpenStock is and is not: an open-source stock tracker with TradingView charts, a watchlist, email alerts, and self-hosting. Honest comparisons, no account required.';
+const description = 'What OpenStock is and is not: an open-source stock tracker with TradingView charts, a watchlist, email alerts, and self-hosting. Honest comparisons, free to read.';
 
 export function generateMetadata(): Metadata {
     const url = `${siteUrl()}/compare`;
@@ -21,22 +24,27 @@ export function generateMetadata(): Metadata {
 export default function GuideIndexPage() {
     return (
         <>
-            <PageHero
-                kicker="Guides"
-                title="What OpenStock is for."
-                sub="Short, factual pages for the questions people actually ask. Charts on this site are TradingView widgets. The signed-in app is free to try."
-            />
-            <section className="mx-auto mt-12 grid max-w-[1200px] gap-3 px-5 md:grid-cols-2">
+            <PageHead
+                title="What OpenStock is"
+                accent="for."
+                lead={<><b>Short, factual pages for the questions people actually ask.</b> Charts are TradingView widgets, and a free account opens them.</>}
+            >
+                <Button href={LINKS.getStarted}>Get started free</Button>
+                <Button href={LINKS.stocks} variant="secondary">Browse US stocks</Button>
+            </PageHead>
+
+            <CellGrid label="All guides" flush columns="min-[640px]:grid-cols-2 min-[996px]:grid-cols-3" className="mb-[var(--space-section-phone)] min-[996px]:mb-[var(--space-section)]">
                 {GUIDES.map((guide) => (
-                    <Link key={guide.slug} href={`/compare/${guide.slug}`} className="hatch group">
-                        <article className="card flex h-full flex-col gap-3 p-6">
-                            <p className="kicker text-brand-ink">{guide.kicker}</p>
-                            <h2 className="text-[22px] font-bold tracking-[-0.03em] group-hover:text-brand-ink">{guide.title}</h2>
-                            <p className="text-[15px] leading-relaxed text-muted-foreground">{guide.description}</p>
-                        </article>
-                    </Link>
+                    <li key={guide.slug}>
+                        <GuideCell guide={guide}>
+                            <h2 className="os-h4 underline-offset-4 group-hover:underline group-focus-visible:underline">{guide.title}</h2>
+                            <span className="os-desc">{guide.description}</span>
+                        </GuideCell>
+                    </li>
                 ))}
-            </section>
+            </CellGrid>
+
+            <GuideClosing />
         </>
     );
 }

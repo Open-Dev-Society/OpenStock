@@ -27,7 +27,7 @@ const statusOf = (alert: AlertRow) => {
     if (!alertsEnabled) return { labelKey: 'paused', className: 'pill' } as const;
     if (alert.expiresAt && new Date(alert.expiresAt) < new Date()) return { labelKey: 'expired', className: 'pill' } as const;
     if (alert.active === false) return { labelKey: 'paused', className: 'pill' } as const;
-    return { labelKey: 'watching', className: 'pill is-up' } as const;
+    return { labelKey: 'watching', className: 'pill is-brand' } as const;
 };
 
 export default function AlertsPanel({ alerts }: { alerts: AlertRow[] }) {
@@ -73,7 +73,7 @@ export default function AlertsPanel({ alerts }: { alerts: AlertRow[] }) {
     return (
         <>
             {!alertsEnabled && (
-                <p className="px-3 pt-3 pb-1 text-[12.5px] text-faint">
+                <p className="px-3.5 pt-3 pb-1 text-[12.5px] text-faint">
                     {t.rich('movedNotice', {
                         link: (chunks) => <Link href="/#data" className="text-brand-ink hover:underline">{chunks}</Link>,
                     })}
@@ -83,10 +83,10 @@ export default function AlertsPanel({ alerts }: { alerts: AlertRow[] }) {
                 {alerts.map((alert) => {
                     const status = statusOf(alert);
                     return (
-                        <li key={alert._id} className="flex items-center gap-3 px-3 py-2.5">
+                        <li key={alert._id} className="flex items-center gap-3 px-3.5 py-3">
                             <div className="min-w-0 flex-1">
                                 <p className="mono font-semibold text-foreground">{alert.symbol}</p>
-                                <p className="num truncate text-[12.5px] text-faint">
+                                <p className="mt-0.5 text-pretty text-[12.5px] tabular-nums text-faint">
                                     {alert.target === 'SMA'
                                         ? t(alert.condition === 'ABOVE' ? 'aboveSma' : 'belowSma', { period: alert.smaPeriod ?? 0, price: formatPrice(alert.targetPrice) })
                                         : t(alert.condition === 'ABOVE' ? 'above' : 'below', { price: formatPrice(alert.targetPrice) })}

@@ -1,0 +1,20 @@
+/* The stage. On a laptop the panel pins while the page scrolls through the six names, one step each. It pins only where
+   the window is about as tall as the panel: in a taller one, a short one, or with less motion, it is an ordinary block
+   and the names are its switch, so nothing stretches and no empty band opens under it. */
+.steps { display: none; }
+@media (min-width: 996px) {
+  .panel {
+    position: relative;
+    min-height: 640px;
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (min-width: 996px) and (min-height: 700px) and (max-height: 960px) and (prefers-reduced-motion: no-preference) {
+  .stage { height: 3000px; }
+  .steps { display: flex; }
+  .panel {
+    position: sticky;
+    top: var(--nav-h);
+    min-height: min(calc(100svh - var(--nav-h) - var(--bar-h)), 800px);
+  }
+}

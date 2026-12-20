@@ -1,3 +1,4 @@
+import { shareWork, type SharedWork } from '@/lib/share-work';
 import { cache } from 'react';
 
 // SEC fair-access rules: https://www.sec.gov/os/accessing-edgar-data
@@ -128,7 +129,7 @@ export function parseSubmissions(cik: string, body: {
 const GAP_MS = 125;
 let nextSlot = 0;
 const memory = new Map<string, { expires: number; value: EdgarCompany | null }>();
-const pending = new Map<string, Promise<EdgarCompany | null>>();
+const pending: SharedWork = new Map();
 const OK_MS = 12 * 60 * 60 * 1000;
 const FAIL_MS = 10 * 60 * 1000;
 
@@ -147,10 +148,7 @@ async function loadEdgarCompany(cik: string): Promise<EdgarCompany | null> {
     const hit = memory.get(key);
     if (hit && hit.expires > Date.now()) return hit.value;
 
-    const inflight = pending.get(key);
-    if (inflight) return inflight;
-
-    const job = (async () => {
+    return shareWork(pending, key, async () => {
         try {
             // Static generation must not call EDGAR. The page is dynamic; this is a backstop so
             // `next build` still passes if a page is pre-rendered without a network.
@@ -171,14 +169,18 @@ async function loadEdgarCompany(cik: string): Promise<EdgarCompany | null> {
             console.error('EDGAR submissions failed', key, error);
             memory.set(key, { expires: Date.now() + FAIL_MS, value: null });
             return null;
-        } finally {
-            pending.delete(key);
         }
-    })();
-
-    pending.set(key, job);
-    return job;
+    });
 }
 
-// One lookup per request, shared by generateMetadata and the page.
-export const getEdgarCompany = cache((cik: string) => (cik ? loadEdgarCompany(cik) : Promise.resolve(null)));
+// A page cached for a day must not keep "EDGAR did not answer" for a day. A fetch's revalidate is the one thing that
+// shortens a page's own, in Next and in vinext (unstable_cache does it only in Next); this one never leaves the process.
+const retrySoon = () => fetch('data:,', { next: { revalidate: FAIL_MS / 1000 } }).then(() => undefined, () => undefined);
+
+// One lookup per request, shared by generateMetadata and the page. Null when there is no CIK or EDGAR did not answer.
+export const getEdgarCompany = cache(async (cik: string) => {
+    if (!cik) return null;
+    const company = await loadEdgarCompany(cik);
+    if (!company) await retrySoon();
+    return company;
+});

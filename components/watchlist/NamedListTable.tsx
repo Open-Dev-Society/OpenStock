@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { Star } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import ChangePill from '@/components/ChangePill';
+import CompanyLogo from '@/components/stocks/CompanyLogo';
 import { getWatchlistData } from '@/lib/actions/finnhub.actions';
-import { formatNumber, formatPrice } from '@/lib/utils';
+import { formatNumber, formatPrice, formatSigned } from '@/lib/utils';
 import RemoveFromListButton from './RemoveFromListButton';
 
 // The stocks inside one named list. Rendered on the server, so the quotes come from the same
@@ -39,12 +40,12 @@ export default async function NamedListTable({
     return (
         // Columns drop by the card's width, not the viewport's, so the table fits wherever it sits.
         // In a phone-width card the layout is fixed: the name truncates and the % pill sits under the price.
-        <div className="@container overflow-x-auto rounded-[14px]">
+        <div className="@container overflow-x-auto rounded-[inherit]">
             <table className="data-table @max-[560px]:table-fixed @max-[560px]:[&_td]:px-2 @max-[560px]:[&_th]:px-2">
                 <thead>
                     <tr>
                         <th className="@max-[560px]:truncate">{th('company')}</th>
-                        <th className="is-num @max-[560px]:w-[112px]">{th('price')}</th>
+                        <th className="is-num @max-[560px]:w-[104px]">{th('price')}</th>
                         <th className="is-num @max-[560px]:hidden">{tr('today')}</th>
                         <th className="is-num @max-[740px]:hidden">{th('change')}</th>
                         <th className="is-num @max-[660px]:hidden">{th('marketCap')}</th>
@@ -59,17 +60,17 @@ export default async function NamedListTable({
                         return (
                         <tr key={row.symbol}>
                             <td className="max-w-[320px]">
-                                <Link href={`/stocks/${row.symbol}`} className="group flex items-center gap-3">
+                                <Link href={`/stocks/${row.symbol}`} className="group flex items-center gap-3 @max-[560px]:gap-2">
                                     {row.logo ? (
-                                        <span className="logo-well @max-[560px]:hidden"><img src={row.logo} alt="" className="size-full object-contain p-1" /></span>
+                                        <span className="logo-well"><img src={row.logo} alt="" className="size-full object-contain" /></span>
                                     ) : (
-                                        <span className="logo-well is-empty @max-[560px]:hidden">{row.symbol[0]}</span>
+                                        <CompanyLogo ticker={row.symbol} name={company} size={30} />
                                     )}
                                     <span className="min-w-0">
-                                        <span dir="auto" className="block max-w-40 truncate font-semibold rtl:text-right @min-[900px]:max-w-56 text-foreground transition-colors group-hover:text-brand-ink" title={company}>
+                                        <span dir="auto" className="block max-w-48 truncate font-semibold rtl:text-right @min-[900px]:max-w-72 @max-[560px]:line-clamp-2 @max-[560px]:whitespace-normal @max-[560px]:leading-snug text-foreground transition-colors group-hover:text-brand-ink" title={company}>
                                             {company}
                                         </span>
-                                        <span className="mono block truncate text-[12px] text-faint">{row.symbol}</span>
+                                        <span className="mono block truncate text-[12px] text-faint">{row.symbol.replace('BINANCE:', '')}</span>
                                     </span>
                                 </Link>
                             </td>
@@ -79,7 +80,7 @@ export default async function NamedListTable({
                             </td>
                             <td className="is-num @max-[560px]:hidden"><ChangePill value={row.price ? row.changePercent : null} /></td>
                             <td className="is-num text-muted-foreground @max-[740px]:hidden">
-                                {row.price ? `${row.change > 0 ? '+' : ''}${row.change.toFixed(2)}` : '—'}
+                                {row.price ? formatSigned(row.change) : '—'}
                             </td>
                             <td className="is-num text-muted-foreground @max-[660px]:hidden">{row.marketCap ? formatNumber(row.marketCap) : '—'}</td>
                             <td>

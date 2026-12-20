@@ -17,10 +17,14 @@ const useTradingViewWidget = (scriptUrl: string, config: Record<string, unknown>
         script.src = scriptUrl;
         script.async = true;
         script.innerHTML = serializedConfig;
-        container.appendChild(script);
+        // A tick later: TradingView's script throws if its container is gone by the time it runs, as after React's
+        // development double mount
+        const timer = window.setTimeout(() => container.appendChild(script));
 
         return () => {
-            container.innerHTML = '';
+            window.clearTimeout(timer);
+            // Moved out, not removed: a script still loading runs later and throws without a parent to look in
+            document.createElement('div').append(...container.childNodes);
         }
     }, [scriptUrl, serializedConfig])
 

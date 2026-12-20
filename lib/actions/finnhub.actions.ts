@@ -1,5 +1,8 @@
 'use server';
 
+import { shareWork, type SharedWork } from '@/lib/share-work';
+import { findTicker } from '@/lib/seo/tickers';
+import { dollarMarketCap, type FinnhubMetric } from '@/lib/stock-metrics';
 import { getDateRange, validateArticle, formatArticle, tradingViewExchangeForMic } from '@/lib/utils';
 import { POPULAR_STOCKS } from '@/lib/constants';
 import { cache } from 'react';
@@ -42,17 +45,15 @@ type FinnhubQuote = {
     t?: number;  // unix time of the last trade
 };
 
-type FinnhubStockMetrics = {
-    metric?: {
-        dividendYieldIndicatedAnnual?: number | null;
-    };
-};
+type FinnhubStockMetrics = { metric?: FinnhubMetric };
 
 type FinnhubCompanyProfile = {
+    country?: string;
     currency?: string;
     exchange?: string;
     logo?: string;
     marketCapitalization?: number;
+    shareOutstanding?: number;
     name?: string;
     ticker?: string;
     finnhubIndustry?: string;
@@ -81,19 +82,26 @@ const logFailure = (what: string, symbol: string, e: unknown) => {
     if (!(e instanceof RecentFailure)) console.error(`Error fetching ${what} for`, symbol, e);
 };
 
-let activeRequests = 0;
-const waitingForSlot: (() => void)[] = [];
-const inFlight = new Map<string, Promise<unknown>>();
+const inFlight: SharedWork = new Map();
 const responseCache = new Map<string, { value: unknown; freshUntil: number; failed?: boolean }>();
 
+// Slots expire: on Workers a request whose visitor left never gives its slot back
+const SLOT_MS = 12_000;
+const slots = new Set<{ until: number }>();
+
 async function withSlot<T>(run: () => Promise<T>): Promise<T> {
-    if (activeRequests >= MAX_IN_FLIGHT_PER_KEY * Math.max(1, FINNHUB_KEYS.length)) await new Promise<void>((resolve) => waitingForSlot.push(resolve));
-    activeRequests++;
+    const max = MAX_IN_FLIGHT_PER_KEY * Math.max(1, FINNHUB_KEYS.length);
+    for (;;) {
+        for (const slot of slots) if (slot.until < Date.now()) slots.delete(slot);
+        if (slots.size < max) break;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    const slot = { until: Date.now() + SLOT_MS };
+    slots.add(slot);
     try {
         return await run();
     } finally {
-        activeRequests--;
-        waitingForSlot.shift()?.();
+        slots.delete(slot);
     }
 }
 
@@ -117,19 +125,14 @@ async function fetchWithKeyPool(url: string, ttl: number) {
 
 // One network call per URL at a time, however many pages ask for it
 function request<T>(url: string, ttl = 0): Promise<T> {
-    let pending = inFlight.get(url) as Promise<T> | undefined;
-    if (!pending) {
-        pending = withSlot(async () => {
-            const res = await fetchWithKeyPool(url, ttl);
-            if (!res.ok) {
-                const text = await res.text().catch(() => '');
-                throw new Error(`Fetch failed ${res.status}: ${text}`);
-            }
-            return (await res.json()) as T;
-        }).finally(() => inFlight.delete(url));
-        inFlight.set(url, pending);
-    }
-    return pending;
+    return shareWork(inFlight, url, () => withSlot(async () => {
+        const res = await fetchWithKeyPool(url, ttl);
+        if (!res.ok) {
+            const text = await res.text().catch(() => '');
+            throw new Error(`Fetch failed ${res.status}: ${text}`);
+        }
+        return (await res.json()) as T;
+    }));
 }
 
 // Stale-while-revalidate: after the first fetch nobody waits on Finnhub; expired entries
@@ -215,10 +218,9 @@ export async function getCompanyProfile(symbol: string) {
 // delta or ETag support: ~1.3 MB compressed, 7 MB of JSON. Kept as a compact map, not in responseCache.
 const US_LISTINGS_TTL_MS = 24 * 60 * 60 * 1000;
 let usListings: { exchanges: Map<string, string>; freshUntil: number } | null = null;
-let usListingsLoad: Promise<void> | null = null;
 
 function loadUsListings() {
-    usListingsLoad ??= request<FinnhubSymbol[]>(`${FINNHUB_BASE_URL}/stock/symbol?exchange=US`)
+    return shareWork(inFlight, 'us-listings', () => request<FinnhubSymbol[]>(`${FINNHUB_BASE_URL}/stock/symbol?exchange=US`)
         .then((list) => {
             const exchanges = new Map<string, string>();
             for (const { symbol, mic } of list ?? []) {
@@ -231,39 +233,46 @@ function loadUsListings() {
             // Keep any previous map, and don't download 7 MB again on every page view while Finnhub is failing
             usListings = { exchanges: usListings?.exchanges ?? new Map(), freshUntil: Date.now() + FAILURE_TTL_MS };
             throw e;
-        })
-        .finally(() => { usListingsLoad = null; });
-    return usListingsLoad;
+        }));
 }
 
-// TradingView exchange of a US listing (AAPL → NASDAQ, SPY → AMEX), or null when unknown or not a US listing
+// TradingView exchange of a US listing (AAPL → NASDAQ, SPY → AMEX), or null when unknown or not a US listing.
+// Finnhub's list knows every listing; when it can't be reached, our own file still knows the large companies.
 export async function getTradingViewExchange(symbol: string): Promise<string | null> {
-    if (!hasFinnhubCompanyData(symbol) || FINNHUB_KEYS.length === 0) return null;
-    try {
-        if (!usListings) await loadUsListings();
-        else if (usListings.freshUntil < Date.now()) loadUsListings().catch(() => { /* keep serving the stale map */ });
-    } catch (e) {
-        logFailure('US symbol list', symbol, e);
+    if (!hasFinnhubCompanyData(symbol)) return null;
+    if (FINNHUB_KEYS.length > 0 && (!usListings || usListings.freshUntil < Date.now())) {
+        const load = loadUsListings();
+        try {
+            if (usListings?.exchanges.size) load.catch(() => { /* keep serving the stale map */ });
+            else await load; // nothing to serve yet, or the last try failed
+        } catch (e) {
+            logFailure('US symbol list', symbol, e);
+        }
     }
-    return usListings?.exchanges.get(symbol.toUpperCase()) ?? null;
+    return usListings?.exchanges.get(symbol.toUpperCase()) ?? findTicker(symbol)?.exchange.toUpperCase() ?? null;
 }
 
-export async function getStockMetrics(symbol: string): Promise<number | null> {
+export async function getStockMetrics(symbol: string): Promise<FinnhubMetric | null> {
     if (!hasFinnhubCompanyData(symbol)) return null;
-    if (FINNHUB_KEYS.length === 0) {
-        console.error('FINNHUB API key is not configured');
-        return null;
-    }
-
     try {
         const url = `${FINNHUB_BASE_URL}/stock/metric?symbol=${encodeURIComponent(symbol)}&metric=all`;
-        const data = await fetchJSON<FinnhubStockMetrics>(url, 3600);
-        const dividendYield = data?.metric?.dividendYieldIndicatedAnnual;
-        return typeof dividendYield === 'number' && Number.isFinite(dividendYield)
-            ? dividendYield
-            : null;
+        return (await fetchJSON<FinnhubStockMetrics>(url, 3600))?.metric ?? null;
     } catch (error) {
         logFailure('stock metrics', symbol, error);
+        return null;
+    }
+}
+
+// The next report's date (YYYY-MM-DD), an estimate until the company confirms it. Null when none is scheduled in four months.
+export async function getNextEarningsDate(symbol: string): Promise<string | null> {
+    if (!hasFinnhubCompanyData(symbol)) return null;
+    const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    try {
+        const url = `${FINNHUB_BASE_URL}/calendar/earnings?symbol=${encodeURIComponent(symbol)}&from=${day(0)}&to=${day(120)}`;
+        const { earningsCalendar } = await fetchJSON<{ earningsCalendar?: { date?: string }[] }>(url, 86400);
+        return (earningsCalendar ?? []).flatMap(({ date }) => date ?? []).sort()[0] ?? null;
+    } catch (error) {
+        logFailure('earnings date', symbol, error);
         return null;
     }
 }
@@ -288,10 +297,10 @@ export async function getWatchlistData(symbols: string[]) {
             price: quote?.c || 0,
             change: quote?.d || 0,
             changePercent: quote?.dp || 0,
-            currency: profile?.currency || 'USD',
+            currency: 'USD', // what Finnhub quotes US listings in; profile.currency is the one the company reports in
             name: profile?.name || sym,
             logo: profile?.logo,
-            marketCap: profile?.marketCapitalization,
+            marketCap: dollarMarketCap(profile, quote?.c),
             peRatio: 0 // Finnhub 'quote' and 'profile2' don't easily give real-time PE. Might need 'metric' endpoint, but skipping for now to save rate limits.
         };
     });

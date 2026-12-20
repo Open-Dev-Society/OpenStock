@@ -1,0 +1,61 @@
+/* The manifesto: one view timeline for the paragraph, each word darkening to full ink in its own slice of it. */
+.manifesto {
+  view-timeline: --manifesto block;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .word {
+      animation: word-ink linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover var(--from) cover var(--to);
+    }
+  }
+}
+@keyframes word-ink {
+  from { color: color-mix(in srgb, var(--ink) 52%, transparent); }
+  to { color: var(--ink); }
+}
+
+/* A contributor: the pluses on top, the picture and the handle below. On a phone the two sit side by side. */
+.cell, .lead { min-width: 0; background: var(--paper); }
+.cell { display: grid; min-height: 80px; }
+.lead { grid-column: span 2; grid-row: span 2; aspect-ratio: 2 / 1; }
+.person { display: flex; width: 100%; height: 100%; padding: 16px; }
+.person:focus-visible { outline-offset: -2px; }
+.inner { display: flex; width: 100%; flex-direction: column; justify-content: space-between; gap: 8px; }
+.pluses { display: flex; gap: 6px; font-size: var(--text-lead); line-height: 20px; }
+.lead .pluses { display: grid; flex: 1; grid-template-columns: repeat(18, 1fr); align-content: space-evenly; justify-items: center; }
+.who { display: flex; align-items: center; gap: 10px; }
+.name { display: flex; width: 100%; min-width: 0; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 16px; }
+.name > :first-child { min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 640px) {
+  .cell, .lead { aspect-ratio: 1; }
+  .cell { display: block; min-height: 0; }
+  .lead .pluses { grid-template-columns: repeat(9, 1fr); padding-bottom: 16px; }
+  .who { flex-direction: column; align-items: flex-start; }
+}
+
+/* One plus per merged pull request: they turn when their cell is pointed at, one after another where the browser can count */
+.pluses i {
+  --wait: 0ms;
+  display: block;
+  color: var(--accent);
+  font-style: normal;
+  transition: rotate var(--dur-long) var(--ease-spring) calc(var(--wait) / 2);
+}
+@supports (order: sibling-index()) {
+  .pluses i { --wait: calc(sibling-index() * 16ms); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-in] .pluses i { animation: plus-land 500ms var(--ease-spring) calc(var(--delay, 0ms) + var(--wait)) both; }
+  .person:focus-visible .pluses i { rotate: 90deg; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .person:hover .pluses i { rotate: 90deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pluses i { transition: none; }
+}
+@keyframes plus-land {
+  from { scale: 0; }
+}

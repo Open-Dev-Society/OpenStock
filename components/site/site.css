@@ -1,0 +1,510 @@
+/* The public site's stylesheet: the owner's OriginKit design (near-black paper, warm ink, one emerald; Inter and
+   JetBrains Mono; two rails down the page with a "+" where lines cross). Tokens live in tokens.css.
+
+   It can't reach the logged-in app: tokens and element rules are scoped to .os-site, every class starts with os-, and
+   what it asks of <html> holds only while a public page is mounted. Classes are unlayered, as designed: to override one
+   with a Tailwind utility, mark the utility important (!px-0). */
+
+.os-site {
+  --paper: var(--os-paper);
+  --surface: var(--os-surface);
+  --ink: var(--os-ink);
+  --accent: var(--os-accent);
+  --line: var(--os-line);
+  --line-strong: var(--os-line-strong);
+  --muted: var(--os-muted);
+  --control: var(--os-control);
+  --tint: var(--os-tint);
+  --tint-strong: var(--os-tint-strong);
+
+  --font-body: var(--font-inter), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-h1-phone: var(--os-text-h1-phone);
+  --leading-h1-phone: var(--os-leading-h1-phone);
+  --text-h2: var(--os-text-h2);
+  --leading-h2: var(--os-leading-h2);
+  --tracking-h2: var(--os-tracking-tight);
+  --text-h3: var(--os-text-h3);
+  --leading-h3: var(--os-leading-h3);
+  --tracking-h3: var(--os-tracking-tight);
+  --text-h4: var(--os-text-h4);
+  --leading-h4: var(--os-leading-h4);
+  --tracking-h4: var(--os-tracking-lead);
+  --text-lead: var(--os-text-h4);
+  --leading-lead: var(--os-leading-h4);
+  --tracking-lead: var(--os-tracking-lead);
+  --text-quote: var(--os-text-h3);
+  --leading-quote: var(--os-leading-h3);
+  --text-body: var(--os-text-body);
+  --leading-body: var(--os-leading-body);
+  --text-label: var(--os-text-label);
+  --leading-label: var(--os-leading-label);
+  --text-small: var(--os-text-label);
+  --text-code: var(--os-text-label);
+  --leading-code: var(--os-leading-label);
+
+  --radius-control: var(--os-radius-control);
+  --radius-button: var(--os-radius-control);
+  --radius-chip: var(--os-radius-control);
+  --radius-card: var(--os-radius-card);
+  --radius-panel: var(--os-radius-panel);
+  --radius-pill: var(--os-radius-pill);
+
+  --ease-out: var(--os-ease-out);
+  --ease-spring: var(--os-ease-spring);
+  --dur-short: var(--os-dur-short);
+  --dur-base: var(--os-dur-base);
+  --dur-long: var(--os-dur-long);
+
+  --container: 1112px;
+  --gutter: 20px; /* both sides together, on a phone */
+  --cell: 16px; /* inner padding of a grid cell */
+  --nav-h: 64px;
+  --bar-h: 48px; /* the Your list bar */
+  --space-section: 64px;
+  --space-section-phone: 32px;
+
+  color-scheme: dark;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: 400;
+}
+/* Arabic: its own face, and by name. next/font ends --font-inter in an Arial stand-in that has Arabic letters, so it
+   would win. Arabic letters join, so no tracking. */
+[dir="rtl"] .os-site, .os-site [dir="rtl"] {
+  --font-body: "IBM Plex Sans Arabic", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: "JetBrains Mono", "IBM Plex Sans Arabic", ui-monospace, monospace;
+  font-family: var(--font-body);
+  letter-spacing: 0;
+}
+[dir="rtl"] .os-site :is(.os-h1, .os-h2, .os-h3, .os-h4, .os-read, .os-desc, .os-label) { letter-spacing: 0; }
+/* TradingView's pages are light-scheme ones drawn transparent. Inside a dark scheme the browser paints them opaque white. */
+.os-site iframe { color-scheme: light; }
+@media (min-width: 768px) {
+  .os-site {
+    --gutter: 32px;
+    --cell: 24px;
+  }
+}
+
+/* The design's rem sizes are for a 16px root; the app runs on 14px. Both hold only while a public page is mounted. */
+:root:has(.os-page) {
+  font-size: 16px;
+  background: var(--os-paper);
+  scroll-padding-top: 64px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.os-page) { scroll-behavior: smooth; }
+}
+
+/* The page (SiteRoot). Portalled content (a popover) takes .os-site alone: the tokens, not the page. */
+.os-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+/* The two rails: one pair for the whole page, behind everything. Sections leave their ground transparent. */
+.os-page::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset-block: 0;
+  left: 50%;
+  width: min(100% - var(--gutter), var(--container));
+  translate: -50% 0;
+  border-inline: 1px solid var(--line);
+  pointer-events: none;
+  transform-origin: top;
+  animation: os-draw-y 500ms var(--ease-out) both;
+}
+
+/* Dropdowns: the closed field and its open list in the site's own surfaces */
+.os-site select,
+.os-site select::picker(select) { appearance: base-select; }
+.os-site select:not([multiple]) {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.os-site select::picker(select) {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  padding: 4px;
+  max-height: 320px;
+}
+.os-site select::picker-icon {
+  color: var(--muted);
+  font-size: 10px;
+}
+.os-site select option {
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+}
+.os-site select option:hover,
+.os-site select option:focus-visible { background: var(--control); }
+.os-site select option:checked { color: var(--accent); }
+.os-site ::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+.os-site :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Layout: container edges are the rails; blocks are cells that share 1px lines, square, no shadow. */
+.os-container {
+  position: relative;
+  width: min(100% - var(--gutter), var(--container));
+  margin-inline: auto;
+}
+/* A section opens with its own line: after a ruled block the two fall on one another */
+.os-rule-b + .os-section { margin-top: -1px; }
+.os-section {
+  position: relative;
+  padding-bottom: var(--space-section-phone);
+}
+.os-head {
+  padding: var(--space-section-phone) var(--cell);
+}
+.os-cell {
+  padding: var(--cell);
+}
+.os-rule-t { border-top: 1px solid var(--line); }
+.os-rule-b { border-bottom: 1px solid var(--line); }
+.os-rule-l { border-left: 1px solid var(--line); }
+.os-rule-r { border-right: 1px solid var(--line); }
+@media (min-width: 768px) {
+  .os-section { padding-bottom: 48px; }
+  .os-head { padding-block: 56px; }
+}
+@media (min-width: 996px) {
+  .os-section { padding-bottom: var(--space-section); }
+  .os-head { padding-block: 64px 48px; }
+}
+
+/* Type */
+.os-h1, .os-h2, .os-h3, .os-h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.os-h1, .os-h2 {
+  font-size: var(--text-h1-phone);
+  line-height: var(--leading-h1-phone);
+  letter-spacing: var(--tracking-h2);
+}
+.os-h3 {
+  font-size: var(--text-h4);
+  line-height: var(--leading-h4);
+  letter-spacing: var(--tracking-h4);
+}
+.os-h4 {
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+  letter-spacing: var(--tracking-lead);
+}
+@media (min-width: 996px) {
+  .os-h1, .os-h2 {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+  .os-h3 {
+    font-size: var(--text-h3);
+    line-height: var(--leading-h3);
+    letter-spacing: var(--tracking-h3);
+  }
+  .os-h4 {
+    font-size: var(--text-h4);
+    line-height: var(--leading-h4);
+    letter-spacing: var(--tracking-h4);
+  }
+}
+.os-accent { color: var(--accent); }
+/* Reading text: 24/32, for section intros only. Its first sentence goes in <b> (ink, 500); the rest is muted. */
+.os-read {
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+  letter-spacing: var(--tracking-lead);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+@media (max-width: 639px) { .os-read { font-size: 18px; line-height: 28px; } }
+.os-read b, .os-desc b { font-weight: 500; color: var(--ink); }
+/* The same at 16/24, for descriptions inside lists, cards and rows */
+.os-desc {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.011em;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.os-label {
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  font-weight: 450;
+}
+/* Small labels, counters, tickers, figures and code */
+.os-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.os-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  line-height: var(--leading-code);
+  font-weight: 400;
+}
+.os-muted { color: var(--muted); }
+
+/* Text link: its underline draws in */
+.os-link {
+  position: relative;
+  color: var(--accent);
+  padding-block: 2px;
+}
+.os-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.os-link:focus-visible::after { transform: none; }
+.os-link--ink { color: var(--ink); }
+/* Inside a sentence a link is always underlined, on every line it runs over */
+.os-link--inline {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.os-link--inline::after { content: none; }
+
+/* Buttons */
+.os-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-button);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--dur-short) var(--ease-out), color var(--dur-short);
+}
+.os-btn::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: var(--from, left);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.os-btn:active { transform: scale(0.97); }
+.os-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.os-btn--primary {
+  background: var(--accent);
+  color: var(--paper);
+  box-shadow: inset 0 -6px 12px color-mix(in srgb, var(--paper) 16%, transparent);
+}
+.os-btn--primary::before { background: var(--ink); }
+.os-btn--secondary { background: var(--surface); color: var(--ink); }
+.os-btn--secondary::before { background: var(--tint-strong); }
+.os-btn--small { min-height: 36px; padding: 4px 12px; }
+
+/* Toggle: one row of options, the chosen one tinted */
+.os-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.os-seg > button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--radius-chip);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--dur-short), background-color var(--dur-short), transform var(--dur-short) var(--ease-out);
+}
+.os-seg > button:active { transform: scale(0.97); }
+.os-seg > button[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
+
+/* Chip: a ticker or a small state */
+.os-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: var(--radius-chip);
+  background: var(--tint);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+}
+
+/* Fields */
+.os-field { display: grid; gap: 8px; }
+.os-field > label { font-size: var(--text-label); line-height: var(--leading-label); font-weight: 500; }
+.os-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-body);
+}
+.os-input::placeholder { color: var(--muted); }
+
+/* A view of the product, built in code: square, on the surface, edges on the grid's lines */
+.os-view {
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+}
+.os-view .os-row { border-top: 1px solid var(--line); }
+
+/* A ruled list row that answers the pointer */
+.os-row-hover { transition: background-color var(--dur-short); }
+
+@media (hover: hover) and (pointer: fine) {
+  .os-link:hover::after { transform: none; }
+  .os-btn:not(:disabled):hover::before { transform: scaleX(1); }
+  .os-seg > button:hover { color: var(--ink); }
+  .os-seg > button[aria-pressed="true"]:hover { color: var(--paper); }
+  .os-row-hover:hover { background: var(--tint); }
+}
+
+/* Entrances: <Reveal kind="…"> sets data-in once, as its element comes into view */
+/* The small parts a page repeats by the dozen. Named here, not spelled out in utilities, to keep the HTML light; in a
+   layer, so a utility on one of them still wins. */
+@layer components {
+  .os-mark {
+    position: absolute;
+    z-index: 1;
+    width: 13px;
+    height: 13px;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--ink), var(--ink)) center / 1px 11px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) center / 11px 1px no-repeat;
+  }
+  .os-star {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    place-items: center;
+    cursor: pointer;
+    color: var(--muted);
+    transition: color var(--dur-short), scale var(--dur-short);
+  }
+  .os-star:hover, .os-star[aria-pressed="true"] { color: var(--accent); }
+  .os-star:active { scale: 0.9; }
+  .os-avatar {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .os-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .os-avatar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line-strong); }
+  @media (prefers-reduced-motion: reduce) { .os-star { transition: none; } }
+}
+
+.os-reveal {
+  transition:
+    opacity 600ms var(--ease-out) var(--delay, 0ms),
+    transform 600ms var(--ease-out) var(--delay, 0ms),
+    clip-path 700ms var(--ease-out) var(--delay, 0ms);
+}
+.os-reveal[data-kind="rise"] { opacity: 0; transform: translateY(28px); }
+.os-reveal[data-kind="fade"] { opacity: 0; }
+.os-reveal[data-kind="from-left"] { opacity: 0; transform: translateX(-64px); }
+.os-reveal[data-kind="from-right"] { opacity: 0; transform: translateX(64px); }
+.os-reveal[data-kind="wipe-right"] { clip-path: inset(0 98% 0 0); }
+.os-reveal[data-kind="wipe-left"] { clip-path: inset(0 0 0 98%); }
+.os-reveal[data-kind="wipe-down"] { clip-path: inset(0 0 98% 0); }
+.os-reveal[data-kind="wipe-up"] { clip-path: inset(98% 0 0 0); }
+.os-reveal[data-kind="draw-x"] { transform: scaleX(0); transform-origin: left; }
+.os-reveal[data-kind="draw-y"] { transform: scaleY(0); transform-origin: top; }
+.os-reveal[data-in], .os-reveal[data-kind]:focus-within { opacity: 1; transform: none; clip-path: inset(0); } /* keyboard focus never waits for an entrance */
+/* without JavaScript nothing would ever come in */
+@media (scripting: none) {
+  .os-reveal[data-kind] { opacity: 1; transform: none; clip-path: none; }
+}
+
+@keyframes os-draw-y { from { transform: scaleY(0); } }
+@keyframes os-draw-x { from { transform: scaleX(0); } }
+/* First screen only: never from nothing */
+@keyframes os-rise { from { opacity: 0.01; transform: translateY(24px); } }
+/* A view replaced by the next one, from the left edge or the right */
+@keyframes os-wipe-right { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes os-wipe-left { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+.os-rise { animation: os-rise 600ms var(--ease-out) var(--delay, 0ms) both; }
+.os-wipe-right { animation: os-wipe-right 450ms var(--ease-out) both; }
+.os-wipe-left { animation: os-wipe-left 450ms var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .os-page::before, .os-rise, .os-wipe-right, .os-wipe-left { animation: none; }
+  .os-reveal, .os-reveal[data-kind] { opacity: 1; transform: none; clip-path: none; transition: none; }
+  .os-btn, .os-btn::before, .os-link::after, .os-seg > button { transition: none; }
+  .os-btn:active, .os-seg > button:active { transform: none; }
+}
+
+/* The footer's printed listings slide sideways, like ticker tape, as the page reaches its end */
+@keyframes os-slide { to { transform: translateX(-13%); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .os-slide {
+      animation: os-slide linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}

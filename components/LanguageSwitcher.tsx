@@ -16,7 +16,7 @@ import { setLocale } from "@/lib/actions/locale.actions";
 import { cn } from "@/lib/utils";
 
 // Language names stay in their own language so anyone can find theirs.
-export default function LanguageSwitcher({ className }: { className?: string }) {
+export default function LanguageSwitcher({ className, compact }: { className?: string; /** the footer's: icon and current language only */ compact?: boolean }) {
     const t = useTranslations('Language');
     const locale = useLocale();
     const router = useRouter();
@@ -32,12 +32,12 @@ export default function LanguageSwitcher({ className }: { className?: string }) 
 
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger disabled={pending} className={cn('side-item h-8 w-full text-start outline-none', className)}>
+            <DropdownMenuTrigger disabled={pending} aria-label={compact ? `${t('label')}: ${LOCALE_NAMES[locale]}` : undefined} className={cn(!compact && 'side-item h-8 w-full text-start outline-none', className)}>
                 {pending ? <Loader2 className="animate-spin" /> : <Languages />}
-                <span className="flex-1">{t('label')}</span>
-                <span className="text-xs text-faint" lang={locale}>{LOCALE_NAMES[locale]}</span>
+                {!compact && <span className="flex-1">{t('label')}</span>}
+                <span className={cn(!compact && 'text-xs text-faint')} lang={locale}>{LOCALE_NAMES[locale]}</span>
             </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="start" className="w-(--radix-dropdown-menu-trigger-width)">
+            <DropdownMenuContent side="top" align={compact ? 'end' : 'start'} className="min-w-36 w-(--radix-dropdown-menu-trigger-width)">
                 <DropdownMenuRadioGroup value={locale} onValueChange={change}>
                     {LOCALES.map((code) => (
                         <DropdownMenuRadioItem key={code} value={code} lang={code}>

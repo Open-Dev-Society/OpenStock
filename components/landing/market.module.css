@@ -1,0 +1,42 @@
+/* One row of markets. Without scroll timelines, or with less motion, it is an ordinary sideways scroller. */
+.band {
+  --edge: calc((100vw - min(100vw - var(--gutter), var(--container))) / 2);
+  overflow-x: clip;
+  view-timeline-name: --market-band;
+  view-timeline-axis: block;
+}
+.scroller {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.track {
+  position: relative;
+  display: flex;
+  width: max-content;
+}
+
+@keyframes away {
+  to { transform: translateX(calc(-1 * clamp(0px, 100% - 100vw, 960px))); }
+}
+@supports (animation-timeline: view()) {
+  /* On a phone the row stays under the visitor's thumb, so every market can be reached */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    .markets { overflow: visible; }
+    .markets .track {
+      animation-name: away;
+      /* Slow while the heading is read, then away with it */
+      animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.8);
+      animation-fill-mode: both;
+      animation-timeline: --market-band;
+      animation-range-start: contain 60%;
+      animation-range-end: exit 50%;
+    }
+    /* A market was chosen: the switch holds the row from here on */
+    .markets .track[data-held] {
+      animation-name: none;
+      transition: transform 700ms var(--ease-out);
+    }
+  }
+}

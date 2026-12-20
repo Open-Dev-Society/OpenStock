@@ -4,20 +4,20 @@ import { getTranslations } from "next-intl/server";
 export default async function Loading() {
     const t = await getTranslations('Common');
     return (
-        <div className="flex flex-col gap-3" aria-busy="true" aria-label={t('loading')}>
+        <div className="flex flex-col gap-4" aria-busy="true" aria-label={t('loading')}>
             <div className="flex flex-col gap-2 px-1 pt-1">
-                <span className="h-7 w-48 animate-pulse rounded-lg bg-hover" />
-                <span className="h-4 w-72 animate-pulse rounded-md bg-hover/70" />
+                <span className="skeleton h-7 w-48" />
+                <span className="skeleton h-4 w-72" />
             </div>
             <section className="hatch">
                 <div className="bento">
                     {[0, 1, 2, 3].map((i) => (
-                        <div key={i} className="bento-tile h-[124px]"><span className="h-full animate-pulse rounded-lg bg-hover/60" /></div>
+                        <div key={i} className="bento-tile h-[124px]"><span className="skeleton h-4 w-24" /><span className="skeleton h-7 w-32" /><span className="skeleton h-4 w-40" /></div>
                     ))}
                 </div>
             </section>
             <section className="hatch">
-                <div className="card h-[420px] animate-pulse" />
+                <div className="card h-[420px] p-4"><span className="skeleton block size-full" /></div>
             </section>
         </div>
     );

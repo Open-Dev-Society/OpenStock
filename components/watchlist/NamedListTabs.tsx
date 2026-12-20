@@ -66,20 +66,20 @@ export default function NamedListTabs({
     };
 
     return (
-        <div className="flex flex-wrap items-center gap-1.5 px-1 pb-1">
-            <Link href="/watchlist" className={cn('pill h-8', !activeId && 'is-up')}>
-                <Star className="size-3.5" /> {t('starred')} <span className="num">· {starredCount}</span>
+        <div className="flex flex-wrap items-center gap-1.5 p-2">
+            <Link href="/watchlist" className={cn('chip', !activeId && 'is-active')} aria-current={!activeId ? 'page' : undefined}>
+                <Star /> {t('starred')} <span className="num text-[12px] opacity-90">{starredCount}</span>
             </Link>
 
             {lists.map((list) => (
-                <Link key={list.id} href={`/watchlist?list=${list.id}`} className={cn('pill h-8 max-w-full', activeId === list.id && 'is-up')}>
-                    <span dir="auto" className="truncate">{list.name}</span> <span className="num">· {list.count}</span>
+                <Link key={list.id} href={`/watchlist?list=${list.id}`} className={cn('chip max-w-full', activeId === list.id && 'is-active')} aria-current={activeId === list.id ? 'page' : undefined}>
+                    <span dir="auto" className="truncate">{list.name}</span> <span className="num text-[12px] opacity-90">{list.count}</span>
                 </Link>
             ))}
 
             {active && (
-                <button type="button" onClick={remove} disabled={busy} className="pill h-8 is-danger" title={t('deleteTitle', { list: active.name })}>
-                    <Trash2 className="size-3.5" /> {t('delete')}
+                <button type="button" onClick={remove} disabled={busy} className="chip is-danger" title={t('deleteTitle', { list: active.name })}>
+                    <Trash2 /> {t('delete')}
                 </button>
             )}
 
@@ -89,10 +89,10 @@ export default function NamedListTabs({
                     onChange={(e) => setName(e.target.value)}
                     placeholder={t('newListName')}
                     aria-label={t('newListName')}
-                    className="h-8 w-40 rounded-full bg-page px-3 text-[13px] shadow-[inset_0_0_0_1px_var(--line)] outline-none placeholder:text-faint focus-visible:ring-2 focus-visible:ring-ring"
+                    className="chip-input"
                 />
-                <button type="submit" disabled={busy || !name.trim()} className="pill h-8" title={t('createTitle')}>
-                    <Plus className="size-3.5" /> {t('create')}
+                <button type="submit" disabled={busy || !name.trim()} className="chip" title={t('createTitle')}>
+                    <Plus /> {t('create')}
                 </button>
             </form>
         </div>

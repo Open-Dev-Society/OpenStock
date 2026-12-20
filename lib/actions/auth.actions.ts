@@ -8,6 +8,18 @@ import countryList from "react-select-country-list";
 import { isClientRateLimited, isRateLimited, signUpLimitPerIp } from "@/lib/rate-limit";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
+import { isAPIError } from "better-auth/api";
+import { safeNext, withNext } from "@/lib/next-path";
+
+// The reason a sign-in or sign-up failed, for the toast: known Better Auth codes in the visitor's language,
+// any other Better Auth message as is, and a friendly fallback for everything else (database down, network).
+const authFailure = (e: unknown, t: (key: "invalidCredentials" | "emailTaken" | "tryAgain") => string) => {
+    if (!isAPIError(e)) return t("tryAgain");
+    const code = (e.body as { code?: string } | undefined)?.code;
+    if (code === "INVALID_EMAIL_OR_PASSWORD") return t("invalidCredentials");
+    if (code?.startsWith("USER_ALREADY_EXISTS")) return t("emailTaken");
+    return e.body?.message || t("tryAgain");
+};
 
 const isOption = (options: readonly { value: string }[], value: unknown) => options.some((o) => o.value === value);
 const COUNTRY_CODES = new Set(countryList().getValues()); // the same list the sign-up country picker shows
@@ -48,7 +60,7 @@ export const signUpWithEmail = async ({ email, password, fullName, country, inve
         return { success: true, data: response }
     } catch (e) {
         console.log('Sign up failed', e)
-        return { success: false, error: t('signUpFailed') }
+        return { success: false, error: authFailure(e, t) }
     }
 }
 
@@ -83,14 +95,15 @@ export const signInWithEmail = async ({ email, password }: SignInFormData) => {
         return { success: true, data: response }
     } catch (e) {
         console.log('Sign in failed', e)
-        return { success: false, error: t('signInFailed') }
+        return { success: false, error: authFailure(e, t) }
     }
 }
 
-export const signInWithSocial = async (provider: 'google' | 'github') => {
+export const signInWithSocial = async (provider: 'google' | 'github', next?: string | null) => {
     try {
         const { url } = await auth.api.signInSocial({
-            body: { provider, callbackURL: '/dashboard', errorCallbackURL: '/sign-in' },
+            // next comes from the browser here, so it's checked again
+            body: { provider, callbackURL: safeNext(next) ?? '/dashboard', errorCallbackURL: withNext('/sign-in', next) },
         });
         return { success: true, url }
     } catch (e) {

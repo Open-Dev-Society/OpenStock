@@ -4,35 +4,27 @@
 
 <table align="center">
   <tr>
-    <th colspan="3">Partners</th>
+    <th colspan="2">Partners</th>
   </tr>
   <tr>
-    <td align="center" width="33%">
-      <a href="https://openstock.opendevsociety.org/go/proxy-seller?p=readme"><img src="public/assets/images/proxy-seller-banner.png" alt="Proxy-Seller" width="260"></a>
-      <br><sub>220+ GEOs from $0.70/GB. 15% off with code <b>RAVI</b></sub>
-    </td>
-    <td align="center" width="33%">
+    <td align="center" width="50%">
       <a href="https://openstock.opendevsociety.org/go/orbit?p=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/icons/orbit.png"><img src="public/assets/icons/orbit-black.png" alt="" height="40"></picture></a> <a href="https://openstock.opendevsociety.org/go/orbit?p=readme"><b>Orbit</b></a>
       <br><sub>Free, open-source macOS screen recorder, screenshot tool and video editor</sub>
     </td>
-    <td align="center" width="33%">
+    <td align="center" width="50%">
       <a href="https://openstock.opendevsociety.org/sponsor#tiers"><b>Your logo here</b></a>
-      <br><sub>One Partner slot open: the app sidebar, the landing page and here</sub>
+      <br><sub>Five Partner slots open: the app sidebar, the landing page and here</sub>
     </td>
   </tr>
   <tr>
-    <th colspan="3">Company sponsors</th>
+    <th colspan="2">Company sponsors</th>
   </tr>
   <tr>
-    <td align="center" width="33%">
-      <a href="https://openstock.opendevsociety.org/go/swiftproxy?p=readme"><img src="public/assets/images/swiftproxy-badge.png" alt="Swiftproxy" width="190"></a>
-      <br><sub>90M+ residential IPs across 220+ locations. 10% off with code <b>PROXY90</b></sub>
-    </td>
-    <td align="center" width="33%">
+    <td align="center" width="50%">
       <a href="https://openstock.opendevsociety.org/go/ipstar?p=readme"><img src="public/assets/images/ipstar-logo.png" alt="IPStar" width="150"></a>
       <br><sub>Global Residential Proxies across 190+ countries, from $0.33/GB. Enjoy non-expiring traffic, 90M+ IPs, and up to 13% in extra bonuses on recharges and wallet top-ups.</sub>
     </td>
-    <td align="center" width="33%">
+    <td align="center" width="50%">
       <a href="https://openstock.opendevsociety.org/go/byteful?p=readme"><img src="public/assets/images/byteful-banner.png" alt="Byteful: ethical residential, mobile, ISP and datacenter proxies. Code OPENSTOCK10 for 10% off" width="220"></a>
       <br><sub>Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code <b>OPENSTOCK10</b>: 10% off residential proxies.</sub>
     </td>
@@ -85,7 +77,7 @@
 
 **Markets, minus the paywall.** OpenStock is a free, open-source alternative to expensive market platforms: track prices, watch the whole market and dig into company insights. Use it at [openstock.opendevsociety.org](https://openstock.opendevsociety.org), or run your own copy with every feature.
 
-> **13,000+ people use OpenStock for free.** Help keep it that way: [sponsor from $5 a month](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=recurring&amount=5), or read [how OpenStock is funded](#sponsors).
+> **15,000+ registered users, and OpenStock is free for all of them.** Help keep it that way: [sponsor from $5 a month](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=recurring&amount=5), or read [how OpenStock is funded](#sponsors).
 
 > [!NOTE]
 > OpenStock is community-built and not a brokerage. Market data may be delayed depending on the provider and your setup. Nothing here is financial advice.
@@ -137,14 +129,14 @@
 - Fits phones and tablets from 320px wide.
 
 **Public pages**
-- A TradingView chart and the latest SEC filings for every S&P 500 and Nasdaq-100 company at `/s/<ticker>`, and plain comparison guides at `/compare`, with no account needed.
+- An open directory of every S&P 500 and Nasdaq-100 company at `/s`, a short preview of each at `/s/<ticker>`, and plain comparison guides at `/compare`. The full company page (chart, price, technicals, news, financials and SEC filings) needs a free account.
 
 **Community**
 - A [changelog](https://openstock.opendevsociety.org/changelog) that credits everyone who contributed, a [Wall of love](https://openstock.opendevsociety.org/love), and an update banner in the app.
 
 ## How fresh is the data <a name="data-freshness"></a>
 
-Charts come from TradingView: live for most markets, end of day for some. Quotes, watchlist prices and alerts come from Finnhub:
+Charts come from TradingView. Some exchanges are delayed or end of day, and each chart shows its own label. Quotes, watchlist prices and alerts come from Finnhub:
 
 | | Quotes | Price alerts | Cost |
 |---|---|---|---|
@@ -321,9 +313,9 @@ __tests__/        Vitest tests
 
 | Market | Charts (TradingView embeds) | Quotes, watchlist prices, alerts (Finnhub free) |
 |---|---|---|
-| United States | Live | Yes |
-| Crypto (Binance pairs) | Live | Yes |
-| Forex | Live | No |
+| United States | Live or delayed, as the chart's label says | Yes |
+| Crypto (Binance pairs) | Live or delayed, as the chart's label says | Yes |
+| Forex | Live or delayed, as the chart's label says | No |
 | Canada, Australia | Delayed | No |
 | Saudi Arabia (Tadawul) | Blocked; delayed Yahoo Finance quotes instead | No |
 | Poland (GPW Warsaw) | End of day; delayed Yahoo Finance quotes on the dashboard | No |
@@ -470,12 +462,12 @@ Built openly, for everyone, forever free. © Open Dev Society.
 
 ## Sponsor OpenStock <a name="sponsors"></a>
 
-OpenStock is free, open source and used by **13,000+ registered people**. Keeping it that way costs money every month: hosting, the database, market data keys, AI and email, and the hours that go into reviewing pull requests and shipping fixes.
+OpenStock is free, open source and has **15,000+ registered users**. Keeping it that way costs money every month: hosting, the database, market data keys, AI and email, and the hours that go into reviewing pull requests and shipping fixes.
 
 **How OpenStock is funded**
 
 - **OpenStock Cloud will pay for hosting.** Cloud ($5 a month, coming soon) adds live quotes and email price alerts. Its subscribers will cover the servers, database and market data the hosted app needs, so the free site stays online without depending on donations.
-- **Sponsors keep the community moving.** Sponsorships pay for the time behind OpenStock: reviewing community pull requests, fixing bugs and shipping features at the pace 13,000+ people expect, with the core free for everyone. Self-hosting stays free, with every feature.
+- **Sponsors keep the community moving.** Sponsorships pay for the time behind OpenStock: reviewing community pull requests, fixing bugs and shipping features at the pace 15,000+ registered users expect, with the core free for everyone. Self-hosting stays free, with every feature.
 
 **Pick a tier.** Each link opens GitHub Sponsors with the amount already selected. Cancel any time.
 
@@ -484,7 +476,7 @@ OpenStock is free, open source and used by **13,000+ registered people**. Keepin
 | [Backer](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=recurring&amount=5) | $5 | Your name in this README |
 | [Supporter](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=recurring&amount=25) | $25 | Name and avatar on the sponsor wall and the sponsor page |
 | [Company](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=recurring&amount=100) | $100 | Your logo in the footer of every public page, in this README and on the sponsor page |
-| [Partner](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=recurring&amount=500) | $500 | One of three sponsor slots in the app sidebar, seen by 13,000+ registered users, plus your logo on the landing page |
+| [Partner](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=recurring&amount=500) | $500 | One of 6 sponsor slots in the app sidebar, seen by 15,000+ registered users, plus your logo on the landing page |
 
 Rather give once? [Make a one-time gift](https://github.com/sponsors/ravixalgorithm/sponsorships?frequency=one-time). Want an invoice or a custom partnership? [Talk with us](mailto:opendevsociety@gmail.com?subject=Sponsoring%20OpenStock). Everything, including where the money goes, is on the [sponsor page](https://openstock.opendevsociety.org/sponsor).
 
@@ -492,5 +484,5 @@ Sponsorships are paid through GitHub Sponsors to [@ravixalgorithm](https://githu
 
 Can't sponsor right now? Pick a [good first issue](https://github.com/Open-Dev-Society/OpenStock/issues?q=is%3Aopen+label%3A%22good+first+issue%22), star the repo, or share OpenStock with someone who pays too much for a terminal.
 
-**Current sponsors** are shown at the [top of this README](#readme): [Proxy-Seller](https://openstock.opendevsociety.org/go/proxy-seller?p=readme) · [Swiftproxy](https://openstock.opendevsociety.org/go/swiftproxy?p=readme) · [IPStar](https://openstock.opendevsociety.org/go/ipstar?p=readme) · [Byteful](https://openstock.opendevsociety.org/go/byteful?p=readme) · [Orbit](https://openstock.opendevsociety.org/go/orbit?p=readme)
-**Previously backed by:** [Atlas Cloud](https://www.atlascloud.ai) · [Siray.ai](https://www.siray.ai/) (2026) · [RapidProxy](https://www.rapidproxy.io) (2026)
+**Current sponsors** are shown at the [top of this README](#readme): [IPStar](https://openstock.opendevsociety.org/go/ipstar?p=readme) · [Byteful](https://openstock.opendevsociety.org/go/byteful?p=readme) · [Orbit](https://openstock.opendevsociety.org/go/orbit?p=readme)
+**Previously backed by:** [Atlas Cloud](https://www.atlascloud.ai) · [Siray.ai](https://www.siray.ai/) (2026) · [RapidProxy](https://www.rapidproxy.io) (2026) · [Proxy-Seller](https://proxy-seller.com) (2026) · [Swiftproxy](https://www.swiftproxy.net) (2026)

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+    exactTickerFirst,
     formatPrice,
     formatSymbolForTradingView,
     isChartEmbeddable,
@@ -301,5 +302,14 @@ describe('qualifyTradingViewSymbol', () => {
 
     it('passes an empty symbol through', () => {
         expect(qualifyTradingViewSymbol('', 'NASDAQ')).toBe('');
+    });
+});
+
+describe('exactTickerFirst', () => {
+    const found = [{ symbol: 'MSF.BR' }, { symbol: 'MSFT' }, { symbol: 'BINANCE:BTCUSDT' }];
+    it('puts the typed ticker in front and leaves the rest in order', () => {
+        expect(exactTickerFirst(found, ' msft ').map((s) => s.symbol)).toEqual(['MSFT', 'MSF.BR', 'BINANCE:BTCUSDT']);
+        expect(exactTickerFirst(found, 'btcusdt')[0].symbol).toBe('BINANCE:BTCUSDT');
+        expect(exactTickerFirst(found, 'micro')).toEqual(found);
     });
 });

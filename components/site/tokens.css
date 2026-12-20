@@ -1,0 +1,42 @@
+/* OpenStock's design tokens (the owner's OriginKit design), on :root under --os-* names so any part of the app can use
+   them without touching its own --accent, --muted or --line. The public site (site.css) gives them short names inside
+   .os-site. Colours besides the first four are tints of them. Fonts: components/site/fonts.ts. */
+:root {
+  --os-paper: #080705;
+  --os-surface: #1f1e1a;
+  --os-ink: #efeeea;
+  --os-accent: #47d9bb;
+  --os-line: color-mix(in srgb, var(--os-ink) 14%, transparent);
+  --os-line-strong: color-mix(in srgb, var(--os-ink) 28%, transparent);
+  --os-muted: color-mix(in srgb, var(--os-ink) 70%, transparent);
+  --os-control: color-mix(in srgb, var(--os-ink) 8%, transparent);
+  --os-tint: color-mix(in srgb, var(--os-accent) 12%, transparent);
+  --os-tint-strong: color-mix(in srgb, var(--os-accent) 24%, transparent);
+
+  /* type: size, line, tracking */
+  --os-text-h1-phone: 38px;
+  --os-leading-h1-phone: 1.1;
+  --os-text-h2: 48px;
+  --os-leading-h2: 1;
+  --os-text-h3: 32px;
+  --os-leading-h3: 1.13;
+  --os-text-h4: 24px;
+  --os-leading-h4: 1.33;
+  --os-text-body: 15px;
+  --os-leading-body: 1.6;
+  --os-text-label: 13px;
+  --os-leading-label: 1.54;
+  --os-tracking-tight: -0.022em; /* h1 to h3 */
+  --os-tracking-lead: -0.012em; /* h4 and reading text */
+
+  --os-radius-control: 6px;
+  --os-radius-card: 8px;
+  --os-radius-panel: 12px;
+  --os-radius-pill: 9999px;
+
+  --os-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --os-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --os-dur-short: 180ms;
+  --os-dur-base: 320ms;
+  --os-dur-long: 560ms;
+}

@@ -1,27 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-type Counter = { count: number; expiresAt: Date };
-
-// The two counter queries isRateLimited makes, over a Map instead of MongoDB
-const counters = new Map<string, Counter>();
-const collection = {
-    createIndex: async () => 'expiresAt_1',
-    findOneAndUpdate: async (
-        filter: { _id: string; expiresAt: { $gt: Date } },
-        update: { $inc: { count: number } },
-    ) => {
-        const counter = counters.get(filter._id);
-        if (!counter || counter.expiresAt <= filter.expiresAt.$gt) return null;
-        counter.count += update.$inc.count;
-        return { _id: filter._id, ...counter };
-    },
-    updateOne: async (filter: { _id: string }, update: { $set: Counter }) => {
-        counters.set(filter._id, { ...update.$set });
-    },
-};
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { counters, fakeCounters } from './helpers/fake-counters';
 
 vi.mock('@/database/mongoose', () => ({
-    connectToDatabase: async () => ({ connection: { db: { collection: () => collection } } }),
+    connectToDatabase: async () => ({ connection: { db: { collection: () => fakeCounters } } }),
     isWorkersRuntime: () => false,
 }));
 
@@ -30,7 +11,7 @@ vi.mock('next/headers', () => ({
     headers: async () => requestHeaders,
 }));
 
-import { NO_IP_BUDGET_FACTOR, clientIp, isClientRateLimited, signUpLimitPerIp } from '@/lib/rate-limit';
+import { NO_IP_BUDGET_FACTOR, clientIp, countHit, isClientRateLimited, isRateLimited, signUpLimitPerIp } from '@/lib/rate-limit';
 
 const attempts = async (n: number) => {
     const results: boolean[] = [];
@@ -102,5 +83,24 @@ describe('rate-limit', () => {
         const results = await attempts(budget + 1);
         expect(results.slice(0, budget).every((limited) => !limited)).toBe(true);
         expect(results[budget]).toBe(true);
+    });
+
+    describe('the window', () => {
+        beforeEach(() => void vi.useFakeTimers({ now: new Date('2026-12-20T10:00:00Z') }));
+        afterEach(() => void vi.useRealTimers());
+
+        it('runs from the first hit and then starts again', async () => {
+            expect(await countHit('k', 60)).toBe(1);
+            vi.advanceTimersByTime(59_000);
+            expect(await countHit('k', 60)).toBe(2); // and a hit doesn't push the end back
+            vi.advanceTimersByTime(1_000);
+            expect(await countHit('k', 60)).toBe(1);
+        });
+
+        it('counts by cost', async () => {
+            expect(await isRateLimited('k', 10, 60, 6)).toBe(false);
+            expect(await isRateLimited('k', 10, 60, 4)).toBe(false);
+            expect(await isRateLimited('k', 10, 60, 1)).toBe(true);
+        });
     });
 });

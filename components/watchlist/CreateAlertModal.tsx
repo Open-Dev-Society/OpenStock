@@ -33,7 +33,7 @@ function Segmented<T extends string | number>({ label, value, options, onChange 
     onChange: (value: T) => void;
 }) {
     return (
-        <div className="grid gap-1 rounded-[12px] bg-page p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }} role="group" aria-label={label}>
+        <div className="grid gap-1 rounded-[6px] bg-page p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }} role="group" aria-label={label}>
             {options.map((option) => (
                 <button
                     key={option.value}
@@ -42,8 +42,8 @@ function Segmented<T extends string | number>({ label, value, options, onChange 
                     onClick={() => onChange(option.value)}
                     // One line at any width: a phone (320px) gets a slightly smaller size instead of a wrap
                     className={cn(
-                        'min-h-9 whitespace-nowrap rounded-[9px] px-1 text-[12px] font-semibold transition-colors min-[400px]:text-[14px]',
-                        value === option.value ? 'bg-hover text-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.06)]' : 'text-faint hover:text-foreground',
+                        'min-h-9 whitespace-nowrap rounded-[4px] px-1 text-[12px] font-semibold transition-colors min-[400px]:text-[14px]',
+                        value === option.value ? 'bg-brand-soft text-brand-ink shadow-[inset_0_0_0_1px_var(--brand-line)]' : 'text-faint hover:text-foreground',
                     )}
                 >
                     {option.label}
@@ -107,7 +107,7 @@ export default function CreateAlertModal({ symbol, currentPrice, currency = 'USD
                     <>
                         <div>
                             <p className="kicker text-brand-ink">{t('kicker')}</p>
-                            <DialogTitle className="mt-1 text-xl font-bold tracking-tight mono">{symbol}</DialogTitle>
+                            <DialogTitle className="mono mt-1 text-xl">{symbol}</DialogTitle>
                             <DialogDescription className="mt-1 text-[13px] text-faint">
                                 {t('description')}
                             </DialogDescription>
@@ -141,7 +141,7 @@ export default function CreateAlertModal({ symbol, currentPrice, currency = 'USD
                             ) : (
                             <label className="flex flex-col gap-2">
                                 <span className="form-label">{t('targetPrice')}</span>
-                                <span className="flex h-12 items-center gap-2 rounded-[11px] border border-line bg-page px-3 focus-within:border-brand">
+                                <span className="flex h-12 items-center gap-2 rounded-[6px] border border-line-strong bg-page px-3 focus-within:border-brand">
                                     <span className="mono text-faint">{currency}</span>
                                     <input
                                         type="number"
@@ -152,7 +152,7 @@ export default function CreateAlertModal({ symbol, currentPrice, currency = 'USD
                                         autoFocus
                                         value={targetPrice}
                                         onChange={(e) => setTargetPrice(e.target.value)}
-                                        className="num w-full bg-transparent text-lg font-semibold text-foreground outline-none"
+                                        className="num w-full bg-transparent text-lg [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none font-semibold text-foreground outline-none"
                                     />
                                 </span>
                                 <span className={cn('num text-[12.5px]', alreadyMet ? 'text-warn' : 'text-faint')}>

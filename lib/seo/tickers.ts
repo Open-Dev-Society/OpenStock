@@ -46,7 +46,8 @@ function exchangePhrase(exchange: string): string {
     return `listed on ${exchange}`;
 }
 
-export function tickerIntro(ticker: UsTicker): string {
+/** `reports`: whether the page has the report dates (false when SEC EDGAR did not answer). */
+export function tickerIntro(ticker: UsTicker, reports = true): string {
     const place = [exchangePhrase(ticker.exchange), ticker.sector ? `in the ${ticker.sector} sector` : '']
         .filter(Boolean)
         .join(', ');
@@ -57,7 +58,7 @@ export function tickerIntro(ticker: UsTicker): string {
         : names.length === 1
             ? ` It is in ${names[0]}.`
             : ` It is in ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}.`;
-    return `${ticker.name} (${ticker.symbol}) is ${place}${sub}.${membership} This page shows a TradingView chart for ${ticker.symbol} and the company's recent annual and quarterly reports from the SEC EDGAR database. It does not include a price quote.`;
+    return `${ticker.name} (${ticker.symbol}) is ${place}${sub}.${membership} ${reports ? 'This page lists when the company last filed an annual and a quarterly report with the SEC. It' : 'This page'} does not include a price quote; the ${ticker.symbol} chart, news, financials and filings open with a free account.`;
 }
 
 export function relatedTickers(ticker: UsTicker, limit = 8): UsTicker[] {

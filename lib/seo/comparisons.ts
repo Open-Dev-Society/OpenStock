@@ -29,7 +29,7 @@ export const GUIDES: Guide[] = [
                 heading: 'What this is not',
                 paragraphs: [
                     'OpenStock does not replace a TradingView subscription. There is no Pine Script, no strategy tester, no options chain, and no way to place a trade. Indicators you can pin on every chart are the common set: SMA, EMA, Bollinger Bands, VWAP, RSI, MACD, Stochastic and ATR. Anything beyond that lives inside the TradingView widget for that visit.',
-                    'Public company pages on this site show the TradingView chart and SEC filings only. They do not show a price quote. Quotes inside the signed-in app come from a separate provider and are not republished here.',
+                    'Without an account, a company page on this site is a short preview: the name, sector, exchange and the dates of its latest SEC reports. The chart, price, technicals, news, financials and filings open with a free account. Quotes inside the signed-in app come from a separate provider and are not republished on the public pages.',
                 ],
             },
             {
@@ -42,7 +42,7 @@ export const GUIDES: Guide[] = [
         faqs: [
             {
                 question: 'Do I need a TradingView account?',
-                answer: 'No. The charts are their free embeds. A TradingView account is only useful if you want features that live on their site, such as saved layouts or Pine Script.',
+                answer: 'No. The charts are their free embeds, and a free OpenStock account opens them. A TradingView account is only useful if you want features that live on their site, such as saved layouts or Pine Script.',
             },
             {
                 question: 'Can I publish a script or set an alert the way TradingView does?',
@@ -65,7 +65,7 @@ export const GUIDES: Guide[] = [
                 heading: 'What you run',
                 paragraphs: [
                     'Docker Compose starts the app and MongoDB together. MongoDB stays on the Docker network and is not published on the host. A prebuilt image is published to ghcr.io/open-dev-society/openstock for amd64 and arm64 on every push to main. Railway, Vercel, a couple of one-click hosts and, experimentally, Cloudflare Workers are documented in the README.',
-                    'You need Node 22 if you build from source, a MongoDB database, and a Finnhub API key, the same one the README asks for. Charts still load from TradingView in the browser, so they stay live without that key. Quotes, search and email alerts use the key. Finnhub’s own terms are personal use; these public pages do not display those quotes.',
+                    'You need Node 22 if you build from source, a MongoDB database, and a Finnhub API key, the same one the README asks for. Charts still load from TradingView in the browser, so they work without that key. Quotes, search and email alerts use the key. Finnhub’s own terms are personal use; these public pages do not display those quotes.',
                 ],
             },
             {
@@ -150,7 +150,7 @@ export const GUIDES: Guide[] = [
             {
                 heading: 'The slice OpenStock covers',
                 paragraphs: [
-                    'US, Indian, German, Canadian, Australian, Saudi and Polish stock pages, plus crypto and forex. TradingView charts with drawing tools. A watchlist, email price alerts in realtime mode, and a short weekly news summary. For the S&P 500 and Nasdaq-100, public pages link the latest annual and quarterly reports on SEC EDGAR.',
+                    'US, Indian, German, Canadian, Australian, Saudi and Polish stock pages, plus crypto and forex. TradingView charts with drawing tools. A watchlist, email price alerts in realtime mode, and a short weekly news summary. For S&P 500 and Nasdaq-100 companies, a free account also opens the latest annual and quarterly reports on SEC EDGAR.',
                     'The source is public (AGPL-3.0), so a developer can see how a quote moves from the provider to the screen. That is the part a closed terminal will not show you.',
                 ],
             },
@@ -179,7 +179,7 @@ export const GUIDES: Guide[] = [
             },
             {
                 question: 'Where do the public company pages get their facts?',
-                answer: 'The chart is a TradingView widget. Sector and index membership are static. Filing dates and industry codes are loaded from SEC EDGAR. No quote is rendered on those pages.',
+                answer: 'The sector and exchange come from a fixed list, and the report dates from SEC EDGAR. A public page is a short preview, with no chart and no quote. The full page, with the TradingView chart, price, news, financials and filings, needs a free account.',
             },
         ],
     },
@@ -193,7 +193,7 @@ export const GUIDES: Guide[] = [
             {
                 heading: 'What a student can do on the site',
                 paragraphs: [
-                    'Open a large US company, read a TradingView chart, and follow the link to its latest 10-K or 10-Q on EDGAR. Save symbols to a watchlist. The dashboard covers more than the US: India, Germany, Canada, Australia, Saudi Arabia, Poland, crypto and forex are in the signed-in app, which also comes in Polish and Arabic.',
+                    'Create a free account, open a large US company, read its TradingView chart, and follow the link to its latest 10-K or 10-Q on EDGAR. Save symbols to a watchlist. The dashboard covers more than the US: India, Germany, Canada, Australia, Saudi Arabia, Poland, crypto and forex are in the signed-in app, which also comes in Polish and Arabic.',
                     'There is no credit card for the community site. Email price alerts are part of realtime mode (self-hosted) or the upcoming paid cloud plan, not the free hosted site. Hourly quotes are enough to learn the screen; they are not a trading signal.',
                 ],
             },
@@ -206,7 +206,7 @@ export const GUIDES: Guide[] = [
             {
                 heading: 'Please don’t use it as advice',
                 paragraphs: [
-                    'OpenStock is not a broker and not an advisor. Filing facts and charts are information. A student portfolio assignment should cite the company’s filing and say which number came from where. The public company pages say when a figure is an EDGAR fact and when the chart is TradingView’s.',
+                    'OpenStock is not a broker and not an advisor. Filing facts and charts are information. A student portfolio assignment should cite the company’s filing and say which number came from where. On a company page, the filings come from SEC EDGAR and the chart is TradingView’s.',
                 ],
             },
         ],
@@ -217,7 +217,7 @@ export const GUIDES: Guide[] = [
             },
             {
                 question: 'Can I cite OpenStock in homework?',
-                answer: 'Cite the primary source. For a US company’s revenue or risk factors, that is the 10-K on EDGAR, which these pages link. For a chart, say the chart is a TradingView widget embedded by OpenStock.',
+                answer: 'Cite the primary source. For a US company’s revenue or risk factors, that is the 10-K on EDGAR, which the company page links once you are signed in. For a chart, say the chart is a TradingView widget embedded by OpenStock.',
             },
             {
                 question: 'Is there a mobile app?',
@@ -242,7 +242,7 @@ export const GUIDES: Guide[] = [
             {
                 heading: 'What the public pages do not include',
                 paragraphs: [
-                    'The open stock directory (/s) is the S&P 500 plus the Nasdaq-100, with EDGAR links for those listings. This release does not include Indian ticker pages or EDGAR mappings. NIFTY 50 pages are a later step, after each symbol is checked in a TradingView embed. This site will not invent a public quote page from a data plan that does not allow redistribution.',
+                    'The open stock directory (/s) is the S&P 500 plus the Nasdaq-100, with a short preview of each company. The full company page needs a free account. This release does not include Indian ticker pages or EDGAR mappings. NIFTY 50 pages are a later step, after each symbol is checked in a TradingView embed. This site will not invent a public quote page from a data plan that does not allow redistribution.',
                 ],
             },
             {

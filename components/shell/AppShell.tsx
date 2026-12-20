@@ -5,18 +5,21 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Sidebar from "@/components/shell/Sidebar";
 import TabBar from "@/components/shell/TabBar";
+import AppFooter from "@/components/shell/AppFooter";
 import SearchCommand from "@/components/SearchCommand";
 import { cn } from "@/lib/utils";
-import UpdateBanner from "@/components/UpdateBanner";
+import UpdateBanner, { type BannerRelease } from "@/components/UpdateBanner";
+import "./app-depth.css";
 
 type AppShellProps = {
     user: User;
     watchlist: { symbol: string; company: string }[];
     initialStocks: StockWithWatchlistStatus[];
+    release: BannerRelease;
     children: React.ReactNode;
 };
 
-const AppShell = ({ user, watchlist, initialStocks, children }: AppShellProps) => {
+const AppShell = ({ user, watchlist, initialStocks, release, children }: AppShellProps) => {
     const t = useTranslations('UpdateBanner');
     const pathname = usePathname();
     const [navOpen, setNavOpen] = useState(false);
@@ -48,10 +51,12 @@ const AppShell = ({ user, watchlist, initialStocks, children }: AppShellProps) =
                     <TabBar onMenu={() => setNavOpen(true)} />
                     <main ref={workspaceRef} className={cn('workspace', pathname === '/dashboard' && 'is-first-tab')}>
                         <div className="workspace-inner">
-                            <UpdateBanner labels={{ new: t('new'), seeWhatsNew: t('seeWhatsNew'), fullChangelog: t('fullChangelog') }} />
+                            <UpdateBanner release={release} labels={{ new: t('new'), seeWhatsNew: t('seeWhatsNew'), fullChangelog: t('fullChangelog') }} />
                             {children}
+                            <AppFooter className="lg:hidden" />
                         </div>
                     </main>
+                    <AppFooter className="max-lg:hidden" />
                 </div>
             </div>
 

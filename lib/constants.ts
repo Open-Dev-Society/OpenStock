@@ -74,6 +74,7 @@ export const marketOverviewConfig = (groups: SymbolGroup[], locale: Locale = 'en
 });
 
 export const marketQuotesConfig = (groups: SymbolGroup[], locale: Locale = 'en') => ({
+    largeChartUrl: '',
     locale: tvLocale(locale),
     showSymbolLogo: true,
     colorTheme: 'dark',
@@ -131,6 +132,7 @@ export const symbolInfoConfig = (symbol: string, locale: Locale = 'en') => ({
 });
 
 export const singleQuoteConfig = (symbol: string, locale: Locale = 'en') => ({
+    largeChartUrl: '',
     symbol,
     colorTheme: 'dark',
     isTransparent: true,

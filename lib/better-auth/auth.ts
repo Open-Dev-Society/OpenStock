@@ -85,6 +85,9 @@ const createAuth = (database: MongoDb, secret: string | undefined = resolveAuthS
                 clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
             },
         },
+        // A Google or GitHub return it can't match to a request (expired, or used twice) would open Better Auth's own
+        // error page; the sign-in page says it better
+        onAPIError: { errorURL: '/sign-in' },
         // Only Cloudflare overwrites cf-connecting-ip; anywhere else a client can send its own and dodge the
         // rate limiter. On Workers x-forwarded-for keeps whatever the client sent first, so it is not trusted there.
         advanced: {

@@ -17,26 +17,30 @@ export type Sponsor = {
     banner?: string;     // sponsor-supplied banner, shown whole in the sponsor band instead of the logo
     blurb?: string;      // one line for the floating banner on the landing page
     perk?: SponsorPerk;  // checkout code shown in a modal before leaving OpenStock
+    // The sponsor's offer card (the popup and the code modal). With a perk the headline is the discount and the code, so
+    // only `line` is needed; without one, `headline` is their promise in two parts, the second in the accent.
+    offer?: { headline?: [string, string]; line?: string };
     tier?: SponsorTierId;
     period?: string;     // e.g. "2026"
 };
 
 export type SponsorTierId = 'backer' | 'supporter' | 'company' | 'partner';
 
-// One border colour per tier, shared by the tier cards on /sponsor and the sponsor band.
+// One colour per tier, wherever it is named (TierTag in components/site/sponsor-bits). Emerald is for actions, so no
+// tier wears it. Both colours pass AA as text on the paper and the surface.
 export const TIER_COLOR: Record<SponsorTierId, string> = {
-    backer: 'oklch(0.72 0.11 50)',
-    supporter: 'oklch(0.72 0.12 250)',
-    company: 'oklch(0.8 0.13 176)',
-    partner: 'oklch(0.72 0.14 300)',
+    backer: 'var(--os-muted)',
+    supporter: 'var(--os-muted)',
+    company: '#8ab4ff',
+    partner: '#f2c14e',
 };
-export const tierBorder = (tier: SponsorTierId) => `color-mix(in oklch, ${TIER_COLOR[tier]} 55%, transparent)`;
+export const tierBorder = (tier: SponsorTierId) => `color-mix(in srgb, ${TIER_COLOR[tier]} 35%, transparent)`;
 
-// Registered accounts on the hosted app (13K+ as of September 2026). Update from the user collection count.
-export const REGISTERED_USERS = '13,000+';
+// Registered accounts on the hosted app (15,689 on 20 December 2026). Update from the user collection count.
+export const REGISTERED_USERS = '15,000+';
 
 // Partners share the app sidebar; the Partner tier sells exactly this many slots.
-export const SIDEBAR_SPONSOR_SLOTS = 3;
+export const SIDEBAR_SPONSOR_SLOTS = 6;
 
 export const SPONSOR_TIERS: {
     id: SponsorTierId;
@@ -64,25 +68,23 @@ export const SPONSOR_TIERS: {
     },
     {
         id: 'partner', name: 'Partner', monthly: 500, slots: SIDEBAR_SPONSOR_SLOTS,
-        blurb: 'The most visible spots in OpenStock, limited to three.',
-        perks: ['Everything in Company', `One of three sponsor slots in the app sidebar, seen by ${REGISTERED_USERS} registered users`, 'Logo on the landing page'],
+        blurb: `The most visible spots in OpenStock, limited to ${SIDEBAR_SPONSOR_SLOTS}.`,
+        perks: ['Everything in Company', `One of ${SIDEBAR_SPONSOR_SLOTS} sponsor slots in the app sidebar, seen by ${REGISTERED_USERS} registered users`, 'Logo on the landing page'],
     },
 ];
 
-export const PROXY_SELLER_URL = 'https://proxy-seller.com/?partner=0PC6QUN0HW8FI0';
-
 export const ACTIVE_SPONSORS: Sponsor[] = [
-    { slug: 'orbit', name: 'Orbit', url: 'https://github.com/diip3sh/orbit', logo: '/assets/icons/orbit.png', iconOnly: true, tier: 'partner', blurb: 'Free, open-source screen recorder and video editor for macOS.' },
-    { slug: 'proxy-seller', name: 'Proxy-Seller', url: PROXY_SELLER_URL, logo: '/assets/images/proxy-seller-logo.png', tier: 'partner', blurb: '47M+ residential IPs across 220+ locations, with 99.7% uptime and 24/7 support. 15% off with promo code RAVI.', perk: { code: 'RAVI', discount: '15% off' } },
-    { slug: 'swiftproxy', name: 'Swiftproxy', url: 'https://www.swiftproxy.net/?ref=OpenStock', logo: '/assets/images/swiftproxy-badge.png', banner: '/assets/images/swiftproxy-badge.png', tier: 'company', blurb: '90M+ residential IPs across 220+ locations, with free testing and 10% off using code PROXY90.', perk: { code: 'PROXY90', discount: '10% off', note: 'Free testing is also available.' } },
-    { slug: 'ipstar', name: 'IPStar', url: 'https://ipstar.io/?referrer=openstock', logo: '/assets/images/ipstar-logo.png', banner: '/assets/images/ipstar-logo.png', tier: 'company', blurb: '90M+ clean residential IPs across 190+ countries, over SOCKS5 and HTTP(S), with traffic that never expires.' },
+    { slug: 'orbit', name: 'Orbit', url: 'https://github.com/diip3sh/orbit', logo: '/assets/icons/orbit.png', iconOnly: true, tier: 'partner', blurb: 'Free, open-source screen recorder and video editor for macOS.', offer: { headline: ['Free, open-source screen recorder', 'and video editor for macOS.'] } },
+    { slug: 'ipstar', name: 'IPStar', url: 'https://ipstar.io/?referrer=openstock', logo: '/assets/images/ipstar-logo.png', banner: '/assets/images/ipstar-logo.png', tier: 'company', blurb: '90M+ clean residential IPs across 190+ countries, over SOCKS5 and HTTP(S), with traffic that never expires.', offer: { headline: ['90M+ clean residential IPs', 'across 190+ countries.'], line: 'Over SOCKS5 and HTTP(S), with traffic that never expires.' } },
     // Six months from December 2026
-    { slug: 'byteful', name: 'Byteful', url: 'https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=openstock_github_sponsorship', logo: '/assets/images/byteful-logo.png', banner: '/assets/images/byteful-badge.png', tier: 'company', blurb: 'Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code OPENSTOCK10: 10% off residential proxies.', perk: { code: 'OPENSTOCK10', discount: '10% off', note: 'On residential proxies.' } },
+    { slug: 'byteful', name: 'Byteful', url: 'https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=openstock_github_sponsorship', logo: '/assets/images/byteful-logo.png', banner: '/assets/images/byteful-badge.png', tier: 'company', blurb: 'Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code OPENSTOCK10: 10% off residential proxies.', perk: { code: 'OPENSTOCK10', discount: '10% off', note: 'On residential proxies.' }, offer: { line: 'The code is for residential proxies. Byteful also has mobile, ISP and datacenter proxies, plus scraping and AI automation tools.' } },
 ];
 
 export const PREVIOUS_SPONSORS: Sponsor[] = [
     { slug: 'atlas-cloud', name: 'Atlas Cloud', url: 'https://www.atlascloud.ai', logo: '/assets/icons/atlascloud.svg', tier: 'partner' },
     { slug: 'siray', name: 'Siray.ai', url: 'https://www.siray.ai', logo: '/assets/icons/siray.svg', tier: 'partner', period: '2026' },
+    { slug: 'proxy-seller', name: 'Proxy-Seller', url: 'https://proxy-seller.com', logo: '/assets/images/proxy-seller-logo.png', tier: 'partner', period: '2026' },
+    { slug: 'swiftproxy', name: 'Swiftproxy', url: 'https://www.swiftproxy.net', logo: '/assets/images/swiftproxy-badge.png', tier: 'company', period: '2026' },
     { slug: 'rapidproxy', name: 'RapidProxy', url: 'https://www.rapidproxy.io', logo: '/assets/icons/rapidproxy.png', tier: 'company', period: '2026' },
 ];
 
@@ -93,9 +95,6 @@ export const PREVIOUS_SUPPORTERS: { name: string; login: string }[] = [
     { name: 'Mangolito', login: 'Mangolito' },
 ];
 
-// Counted from GitHub Sponsors; individual sponsors stay anonymous unless they sponsor publicly.
-export const SPONSOR_GOAL = { label: 'monthly sponsors', target: 1000, current: 1 };
-
 export const SPONSOR_CONTACT_EMAIL = 'opendevsociety@gmail.com';
 
 // Who receives sponsorships today (GitHub Sponsors is on the founder's personal account).
@@ -104,15 +103,15 @@ export const SPONSOR_RECIPIENT = { name: 'Ravi Pratap Singh', handle: 'ravixalgo
 // Where sponsorship money goes. Add `monthly` (USD) to a line once the real bill is known;
 // the page then shows amounts and each line's share. Lines without it never show a figure.
 export const FUNDING_USES: { label: string; detail: string; monthly?: number }[] = [
-    { label: 'Hosting', detail: 'Vercel serves the app and site. Our traffic is past the free tier.' },
+    { label: 'Hosting', detail: 'Cloudflare Workers serves the app and site, on the Workers Paid plan ($5 a month).' },
     { label: 'Market data', detail: 'Finnhub keys, so quotes stay fast for everyone and OpenStock Cloud can go live.' },
     { label: 'Database', detail: 'MongoDB Atlas for accounts, watchlists and alerts.' },
     { label: 'AI and email', detail: 'Gemini for welcome emails and the weekly digest, plus email delivery.' },
     { label: 'Maintenance', detail: 'Time to review community pull requests, fix bugs and ship features.' },
 ];
 
-// Where a sponsor link was shown. Counted per click (and per view for the popup) so each sponsor gets a report.
-export const SPONSOR_PLACEMENTS = ['popup', 'sidebar', 'landing', 'footer', 'sponsor-page', 'love', 'readme'] as const;
+// Where a sponsor link was shown. Views and clicks are counted for each, so every sponsor gets a report (scripts/sponsor-report.mts).
+export const SPONSOR_PLACEMENTS = ['popup', 'sidebar', 'landing', 'rail', 'footer', 'sponsor-page', 'love', 'readme'] as const;
 export type SponsorPlacement = (typeof SPONSOR_PLACEMENTS)[number];
 
 // Every outbound sponsor link goes through /go/<slug>, which counts the click and redirects to the sponsor's referral URL.

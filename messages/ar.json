@@ -46,7 +46,11 @@
     },
     "required": "كلمة المرور مطلوبة",
     "minLength": "يجب ألا تقل كلمة المرور عن ٨ أحرف",
-    "pattern": "يجب أن تحتوي كلمة المرور على حرف كبير وحرف صغير ورقم"
+    "pattern": "يجب أن تحتوي كلمة المرور على حرف كبير وحرف صغير ورقم",
+    "met": "مستوفى",
+    "notMet": "غير مستوفى",
+    "show": "إظهار كلمة المرور",
+    "hide": "إخفاء كلمة المرور"
   },
   "Markets": {
     "names": {
@@ -97,8 +101,7 @@
   },
   "AuthLayout": {
     "testimonialQuote": "بالنسبة لي، OpenStock ليس مجرد تطبيق أسهم آخر؛ إنه منح الناس وضوحاً وتحكّماً في السوق، بلا حواجز ولا اشتراكات.",
-    "founderRole": "المؤسس {org}",
-    "starAlt": "نجمة"
+    "founderRole": "المؤسس {org}"
   },
   "AuthFields": {
     "email": "البريد",
@@ -112,22 +115,27 @@
     "preferredIndustry": "القطاع المفضل"
   },
   "SignIn": {
-    "title": "مرحباً بعودتك",
-    "subtitle": "سجّل الدخول لحسابك.",
+    "title": "مرحباً بعودتك.",
+    "subtitle": "<b>سجّل الدخول إلى قائمة المتابعة والتنبيهات وصفحات الشركات الكاملة.</b> الحساب مجاني.",
     "passwordLabel": "كلمة المرور",
     "passwordPlaceholder": "أدخل كلمة المرور",
     "forgotPassword": "نسيت كلمة المرور؟",
     "submit": "سجّل الدخول",
     "submitting": "جارٍ الدخول…",
     "noAccount": "ما عندك حساب؟",
-    "createAccount": "أنشئ واحداً",
+    "createAccount": "أنشئ حساباً",
     "failed": "تعذّر تسجيل الدخول",
     "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-    "failedGeneric": "تعذّر تسجيل الدخول."
+    "withAccount": "مع حساب",
+    "withAccountText": "صفحات الشركات الكاملة، وقائمة متابعة تتسع لـ {stocks} سهمًا، و{lists} قوائم تسمّيها بنفسك.",
+    "withoutAccount": "بدون حساب",
+    "withoutAccountText": "دليل شركات S&P 500 وNasdaq-100، مع معاينة قصيرة لكل شركة.",
+    "browseStocks": "تصفّح كل الأسهم الأمريكية",
+    "subtitleStock": "<b>سجّل الدخول لفتح {symbol}.</b> صفحات الشركات الكاملة تحتاج إلى حساب مجاني."
   },
   "SignUp": {
-    "title": "أنشئ حسابك",
-    "subtitle": "مجاني ومفتوح المصدر. بدون بطاقة.",
+    "title": "أنشئ حسابك.",
+    "subtitle": "<b>مجاني ومفتوح المصدر.</b> بدون بطاقة.",
     "accountSection": "الحساب",
     "fullNameLabel": "الاسم الكامل",
     "fullNamePlaceholder": "اسمك",
@@ -141,24 +149,28 @@
     "haveAccount": "عندك حساب؟",
     "signIn": "سجّل الدخول",
     "failed": "تعذّر إنشاء الحساب",
-    "couldNotCreate": "لم نتمكن من إنشاء حسابك.",
-    "failedGeneric": "تعذّر إنشاء حساب."
+    "couldNotCreate": "لم نتمكن من إنشاء حسابك."
   },
   "ForgotPassword": {
     "title": "نسيت كلمة المرور؟",
-    "subtitle": "أدخل بريدك وسنرسل لك رابط الاستعادة.",
+    "subtitle": "<b>أدخل بريدك الإلكتروني.</b> سنرسل لك رابط الاستعادة.",
     "submit": "إرسال رابط الاستعادة",
     "submitting": "جارٍ الإرسال…",
     "remembered": "تذكرتها؟",
     "signIn": "سجّل الدخول",
     "sent": "اذا كان الحساب موجوداً، تم إرسال رابط الاستعادة.",
     "unavailable": "إعادة تعيين كلمة المرور غير متاحة",
-    "unableToStart": "تعذّر بدء إعادة تعيين كلمة المرور."
+    "unableToStart": "تعذّر بدء إعادة تعيين كلمة المرور.",
+    "emailSubject": "الموضوع:",
+    "stepSend": "أرسل بريدك",
+    "stepOpen": "افتح الرسالة",
+    "stepOpenText": "استخدم الزر فيها لاختيار كلمة مرور جديدة.",
+    "stepSignIn": "سجّل الدخول من جديد",
+    "stepSignInText": "إعادة التعيين تُنهي كل الجلسات الأخرى على الحساب."
   },
   "ResetPassword": {
-    "loading": "جارٍ تحميل الاستعادة…",
-    "title": "اختر كلمة مرور جديدة",
-    "subtitle": "أدخل كلمة مرور جديدة لحسابك.",
+    "title": "اختر كلمة مرور جديدة.",
+    "subtitle": "<b>أدخل كلمة مرور جديدة لحسابك.</b> إعادة التعيين تُنهي كل الجلسات الأخرى.",
     "newPasswordLabel": "كلمة المرور الجديدة",
     "newPasswordPlaceholder": "أدخل كلمة مرور جديدة",
     "confirmPasswordLabel": "تأكيد كلمة المرور",
@@ -178,7 +190,10 @@
     "signInFailed": "تعذّر تسجيل الدخول",
     "connectionError": "تحقّق من اتصالك وحاول مرة أخرى.",
     "redirecting": "جارٍ التحويل…",
-    "or": "أو"
+    "or": "أو",
+    "cancelled": "أُلغي تسجيل الدخول. حاول مرة أخرى أو استخدم بريدك الإلكتروني.",
+    "emailTaken": "يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول بالطريقة التي استخدمتها من قبل.",
+    "didNotWork": "لم ينجح ذلك. حاول مرة أخرى أو استخدم بريدك الإلكتروني."
   },
   "CountrySelect": {
     "placeholder": "اختر بلدك…",
@@ -193,11 +208,8 @@
     "statWatching": "المتابعة",
     "statActiveAlerts": "تنبيهات نشطة",
     "statPausedAlerts": "تنبيهات متوقفة",
-    "statSignInMethods": "طرق الدخول",
     "detailsTitle": "البيانات",
-    "detailsSub": "اسمك وما تُصمم عليه رسالة الترحيب",
     "signInMethodsTitle": "طرق الدخول",
-    "signInMethodsSub": "الطرق التي تدخل بها حسابك",
     "methodCredential": "البريد وكلمة المرور",
     "connected": "متصل",
     "passwordTitle": "كلمة المرور",
@@ -228,27 +240,23 @@
   },
   "Dashboard": {
     "title": "السوق",
-    "sub": "{market} · {status, select, open {مفتوح الآن} other {مغلق الآن}} · {feed, select, live {بيانات مباشرة} delayed {بيانات متأخرة} other {بيانات إغلاق اليوم}}",
+    "sub": "{status, select, open {مفتوح الآن} holiday {مغلق بسبب عطلة} regular {ساعات التداول المعتادة} other {مغلق الآن}} · {feed, select, live {بيانات مباشرة} delayed {بيانات متأخرة} other {بيانات إغلاق اليوم}}",
     "pulseTitle": "النبض",
     "pulseSubFinnhub": "أسعارنا المشتركة عبر Finnhub",
     "pulseSubYahoo": "أسعار متأخرة عبر Yahoo Finance",
     "pulseSubTradingView": "{feed, select, live {أسعار مباشرة عبر TradingView} delayed {أسعار متأخرة عبر TradingView} other {أسعار الإغلاق عبر TradingView}}",
     "moversTitle": "الأكثر تحركاً",
-    "moversSub": "أكبر تحركات اليوم",
     "leadersTitle": "القادة",
-    "leadersSub": "اتجاه ١٢ شهراً حسب المجموعة",
     "stockHeatmapTitle": "خريطة مؤشر إس آند بي ٥٠٠",
     "cryptoHeatmapTitle": "خريطة العملات الرقمية",
-    "heatmapSub": "بحجم القيمة السوقية، وبلون حركة اليوم",
-    "quotesTitle": "الأسعار",
-    "quotesSub": "{market} · القادة حسب المجموعة",
-    "storiesTitle": "أهم الأخبار",
-    "storiesSub": "الأحدث أولًا"
+    "quotesTitle": "الأسعار"
   },
   "MarketSwitcher": {
     "label": "السوق",
-    "openNow": "مفتوح الآن",
-    "closedNow": "مغلق الآن"
+    "open": "مفتوح الآن",
+    "closed": "مغلق الآن",
+    "holiday": "مغلق بسبب عطلة",
+    "regular": "ساعات التداول المعتادة"
   },
   "PulseTile": {
     "vsPrevClose": "⁦{change}⁩ عن الإغلاق السابق",
@@ -284,6 +292,7 @@
     "pickCountry": "اختر دولة.",
     "pickEachOption": "اختر خيارًا واحدًا من كل مجموعة.",
     "profileSaveFailed": "تعذّر حفظ ملفك الشخصي.",
+    "currentPasswordWrong": "كلمة المرور الحالية غير صحيحة.",
     "passwordChangeFailed": "كلمة المرور الحالية غير صحيحة، أو الجديدة أقصر من المسموح.",
     "watchlistFull": "قائمة المتابعة ممتلئة ({max} سهمًا). احذف سهمًا لإضافة آخر.",
     "listNotFound": "هذه القائمة لم تعد موجودة.",
@@ -291,7 +300,10 @@
     "listLimit": "يمكنك الاحتفاظ بـ {max} قوائم. احذف واحدة لتفسح المجال.",
     "listExists": "لديك قائمة باسم «{name}» بالفعل.",
     "symbolInvalid": "هذا ليس رمزًا يمكننا البحث عنه.",
-    "listFull": "تتسع القائمة لـ {max} رمزًا كحد أقصى."
+    "listFull": "تتسع القائمة لـ {max} رمزًا كحد أقصى.",
+    "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "emailTaken": "يوجد حساب بهذا البريد الإلكتروني بالفعل. سجّل الدخول بدلًا من ذلك.",
+    "tryAgain": "حدث خطأ ما. يُرجى المحاولة مرة أخرى."
   },
   "NewsSources": {
     "companyNews": "أخبار الشركة",
@@ -375,9 +387,11 @@
     },
     "support": "ادعم OpenStock",
     "sponsor": "راعي",
-    "sponsorSlotsOpen": "أماكن الرعاة متاحة",
-    "sponsorSlotsLeft": "{count, plural, one {بقي مكان رعاية واحد} two {بقي مكانا رعاية} few {بقيت # أماكن رعاية} many {بقي # مكانًا للرعاية} other {بقي # مكان رعاية}}",
+    "sponsorSlotsLeft": "{count, plural, one {بقي مكان شريك واحد} two {بقي مكانان للشركاء} few {بقيت # أماكن للشركاء} many {بقي # مكانًا للشركاء} other {بقي # مكان للشركاء}}",
     "sponsorPitch": "اجعل شركتك أمام كل مستخدمي OpenStock.",
+    "partners": "الشركاء",
+    "becomePartner": "كن شريكًا",
+    "yourLogoHere": "شعارك هنا",
     "signOut": "تسجيل الخروج"
   },
   "TabBar": {
@@ -415,10 +429,18 @@
   },
   "DonatePopup": {
     "sponsored": "برعاية",
-    "visit": "زيارة {name}",
+    "partner": "شريك",
+    "company": "شركة",
+    "supporter": "مساند",
+    "backer": "داعم",
+    "close": "إغلاق",
+    "off": "خصم {percent}%",
+    "withCode": "مع الرمز {code}.",
     "copy": "نسخ",
     "copied": "تم النسخ",
     "copyCode": "نسخ الرمز {code}",
+    "copyAndVisit": "انسخ الرمز وزُر {name}",
+    "visit": "زيارة {name}",
     "sponsorLine": "يبقى OpenStock مجانياً بفضل الرعاة.",
     "becomeSponsor": "كن راعياً"
   },
@@ -430,18 +452,27 @@
     "sentimentSub": "ريديت و X والأخبار وبوليماركت",
     "alphaiNewsTitle": "أخبار مقيّمة",
     "alphaiNewsSub": "أحدث القصص مع تقييم للأهمية من 1 إلى 10",
-    "dividendYieldTitle": "عائد التوزيعات",
     "chartTitle": "الشارت",
     "chartUnavailableSub": "متاح على TradingView فقط لهذا السوق",
     "chartUnavailableTitle": "الشارت غير متاح هنا",
     "chartUnavailableBody": "TradingView لا ترخّص شارتات {exchange} لمواقع أخرى. القوائم المالية والمؤشرات الفنية وملف الشركة أدناه تعمل.",
-    "openOnTradingView": "افتح في TradingView",
-    "financialsTitle": "المالية",
-    "financialsSub": "الدخل والميزانية والنسب",
-    "technicalsTitle": "التحليل الفني",
-    "technicalsSub": "المذبذبات والمتوسطات، ساعة",
-    "profileTitle": "الملف الشخصي",
-    "profileSub": "ماذا تفعل الشركة"
+    "openOnTradingView": "افتح في TradingView"
+  },
+  "StockSections": {
+    "factsTitle": "الشركة وإفصاحات SEC",
+    "sector": "القطاع",
+    "industry": "الصناعة",
+    "index": "المؤشر",
+    "allFilings": "كل الإفصاحات",
+    "annual": "آخر تقرير سنوي",
+    "quarterly": "آخر تقرير ربع سنوي",
+    "fiscalYear": "نهاية السنة المالية",
+    "incorporated": "بلد أو ولاية التأسيس",
+    "industryCode": "رمز القطاع (SIC)",
+    "cik": "رقم الشركة لدى SEC (CIK)",
+    "none": "غير مدرج",
+    "edgarDown": "لا يستجيب EDGAR الآن. يفتح زر «كل الإفصاحات» الملفات على sec.gov.",
+    "moreTitle": "المزيد في هذا القطاع"
   },
   "StockHeader": {
     "quoteViaYahoo": "سعر متأخر عبر Yahoo Finance",
@@ -450,18 +481,20 @@
     "alertsScope": "التنبيهات: الأسهم الأمريكية والعملات الرقمية",
     "setAlert": "فعّل تنبيه",
     "open": "الافتتاح",
-    "openHint": "أول تداول في الجلسة",
     "dayRange": "نطاق اليوم",
-    "dayRangeHint": "من الأدنى إلى الأعلى",
     "prevClose": "الإغلاق السابق",
-    "prevCloseHint": "الجلسة السابقة",
-    "marketCap": "القيمة السوقية"
+    "marketCap": "القيمة السوقية",
+    "dividendYield": "عائد التوزيعات",
+    "eps": "ربحية السهم، 12 شهرًا",
+    "pe": "مضاعف الربحية",
+    "nextEarnings": "الأرباح القادمة، تقديريًا"
   },
   "StockChart": {
     "title": "الشارت",
     "sub": "مباشر من TradingView · غيّر الفترة والنمط من داخل الشارت",
-    "indicatorsButton": "المؤشرات",
+    "indicatorsButton": "مؤشراتي",
     "keptNote": "تُحفظ على كل شارت في هذا المتصفح",
+    "timeframe": "الإطار الزمني",
     "indicators": {
       "sma": "المتوسط المتحرك (SMA)",
       "ema": "المتوسط الأسّي (EMA)",
@@ -523,19 +556,15 @@
     "watching": "المتابعة"
   },
   "WatchlistPage": {
-    "title": "قائمة المتابعة",
+    "title": "قائمة <accent>المتابعة</accent>",
     "symbolCount": "{count, plural, zero {لا رموز} one {رمز واحد} two {رمزان} few {# رموز} many {# رمزًا} other {# رمز}}",
     "addSymbol": "أضف رمز",
     "symbolsTitle": "رمز",
-    "symbolsSub": "اضغط الصف للشارت والتحليل والمالية",
     "newsTitle": "الأخبار",
-    "newsSubWatched": "آخر أخبار رموزك",
-    "newsSubGeneral": "أخبار السوق العامة",
     "alertsTitle": "التنبيهات",
     "alertsSubActive": "{count} نشط · يُفحص كل ٥ دقائق",
     "alertsSubCloud": "ميزة OpenStock Cloud",
-    "listsTitle": "قوائمي",
-    "listsSub": "رتّب الأسهم التي تتابعها في قوائم بأسماء"
+    "listsTitle": "قوائمي"
   },
   "WatchlistTableRow": {
     "today": "اليوم",

@@ -15,7 +15,8 @@ import {
     marketQuotesConfig,
     timelineConfig,
 } from "@/lib/constants";
-import { MARKETS, MARKET_COOKIE, getMarket, isMarketOpen, marketForCountry } from "@/lib/markets";
+import { marketState, type MarketStatus } from "@/lib/market-session";
+import { MARKETS, MARKET_COOKIE, getMarket, marketForCountry, type MarketId } from "@/lib/markets";
 import { getSession } from "@/lib/better-auth/auth";
 import { toMessageKey } from "@/i18n/config";
 
@@ -36,7 +37,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     // Translated tab and group titles inside the TradingView widgets
     const groups = market.groups.map((g) => ({ ...g, title: tm(`groups.${toMessageKey(g.title) as GroupKey}`) }));
     const expandLabels = { fullScreen: tw('fullScreen'), exitFullScreen: tw('exitFullScreen'), exitFullScreenHint: tw('exitFullScreenHint') };
-    const open = isMarketOpen(market);
+    const statuses = Object.fromEntries(MARKETS.map((m) => [m.id, marketState(m).status])) as Record<MarketId, MarketStatus>;
     const native = market.pulse.some((p) => p.finnhub);
     const pulseSub = native ? t('pulseSubFinnhub') : market.yahoo ? t('pulseSubYahoo') : t('pulseSubTradingView', { feed });
     const heatmap = market.heatmap === 'stocks'
@@ -47,22 +48,19 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
     return (
         <>
-            <header className="page-head">
+            <header className="page-head ruled">
                 <div>
-                    <h1 className="page-title">{t('title')}</h1>
-                    <p className="page-sub">{t('sub', { market: name, status: open ? 'open' : 'closed', feed })}</p>
+                    <h1 className="page-title">{t('title')} <span className="accent">{name}</span></h1>
+                    <p className="page-sub">{t('sub', { status: statuses[market.id], feed })}</p>
                 </div>
             </header>
 
-            <MarketSwitcher active={market.id} openIds={MARKETS.filter((m) => isMarketOpen(m)).map((m) => m.id)} />
+            <MarketSwitcher active={market.id} statuses={statuses} />
 
             <section className="hatch">
                 <div className="section-head">
-                    <div>
-                        <h2 className="section-title">{t('pulseTitle')}</h2>
-                        <p className="section-sub">{pulseSub}</p>
-                    </div>
-                    {native && <LocalizedDataFreshness />}
+                    <h2 className="section-title">{t('pulseTitle')}</h2>
+                    <p className="section-sub">{native ? <LocalizedDataFreshness /> : pulseSub}</p>
                 </div>
                 {/* Keyed so switching markets swaps the tiles instead of reusing old widgets */}
                 <Suspense key={market.id} fallback={<PulseSkeleton />}>
@@ -70,23 +68,23 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 </Suspense>
             </section>
 
-            <div key={market.id} className="flex flex-col gap-3">
-                <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div key={market.id} className="flex flex-col gap-4">
+                <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                     {market.yahoo ? (
-                        <Panel title={t('moversTitle')} sub={t('moversSub')}>
-                            <YahooMovers market={market} />
+                        <Panel title={t('moversTitle')}>
+                            <YahooMovers market={market} count={12} />
                         </Panel>
                     ) : (
-                        <Panel title={t('leadersTitle')} sub={t('leadersSub')}>
+                        <Panel title={t('leadersTitle')}>
                             <TradingViewWidget scriptUrl={`${scriptUrl}market-overview.js`} config={marketOverviewConfig(groups, locale)} height={560} />
                         </Panel>
                     )}
                     {heatmap ? (
-                        <Panel title={heatmap.title} sub={t('heatmapSub')}>
+                        <Panel title={heatmap.title} bodyClassName="tv-lighten">
                             <TradingViewWidget scriptUrl={`${scriptUrl}${heatmap.script}`} config={heatmap.config} height={560} allowExpand labels={expandLabels} />
                         </Panel>
                     ) : (
-                        <Panel title={t('quotesTitle')} sub={t('quotesSub', { market: name })}>
+                        <Panel title={t('quotesTitle')} bodyClassName={market.yahoo ? undefined : 'tv-fade'}>
                             {market.yahoo
                                 ? <YahooQuotesTable market={market} />
                                 : <TradingViewWidget scriptUrl={`${scriptUrl}market-quotes.js`} config={marketQuotesConfig(groups, locale)} height={560} />}
@@ -94,13 +92,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                     )}
                 </div>
 
-                <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                     {heatmap && (
-                        <Panel title={t('quotesTitle')} sub={t('quotesSub', { market: name })}>
+                        <Panel title={t('quotesTitle')} bodyClassName="tv-fade">
                             <TradingViewWidget scriptUrl={`${scriptUrl}market-quotes.js`} config={marketQuotesConfig(groups, locale)} height={560} />
                         </Panel>
                     )}
-                    <Panel title={t('storiesTitle')} sub={t('storiesSub')} className={heatmap ? '' : 'xl:col-span-2'}>
+                    {/* TradingView's timeline carries its own "Top stories" heading, so the shell has none */}
+                    <Panel className={heatmap ? '' : 'xl:col-span-2'} bodyClassName="tv-fade">
                         <TradingViewWidget scriptUrl={`${scriptUrl}timeline.js`} config={timelineConfig(market.news, locale)} height={560} />
                     </Panel>
                 </div>

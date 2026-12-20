@@ -1,16 +1,16 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { CommandDialog, CommandEmpty, CommandInput, CommandList } from "@/components/ui/command"
-import { ArrowUpRight, Loader2, Plus } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react"
+import { CommandDialog, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
+import { Loader2, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { searchStocks } from "@/lib/actions/finnhub.actions";
 import { addSymbolToList } from "@/lib/actions/watchlist-lists.actions";
-import { useDebounce } from "@/hooks/useDebounce";
-import { cn } from "@/lib/utils";
+import { cn, exactTickerFirst } from "@/lib/utils";
+import CompanyLogo from "@/components/stocks/CompanyLogo";
 
 const OPEN_SEARCH_EVENT = 'open-search';
 
@@ -38,17 +38,27 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
     const t = useTranslations('SearchCommand');
     const [open, setOpen] = useState(false)
     const [searchTerm, setSearchTerm] = useState("")
-    const [loading, setLoading] = useState(false)
-    const [stocks, setStocks] = useState<StockWithWatchlistStatus[]>(initialStocks);
+    // The last answer and the query it is for. Rows show only while that is still what's typed, so Enter can't open an
+    // older search's stock.
+    const [answer, setAnswer] = useState<{ query: string; stocks: StockWithWatchlistStatus[] }>({ query: '', stocks: [] });
+    const query = searchTerm.trim();
+    const loading = query !== '' && answer.query !== query;
+    const stocks = useMemo(() => (query === '' ? initialStocks?.slice(0, 10) : loading ? [] : answer.stocks), [query, loading, answer, initialStocks]);
+    // Enter pressed before the answer came: the query it was pressed on
+    const enteredFor = useRef<string | null>(null);
+    // cmdk keeps pointing at a row from the previous results, so each new set starts on its first: type, then Enter
+    const [highlighted, setHighlighted] = useState('');
+    useEffect(() => setHighlighted(stocks?.[0]?.symbol ?? ''), [stocks]);
     // Set only when a named list asked for the palette, so the default behaviour is untouched.
     const [listTarget, setListTarget] = useState<ListTarget | null>(null);
     const [adding, setAdding] = useState<string | null>(null);
     // The palette starts closed, so render it only after hydration (avoids Radix id mismatches)
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
+    // A cmd/ctrl/shift click opens the link the browser's way; the item's onSelect must then stay out of it
+    const modifiedClick = useRef(false);
 
-    const isSearchMode = !!searchTerm.trim();
-    const displayStocks = isSearchMode ? stocks : stocks?.slice(0, 10);
+    const isSearchMode = query !== '';
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -73,30 +83,9 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
         }
     }, [])
 
-    const handleSearch = async () => {
-        if(!isSearchMode) return setStocks(initialStocks);
-
-        setLoading(true)
-        try {
-            const results = await searchStocks(searchTerm.trim());
-            setStocks(results);
-        } catch {
-            setStocks([])
-        } finally {
-            setLoading(false)
-        }
-    }
-
-    const debouncedSearch = useDebounce(handleSearch, 300);
-
-    useEffect(() => {
-        debouncedSearch();
-    }, [debouncedSearch, searchTerm]);
-
-    const handleSelectStock = () => {
+    const close = () => {
         setOpen(false);
         setSearchTerm("");
-        setStocks(initialStocks);
     }
 
     const addToList = async (stock: StockWithWatchlistStatus) => {
@@ -118,6 +107,32 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
         }
     };
 
+    // Enter or a click on a row: opens the stock or, when a list asked for the palette, files it there
+    const choose = (stock: StockWithWatchlistStatus) => {
+        if (listTarget) return addToList(stock);
+        router.push(`/stocks/${stock.symbol}`);
+        close();
+    };
+
+    useEffect(() => {
+        if (enteredFor.current === null || enteredFor.current !== answer.query) return;
+        enteredFor.current = null;
+        if (open && answer.stocks[0]) choose(answer.stocks[0]);
+        // Runs for a new answer only; the rest is read as it is at that moment
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [answer]);
+
+    useEffect(() => {
+        if (!query) return;
+        let current = true;
+        const timer = setTimeout(async () => {
+            const found = await searchStocks(query).catch(() => []);
+            if (current) setAnswer({ query, stocks: exactTickerFirst(found, query) });
+        }, 300);
+        // Typed on: whatever this search finds no longer matters, nor does an Enter pressed for it
+        return () => { current = false; clearTimeout(timer); enteredFor.current = null; };
+    }, [query]);
+
     if (!mounted) return null;
 
     return (
@@ -125,16 +140,22 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
             open={open}
             onOpenChange={(next) => {
                 setOpen(next);
-                if (!next) setListTarget(null);
+                if (!next) { setListTarget(null); enteredFor.current = null; }
             }}
             title={t('dialogTitle')}
             description={t('dialogDescription')}
             className="search-dialog"
+            shouldFilter={false}
+            value={highlighted}
+            onValueChange={setHighlighted}
         >
             <div className="search-field">
                 <CommandInput
                     value={searchTerm}
                     onValueChange={setSearchTerm}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' && loading && !e.nativeEvent.isComposing) { e.preventDefault(); enteredFor.current = query; }
+                    }}
                     placeholder={listTarget ? t('listPlaceholder', { list: listTarget.name }) : t('placeholder')}
                     className="search-input"
                 />
@@ -143,45 +164,47 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
             <CommandList className="search-list">
                 {loading ? (
                     <CommandEmpty className="search-list-empty">{t('searching')}</CommandEmpty>
-                ) : displayStocks?.length === 0 ? (
+                ) : stocks?.length === 0 ? (
                     <div className="search-list-indicator">
-                        {isSearchMode ? t('noMatch', { query: searchTerm.trim() }) : t('noStocks')}
+                        {isSearchMode ? t('noMatch', { query }) : t('noStocks')}
                     </div>
                 ) : (
-                    <ul>
-                        <li className="search-count">
+                    <>
+                        <div className="search-count">
                             {listTarget
                                 ? t.rich('addingTo', { list: listTarget.name, name: (chunks) => <span className="font-semibold">{chunks}</span> })
                                 : isSearchMode ? t('results') : t('popular')}
-                            <span className="num"> · {displayStocks?.length || 0}</span>
-                        </li>
-                        {displayStocks?.map((stock) => (
-                            <li key={stock.symbol} className={cn('search-item', listTarget && 'flex items-center gap-1 pe-2')}>
+                            <span className="num"> · {stocks?.length || 0}</span>
+                        </div>
+                        {/* Command items: arrow keys move, Enter opens the stock (or, in list mode, files it) */}
+                        {stocks?.map((stock) => (
+                            <CommandItem
+                                key={stock.symbol}
+                                value={stock.symbol}
+                                onSelect={() => {
+                                    if (modifiedClick.current) { modifiedClick.current = false; return; }
+                                    choose(stock);
+                                }}
+                                className={cn('search-item-link group data-[selected=true]:bg-hover', listTarget && 'pe-2')}
+                            >
                                 <Link
                                     href={`/stocks/${stock.symbol}`}
+                                    tabIndex={-1}
                                     onClick={(e) => {
-                                        // In list mode the row files the stock instead of navigating:
-                                        // the prompt says "add", and the row is the biggest target.
-                                        // A modified click is still a request to open the stock.
-                                        if (listTarget) {
-                                            if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-                                            e.preventDefault();
-                                            addToList(stock);
-                                            return;
-                                        }
-                                        handleSelectStock();
+                                        if (e.metaKey || e.ctrlKey || e.shiftKey) { modifiedClick.current = true; return; }
+                                        e.preventDefault(); // the item's onSelect handles a plain click, as it does Enter
                                     }}
-                                    className={cn('search-item-link group', listTarget && 'min-w-0 flex-1')}
+                                    className="flex h-full min-w-0 flex-1 items-center gap-3"
                                 >
-                                    <span className="mono w-20 shrink-0 text-[13px] font-semibold text-brand-ink truncate">{stock.symbol}</span>
+                                    <CompanyLogo ticker={stock.symbol} name={stock.name} size={24} />
+                                    <span className="mono w-20 shrink-0 text-[13px] text-brand-ink truncate">{stock.symbol.replace('BINANCE:', '')}</span>
                                     <span className="search-item-name flex-1">{stock.name}</span>
                                     <span className="hidden sm:block text-xs text-faint truncate max-w-40">{[stock.exchange, stock.type].filter(Boolean).join(' · ')}</span>
-                                    <ArrowUpRight className="size-4 text-faint opacity-0 group-hover:opacity-100 transition-opacity" />
                                 </Link>
                                 {listTarget && (
                                     <button
                                         type="button"
-                                        onClick={() => addToList(stock)}
+                                        onClick={(e) => { e.stopPropagation(); addToList(stock); }}
                                         disabled={adding !== null}
                                         className="pill h-7 shrink-0"
                                         title={t('addTitle', { symbol: stock.symbol, list: listTarget.name })}
@@ -189,9 +212,9 @@ export default function SearchCommand({ initialStocks }: { initialStocks: StockW
                                         <Plus className="size-3.5" /> {adding === stock.symbol ? t('adding') : t('add')}
                                     </button>
                                 )}
-                            </li>
+                            </CommandItem>
                         ))}
-                    </ul>
+                    </>
                 )}
             </CommandList>
         </CommandDialog>

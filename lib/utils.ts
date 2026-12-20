@@ -106,6 +106,9 @@ export const formatChangePercent = (changePercent?: number) => {
     return `${sign}${changePercent.toFixed(2)}%`;
 };
 
+// A price change with its sign: +12,666.63
+export const formatSigned = (change: number) => change.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+
 export const getChangeColorClass = (changePercent?: number) => {
     if (!changePercent) return 'text-gray-400';
     return changePercent > 0 ? 'text-green-500' : 'text-red-500';
@@ -228,6 +231,25 @@ const FINNHUB_TO_TRADINGVIEW_EXCHANGE: Record<string, string> = {
 const CHART_BLOCKED_EXCHANGES = new Set(['TSE', 'HKEX', 'LSE', 'KRX', 'TWSE', 'SGX', 'NZX', 'SET', 'MYX', 'BIST', 'TSXV', 'BMV', 'JSE', 'TADAWUL']);
 
 export const isChartEmbeddable = (tvSymbol: string) => !CHART_BLOCKED_EXCHANGES.has(tvSymbol.split(':')[0]);
+
+/** Search results with the company whose ticker was typed in front: "btcusdt" is BINANCE:BTCUSDT too. */
+export const exactTickerFirst = <T extends { symbol: string }>(found: T[], query: string): T[] => {
+    const typed = query.trim().toUpperCase();
+    const exact = found.findIndex(({ symbol }) => symbol.toUpperCase() === typed || symbol.toUpperCase() === `BINANCE:${typed}`);
+    return exact > 0 ? [found[exact], ...found.slice(0, exact), ...found.slice(exact + 1)] : found;
+};
+
+const US_EXCHANGES = new Set(['NASDAQ', 'NYSE', 'AMEX', 'CBOE', 'OTC']);
+
+/** The reverse of formatSymbolForTradingView, for links out of TradingView's boxes: NASDAQ:AAPL → AAPL, XETR:SAP → SAP.DE. */
+export function appSymbolFromTradingView(tvSymbol: string): string | null {
+    const match = /^([A-Z0-9_]{1,15}):([A-Z0-9._&-]{1,24})$/i.exec(tvSymbol.trim());
+    if (!match) return null;
+    const [exchange, ticker] = [match[1].toUpperCase(), match[2].toUpperCase()];
+    if (US_EXCHANGES.has(exchange)) return ticker;
+    const suffix = Object.entries(FINNHUB_TO_TRADINGVIEW_EXCHANGE).find(([, name]) => name === exchange)?.[0];
+    return suffix ? `${ticker.replace(/_/g, '-')}${suffix}` : `${exchange}:${ticker}`;
+}
 
 export const tradingViewSymbolUrl = (tvSymbol: string) => `https://www.tradingview.com/symbols/${tvSymbol.replace(':', '-')}/`;
 

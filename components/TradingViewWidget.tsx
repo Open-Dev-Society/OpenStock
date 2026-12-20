@@ -32,7 +32,10 @@ const TradingViewWidget = ({ scriptUrl, config, height = 600, className, allowEx
         };
     }, [isExpanded]);
 
-    const containerRef = useTradingViewWidget(scriptUrl, { ...config, width: "100%", height: "100%", autosize: true });
+    // Clicks on a symbol open our own page for it, not TradingView's. The address must be a full one, so it's set in the browser.
+    const open = typeof window === 'undefined' ? '' : `${window.location.origin}/open`;
+    const links = Object.fromEntries(['symbolUrl', 'largeChartUrl'].filter((key) => key in config).map((key) => [key, open]));
+    const containerRef = useTradingViewWidget(scriptUrl, { ...config, ...links, width: "100%", height: "100%", autosize: true });
 
     return (
         <>

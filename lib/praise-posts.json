@@ -1,0 +1,51 @@
+{
+  "2047252137604948054": {
+    "url": "https://x.com/ihteshamali/status/2047252137604948054",
+    "name": "Ihtesham Ali",
+    "handle": "ihteshamali",
+    "text": "Stop paying for stock market apps.\n\nSomeone built a full alternative to Bloomberg Terminal in Next.js and open sourced every single line.\n\nIt's called OpenStock.\n\n→ Real-time prices from Finnhub\n→ TradingView charts, heatmaps, technicals, and market news widgets\n→ Personalized…",
+    "date": "April 23, 2026"
+  },
+  "1976950915253834116": {
+    "url": "https://x.com/GitHub_Daily/status/1976950915253834116",
+    "name": "GitHubDaily",
+    "handle": "GitHub_Daily",
+    "text": "日常工作比较忙无法时刻关注股市行情，而专业的数据平台动辄上百元付费订阅，对普通投资者来说负担不小。\n\n在 GitHub 上看到一个叫 OpenStock 的开源股票数据分析平台，无需付费即可获得专业级的市场数据。\n\n提供实时股价追踪和个性化提醒功能，还集成了 TradingView 图表和 Finnhub…",
+    "date": "October 11, 2025"
+  },
+  "1975379365866430873": {
+    "url": "https://x.com/geekbb/status/1975379365866430873",
+    "name": "Geek",
+    "handle": "geekbb",
+    "text": "OpenStock 是由 Open Dev Society 社区打造的一款永久免费、开源的股票市场追踪平台，旨在让专业人士与学生都能无门槛地实时查看行情、设置个性化提醒并获取深度公司洞见。\n📈",
+    "date": "October 7, 2025"
+  },
+  "2073376806154219883": {
+    "url": "https://x.com/_zheergen/status/2073376806154219883",
+    "name": "爱吃折耳根的Ace",
+    "handle": "_zheergen",
+    "text": "🚨 卧槽！自建一个免费的股票看盘平台，再也不用交高昂订阅费了！\n\nOpenStock 是一个社区驱动的开源项目，目标是提供一个永久免费的股票市场平台，类似 TradingView 或雪球的轻量替代品。\n\n它目前支持实时股价跟踪、个性化…",
+    "date": "July 4, 2026"
+  },
+  "2108920494271680585": {
+    "url": "https://x.com/aoteman1can/status/2108920494271680585",
+    "name": "Kian",
+    "handle": "aoteman1can",
+    "text": "还在多个网站来回切换看股票？OpenStock 把行情、K 线、技术指标和财经资讯整合到一个界面，GitHub 已获 1.69 万+ Stars。\n\n支持 Watchlist、Gemini AI 每日新闻摘要，开源且计划长期免费。\n行情可能存在延迟，信息仅供参考。\n🔗",
+    "date": "October 10, 2026"
+  },
+  "2104144373009334400": {
+    "url": "https://x.com/weiwei2018831/status/2104144373009334400",
+    "name": "魏咕咕响",
+    "handle": "weiwei2018831",
+    "text": "对标付费金融终端的免费开源平台，覆盖 30+ 证券交易所，已获 19.3k Stars\n\nOpenStock 是一个开源免费的股票行情平台，可实时追踪股价、浏览市场热力图与公司详情。\n\n主打“人人可用、永久免费”。",
+    "date": "September 27, 2026"
+  },
+  "2104103243471106342": {
+    "url": "https://x.com/QingQ77/status/2104103243471106342",
+    "name": "Geek Lite",
+    "handle": "QingQ77",
+    "text": "一个免费开源的股票行情与公司研究工具，替代需要按月付费的专业市场平台。\n\n用 Next.js 15、TypeScript 和 MongoDB 写的股票应用，核心能力包括实时行情跟踪、自选股管理、K 线图和市场热力图，公司基本面与财务数据则交给 TradingView 的嵌入式组件展示。",
+    "date": "September 27, 2026"
+  }
+}

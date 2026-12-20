@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { NextRequest } from 'next/server';
 import { describe, expect, it, afterEach } from 'vitest';
 import { config, middleware } from '@/middleware';
@@ -47,10 +47,14 @@ describe('middleware', () => {
         }
     });
 
-    it('sends signed-out visitors on app routes to sign-in', async () => {
+    it('sends signed-out visitors on app routes to sign-in, and back afterwards', async () => {
         const response = await middleware(new NextRequest('http://localhost/stocks/AAPL'));
         expect(response.status).toBe(307);
-        expect(response.headers.get('location')).toBe('http://localhost/sign-in');
+        expect(response.headers.get('location')).toBe('http://localhost/sign-in?next=/stocks/AAPL');
+        const unknownQuery = await middleware(new NextRequest('http://localhost/watchlist?utm=x'));
+        expect(unknownQuery.headers.get('location')).toBe('http://localhost/sign-in?next=/watchlist');
+        const odd = await middleware(new NextRequest('http://localhost/stocks/%5C%5Cevil.com'));
+        expect(odd.headers.get('location')).toBe('http://localhost/sign-in');
     });
 
     it('leaves a signed-in stock page alone', async () => {
@@ -182,10 +186,59 @@ describe('public pages do not call Finnhub', () => {
             'lib/seo/edgar.ts',
             'lib/seo/tickers.ts',
             'components/seo/TradingViewEmbed.tsx',
+            'components/site-pages/info/cells.tsx',
+            'components/site-pages/info/guides.tsx',
+            'components/site-pages/stocks/Finder.tsx',
+            'components/site-pages/stocks/CompanyTables.tsx',
+            'components/site-pages/stocks/find.ts',
+            'components/site-pages/stocks/stock-pages.css',
+            'components/site-pages/stocks/Preview.tsx',
         ];
         for (const file of files) {
             const source = readFileSync(file, 'utf8').toLowerCase();
             expect(source, file).not.toContain('finnhub');
+            expect(source, file).not.toContain('yahoo');
         }
+    });
+
+    // Their copy may name a provider ("add your Finnhub keys"), so these are checked for its code and for typed-in quotes.
+    it('keeps quotes out of the landing, sponsor and about pages', () => {
+        const files = [
+            ...readdirSync('components/landing').filter((name) => /\.tsx?$/.test(name)).map((name) => `components/landing/${name}`),
+            'app/(marketing)/page.tsx',
+            'app/(marketing)/sponsor/page.tsx',
+            'app/(marketing)/about/page.tsx',
+            'components/site-pages/community/sponsor.tsx',
+            'components/site/your-list.tsx',
+            'components/site/star-list.ts',
+            'lib/market-hours.ts',
+        ];
+        for (const file of files) {
+            const source = readFileSync(file, 'utf8');
+            expect(source, file).not.toMatch(/from ["'][^"']*(finnhub|yahoo|quote|lib\/actions)[^"']*["']/i);
+            expect(source, file).not.toMatch(/\$\d[\d,]*\.\d{2}|["'>][+-]\d+\.\d+%/);
+        }
+    });
+});
+
+describe('the public stock page is a preview', () => {
+    it('loads no TradingView widget and opens the full page through sign-in', () => {
+        const page = readFileSync('app/(marketing)/s/[ticker]/page.tsx', 'utf8');
+        const preview = readFileSync('components/site-pages/stocks/Preview.tsx', 'utf8');
+        for (const source of [page, preview]) {
+            expect(source).not.toContain('TradingViewWidget');
+            expect(source).not.toContain('tradingview.com');
+        }
+        expect(preview).toContain('/sign-in${next}');
+    });
+
+    it('promises only what the page shows', () => {
+        const intro = tickerIntro(findTicker('AAPL')!);
+        expect(intro).not.toMatch(/this page shows|no account/i);
+        expect(intro).toContain('open with a free account');
+        // SEC EDGAR did not answer: no word about reports the page can't show
+        const without = tickerIntro(findTicker('AAPL')!, false);
+        expect(without).not.toMatch(/report|SEC/);
+        expect(without).toContain('This page does not include a price quote');
     });
 });

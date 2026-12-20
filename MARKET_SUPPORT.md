@@ -4,9 +4,9 @@ What OpenStock can show depends on free data sources: TradingView embeds and Fin
 
 | Market | Charts and widgets (TradingView embeds) | Our quotes, watchlist prices, alerts (Finnhub free) |
 |---|---|---|
-| 🇺🇸 United States (NYSE, Nasdaq, AMEX) | Live | Yes |
-| Crypto (Binance pairs, e.g. `BINANCE:BTCUSDT`) | Live | Yes |
-| Forex (e.g. `FX:EURUSD`) | Live | No |
+| 🇺🇸 United States (NYSE, Nasdaq, AMEX) | Live or delayed, as the chart's label says | Yes |
+| Crypto (Binance pairs, e.g. `BINANCE:BTCUSDT`) | Live or delayed, as the chart's label says | Yes |
+| Forex (e.g. `FX:EURUSD`) | Live or delayed, as the chart's label says | No |
 | 🇨🇦 Canada (TSX) | Delayed | No |
 | 🇦🇺 Australia (ASX) | Delayed | No |
 | 🇸🇦 Saudi Arabia (Tadawul, `.SR`) | Blocked in embeds; quotes come from Yahoo Finance (delayed) | No (Yahoo prices the dashboard, stock header and watchlist) |

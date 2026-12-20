@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { Messages } from 'next-intl';
 import ChangePill from '@/components/ChangePill';
+import CompanyLogo from '@/components/stocks/CompanyLogo';
 import { getYahooDailyQuotes } from '@/lib/actions/yahoo.actions';
 import { yahooAppSymbol } from '@/lib/yahoo';
 import type { Market } from '@/lib/markets';
@@ -29,11 +29,11 @@ export default async function YahooQuotesTable({ market }: { market: Market }) {
         <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
                 <thead>
-                    <tr className="text-start text-faint">
-                        <th className="px-3 py-2 font-medium">{th('company')}</th>
+                    <tr className="kicker">
+                        <th className="px-3 py-2 text-start font-medium">{th('company')}</th>
                         <th className="px-3 py-2 text-end font-medium">{th('price')}</th>
                         <th className="px-3 py-2 text-end font-medium max-sm:hidden">{th('change')}</th>
-                        <th className="px-3 py-2 text-end font-medium">{t('changePercent')}</th>
+                        <th className="whitespace-nowrap px-3 py-2 text-end font-medium">{t('changePercent')}</th>
                     </tr>
                 </thead>
                 {market.groups.map((group) => (
@@ -47,8 +47,9 @@ export default async function YahooQuotesTable({ market }: { market: Market }) {
                             return (
                                 <tr key={tvSymbol} className="border-t border-line/60 transition-colors hover:bg-hover/40">
                                     <td className="px-3 py-2">
-                                        <Link href={`/stocks/${appSymbol}`} className="font-semibold hover:text-brand-ink">
-                                            {name} <span className="mono text-[11px] text-faint">{appSymbol}</span>
+                                        <Link href={`/stocks/${appSymbol}`} className="flex items-center gap-2.5 font-semibold hover:text-brand-ink">
+                                            <CompanyLogo ticker={appSymbol ?? tvSymbol} name={name} size={20} className="rounded-[4px]" />
+                                            <span>{name} <span className="mono text-[11.5px] text-faint">{appSymbol}</span></span>
                                         </Link>
                                     </td>
                                     <td className="num px-3 py-2 text-end font-semibold">{q ? fmt(q.price) : '—'}</td>
@@ -81,15 +82,14 @@ export async function YahooMovers({ market, count = 8 }: { market: Market; count
     if (ranked.length === 0) return <p className="search-list-indicator">{t('unavailable')}</p>;
 
     return (
-        <ul className="flex flex-col gap-1 p-1">
+        // stacked above the quotes table, eight are enough; beside it, the rest fill the column
+        <ul className="flex flex-col gap-1 p-1 max-xl:[&>li:nth-child(n+9)]:hidden">
             {ranked.map(({ symbol, name, quote }) => {
                 const up = quote.changePercent >= 0;
                 return (
                     <li key={symbol}>
-                        <Link href={`/stocks/${yahooAppSymbol(symbol)}`} className="flex items-center gap-3 rounded-[10px] px-3 py-2 transition-colors hover:bg-hover/60">
-                            <span className={up ? 'text-up' : 'text-down'}>
-                                {up ? <ArrowUpRight className="size-4" /> : <ArrowDownRight className="size-4" />}
-                            </span>
+                        <Link href={`/stocks/${yahooAppSymbol(symbol)}`} className="flex items-center gap-3 rounded-[6px] px-3 py-2 transition-colors hover:bg-hover/60">
+                            <CompanyLogo ticker={yahooAppSymbol(symbol) ?? symbol} name={name} size={30} />
                             <span className="min-w-0 flex-1">
                                 <span dir="auto" className="block truncate text-[13.5px] font-semibold rtl:text-right">{name}</span>
                                 <span className="mono block text-[11.5px] text-faint">{symbol.split(':').pop()}</span>

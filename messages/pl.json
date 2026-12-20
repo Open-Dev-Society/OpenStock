@@ -46,7 +46,11 @@
     },
     "required": "Hasło jest wymagane",
     "minLength": "Hasło musi mieć co najmniej 8 znaków",
-    "pattern": "Hasło musi zawierać wielką literę, małą literę i cyfrę"
+    "pattern": "Hasło musi zawierać wielką literę, małą literę i cyfrę",
+    "met": "spełnione",
+    "notMet": "niespełnione",
+    "show": "Pokaż hasło",
+    "hide": "Ukryj hasło"
   },
   "Markets": {
     "names": {
@@ -97,8 +101,7 @@
   },
   "AuthLayout": {
     "testimonialQuote": "„Dla mnie OpenStock to nie tylko kolejna aplikacja giełdowa. Chodzi o to, żeby dać ludziom przejrzystość i kontrolę na rynku, bez żadnych barier ani abonamentów.”",
-    "founderRole": "Założyciel {org}",
-    "starAlt": "gwiazdka"
+    "founderRole": "Założyciel {org}"
   },
   "AuthFields": {
     "email": "E-mail",
@@ -112,8 +115,8 @@
     "preferredIndustry": "Preferowana branża"
   },
   "SignIn": {
-    "title": "Witaj z powrotem",
-    "subtitle": "Zaloguj się, żeby przejrzeć swoją listę obserwowanych i alerty.",
+    "title": "Witaj z powrotem.",
+    "subtitle": "<b>Zaloguj się, żeby zobaczyć swoją listę obserwowanych, alerty i pełne strony spółek.</b> Konto jest darmowe.",
     "passwordLabel": "Hasło",
     "passwordPlaceholder": "Wpisz swoje hasło",
     "forgotPassword": "Nie pamiętasz hasła?",
@@ -123,11 +126,16 @@
     "createAccount": "Załóż konto",
     "failed": "Nie udało się zalogować",
     "invalidCredentials": "Nieprawidłowy adres e-mail lub hasło.",
-    "failedGeneric": "Nie udało się zalogować."
+    "withAccount": "Z kontem",
+    "withAccountText": "Pełne strony spółek, lista obserwowanych na maksymalnie {stocks} spółek i do {lists} własnych list.",
+    "withoutAccount": "Bez konta",
+    "withoutAccountText": "Katalog spółek z S&P 500 i Nasdaq-100 z krótkim podglądem każdej z nich.",
+    "browseStocks": "Przeglądaj spółki z USA",
+    "subtitleStock": "<b>Zaloguj się, żeby otworzyć {symbol}.</b> Pełne strony spółek wymagają darmowego konta."
   },
   "SignUp": {
-    "title": "Załóż konto",
-    "subtitle": "Darmowe i open source. Nie potrzebujesz karty.",
+    "title": "Załóż konto.",
+    "subtitle": "<b>Darmowe i open source.</b> Nie potrzebujesz karty.",
     "accountSection": "Konto",
     "fullNameLabel": "Imię i nazwisko",
     "fullNamePlaceholder": "Twoje imię",
@@ -141,24 +149,28 @@
     "haveAccount": "Masz już konto?",
     "signIn": "Zaloguj się",
     "failed": "Rejestracja nie powiodła się",
-    "couldNotCreate": "Nie udało nam się utworzyć twojego konta.",
-    "failedGeneric": "Nie udało się utworzyć konta."
+    "couldNotCreate": "Nie udało nam się utworzyć twojego konta."
   },
   "ForgotPassword": {
     "title": "Nie pamiętasz hasła?",
-    "subtitle": "Wpisz swój adres e-mail, a wyślemy ci link do zresetowania hasła.",
+    "subtitle": "<b>Wpisz swój adres e-mail.</b> Wyślemy ci link do zresetowania hasła.",
     "submit": "Wyślij link do resetowania",
     "submitting": "Wysyłanie linku…",
     "remembered": "Pamiętasz hasło?",
     "signIn": "Zaloguj się",
     "sent": "Jeśli istnieje konto z tym adresem e-mail, wysłaliśmy na nie link do resetowania hasła.",
     "unavailable": "Nie można zresetować hasła",
-    "unableToStart": "Nie można rozpocząć resetowania hasła."
+    "unableToStart": "Nie można rozpocząć resetowania hasła.",
+    "emailSubject": "Temat:",
+    "stepSend": "Podaj swój adres",
+    "stepOpen": "Otwórz e-mail",
+    "stepOpenText": "Użyj przycisku w wiadomości, żeby wybrać nowe hasło.",
+    "stepSignIn": "Zaloguj się ponownie",
+    "stepSignInText": "Zresetowanie hasła wylogowuje z konta wszystkie inne sesje."
   },
   "ResetPassword": {
-    "loading": "Ładowanie formularza…",
-    "title": "Wybierz nowe hasło",
-    "subtitle": "Wprowadź nowe hasło do swojego konta.",
+    "title": "Wybierz nowe hasło.",
+    "subtitle": "<b>Wprowadź nowe hasło do swojego konta.</b> Zresetowanie hasła wylogowuje wszystkie inne sesje.",
     "newPasswordLabel": "Nowe hasło",
     "newPasswordPlaceholder": "Wprowadź nowe hasło",
     "confirmPasswordLabel": "Potwierdź hasło",
@@ -178,7 +190,10 @@
     "signInFailed": "Nie udało się zalogować",
     "connectionError": "Sprawdź połączenie i spróbuj jeszcze raz.",
     "redirecting": "Przekierowywanie…",
-    "or": "lub"
+    "or": "lub",
+    "cancelled": "Logowanie zostało anulowane. Spróbuj ponownie lub użyj adresu e-mail.",
+    "emailTaken": "Ten adres e-mail ma już konto. Zaloguj się tak jak wcześniej.",
+    "didNotWork": "Nie udało się. Spróbuj ponownie lub użyj adresu e-mail."
   },
   "CountrySelect": {
     "placeholder": "Wybierz kraj…",
@@ -193,11 +208,8 @@
     "statWatching": "Obserwowane",
     "statActiveAlerts": "Aktywne alerty",
     "statPausedAlerts": "Wstrzymane alerty",
-    "statSignInMethods": "Metody logowania",
     "detailsTitle": "Szczegóły",
-    "detailsSub": "Twoje imię i to, pod co dopasowujemy e-mail powitalny",
     "signInMethodsTitle": "Metody logowania",
-    "signInMethodsSub": "Jak możesz zalogować się na to konto",
     "methodCredential": "Adres e-mail i hasło",
     "connected": "Połączone",
     "passwordTitle": "Hasło",
@@ -232,23 +244,19 @@
     "pulseSubFinnhub": "Wspólne notowania z Finnhub",
     "pulseSubYahoo": "Opóźnione notowania z serwisu Yahoo Finance",
     "moversTitle": "Największe zmiany",
-    "moversSub": "Największe zmiany dzisiaj",
     "leadersTitle": "Liderzy",
-    "leadersSub": "12-miesięczny trend według grup",
     "stockHeatmapTitle": "Mapa cieplna indeksu S&P 500",
     "cryptoHeatmapTitle": "Mapa cieplna kryptowalut",
-    "heatmapSub": "Wielkość według kapitalizacji, kolor według dzisiejszej zmiany",
     "quotesTitle": "Notowania",
-    "quotesSub": "Liderzy według grup · {market}",
-    "storiesTitle": "Najważniejsze wiadomości",
-    "storiesSub": "Najnowsze na początku",
-    "sub": "{market} · {status, select, open {rynek otwarty} other {rynek zamknięty}} · {feed, select, live {dane na żywo} delayed {dane opóźnione} other {dane na koniec dnia}}",
+    "sub": "{status, select, open {rynek otwarty} holiday {rynek zamknięty z powodu święta} regular {zwykłe godziny sesji} other {rynek zamknięty}} · {feed, select, live {dane na żywo} delayed {dane opóźnione} other {dane na koniec dnia}}",
     "pulseSubTradingView": "{feed, select, live {Notowania na żywo z TradingView} delayed {Opóźnione notowania z TradingView} other {Notowania na koniec dnia z TradingView}}"
   },
   "MarketSwitcher": {
     "label": "Rynki",
-    "openNow": "Teraz otwarty",
-    "closedNow": "Teraz zamknięty"
+    "open": "Teraz otwarty",
+    "closed": "Teraz zamknięty",
+    "holiday": "Zamknięty z powodu święta",
+    "regular": "Zwykłe godziny sesji"
   },
   "PulseTile": {
     "vsPrevClose": "{change} vs poprz. zamknięcie",
@@ -284,6 +292,7 @@
     "pickCountry": "Wybierz kraj.",
     "pickEachOption": "Wybierz jedną opcję z każdej grupy.",
     "profileSaveFailed": "Nie udało się zapisać twojego profilu.",
+    "currentPasswordWrong": "Obecne hasło jest nieprawidłowe.",
     "passwordChangeFailed": "Obecne hasło jest nieprawidłowe albo nowe jest za krótkie.",
     "watchlistFull": "Twoja lista obserwowanych jest pełna (limit: {max}). Usuń jedną pozycję, żeby dodać kolejną.",
     "listNotFound": "Ta lista już nie istnieje.",
@@ -291,7 +300,10 @@
     "listLimit": "Możesz mieć maksymalnie {max} list. Usuń jedną, żeby zrobić miejsce.",
     "listExists": "Masz już listę o nazwie „{name}”.",
     "symbolInvalid": "Nie możemy wyszukać takiego symbolu.",
-    "listFull": "Lista może zawierać maksymalnie {max} symboli."
+    "listFull": "Lista może zawierać maksymalnie {max} symboli.",
+    "invalidCredentials": "Nieprawidłowy adres e-mail lub hasło.",
+    "emailTaken": "Konto z tym adresem e-mail już istnieje. Zaloguj się.",
+    "tryAgain": "Coś poszło nie tak. Spróbuj ponownie."
   },
   "NewsSources": {
     "companyNews": "Aktualności firmy",
@@ -375,10 +387,12 @@
     },
     "support": "Wesprzyj OpenStock",
     "sponsor": "Sponsor",
-    "sponsorSlotsOpen": "Otwarte są miejsca dla sponsorów",
     "sponsorPitch": "Zaprezentuj swoją firmę każdemu użytkownikowi OpenStock.",
+    "partners": "Partnerzy",
+    "becomePartner": "Zostań partnerem",
+    "yourLogoHere": "Twoje logo tutaj",
     "signOut": "Wyloguj się",
-    "sponsorSlotsLeft": "{count, plural, one {Zostało # miejsce dla sponsora} few {Zostały # miejsca dla sponsorów} many {Zostało # miejsc dla sponsorów} other {Zostało # miejsca dla sponsorów}}"
+    "sponsorSlotsLeft": "{count, plural, one {Zostało # miejsce dla partnera} few {Zostały # miejsca dla partnerów} many {Zostało # miejsc dla partnerów} other {Zostało # miejsca dla partnerów}}"
   },
   "TabBar": {
     "pages": {
@@ -415,11 +429,19 @@
   },
   "DonatePopup": {
     "sponsored": "Sponsorowane",
-    "visit": "Odwiedź {name}",
+    "partner": "Partner",
+    "company": "Firma",
+    "supporter": "Wspierający",
+    "backer": "Patron",
+    "close": "Zamknij",
+    "off": "{percent}% zniżki",
+    "withCode": "z kodem {code}.",
     "copy": "Kopiuj",
     "copied": "Skopiowano",
     "copyCode": "Skopiuj kod {code}",
-    "sponsorLine": "OpenStock jest darmowy dzięki sponsorom.",
+    "copyAndVisit": "Skopiuj kod i odwiedź {name}",
+    "visit": "Odwiedź {name}",
+    "sponsorLine": "Darmowy dzięki sponsorom.",
     "becomeSponsor": "Zostań sponsorem"
   },
   "OpenDevSocietyBranding": {
@@ -430,18 +452,27 @@
     "sentimentSub": "Reddit, X.com, wiadomości i Polymarket",
     "alphaiNewsTitle": "Ocenione wiadomości",
     "alphaiNewsSub": "Najnowsze tematy z oceną istotności od 1 do 10",
-    "dividendYieldTitle": "Stopa dywidendy",
     "chartTitle": "Wykres",
     "chartUnavailableSub": "Dla tej giełdy tylko w TradingView",
     "chartUnavailableTitle": "Wykres tu niedostępny",
     "chartUnavailableBody": "TradingView nie udostępnia innym stronom wykresów z giełdy {exchange}. Dane finansowe, analiza techniczna i profil poniżej nadal działają.",
-    "openOnTradingView": "Otwórz wykres w TradingView",
-    "financialsTitle": "Finanse",
-    "financialsSub": "Rachunek zysków i strat, bilans oraz wskaźniki finansowe",
-    "technicalsTitle": "Analiza techniczna",
-    "technicalsSub": "Oscylatory i średnie kroczące, 1h",
-    "profileTitle": "Profil",
-    "profileSub": "Czym zajmuje się firma"
+    "openOnTradingView": "Otwórz wykres w TradingView"
+  },
+  "StockSections": {
+    "factsTitle": "Spółka i raporty SEC",
+    "sector": "Sektor",
+    "industry": "Branża",
+    "index": "Indeks",
+    "allFilings": "Wszystkie raporty",
+    "annual": "Ostatni raport roczny",
+    "quarterly": "Ostatni raport kwartalny",
+    "fiscalYear": "Koniec roku obrotowego",
+    "incorporated": "Miejsce rejestracji",
+    "industryCode": "Kod branży (SIC)",
+    "cik": "Numer spółki w SEC (CIK)",
+    "none": "Brak danych",
+    "edgarDown": "EDGAR chwilowo nie odpowiada. Przycisk „Wszystkie raporty” otworzy je na sec.gov.",
+    "moreTitle": "Więcej z tego sektora"
   },
   "StockHeader": {
     "quoteViaYahoo": "opóźnione notowania z serwisu Yahoo Finance",
@@ -450,18 +481,20 @@
     "alertsScope": "Alerty: akcje z USA i kryptowaluty",
     "setAlert": "Ustaw alert",
     "open": "Otwarcie",
-    "openHint": "Pierwsza transakcja w sesji",
     "dayRange": "Zakres dnia",
-    "dayRangeHint": "Od minimum do maksimum",
     "prevClose": "Poprz. zamknięcie",
-    "prevCloseHint": "Ostatnia sesja",
-    "marketCap": "Kapitalizacja rynkowa"
+    "marketCap": "Kapitalizacja rynkowa",
+    "dividendYield": "Stopa dywidendy",
+    "eps": "Zysk na akcję, 12 mies.",
+    "pe": "C/Z",
+    "nextEarnings": "Następne wyniki, szac."
   },
   "StockChart": {
     "title": "Wykres",
     "sub": "Na żywo z TradingView · zmień przedział czasowy i styl wykresu",
-    "indicatorsButton": "Wskaźniki",
+    "indicatorsButton": "Moje wskaźniki",
     "keptNote": "Zapamiętane dla każdego wykresu w tej przeglądarce",
+    "timeframe": "Zakres czasu",
     "indicators": {
       "sma": "Średnia krocząca (SMA)",
       "ema": "Średnia krocząca wykładnicza (EMA)",
@@ -523,19 +556,15 @@
     "watching": "Obserwujesz"
   },
   "WatchlistPage": {
-    "title": "Lista obserwowanych",
+    "title": "Lista <accent>obserwowanych</accent>",
     "addSymbol": "Dodaj symbol",
     "symbolsTitle": "Symbole",
-    "symbolsSub": "Kliknij wiersz, żeby zobaczyć wykresy, analizę techniczną i dane finansowe",
     "newsTitle": "Aktualności",
-    "newsSubWatched": "Najnowsze wiadomości dotyczące symboli, które obserwujesz",
-    "newsSubGeneral": "Ogólne wiadomości rynkowe",
     "alertsTitle": "Alerty",
     "alertsSubActive": "Aktywne: {count} · sprawdzane co 5 minut",
     "alertsSubCloud": "Funkcja OpenStock Cloud",
     "symbolCount": "{count, plural, one {# symbol} few {# symbole} many {# symboli} other {# symbolu}}",
-    "listsTitle": "Moje listy",
-    "listsSub": "Pogrupuj obserwowane akcje w nazwane listy"
+    "listsTitle": "Moje listy"
   },
   "WatchlistTableRow": {
     "today": "Dzisiaj",

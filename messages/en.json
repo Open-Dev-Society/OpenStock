@@ -46,7 +46,11 @@
     },
     "required": "Password is required",
     "minLength": "Password must be at least 8 characters",
-    "pattern": "Password must include uppercase, lowercase, and a number"
+    "pattern": "Password must include uppercase, lowercase, and a number",
+    "met": "met",
+    "notMet": "not met",
+    "show": "Show password",
+    "hide": "Hide password"
   },
   "Markets": {
     "names": {
@@ -97,8 +101,7 @@
   },
   "AuthLayout": {
     "testimonialQuote": "“For me, OpenStock isn’t just another stock app. It’s about giving people clarity and control in the market, without barriers or subscriptions.”",
-    "founderRole": "Founder {org}",
-    "starAlt": "star"
+    "founderRole": "Founder {org}"
   },
   "AuthFields": {
     "email": "Email",
@@ -112,22 +115,27 @@
     "preferredIndustry": "Preferred industry"
   },
   "SignIn": {
-    "title": "Welcome back",
-    "subtitle": "Sign in to your watchlist and alerts.",
+    "title": "Welcome back.",
+    "subtitle": "<b>Sign in to your watchlist, alerts and full company pages.</b> An account is free.",
     "passwordLabel": "Password",
     "passwordPlaceholder": "Enter your password",
     "forgotPassword": "Forgot password?",
-    "submit": "Sign In",
-    "submitting": "Signing In",
+    "submit": "Sign in",
+    "submitting": "Signing in",
     "noAccount": "Don't have an account?",
     "createAccount": "Create an account",
     "failed": "Sign in failed",
     "invalidCredentials": "Invalid email or password.",
-    "failedGeneric": "Failed to sign in."
+    "withAccount": "With an account",
+    "withAccountText": "Full company pages, a watchlist of up to {stocks} stocks, and {lists} named lists.",
+    "withoutAccount": "Without one",
+    "withoutAccountText": "The directory of S&P 500 and Nasdaq-100 companies, with a short preview of each one.",
+    "browseStocks": "Browse all US stocks",
+    "subtitleStock": "<b>Sign in to open {symbol}.</b> Full company pages need a free account."
   },
   "SignUp": {
-    "title": "Create your account",
-    "subtitle": "Free and open source. No card needed.",
+    "title": "Create your account.",
+    "subtitle": "<b>Free and open source.</b> No card needed.",
     "accountSection": "Account",
     "fullNameLabel": "Full name",
     "fullNamePlaceholder": "Your name",
@@ -141,27 +149,31 @@
     "haveAccount": "Already have an account?",
     "signIn": "Sign in",
     "failed": "Sign up failed",
-    "couldNotCreate": "We could not create your account.",
-    "failedGeneric": "Failed to create an account."
+    "couldNotCreate": "We could not create your account."
   },
   "ForgotPassword": {
     "title": "Forgot your password?",
-    "subtitle": "Enter your email address and we'll send you a password reset link.",
+    "subtitle": "<b>Enter your email address.</b> We’ll send you a password reset link.",
     "submit": "Send reset link",
     "submitting": "Sending reset link",
     "remembered": "Remembered it?",
     "signIn": "Sign in",
     "sent": "If an account exists for that email, a reset link has been sent.",
     "unavailable": "Password reset unavailable",
-    "unableToStart": "Unable to start password reset."
+    "unableToStart": "Unable to start password reset.",
+    "emailSubject": "Subject:",
+    "stepSend": "Send your address",
+    "stepOpen": "Open the email",
+    "stepOpenText": "Use its button to choose a new password.",
+    "stepSignIn": "Sign in again",
+    "stepSignInText": "A reset signs out every other session on the account."
   },
   "ResetPassword": {
-    "loading": "Loading reset form...",
-    "title": "Choose a new password",
-    "subtitle": "Enter a new password for your account.",
-    "newPasswordLabel": "New Password",
+    "title": "Choose a new password.",
+    "subtitle": "<b>Enter a new password for your account.</b> A reset signs out every other session.",
+    "newPasswordLabel": "New password",
     "newPasswordPlaceholder": "Enter a new password",
-    "confirmPasswordLabel": "Confirm Password",
+    "confirmPasswordLabel": "Confirm password",
     "confirmPasswordPlaceholder": "Confirm your new password",
     "confirmRequired": "Please confirm your new password",
     "mismatch": "Passwords do not match",
@@ -178,7 +190,10 @@
     "signInFailed": "Sign in failed",
     "connectionError": "Check your connection and try again.",
     "redirecting": "Redirecting",
-    "or": "or"
+    "or": "or",
+    "cancelled": "Sign-in was cancelled. Try again or use your email.",
+    "emailTaken": "This email already has an account. Sign in the way you did before.",
+    "didNotWork": "That didn't work. Try again or use your email."
   },
   "CountrySelect": {
     "placeholder": "Select your country...",
@@ -193,11 +208,8 @@
     "statWatching": "Watching",
     "statActiveAlerts": "Active alerts",
     "statPausedAlerts": "Paused alerts",
-    "statSignInMethods": "Sign-in methods",
     "detailsTitle": "Details",
-    "detailsSub": "Your name and what your welcome email is tailored to",
     "signInMethodsTitle": "Sign-in methods",
-    "signInMethodsSub": "Ways you can get into this account",
     "methodCredential": "Email and password",
     "connected": "Connected",
     "passwordTitle": "Password",
@@ -228,27 +240,23 @@
   },
   "Dashboard": {
     "title": "Markets",
-    "sub": "{market} · {status, select, open {open now} other {closed now}} · {feed, select, live {live data} delayed {delayed data} other {end of day data}}",
+    "sub": "{status, select, open {open now} holiday {closed for a holiday} regular {regular hours} other {closed now}} · {feed, select, live {live data} delayed {delayed data} other {end of day data}}",
     "pulseTitle": "Pulse",
     "pulseSubFinnhub": "Our shared quotes via Finnhub",
     "pulseSubYahoo": "Delayed quotes via Yahoo Finance",
     "pulseSubTradingView": "{feed, select, live {Live quotes via TradingView} delayed {Delayed quotes via TradingView} other {End of day quotes via TradingView}}",
     "moversTitle": "Movers",
-    "moversSub": "Biggest moves today",
     "leadersTitle": "Leaders",
-    "leadersSub": "12-month trend by group",
     "stockHeatmapTitle": "S&P 500 heatmap",
     "cryptoHeatmapTitle": "Crypto heatmap",
-    "heatmapSub": "Sized by market cap, coloured by today’s move",
-    "quotesTitle": "Quotes",
-    "quotesSub": "{market} leaders by group",
-    "storiesTitle": "Top stories",
-    "storiesSub": "Newest first"
+    "quotesTitle": "Quotes"
   },
   "MarketSwitcher": {
     "label": "Markets",
-    "openNow": "Open now",
-    "closedNow": "Closed now"
+    "open": "Open now",
+    "closed": "Closed now",
+    "holiday": "Closed for a holiday",
+    "regular": "Regular hours"
   },
   "PulseTile": {
     "vsPrevClose": "{change} vs prev close",
@@ -284,6 +292,7 @@
     "pickCountry": "Pick a country.",
     "pickEachOption": "Pick one option in each group.",
     "profileSaveFailed": "Couldn’t save your profile.",
+    "currentPasswordWrong": "That isn’t your current password.",
     "passwordChangeFailed": "Current password is incorrect, or the new one is too short.",
     "watchlistFull": "Your watchlist is full ({max} stocks). Remove one to add another.",
     "listNotFound": "That list no longer exists.",
@@ -291,7 +300,10 @@
     "listLimit": "You can keep {max} lists. Delete one to make room.",
     "listExists": "You already have a list called “{name}”.",
     "symbolInvalid": "That is not a symbol we can look up.",
-    "listFull": "A list holds up to {max} symbols."
+    "listFull": "A list holds up to {max} symbols.",
+    "invalidCredentials": "Invalid email or password.",
+    "emailTaken": "An account with this email already exists. Sign in instead.",
+    "tryAgain": "Something went wrong. Please try again."
   },
   "NewsSources": {
     "companyNews": "Company News",
@@ -375,9 +387,11 @@
     },
     "support": "Support OpenStock",
     "sponsor": "Sponsor",
-    "sponsorSlotsOpen": "Sponsor slots open",
-    "sponsorSlotsLeft": "{count, plural, one {# sponsor slot left} other {# sponsor slots left}}",
+    "sponsorSlotsLeft": "{count, plural, one {# partner slot left} other {# partner slots left}}",
     "sponsorPitch": "Put your company in front of every OpenStock user.",
+    "partners": "Partners",
+    "becomePartner": "Become a Partner",
+    "yourLogoHere": "Your logo here",
     "signOut": "Sign out"
   },
   "TabBar": {
@@ -415,11 +429,19 @@
   },
   "DonatePopup": {
     "sponsored": "Sponsored",
-    "visit": "Visit {name}",
+    "partner": "Partner",
+    "company": "Company",
+    "supporter": "Supporter",
+    "backer": "Backer",
+    "close": "Close",
+    "off": "{percent}% off",
+    "withCode": "with code {code}.",
     "copy": "Copy",
     "copied": "Copied",
     "copyCode": "Copy code {code}",
-    "sponsorLine": "OpenStock stays free through sponsors.",
+    "copyAndVisit": "Copy code and visit {name}",
+    "visit": "Visit {name}",
+    "sponsorLine": "Sponsors keep OpenStock free.",
     "becomeSponsor": "Become a sponsor"
   },
   "OpenDevSocietyBranding": {
@@ -430,18 +452,27 @@
     "sentimentSub": "Reddit, X.com, news and Polymarket",
     "alphaiNewsTitle": "Scored news",
     "alphaiNewsSub": "Recent stories rated 1 to 10 for relevance",
-    "dividendYieldTitle": "Dividend Yield",
     "chartTitle": "Chart",
     "chartUnavailableSub": "Only on TradingView for this exchange",
     "chartUnavailableTitle": "Chart not available here",
     "chartUnavailableBody": "TradingView doesn’t license {exchange} charts for other sites. Financials, technicals and the profile below still work.",
-    "openOnTradingView": "Open chart on TradingView",
-    "financialsTitle": "Financials",
-    "financialsSub": "Income statement, balance sheet and ratios",
-    "technicalsTitle": "Technicals",
-    "technicalsSub": "Oscillators and moving averages, 1h",
-    "profileTitle": "Profile",
-    "profileSub": "What the company does"
+    "openOnTradingView": "Open chart on TradingView"
+  },
+  "StockSections": {
+    "factsTitle": "Company and SEC filings",
+    "sector": "Sector",
+    "industry": "Industry",
+    "index": "Index",
+    "allFilings": "All filings",
+    "annual": "Latest annual report",
+    "quarterly": "Latest quarterly report",
+    "fiscalYear": "Fiscal year ends",
+    "incorporated": "Incorporated in",
+    "industryCode": "Industry code (SIC)",
+    "cik": "SEC company number (CIK)",
+    "none": "Not listed",
+    "edgarDown": "EDGAR did not answer just now. All filings opens them on sec.gov.",
+    "moreTitle": "More in this sector"
   },
   "StockHeader": {
     "quoteViaYahoo": "delayed quote via Yahoo Finance",
@@ -450,18 +481,20 @@
     "alertsScope": "Alerts: US stocks and crypto",
     "setAlert": "Set alert",
     "open": "Open",
-    "openHint": "First trade of the session",
     "dayRange": "Day range",
-    "dayRangeHint": "Low to high",
     "prevClose": "Prev close",
-    "prevCloseHint": "Last session",
-    "marketCap": "Market cap"
+    "marketCap": "Market cap",
+    "dividendYield": "Dividend yield",
+    "eps": "EPS, 12 months",
+    "pe": "P/E",
+    "nextEarnings": "Next earnings, est."
   },
   "StockChart": {
     "title": "Chart",
     "sub": "Live from TradingView · switch interval and style in the chart",
-    "indicatorsButton": "Indicators",
+    "indicatorsButton": "My indicators",
     "keptNote": "Kept on every chart in this browser",
+    "timeframe": "Timeframe",
     "indicators": {
       "sma": "Moving average (SMA)",
       "ema": "Exponential MA (EMA)",
@@ -523,19 +556,15 @@
     "watching": "Watching"
   },
   "WatchlistPage": {
-    "title": "Watchlist",
+    "title": "Your <accent>watchlist</accent>",
     "symbolCount": "{count, plural, one {# symbol} other {# symbols}}",
     "addSymbol": "Add symbol",
     "symbolsTitle": "Symbols",
-    "symbolsSub": "Click a row for charts, technicals and financials",
     "newsTitle": "News",
-    "newsSubWatched": "Latest stories for the symbols you watch",
-    "newsSubGeneral": "General market news",
     "alertsTitle": "Alerts",
     "alertsSubActive": "{count} active · checked every 5 minutes",
     "alertsSubCloud": "An OpenStock Cloud feature",
-    "listsTitle": "My lists",
-    "listsSub": "Group the stocks you watch into named lists"
+    "listsTitle": "My lists"
   },
   "WatchlistTableRow": {
     "today": "Today",
