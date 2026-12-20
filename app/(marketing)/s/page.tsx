@@ -4,11 +4,10 @@ import { Button, TextLink } from '@/components/site/controls';
 import { Mark, SectionDivider } from '@/components/site/frame';
 import { LINKS } from '@/components/site/links';
 import { PageHead } from '@/components/site/page-head';
-import { searchText } from '@/components/site-pages/stocks/find';
-import { Finder, RowStar } from '@/components/site-pages/stocks/Finder';
-import { StockLink } from '@/components/site-pages/stocks/Preview';
+import type { Row, Sector } from '@/components/site-pages/stocks/CompanyTables';
+import { Finder } from '@/components/site-pages/stocks/Finder';
 import '@/components/site-pages/stocks/stock-pages.css';
-import CompanyLogo from '@/components/stocks/CompanyLogo';
+import logos from '@/data/company-logos.json';
 import { siteUrl } from '@/lib/seo/site';
 import { indexLabel, sectorAnchor, tickersBySector, US_TICKERS, type UsTicker } from '@/lib/seo/tickers';
 
@@ -26,29 +25,21 @@ export function generateMetadata(): Metadata {
     };
 }
 
-function Row({ ticker }: { ticker: UsTicker }) {
-    return (
-        <tr className="sk-row" data-find={searchText(ticker)} data-symbol={ticker.symbol} data-name={ticker.name}>
-            <th scope="row" className="sk-name">
-                <div className="sk-co" data-fly>
-                    <CompanyLogo ticker={ticker.symbol} name={ticker.name} size={32} />
-                    <div className="min-w-0">
-                        <StockLink symbol={ticker.symbol}>{ticker.name}</StockLink>
-                        <span className="sk-under os-mono block text-[var(--muted)]">{ticker.symbol} · {ticker.exchange}</span>
-                    </div>
-                </div>
-            </th>
-            <td className="sk-ticker os-mono !text-[var(--ink)]">{ticker.symbol}</td>
-            <td className="sk-industry">{ticker.subIndustry}</td>
-            <td className="sk-exchange">{ticker.exchange}</td>
-            <td className="sk-index">{ticker.indexes.map(indexLabel).join(', ')}</td>
-            <td className="sk-star"><RowStar symbol={ticker.symbol} name={ticker.name} /></td>
-        </tr>
-    );
-}
+const LOGOS: Record<string, { file: string; plate: string } | undefined> = logos;
+
+const row = ({ symbol, name, subIndustry, exchange, indexes }: UsTicker): Row => {
+    const index = indexes.map(indexLabel).join(', ');
+    const logo = LOGOS[symbol];
+    if (!logo) return [symbol, name, subIndustry, exchange, index];
+    return logo.plate === 'light' ? [symbol, name, subIndustry, exchange, index, logo.file, 1] : [symbol, name, subIndustry, exchange, index, logo.file];
+};
 
 export default function StockDirectoryPage() {
-    const groups = tickersBySector();
+    const sectors: Sector[] = tickersBySector().map(({ sector, tickers }) => ({
+        sector,
+        anchor: sectorAnchor(sector),
+        rows: [...tickers].sort((a, b) => a.name.localeCompare(b.name)).map(row),
+    }));
     const origin = siteUrl();
 
     return (
@@ -61,39 +52,7 @@ export default function StockDirectoryPage() {
 
             <section className="os-section -mt-px">
                 <SectionDivider index={1} total={2} label="Companies" />
-                <Finder sectors={groups.map(({ sector }) => sector)} total={US_TICKERS.length}>
-                    <div className="os-container os-rule-b">
-                        <Mark className="-bottom-[7px] -left-1.5" />
-                        <Mark className="-bottom-[7px] -right-1.5" />
-                        {groups.map(({ sector, tickers }) => (
-                            <table key={sector} id={sectorAnchor(sector)} data-sector={sector} className="sk-table">
-                                <colgroup>
-                                    <col />
-                                    <col className="sk-ticker" />
-                                    <col className="sk-industry" />
-                                    <col className="sk-exchange" />
-                                    <col className="sk-index" />
-                                    <col className="sk-star" />
-                                </colgroup>
-                                <thead>
-                                    <tr>
-                                        <th scope="col">
-                                            <h2>{sector} <span className="os-mono">{tickers.length}<span className="sr-only"> companies</span></span></h2>
-                                        </th>
-                                        <th scope="col" className="sk-ticker">Ticker</th>
-                                        <th scope="col" className="sk-industry">Industry</th>
-                                        <th scope="col" className="sk-exchange">Exchange</th>
-                                        <th scope="col" className="sk-index">Index</th>
-                                        <th scope="col" className="sk-star"><span className="sr-only">Your list</span></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {[...tickers].sort((a, b) => a.name.localeCompare(b.name)).map((ticker) => <Row key={ticker.symbol} ticker={ticker} />)}
-                                </tbody>
-                            </table>
-                        ))}
-                    </div>
-                </Finder>
+                <Finder sectors={sectors} total={US_TICKERS.length} />
             </section>
 
             <section className="os-section">

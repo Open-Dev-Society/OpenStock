@@ -1,30 +1,19 @@
 "use client";
 
-// The search on /s. The list itself is server HTML (every company a plain link); this only hides the rows that don't
-// match, so no list is sent twice and a keystroke never renders 518 rows.
+// The search on /s. It hides the rows that don't match instead of rendering the list again, so a keystroke is cheap.
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/site/controls";
-import { SectionHeading } from "@/components/site/frame";
+import { Mark, SectionHeading } from "@/components/site/frame";
 import { SearchIcon } from "@/components/site/icons";
 import { LINKS } from "@/components/site/links";
-import { StarButton } from "@/components/site/your-list";
-import { rank } from "./find";
+import { CompanyTables, type Sector } from "./CompanyTables";
+import { rank, searchText } from "./find";
 
 type Match = { readonly name: string; readonly symbol: string; readonly href: string };
 
-/** The star at the end of a row. Pressing it sends a copy of the company's cell to the list bar. */
-export function RowStar({ symbol, name }: { readonly symbol: string; readonly name: string }) {
-  const cell = useRef<HTMLElement | null>(null);
-  return (
-    <span ref={(element) => void (cell.current = element?.closest("tr")?.querySelector<HTMLElement>("[data-fly]") ?? null)}>
-      <StarButton symbol={symbol} name={name} row={cell} className="relative z-[1] mx-auto !size-11" />
-    </span>
-  );
-}
-
-export function Finder({ sectors, total, children }: { readonly sectors: ReadonlyArray<string>; readonly total: number; /** the tables, one per sector */ readonly children: ReactNode }) {
+export function Finder({ sectors, total }: { readonly sectors: ReadonlyArray<Sector>; readonly total: number }) {
   const [query, setQuery] = useState("");
   const [sector, setSector] = useState("");
   const [count, setCount] = useState(total);
@@ -32,6 +21,7 @@ export function Finder({ sectors, total, children }: { readonly sectors: Readonl
   const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const texts = useMemo(() => sectors.map(({ rows }) => rows.map(([symbol, name, subIndustry]) => searchText({ symbol, name, subIndustry }))), [sectors]);
 
   const show = (nextQuery: string, nextSector: string) => {
     setQuery(nextQuery);
@@ -39,22 +29,23 @@ export function Finder({ sectors, total, children }: { readonly sectors: Readonl
     let found = 0;
     let best = Infinity;
     let top: Match | null = null;
-    for (const group of list.current?.querySelectorAll<HTMLElement>("table[data-sector]") ?? []) {
-      const wanted = nextSector === "" || group.dataset.sector === nextSector;
+    list.current?.querySelectorAll<HTMLTableElement>("table[data-sector]").forEach((table, at) => {
+      const { sector: name, rows } = sectors[at];
+      const wanted = nextSector === "" || name === nextSector;
       let inGroup = 0;
-      for (const row of group.querySelectorAll<HTMLElement>("tr[data-find]")) {
-        const score = wanted ? rank(row.dataset.find ?? "", nextQuery) : -1;
+      rows.forEach(([symbol, company], index) => {
+        const score = wanted ? rank(texts[at][index], nextQuery) : -1;
+        const row = table.tBodies[0].rows[index];
         row.hidden = score < 0;
-        if (score < 0) continue;
+        if (score < 0) return;
         inGroup += 1;
-        const link = score < best ? row.querySelector("a") : null;
-        if (link === null) continue;
+        if (score >= best) return;
         best = score;
-        top = { name: row.dataset.name ?? "", symbol: row.dataset.symbol ?? "", href: link.getAttribute("href") ?? "" };
-      }
-      group.hidden = inGroup === 0;
+        top = { name: company, symbol, href: row.querySelector("a")?.getAttribute("href") ?? "" };
+      });
+      table.hidden = inGroup === 0;
       found += inGroup;
-    }
+    });
     setCount(found);
     setFirst(nextQuery.trim() === "" ? null : top);
   };
@@ -93,7 +84,7 @@ export function Finder({ sectors, total, children }: { readonly sectors: Readonl
             <label htmlFor="stocks-sector">Sector</label>
             <select id="stocks-sector" value={sector} onChange={(event) => show(query, event.target.value)} className="os-input !min-h-14 cursor-pointer !text-[16px] transition-colors hover:!border-[var(--accent)]">
               <option value="">All sectors</option>
-              {sectors.map((each) => (
+              {sectors.map(({ sector: each }) => (
                 <option key={each} value={each}>
                   {each}
                 </option>
@@ -110,7 +101,11 @@ export function Finder({ sectors, total, children }: { readonly sectors: Readonl
       </div>
 
       <div ref={list} hidden={count === 0} data-filtered={count < total || undefined}>
-        {children}
+        <div className="os-container os-rule-b">
+          <Mark className="-bottom-[7px] -left-1.5" />
+          <Mark className="-bottom-[7px] -right-1.5" />
+          <CompanyTables sectors={sectors} />
+        </div>
       </div>
       {count === 0 && (
         <div className="os-container os-cell os-rule-t os-rule-b flex flex-col items-start gap-6 !py-10">
