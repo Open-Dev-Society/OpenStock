@@ -106,6 +106,9 @@ export const formatChangePercent = (changePercent?: number) => {
     return `${sign}${changePercent.toFixed(2)}%`;
 };
 
+// A price change with its sign: +12,666.63
+export const formatSigned = (change: number) => change.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+
 export const getChangeColorClass = (changePercent?: number) => {
     if (!changePercent) return 'text-gray-400';
     return changePercent > 0 ? 'text-green-500' : 'text-red-500';

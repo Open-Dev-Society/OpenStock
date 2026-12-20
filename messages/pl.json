@@ -301,6 +301,7 @@
     "pickCountry": "Wybierz kraj.",
     "pickEachOption": "Wybierz jedną opcję z każdej grupy.",
     "profileSaveFailed": "Nie udało się zapisać twojego profilu.",
+    "currentPasswordWrong": "Obecne hasło jest nieprawidłowe.",
     "passwordChangeFailed": "Obecne hasło jest nieprawidłowe albo nowe jest za krótkie.",
     "watchlistFull": "Twoja lista obserwowanych jest pełna (limit: {max}). Usuń jedną pozycję, żeby dodać kolejną.",
     "listNotFound": "Ta lista już nie istnieje.",

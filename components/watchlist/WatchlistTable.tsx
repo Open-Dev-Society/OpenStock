@@ -12,7 +12,7 @@ import CompanyLogo from "@/components/stocks/CompanyLogo";
 import PriceFlash from "@/components/PriceFlash";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
 import { SearchButton } from "@/components/SearchCommand";
-import { formatNumber, formatPrice } from "@/lib/utils";
+import { formatNumber, formatPrice, formatSigned } from "@/lib/utils";
 import { hasFinnhubQuotes } from "@/lib/markets";
 import type { getWatchlistData } from "@/lib/actions/finnhub.actions";
 
@@ -85,7 +85,7 @@ export default function WatchlistTable({ initialRows, lists = [] }: { initialRow
                                 <div className="mt-1 @min-[560px]:hidden"><ChangePill value={row.price ? row.changePercent : null} /></div>
                             </td>
                             <td className="is-num @max-[560px]:hidden"><ChangePill value={row.price ? row.changePercent : null} /></td>
-                            <td className="is-num text-muted-foreground @max-[740px]:hidden">{row.price ? `${row.change > 0 ? '+' : ''}${row.change.toFixed(2)}` : '—'}</td>
+                            <td className="is-num text-muted-foreground @max-[740px]:hidden">{row.price ? formatSigned(row.change) : '—'}</td>
                             <td className="is-num text-muted-foreground @max-[660px]:hidden">{row.marketCap ? formatNumber(row.marketCap) : '—'}</td>
                             <td>
                                 <div className="flex items-center justify-end gap-1 @max-[560px]:gap-0.5">

@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { isAPIError } from "better-auth/api";
 import { auth } from "@/lib/better-auth/auth";
 import { getTranslations } from "next-intl/server";
 import { INVESTMENT_GOALS, PREFERRED_INDUSTRIES, RISK_TOLERANCE_OPTIONS } from "@/lib/constants";
@@ -57,6 +58,7 @@ export async function changePassword({ currentPassword, newPassword }: { current
     } catch (e) {
         console.error('Password change failed', e);
         const t = await getTranslations('Errors');
-        return { success: false, error: t('passwordChangeFailed') };
+        const wrongCurrent = isAPIError(e) && e.body?.code === 'INVALID_PASSWORD';
+        return { success: false, error: t(wrongCurrent ? 'currentPasswordWrong' : 'passwordChangeFailed') };
     }
 }

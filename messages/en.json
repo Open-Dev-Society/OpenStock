@@ -301,6 +301,7 @@
     "pickCountry": "Pick a country.",
     "pickEachOption": "Pick one option in each group.",
     "profileSaveFailed": "Couldn’t save your profile.",
+    "currentPasswordWrong": "That isn’t your current password.",
     "passwordChangeFailed": "Current password is incorrect, or the new one is too short.",
     "watchlistFull": "Your watchlist is full ({max} stocks). Remove one to add another.",
     "listNotFound": "That list no longer exists.",

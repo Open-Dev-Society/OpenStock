@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import ChangePill from '@/components/ChangePill';
 import CompanyLogo from '@/components/stocks/CompanyLogo';
 import { getWatchlistData } from '@/lib/actions/finnhub.actions';
-import { formatNumber, formatPrice } from '@/lib/utils';
+import { formatNumber, formatPrice, formatSigned } from '@/lib/utils';
 import RemoveFromListButton from './RemoveFromListButton';
 
 // The stocks inside one named list. Rendered on the server, so the quotes come from the same
@@ -80,7 +80,7 @@ export default async function NamedListTable({
                             </td>
                             <td className="is-num @max-[560px]:hidden"><ChangePill value={row.price ? row.changePercent : null} /></td>
                             <td className="is-num text-muted-foreground @max-[740px]:hidden">
-                                {row.price ? `${row.change > 0 ? '+' : ''}${row.change.toFixed(2)}` : '—'}
+                                {row.price ? formatSigned(row.change) : '—'}
                             </td>
                             <td className="is-num text-muted-foreground @max-[660px]:hidden">{row.marketCap ? formatNumber(row.marketCap) : '—'}</td>
                             <td>

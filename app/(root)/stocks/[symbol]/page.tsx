@@ -5,6 +5,7 @@ import TradingViewWidget from "@/components/TradingViewWidget";
 import StockHeader, { StockHeaderSkeleton } from "@/components/stocks/StockHeader";
 import StockSentimentCard from "@/components/stocks/StockSentimentCard";
 import AlphaiNewsCard from "@/components/stocks/AlphaiNewsCard";
+import StockFinancials from "@/components/stocks/StockFinancials";
 import StockChart from "@/components/stocks/StockChart";
 import Panel from "@/components/Panel";
 import {
@@ -80,13 +81,8 @@ async function Financials({ symbol, tvSymbol, locale }: { symbol: string; tvSymb
     const profile = await getCompanyProfile(symbol);
     if (profile && !profile.name) return null;
     return (
-        <Panel bodyClassName="tv-fade fin-tv">
-            <TradingViewWidget
-                scriptUrl={`${scriptUrl}financials.js`}
-                // compact: one column of figures under section tabs, so labels stay whole at any width
-                config={{ ...COMPANY_FINANCIALS_WIDGET_CONFIG(tvSymbol, locale), displayMode: 'compact' }}
-                height={472}
-            />
+        <Panel bodyClassName="overflow-hidden fin-tv">
+            <StockFinancials config={COMPANY_FINANCIALS_WIDGET_CONFIG(tvSymbol, locale)} />
         </Panel>
     );
 }

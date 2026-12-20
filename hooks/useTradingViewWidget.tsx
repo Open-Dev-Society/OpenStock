@@ -23,7 +23,8 @@ const useTradingViewWidget = (scriptUrl: string, config: Record<string, unknown>
 
         return () => {
             window.clearTimeout(timer);
-            container.innerHTML = '';
+            // Moved out, not removed: a script still loading runs later and throws without a parent to look in
+            document.createElement('div').append(...container.childNodes);
         }
     }, [scriptUrl, serializedConfig])
 
