@@ -167,6 +167,13 @@ describe('formatMarketCapValue', () => {
     it('formats sub-million values', () => {
         expect(formatMarketCapValue(999999.99)).toBe('$999999.99');
     });
+
+    it('moves to the next unit when rounding reaches it', () => {
+        expect(formatMarketCapValue(999.999e9)).toBe('$1.00T');
+        expect(formatMarketCapValue(999.999e6)).toBe('$1.00B');
+        expect(formatMarketCapValue(999999.999)).toBe('$1.00M');
+        expect(formatMarketCapValue(999.994e9)).toBe('$999.99B');
+    });
 });
 
 describe('formatPrice', () => {
@@ -223,6 +230,13 @@ describe('formatNumber', () => {
         expect(formatNumber(3_000_000)).toBe('3.00T'); // 3,000,000M => $3T
         expect(formatNumber(150_000)).toBe('150.00B'); // 150,000M => $150B
         expect(formatNumber(150)).toBe('150.00M'); // 150M => $150M
+    });
+
+    it('moves to the next suffix when rounding reaches it', () => {
+        expect(formatNumber(999_999)).toBe('1.00T'); // was "1000.00B"
+        expect(formatNumber(999.999)).toBe('1.00B'); // was "1000.00M"
+        expect(formatNumber(0.999999)).toBe('1.00M'); // was "1000.00K"
+        expect(formatNumber(999_994)).toBe('999.99B');
     });
 
     it('returns N/A for missing or non-finite market caps', () => {
