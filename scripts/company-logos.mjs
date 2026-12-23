@@ -54,6 +54,7 @@ const MARKS = {
     'BINANCE:AVAXUSDT': { url: 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/avax.svg' }, // CC0
     'BINANCE:LINKUSDT': simple('chainlink', '#375BD2'),
     'BINANCE:DOTUSDT': simple('polkadot', '#E6007A'),
+    'BINANCE:XNOUSDT': simple('nano', '#209CE9'),
 };
 
 // Sources picked by hand for well-known companies the search below does not reach. Each was looked at.

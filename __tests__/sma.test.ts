@@ -57,6 +57,7 @@ describe('daily closes from Yahoo', () => {
         expect(yahooChartSymbol('AAPL')).toBe('AAPL');
         expect(yahooChartSymbol('brk.b')).toBe('BRK-B');
         expect(yahooChartSymbol('BINANCE:BTCUSDT')).toBe('BTC-USD');
+        expect(yahooChartSymbol('BINANCE:XNOUSDT')).toBe('XNO-USD');
         expect(yahooChartSymbol('BINANCE:ETHBTC')).toBeNull();
         expect(yahooChartSymbol('2222.SR')).toBeNull();
         expect(yahooChartSymbol('')).toBeNull();

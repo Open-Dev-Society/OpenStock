@@ -92,7 +92,7 @@ describe('exchange holidays', () => {
 
 describe('markets', () => {
     it('knows which symbols Finnhub free can price', () => {
-        for (const symbol of ['AAPL', 'BRK.B', 'BINANCE:BTCUSDT']) expect(hasFinnhubQuotes(symbol), symbol).toBe(true);
+        for (const symbol of ['AAPL', 'BRK.B', 'BINANCE:BTCUSDT', 'BINANCE:XNOUSDT']) expect(hasFinnhubQuotes(symbol), symbol).toBe(true);
         for (const symbol of ['RELIANCE.NS', 'BARC.L', '7203.T', '2222.SR', 'PKN.WA', 'FX:EURUSD']) expect(hasFinnhubQuotes(symbol), symbol).toBe(false);
     });
 
