@@ -270,6 +270,7 @@ describe.each([
     [undefined, "MiniMax-M3.1-Flash"],
     ["MiniMax-M3.1-Flash", "MiniMax-M3.1-Flash"],
     ["MiniMax-M3", "MiniMax-M3"],
+    ["MiniMax-M4", "MiniMax-M4"],
     ["MiniMax-M2.5-highspeed", "MiniMax-M2.5-highspeed"],
     ["custom-model", "custom-model"],
   ])("preserves model %s for primary and fallback requests", async (model, expectedModel) => {
@@ -309,7 +310,7 @@ describe.each([
       expect(JSON.parse(options.body)).toEqual({
         model: expectedModel,
         messages: [{ role: "user", content: prompt }],
-        temperature: 0.7,
+        temperature: expectedModel === "MiniMax-M4" && expectedBaseUrl === "https://api.minimax.io/v1" ? 1 : 0.7,
       });
     }
   });
