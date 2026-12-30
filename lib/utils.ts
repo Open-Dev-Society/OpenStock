@@ -30,10 +30,25 @@ export function delay(ms: number) {
 export function formatMarketCapValue(marketCapUsd: number, notAvailable = 'N/A'): string {
     if (!Number.isFinite(marketCapUsd) || marketCapUsd <= 0) return notAvailable;
 
-    if (marketCapUsd >= 1e12) return `$${(marketCapUsd / 1e12).toFixed(2)}T`; // Trillions
-    if (marketCapUsd >= 1e9) return `$${(marketCapUsd / 1e9).toFixed(2)}B`; // Billions
-    if (marketCapUsd >= 1e6) return `$${(marketCapUsd / 1e6).toFixed(2)}M`; // Millions
-    return `$${marketCapUsd.toFixed(2)}`; // Below one million, show full USD amount
+    // T, B or M; below one million, the full USD amount
+    return `$${formatWithSuffix(marketCapUsd, MARKET_CAP_UNITS) ?? marketCapUsd.toFixed(2)}`;
+}
+
+type Unit = readonly [scale: number, suffix: string];
+const NUMBER_UNITS: ReadonlyArray<Unit> = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
+const MARKET_CAP_UNITS: ReadonlyArray<Unit> = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1, '']];
+
+// Formats with two decimals and the largest unit the value reaches, or returns undefined below them all.
+// A value reaches a unit when it would round up to it in the next smaller one, so 999.999B
+// reads "1.00T" instead of "1000.00B".
+function formatWithSuffix(value: number, units: ReadonlyArray<Unit>): string | undefined {
+    for (let i = 0; i < units.length; i++) {
+        const [scale, suffix] = units[i];
+        const smaller = units[i + 1]?.[0];
+        const roundsUp = smaller !== undefined && Number((value / smaller).toFixed(2)) * smaller >= scale;
+        if (value >= scale || roundsUp) return `${(value / scale).toFixed(2)}${suffix}`;
+    }
+    return undefined;
 }
 
 export const getDateRange = (days: number) => {
@@ -136,11 +151,7 @@ export function formatNumber(num?: number | null, notAvailable = 'N/A'): string 
     // If we assume typical market cap input IS millions:
     const value = num * 1000000;
 
-    if (value >= 1e12) return (value / 1e12).toFixed(2) + 'T';
-    if (value >= 1e9) return (value / 1e9).toFixed(2) + 'B';
-    if (value >= 1e6) return (value / 1e6).toFixed(2) + 'M';
-    if (value >= 1e3) return (value / 1e3).toFixed(2) + 'K';
-    return value.toString();
+    return formatWithSuffix(value, NUMBER_UNITS) ?? value.toString();
 }
 
 export const formatDateToday = new Date().toLocaleDateString('en-US', {
