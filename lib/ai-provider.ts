@@ -9,6 +9,8 @@
  * Each provider returns a plain-text string from the model.
  */
 
+const MINIMAX_GLOBAL_BASE_URL = "https://api.minimax.io/v1";
+
 export type AIProviderName = "gemini" | "minimax" | "siray";
 
 export interface AIProviderConfig {
@@ -35,7 +37,7 @@ export function getProviderConfig(
         name: "minimax",
         apiKey: process.env.MINIMAX_API_KEY || "",
         baseUrl:
-          process.env.MINIMAX_BASE_URL || "https://api.minimax.io/v1",
+          process.env.MINIMAX_BASE_URL || MINIMAX_GLOBAL_BASE_URL,
         // Defaults to MiniMax-M3.1-Flash. Set MINIMAX_MODEL to MiniMax-M3
         // or keep an explicit custom or legacy model override.
         model: process.env.MINIMAX_MODEL || "MiniMax-M3.1-Flash",
@@ -116,6 +118,8 @@ async function callOpenAICompatible(
   }
 
   const url = `${config.baseUrl}/chat/completions`;
+  const isGlobalMiniMaxM4 = config.name === "minimax" &&
+    config.baseUrl === MINIMAX_GLOBAL_BASE_URL && config.model === "MiniMax-M4";
 
   const res = await fetch(url, {
     method: "POST",
@@ -126,7 +130,7 @@ async function callOpenAICompatible(
     body: JSON.stringify({
       model: config.model,
       messages: [{ role: "user", content: prompt }],
-      temperature: 0.7,
+      temperature: isGlobalMiniMaxM4 ? 1 : 0.7,
     }),
   });
 
