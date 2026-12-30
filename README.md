@@ -21,15 +21,19 @@
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="https://openstock.opendevsociety.org/go/ipstar?p=readme"><img src="public/assets/images/ipstar-logo.png" alt="IPStar" width="150"></a>
-      <br><sub>Global Residential Proxies across 190+ countries, from $0.33/GB. Enjoy non-expiring traffic, 90M+ IPs, and up to 13% in extra bonuses on recharges and wallet top-ups.</sub>
-    </td>
-    <td align="center" width="50%">
       <a href="https://openstock.opendevsociety.org/go/byteful?p=readme"><img src="public/assets/images/byteful-banner.png" alt="Byteful: ethical residential, mobile, ISP and datacenter proxies. Code OPENSTOCK10 for 10% off" width="220"></a>
       <br><sub>Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code <b>OPENSTOCK10</b>: 10% off residential proxies.</sub>
     </td>
+    <td align="center" width="50%">
+      <a href="https://openstock.opendevsociety.org/sponsor#tiers"><b>Your logo here</b></a>
+      <br><sub>Company slot open: the site footer, the sponsor page and here</sub>
+    </td>
   </tr>
 </table>
+
+![Exa logo](https://exa.imgix.net/site/brand/exa-mark-email.png)
+
+Sponsored by **Exa**, the search engine for AI. [Try Exa Search →](<https://exa.ai/?utm_source=github&utm_medium=readme&utm_campaign=oss_builder_grant&utm_content=oss_fe1948c026b54b9dda8b49fd684292c5>)
 
 <p align="center"><sub>Want your logo here? <a href="https://openstock.opendevsociety.org/sponsor#tiers">Become a sponsor</a></sub></p>
 
@@ -484,5 +488,5 @@ Sponsorships are paid through GitHub Sponsors to [@ravixalgorithm](https://githu
 
 Can't sponsor right now? Pick a [good first issue](https://github.com/Open-Dev-Society/OpenStock/issues?q=is%3Aopen+label%3A%22good+first+issue%22), star the repo, or share OpenStock with someone who pays too much for a terminal.
 
-**Current sponsors** are shown at the [top of this README](#readme): [IPStar](https://openstock.opendevsociety.org/go/ipstar?p=readme) · [Byteful](https://openstock.opendevsociety.org/go/byteful?p=readme) · [Orbit](https://openstock.opendevsociety.org/go/orbit?p=readme)
-**Previously backed by:** [Atlas Cloud](https://www.atlascloud.ai) · [Siray.ai](https://www.siray.ai/) (2026) · [RapidProxy](https://www.rapidproxy.io) (2026) · [Proxy-Seller](https://proxy-seller.com) (2026) · [Swiftproxy](https://www.swiftproxy.net) (2026)
+**Current sponsors** are shown at the [top of this README](#readme): [Byteful](https://openstock.opendevsociety.org/go/byteful?p=readme) · [Orbit](https://openstock.opendevsociety.org/go/orbit?p=readme) · [Exa](https://exa.ai/?utm_source=github&utm_medium=readme&utm_campaign=oss_builder_grant&utm_content=oss_fe1948c026b54b9dda8b49fd684292c5)
+**Previously backed by:** [Atlas Cloud](https://www.atlascloud.ai) · [Siray.ai](https://www.siray.ai/) (2026) · [IPStar](https://ipstar.io) (2026) · [RapidProxy](https://www.rapidproxy.io) (2026) · [Proxy-Seller](https://proxy-seller.com) (2026) · [Swiftproxy](https://www.swiftproxy.net) (2026)

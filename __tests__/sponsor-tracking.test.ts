@@ -28,13 +28,13 @@ import { GET } from '@/app/go/[slug]/route';
 import { POST } from '@/app/api/sponsor-view/route';
 
 const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-const ipstar = ACTIVE_SPONSORS.find((s) => s.slug === 'ipstar')!;
+const byteful = ACTIVE_SPONSORS.find((s) => s.slug === 'byteful')!;
 
 describe('sponsor and placement checks', () => {
     it('finds only sponsors running now', () => {
-        expect(findActiveSponsor('ipstar')?.url).toBe(ipstar.url);
+        expect(findActiveSponsor('byteful')?.url).toBe(byteful.url);
         expect(findActiveSponsor(PREVIOUS_SPONSORS[0].slug)).toBeUndefined();
-        for (const slug of ['', 'IPSTAR', '../ipstar', null, 42, undefined]) expect(findActiveSponsor(slug)).toBeUndefined();
+        for (const slug of ['', 'BYTEFUL', '../byteful', null, 42, undefined]) expect(findActiveSponsor(slug)).toBeUndefined();
     });
 
     it('keeps known placements and files everything else under unknown', () => {
@@ -70,26 +70,26 @@ describe('/go/<slug>', () => {
     });
 
     it('sends the visitor to the sponsor at once and counts the click afterwards', async () => {
-        const response = await go('/go/ipstar?p=footer');
+        const response = await go('/go/byteful?p=footer');
         expect(response.status).toBe(302);
-        expect(response.headers.get('location')).toBe(ipstar.url);
+        expect(response.headers.get('location')).toBe(byteful.url);
         expect(response.headers.get('cache-control')).toBe('no-store');
         expect(countSponsorClick).not.toHaveBeenCalled(); // nothing on the redirect path
         await Promise.all(deferred.map((task) => task()));
-        expect(countSponsorClick).toHaveBeenCalledWith('ipstar', 'footer', expect.any(String));
+        expect(countSponsorClick).toHaveBeenCalledWith('byteful', 'footer', expect.any(String));
     });
 
     it('counts a missing or made-up placement as unknown', async () => {
-        await go('/go/ipstar');
-        await go('/go/ipstar?p=<script>');
+        await go('/go/byteful');
+        await go('/go/byteful?p=<script>');
         await Promise.all(deferred.map((task) => task()));
         expect(countSponsorClick.mock.calls.map(([, placement]) => placement)).toEqual(['unknown', 'unknown']);
     });
 
     it('never hands on the address itself', async () => {
-        await go('/go/ipstar?p=footer');
-        await go('/go/ipstar?p=footer', CHROME, 'GET', '203.0.113.11');
-        await go('/go/ipstar?p=footer', CHROME, 'GET', 'junk');
+        await go('/go/byteful?p=footer');
+        await go('/go/byteful?p=footer', CHROME, 'GET', '203.0.113.11');
+        await go('/go/byteful?p=footer', CHROME, 'GET', 'junk');
         await Promise.all(deferred.map((task) => task()));
         const [first, second, unknown] = countSponsorClick.mock.calls.map(([, , visitor]) => visitor);
         expect(first).not.toContain(IP);
@@ -100,16 +100,16 @@ describe('/go/<slug>', () => {
     it('redirects even when counting breaks', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
         const push = vi.spyOn(deferred, 'push').mockImplementation(() => { throw new Error('after() failed'); });
-        const response = await go('/go/ipstar?p=footer');
+        const response = await go('/go/byteful?p=footer');
         push.mockRestore();
         expect(response.status).toBe(302);
-        expect(response.headers.get('location')).toBe(ipstar.url);
+        expect(response.headers.get('location')).toBe(byteful.url);
     });
 
     it('redirects bots and link checkers without counting them', async () => {
-        expect((await go('/go/ipstar?p=footer', 'Slackbot-LinkExpanding 1.0')).status).toBe(302);
-        expect((await go('/go/ipstar?p=footer', null)).status).toBe(302);
-        expect((await go('/go/ipstar?p=footer', CHROME, 'HEAD')).status).toBe(302);
+        expect((await go('/go/byteful?p=footer', 'Slackbot-LinkExpanding 1.0')).status).toBe(302);
+        expect((await go('/go/byteful?p=footer', null)).status).toBe(302);
+        expect((await go('/go/byteful?p=footer', CHROME, 'HEAD')).status).toBe(302);
         expect(deferred).toHaveLength(0);
     });
 
@@ -133,7 +133,7 @@ describe('/api/sponsor-view', () => {
             method: 'POST', body,
             headers: { host: 'localhost', 'x-forwarded-for': IP, 'user-agent': ua, 'content-type': 'text/plain', ...(origin && { origin }) },
         }));
-    const one = JSON.stringify({ slug: 'ipstar', placement: 'footer' });
+    const one = JSON.stringify({ slug: 'byteful', placement: 'footer' });
     const counted = async () => {
         await Promise.all(deferred.map((task) => task()));
         return countSponsorViews.mock.calls.flatMap(([views]) => views);
@@ -141,16 +141,16 @@ describe('/api/sponsor-view', () => {
 
     it('counts a view for every placement after answering 204', async () => {
         for (const placement of SPONSOR_PLACEMENTS) {
-            const response = await view(JSON.stringify({ slug: 'ipstar', placement }));
+            const response = await view(JSON.stringify({ slug: 'byteful', placement }));
             expect(response.status, placement).toBe(204);
             expect(response.headers.get('cache-control')).toBe('no-store');
         }
-        expect(await counted()).toEqual(SPONSOR_PLACEMENTS.map((placement) => ({ sponsor: 'ipstar', placement })));
+        expect(await counted()).toEqual(SPONSOR_PLACEMENTS.map((placement) => ({ sponsor: 'byteful', placement })));
     });
 
     it('counts a batch from one beacon together, each sponsor and placement once', async () => {
-        const other = ACTIVE_SPONSORS.find((s) => s.slug !== 'ipstar')!;
-        const views = [{ slug: 'ipstar', placement: 'footer' }, { slug: other.slug, placement: 'footer' }, { slug: 'ipstar', placement: 'landing' }];
+        const other = ACTIVE_SPONSORS.find((s) => s.slug !== 'byteful')!;
+        const views = [{ slug: 'byteful', placement: 'footer' }, { slug: other.slug, placement: 'footer' }, { slug: 'byteful', placement: 'landing' }];
         expect((await view(JSON.stringify({ views: [...views, ...views, views[0]] }))).status).toBe(204);
         expect(await counted()).toEqual(views.map(({ slug, placement }) => ({ sponsor: slug, placement })));
         expect(countSponsorViews).toHaveBeenCalledTimes(1);
@@ -158,20 +158,20 @@ describe('/api/sponsor-view', () => {
 
     it('makes one view of the largest batch of the same one', async () => {
         const most = ACTIVE_SPONSORS.length * SPONSOR_PLACEMENTS.length;
-        expect((await view(JSON.stringify({ views: Array(most).fill({ slug: 'ipstar', placement: 'footer' }) }))).status).toBe(204);
+        expect((await view(JSON.stringify({ views: Array(most).fill({ slug: 'byteful', placement: 'footer' }) }))).status).toBe(204);
         expect(await counted()).toHaveLength(1);
     });
 
     it('refuses unknown placements and sponsors, bad bodies and oversized batches', async () => {
-        const ok = { slug: 'ipstar', placement: 'footer' };
+        const ok = { slug: 'byteful', placement: 'footer' };
         for (const body of [
-            JSON.stringify({ slug: 'ipstar', placement: 'banner' }),
-            JSON.stringify({ slug: 'ipstar', placement: 'unknown' }),
-            JSON.stringify({ slug: 'ipstar' }),
+            JSON.stringify({ slug: 'byteful', placement: 'banner' }),
+            JSON.stringify({ slug: 'byteful', placement: 'unknown' }),
+            JSON.stringify({ slug: 'byteful' }),
             JSON.stringify({ slug: 'nobody', placement: 'popup' }),
             JSON.stringify({ slug: PREVIOUS_SPONSORS[0].slug, placement: 'footer' }),
             JSON.stringify({ placement: 'popup' }),
-            JSON.stringify({ views: [ok, { slug: 'ipstar', placement: 'banner' }] }),
+            JSON.stringify({ views: [ok, { slug: 'byteful', placement: 'banner' }] }),
             JSON.stringify({ views: [] }),
             JSON.stringify({ views: [null] }),
             JSON.stringify({ views: Array(ACTIVE_SPONSORS.length * SPONSOR_PLACEMENTS.length + 1).fill(ok) }),
@@ -205,32 +205,32 @@ describe('once a day per sponsor and placement', () => {
     const DAY = '2026-12-18';
 
     it('counts the first view of the day and remembers it', () => {
-        const stored = markViewed(null, 'ipstar', 'footer', DAY);
+        const stored = markViewed(null, 'byteful', 'footer', DAY);
         expect(stored).not.toBeNull();
-        expect(markViewed(stored, 'ipstar', 'footer', DAY)).toBeNull();
+        expect(markViewed(stored, 'byteful', 'footer', DAY)).toBeNull();
     });
 
     it('keeps sponsors and placements apart', () => {
-        let stored = markViewed(null, 'ipstar', 'footer', DAY)!;
-        stored = markViewed(stored, 'ipstar', 'landing', DAY)!;
+        let stored = markViewed(null, 'byteful', 'footer', DAY)!;
+        stored = markViewed(stored, 'byteful', 'landing', DAY)!;
         expect(stored).not.toBeNull();
         stored = markViewed(stored, 'orbit', 'footer', DAY)!;
         expect(stored).not.toBeNull();
-        for (const [slug, placement] of [['ipstar', 'footer'], ['ipstar', 'landing'], ['orbit', 'footer']] as const) {
+        for (const [slug, placement] of [['byteful', 'footer'], ['byteful', 'landing'], ['orbit', 'footer']] as const) {
             expect(markViewed(stored, slug, placement, DAY), `${slug} ${placement}`).toBeNull();
         }
     });
 
     it('counts again on the next UTC day and drops the old list', () => {
-        const today = markViewed(null, 'ipstar', 'footer', DAY)!;
-        const tomorrow = markViewed(today, 'ipstar', 'footer', '2026-12-19');
+        const today = markViewed(null, 'byteful', 'footer', DAY)!;
+        const tomorrow = markViewed(today, 'byteful', 'footer', '2026-12-19');
         expect(tomorrow).not.toBeNull();
-        expect(JSON.parse(tomorrow!)).toEqual({ day: '2026-12-19', seen: ['ipstar:footer'] });
+        expect(JSON.parse(tomorrow!)).toEqual({ day: '2026-12-19', seen: ['byteful:footer'] });
     });
 
     it('starts afresh from unreadable storage', () => {
-        for (const junk of ['not json', '42', '{"day":"2026-12-18","seen":"ipstar:footer"}', '[]']) {
-            expect(markViewed(junk, 'ipstar', 'footer', DAY), junk).not.toBeNull();
+        for (const junk of ['not json', '42', '{"day":"2026-12-18","seen":"byteful:footer"}', '[]']) {
+            expect(markViewed(junk, 'byteful', 'footer', DAY), junk).not.toBeNull();
         }
     });
 });
@@ -247,10 +247,10 @@ describe('what is written', () => {
 
     it('adds one per view to the day’s counters, in one write on one connection', async () => {
         const { countSponsorViews: count } = await load();
-        await count([{ sponsor: 'ipstar', placement: 'footer' }, { sponsor: 'orbit', placement: 'landing' }], 'visitor');
+        await count([{ sponsor: 'byteful', placement: 'footer' }, { sponsor: 'orbit', placement: 'landing' }], 'visitor');
         expect(withDatabase).toHaveBeenCalledTimes(1);
         expect(bulkWrite.mock.calls).toEqual([[[
-            { updateOne: { filter: { sponsor: 'ipstar', day: utcDay(), placement: 'footer', kind: 'view' }, update: { $inc: { count: 1 } }, upsert: true } },
+            { updateOne: { filter: { sponsor: 'byteful', day: utcDay(), placement: 'footer', kind: 'view' }, update: { $inc: { count: 1 } }, upsert: true } },
             { updateOne: { filter: { sponsor: 'orbit', day: utcDay(), placement: 'landing', kind: 'view' }, update: { $inc: { count: 1 } }, upsert: true } },
         ], { ordered: false }]]);
     });
@@ -258,7 +258,7 @@ describe('what is written', () => {
     it('goes again with only what collided with another first of the day', async () => {
         const { countSponsorViews: count } = await load();
         bulkWrite.mockImplementationOnce(async () => { throw Object.assign(new Error('dup'), { code: 11000, writeErrors: [{ index: 1, code: 11000 }] }); });
-        await count([{ sponsor: 'ipstar', placement: 'footer' }, { sponsor: 'orbit', placement: 'footer' }], null);
+        await count([{ sponsor: 'byteful', placement: 'footer' }, { sponsor: 'orbit', placement: 'footer' }], null);
         expect(bulkWrite).toHaveBeenCalledTimes(2);
         expect(bulkWrite.mock.calls[1][0]).toHaveLength(1);
         expect(bulkWrite.mock.calls[1][0][0].updateOne.filter.sponsor).toBe('orbit');
@@ -266,7 +266,7 @@ describe('what is written', () => {
 
     it('stops counting a client that sends views without end', async () => {
         const { countSponsorViews: count, VIEWS_PER_HOUR } = await load();
-        const batch = Array.from({ length: 40 }, () => ({ sponsor: 'ipstar', placement: 'footer' as const }));
+        const batch = Array.from({ length: 40 }, () => ({ sponsor: 'byteful', placement: 'footer' as const }));
         for (let i = 0; i < 20; i++) await count(batch, 'script');
         expect(written()).toHaveLength(VIEWS_PER_HOUR);
         await count([batch[0]], 'someone else');
@@ -276,14 +276,14 @@ describe('what is written', () => {
     it('counts a visitor’s clicks once an hour for each sponsor and placement', async () => {
         vi.useFakeTimers({ now: new Date('2026-12-20T10:00:00Z') });
         const { countSponsorClick: count } = await load();
-        await Promise.all(Array.from({ length: 50 }, () => count('ipstar', 'footer', 'a'))); // all at once, too
+        await Promise.all(Array.from({ length: 50 }, () => count('byteful', 'footer', 'a'))); // all at once, too
         expect(written()).toHaveLength(1);
-        await count('ipstar', 'landing', 'a');
+        await count('byteful', 'landing', 'a');
         await count('orbit', 'footer', 'a');
-        await count('ipstar', 'footer', 'b');
+        await count('byteful', 'footer', 'b');
         expect(written()).toHaveLength(4);
         vi.advanceTimersByTime(60 * 60 * 1000);
-        await count('ipstar', 'footer', 'a');
+        await count('byteful', 'footer', 'a');
         expect(written()).toHaveLength(5);
         vi.useRealTimers();
     });
@@ -294,7 +294,7 @@ describe('what is written', () => {
         for (let i = 0; i < 200; i++) await count('byteful', 'footer', `address ${i}`);
         expect(written()).toHaveLength(CLICKS_PER_HOUR);
         expect(warn).toHaveBeenCalledTimes(1);
-        await count('ipstar', 'footer', 'address 1');
+        await count('orbit', 'footer', 'address 1');
         expect(written()).toHaveLength(CLICKS_PER_HOUR + 1);
         warn.mockRestore();
     });
@@ -315,9 +315,9 @@ describe('what is written', () => {
         const { countSponsorClick: click, countSponsorViews: views } = await load();
         vi.spyOn(console, 'error').mockImplementation(() => {});
         bulkWrite.mockImplementation(async () => { throw new Error('db down'); });
-        await expect(click('ipstar', 'footer', null)).resolves.toBeUndefined();
-        await expect(views([{ sponsor: 'ipstar', placement: 'footer' }], null)).resolves.toBeUndefined();
+        await expect(click('byteful', 'footer', null)).resolves.toBeUndefined();
+        await expect(views([{ sponsor: 'byteful', placement: 'footer' }], null)).resolves.toBeUndefined();
         withDatabase.mockImplementationOnce(async () => { throw new Error('no connection'); });
-        await expect(click('ipstar', 'footer', null)).resolves.toBeUndefined();
+        await expect(click('byteful', 'footer', null)).resolves.toBeUndefined();
     });
 });
