@@ -4,6 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["vibegarden"],
     devIndicators: false,
     // /whats-new was live briefly before the changelog replaced it
     async redirects() {
@@ -22,4 +23,6 @@ const nextConfig: NextConfig = {
     }
 };
 
-export default withNextIntl(nextConfig);
+const appConfig = withNextIntl(nextConfig);
+
+export default process.env.NODE_ENV === "development" ? async (phase: string, context: { defaultConfig: unknown }) => (await import("vibegarden/next/config")).withVibegarden(appConfig)(phase, context) : appConfig;

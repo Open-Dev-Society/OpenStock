@@ -4,6 +4,7 @@ import {Toaster} from "@/components/ui/sonner";
 import OntoLaunchCard from "@/components/OntoLaunchCard";
 import { siteFonts } from "@/components/site/fonts";
 import "./globals.css";
+import Script from "next/script";
 
 // Inter has no Arabic letters. Only Arabic pages use this one (see globals.css),
 // so it isn't preloaded on the rest.
@@ -32,6 +33,7 @@ export default function RootLayout({
                 {children}
                 <Toaster/>
                 <OntoLaunchCard />
+              {process.env.NODE_ENV === "development" && <Script src="/vibegarden/bubble.js" strategy="afterInteractive" />}
             </body>
         </html>
     );
