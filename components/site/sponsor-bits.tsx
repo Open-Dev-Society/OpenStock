@@ -11,6 +11,7 @@ import { PlusIcon } from "./icons";
 const SIZE: Record<string, [number, number]> = {
   swiftproxy: [504, 150],
   ipstar: [342, 150],
+  exa: [101, 96],
   byteful: [289, 71],
   orbit: [245, 160],
   "proxy-seller": [218, 42],
