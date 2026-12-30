@@ -13,7 +13,7 @@
     </td>
     <td align="center" width="50%">
       <a href="https://openstock.opendevsociety.org/sponsor#tiers"><b>Your logo here</b></a>
-      <br><sub>Five Partner slots open: the app sidebar, the landing page and here</sub>
+      <br><sub>Four Partner slots open: the app sidebar, the landing page and here</sub>
     </td>
   </tr>
   <tr>

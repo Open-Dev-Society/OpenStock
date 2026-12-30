@@ -74,7 +74,9 @@ export const SPONSOR_TIERS: {
 ];
 
 export const ACTIVE_SPONSORS: Sponsor[] = [
+    // Orbit and Exa have no end date: they stay until Ravi says to remove them.
     { slug: 'orbit', name: 'Orbit', url: 'https://github.com/diip3sh/orbit', logo: '/assets/icons/orbit.png', iconOnly: true, tier: 'partner', blurb: 'Free, open-source screen recorder and video editor for macOS.', offer: { headline: ['Free, open-source screen recorder', 'and video editor for macOS.'] } },
+    { slug: 'exa', name: 'Exa', url: 'https://exa.ai/?utm_source=github&utm_medium=readme&utm_campaign=oss_builder_grant&utm_content=oss_fe1948c026b54b9dda8b49fd684292c5', logo: '/assets/icons/exa.png', iconOnly: true, tier: 'partner', blurb: 'The search engine for AI.', offer: { headline: ['The search engine', 'for AI.'] } },
     // Six months from December 2026
     { slug: 'byteful', name: 'Byteful', url: 'https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=openstock_github_sponsorship', logo: '/assets/images/byteful-logo.png', banner: '/assets/images/byteful-badge.png', tier: 'company', blurb: 'Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code OPENSTOCK10: 10% off residential proxies.', perk: { code: 'OPENSTOCK10', discount: '10% off', note: 'On residential proxies.' }, offer: { line: 'The code is for residential proxies. Byteful also has mobile, ISP and datacenter proxies, plus scraping and AI automation tools.' } },
 ];
