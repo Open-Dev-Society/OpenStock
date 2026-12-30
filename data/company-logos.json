@@ -85,6 +85,7 @@
  "BINANCE:ETHUSDT": {"file":"COIN-ETH.svg","plate":"light"},
  "BINANCE:LINKUSDT": {"file":"COIN-LINK.svg","plate":"dark"},
  "BINANCE:SOLUSDT": {"file":"COIN-SOL.svg","plate":"dark"},
+ "BINANCE:XNOUSDT": {"file":"COIN-XNO.svg","plate":"dark"},
  "BINANCE:XRPUSDT": {"file":"COIN-XRP.svg","plate":"light"},
  "BKNG": {"file":"BKNG.webp","plate":"light"},
  "BKR": {"file":"BKR.webp","plate":"dark"},
