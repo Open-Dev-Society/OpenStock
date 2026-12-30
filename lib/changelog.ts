@@ -18,6 +18,47 @@ export const MAINTAINER = 'ravixalgorithm';
 
 export const RELEASES: Release[] = [
     {
+        id: '2026-12-31',
+        date: '31 Dec 2026',
+        title: 'December end update',
+        summary: 'Nano in the crypto market, market caps that read right at every size, a security fix, and Exa joins as a Partner',
+        highlights: [
+            'Nano (XNO) joins the Crypto market, with its logo.',
+            'Market caps just under a trillion read 1.00T, not 1000.00B.',
+            'A security fix for the build tools.',
+            'Exa, the search engine for AI, joins as a Partner sponsor.',
+        ],
+        sections: [
+            {
+                title: 'Markets',
+                items: [
+                    'Nano (XNO) in the Crypto market’s More list, with its logo, chart and alerts. #206',
+                    'Market caps and large numbers move up a unit when rounding reaches it, so 999.999B reads 1.00T. #207',
+                ],
+            },
+            {
+                title: 'Under the hood',
+                items: [
+                    'Vite 8.3.7, which fixes a critical advisory for development servers open to the network. #208',
+                    'Self-hosters who choose MiniMax-M4 get the temperature that model requires. #205',
+                ],
+            },
+            {
+                title: 'Sponsors',
+                items: [
+                    'Exa joins as a Partner sponsor. IPStar’s term is over, and it moves to previously backed by. #210',
+                ],
+            },
+        ],
+        credits: [
+            { login: 'ravixalgorithm', prs: [210] },
+            { login: 'dhyabi2', prs: [206] },
+            { login: 'SwastikTripathi', prs: [207] },
+            { login: 'skytale-bot', prs: [208] },
+            { login: 'octo-patch', prs: [205] },
+        ],
+    },
+    {
         id: '2026-12-20',
         date: '20 Dec 2026',
         title: 'Mid-December update',
