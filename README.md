@@ -12,6 +12,12 @@
       <br><sub>Free, open-source macOS screen recorder, screenshot tool and video editor</sub>
     </td>
     <td align="center" width="50%">
+      <a href="https://exa.ai/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=oss_builder_grant&amp;utm_content=oss_fe1948c026b54b9dda8b49fd684292c5"><img src="https://exa.imgix.net/site/brand/exa-mark-email.png" alt="Exa logo" height="40"></a> <a href="https://exa.ai/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=oss_builder_grant&amp;utm_content=oss_fe1948c026b54b9dda8b49fd684292c5"><b>Exa</b></a>
+      <br><sub>Sponsored by <b>Exa</b>, the search engine for AI. <a href="https://exa.ai/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=oss_builder_grant&amp;utm_content=oss_fe1948c026b54b9dda8b49fd684292c5">Try Exa Search →</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
       <a href="https://openstock.opendevsociety.org/sponsor#tiers"><b>Your logo here</b></a>
       <br><sub>Four Partner slots open: the app sidebar, the landing page and here</sub>
     </td>
@@ -30,10 +36,6 @@
     </td>
   </tr>
 </table>
-
-![Exa logo](https://exa.imgix.net/site/brand/exa-mark-email.png)
-
-Sponsored by **Exa**, the search engine for AI. [Try Exa Search →](<https://exa.ai/?utm_source=github&utm_medium=readme&utm_campaign=oss_builder_grant&utm_content=oss_fe1948c026b54b9dda8b49fd684292c5>)
 
 <p align="center"><sub>Want your logo here? <a href="https://openstock.opendevsociety.org/sponsor#tiers">Become a sponsor</a></sub></p>
 
